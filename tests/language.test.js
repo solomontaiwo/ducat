@@ -65,6 +65,17 @@ describe("support page language", () => {
     window.close();
   });
 
+  it("provides support topics in both languages", () => {
+    const { window } = openPage();
+    const italian = window.document.querySelectorAll("#italiano details");
+    const english = window.document.querySelectorAll("#english details");
+    expect(italian.length).toBeGreaterThan(10);
+    expect(english).toHaveLength(italian.length);
+    expect(window.document.querySelector("#italiano").textContent).toContain("codice di recupero");
+    expect(window.document.querySelector("#english").textContent).toContain("recovery code");
+    window.close();
+  });
+
   it("prefers the saved language and allows an explicit language link", () => {
     const { window } = openPage({ saved: "it", browser: "en-US" });
     expect(window.document.documentElement.lang).toBe("it");

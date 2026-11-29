@@ -30,8 +30,9 @@
     "pin": "Device PIN",
     "newPin": "Choose a 6-digit PIN",
     "confirmPin": "Confirm your PIN",
-    "pinHelp": "This PIN works on this device. Approve new devices or use your recovery code.",
+    "pinHelp": "This PIN works on this device, even after you sign out. Approve new devices or use your recovery code.",
     "pinDescription": "Enter the PIN you chose for this device.",
+    "unlockHelp": "After signing out, sign in to your account and use this device’s PIN, if set up. On a new device, request approval or use your recovery code.",
     "recoverDeviceDescription": "Approve from an unlocked device or enter your recovery code.",
     "usePin": "Use your device PIN",
     "invalidPin": "Enter exactly 6 digits.",
@@ -182,8 +183,37 @@
       "nav": "Security",
       "title": "Your transactions, readable only by you",
       "body": "When you enable the encrypted archive, Ducat encrypts your transactions on your device before syncing them. Ducat and database administrators can see that you have an account, but can’t read the contents of your encrypted archive.",
-      "devices": "To unlock your archive on a new device, approve it from a device that’s already unlocked or use your recovery code.",
+      "devices": "You can unlock your archive with your device PIN. On a new device, request approval from one that’s already unlocked or use your recovery code.",
       "privacy": "Read the privacy policy"
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "intro": "The essentials to get started with Ducat.",
+      "support": "Visit the support centre",
+      "demo": {
+        "question": "Can I try Ducat without an account?",
+        "answer": "Yes. The demo needs no email and keeps its data on your device. You can add up to 10 personal transactions."
+      },
+      "security": {
+        "question": "How is my data protected?",
+        "answer": "If you enable the encrypted archive, Ducat encrypts your financial data on your device before syncing it. You need to unlock the archive to read it."
+      },
+      "devices": {
+        "question": "Can I access Ducat on another device?",
+        "answer": "Yes. For an encrypted archive, approve the new device from one that is already unlocked or use your recovery code."
+      },
+      "logout": {
+        "question": "What happens when I sign out?",
+        "answer": "After signing back in to your account, unlock your archive with the PIN set up on that device or with remembered unlock, if available."
+      },
+      "recovery": {
+        "question": "What is the recovery code for?",
+        "answer": "It lets you open your archive if you cannot access your configured devices. Keep it safe: if you lose the code and access to every usable device, Ducat cannot reopen your archive for you."
+      },
+      "export": {
+        "question": "Can I export my data?",
+        "answer": "Yes. You can export CSV or PDF reports and create a JSON account backup to restore later."
+      }
     },
     "how": {
       "title": "How it works",
@@ -699,6 +729,10 @@
     "preferences": "Preferences",
     "data": "Your data",
     "security": "Security",
+    "archiveAccess": {
+      "title": "Archive access",
+      "description": "After signing out, sign in to your account and use the device PIN, if set up, or remembered unlock. On a new device, request approval or use your recovery code. Keep the code somewhere safe: you’ll need it if you lose access to your configured devices."
+    },
     "terms": "Terms",
     "name": {
       "title": "Edit name",

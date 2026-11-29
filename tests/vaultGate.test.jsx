@@ -84,6 +84,17 @@ afterEach(() => {
 });
 
 describe("VaultGate", () => {
+  it("explains how to unlock a PIN archive after signing out", async () => {
+    mocks.status.mockResolvedValue({ available: false, configured: false });
+    mocks.loadVaultPin.mockResolvedValue({ recovery: "abc", attempts: 0 });
+    mocks.resumeVaultDeviceSession.mockResolvedValue(null);
+
+    render(<VaultGate><div>Unlocked content</div></VaultGate>);
+
+    expect(await screen.findByText("vault.unlockHelp")).toBeInTheDocument();
+    expect(screen.getByLabelText("vault.pin")).toBeInTheDocument();
+  });
+
   it("opens automatically without prompting when a silent keychain entry is configured", async () => {
     mocks.status.mockResolvedValue({ available: true, configured: true, requiresPrompt: false });
     mocks.get.mockResolvedValue(KEY_B64);

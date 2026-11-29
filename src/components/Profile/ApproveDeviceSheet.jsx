@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import "../../utils/pairingTranslations.js";
 import { usePendingVaultPairings } from "../../hooks/usePendingVaultPairings.js";
 import { currentVault } from "../../services/vaultSession.js";
-import { approveVaultPairing, formatPairingCode, normalizePairingCode, rejectVaultPairing } from "../../services/vaultPairingService.js";
+import { approveVaultPairing, listPendingVaultPairings, pairingCode, rejectVaultPairing } from "../../services/vaultPairingService.js";
 import { Button } from "../ui/button.jsx";
 import { Input } from "../ui/input.jsx";
 import { Label } from "../ui/label.jsx";
@@ -12,17 +12,15 @@ import Sheet from "../ui/sheet.jsx";
 
 export default function ApproveDeviceSheet({ uid, onClose }) {
   const { t } = useTranslation(["translation", "pairing"]);
-  const requests = usePendingVaultPairings(uid);
-  const [reviewing, setReviewing] = useState(null);
   const [code, setCode] = useState("");
-  const [approval, setApproval] = useState(null);
+  const [approved, setApproved] = useState(false);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
   const processing = useRef(false);
 
-  const resolve = async (id, reject = false) => {
+  const resolve = async (reject = false) => {
     if (processing.current) return;
-    if (!/^[0-9a-f]{16}$/.test(id)) {
+    if (!/^\d{3}$/.test(code)) {
       setError("invalidCode");
       return;
     }
@@ -32,13 +30,21 @@ export default function ApproveDeviceSheet({ uid, onClose }) {
     try {
       const vault = currentVault(uid);
       if (!vault?.canPair()) throw new Error("Archive is locked");
+      const pending = await listPendingVaultPairings(uid);
+      const matches = pending.filter(({ id, request_session: session, expires_at: expires }) =>
+        session && Date.parse(expires) > Date.now() && pairingCode(id) === code);
+      if (matches.length !== 1) {
+        setError(matches.length ? "ambiguousCode" : "requestMissing");
+        return;
+      }
+      const id = matches[0].id;
       if (reject) {
         if (await rejectVaultPairing(vault, id)) onClose();
         else setError("requestMissing");
+      } else if (await approveVaultPairing(vault, id)) {
+        setApproved(true);
       } else {
-        const result = await approveVaultPairing(vault, id);
-        if (result) setApproval(result);
-        else setError("requestMissing");
+        setError("requestMissing");
       }
     } catch {
       setError("failed");
@@ -48,48 +54,19 @@ export default function ApproveDeviceSheet({ uid, onClose }) {
     }
   };
 
-  const description = approval
-    ? approval.automatic ? "pairing:automaticApproved" : "pairing:approvedHelp"
-    : reviewing ? "pairing:reviewHelp" : "pairing:approveHelp";
-
   return (
-    <Sheet open title={t("pairing.approve")} description={t(description)}
+    <Sheet open title={t("pairing.approve")} description={t(approved ? "pairing:automaticApproved" : "pairing:approveHelp")}
       onOpenChange={(open) => { if (!open && !busy) onClose(); }}>
-      {approval ? (
-        approval.automatic ? null : (
-          <div className="space-y-2">
-            <p className="text-sm font-medium">{t("pairing:confirmation")}</p>
-            <p data-testid="pairing-confirmation" className="select-all rounded-xl bg-muted p-3 text-center font-mono">{formatPairingCode(approval.confirmation)}</p>
-          </div>
-        )
-      ) : reviewing ? (
-        <div className="space-y-3">
-          <p className="rounded-xl bg-muted p-3 text-center font-mono">{formatPairingCode(reviewing)}</p>
-          <div className="flex flex-wrap gap-2">
-            <Button disabled={busy} onClick={() => resolve(reviewing)}>{t("pairing:codesMatch")}</Button>
-            <Button variant="outline" disabled={busy} onClick={() => resolve(reviewing, true)}>{t("pairing:reject")}</Button>
-            <Button variant="ghost" disabled={busy} onClick={() => { setReviewing(null); setError(null); }}>{t("pairing:back")}</Button>
-          </div>
-        </div>
-      ) : (
-        <div className="space-y-4">
-          {requests.length > 0 && (
-            <ul className="space-y-2" aria-label={t("pairing:pending", { count: requests.length })}>
-              {requests.map(({ id }) => (
-                <li key={id}>
-                  <Button variant="outline" className="w-full font-mono" disabled={busy}
-                    onClick={() => { setReviewing(id); setError(null); }}>{formatPairingCode(id)}</Button>
-                </li>
-              ))}
-            </ul>
-          )}
-          <form onSubmit={(event) => { event.preventDefault(); resolve(normalizePairingCode(code)); }} className="space-y-3">
-            <Label htmlFor="pairing-code">{t("pairing:requestCode")}</Label>
-            <Input id="pairing-code" autoCapitalize="characters" autoComplete="off" spellCheck={false}
-              value={code} onChange={(event) => setCode(event.target.value)} maxLength={23} required disabled={busy} />
-            <Button type="submit" disabled={busy}>{t("pairing.approve")}</Button>
-          </form>
-        </div>
+      {!approved && (
+        <form onSubmit={(event) => { event.preventDefault(); resolve(); }} className="space-y-3">
+          <Label htmlFor="pairing-code">{t("pairing:requestCode")}</Label>
+          <Input id="pairing-code" inputMode="numeric" autoComplete="off" pattern="[0-9]{3}"
+            value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 3))}
+            maxLength={3} required disabled={busy} className="text-center text-xl tracking-widest" />
+          <Button type="submit" className="w-full" disabled={busy}>{t("pairing.approve")}</Button>
+          <Button type="button" variant="ghost" className="w-full" disabled={busy}
+            onClick={() => resolve(true)}>{t("pairing:reject")}</Button>
+        </form>
       )}
       {error && <p role="alert" className="mt-3 text-sm text-destructive">{t(`pairing:${error}`)}</p>}
     </Sheet>
