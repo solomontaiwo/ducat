@@ -81,6 +81,45 @@ export const createRecoveryVault = async (uid, recovery) => {
   }
 };
 
+/**
+ * What device PINs and remembered sessions are bound to. A new archive uses
+ * its wrapped recovery key; once the recovery code is replaced, `id` keeps
+ * that original value so the devices already set up keep working.
+ */
+export const vaultBinding = (keys) => keys?.id || keys?.recovery || null;
+
+/** Wraps the current archive key with a new recovery code, keeping the binding. */
+export const replaceRecoveryCode = async (uid, keys, code, secret) => {
+  if (keys?.v !== 2) throw new Error("Unsupported archive credential");
+  const recovery = await encrypt(await recoveryKey(code), secret, context(uid, "wrap-recovery"));
+  return { v: 2, recovery, id: vaultBinding(keys) };
+};
+
+const passkeyKey = async (uid, credentialId, output) => {
+  const bytes = new Uint8Array(output);
+  if (bytes.length < 32) throw new Error("Invalid passkey output");
+  const material = await crypto.subtle.importKey("raw", bytes, "HKDF", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({
+    name: "HKDF", hash: "SHA-256", salt: encoder.encode(uid), info: encoder.encode(context("passkey", credentialId)),
+  }, material, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+};
+
+/** Wraps the archive key with the PRF output of a passkey. */
+export const wrapWithPasskey = async (uid, credentialId, output, secret) =>
+  encrypt(await passkeyKey(uid, credentialId, output), secret, context(uid, "wrap-passkey", credentialId));
+
+export const unwrapWithPasskey = async (uid, credentialId, output, wrapped) => {
+  const bytes = new Uint8Array(await decrypt(await passkeyKey(uid, credentialId, output), wrapped,
+    context(uid, "wrap-passkey", credentialId)));
+  if (bytes.length !== 32) {
+    bytes.fill(0);
+    throw new Error("Invalid archive key");
+  }
+  return bytes;
+};
+
+export const newPasskeySalt = () => random(32);
+
 export const isVaultPin = (pin) => /^[0-9]{6}$/.test(pin);
 
 const pinKey = async (uid, recovery, pin, deviceKey, salt) => {

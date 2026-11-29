@@ -28,8 +28,17 @@ const mocks = vi.hoisted(() => {
     openExternal: vi.fn(async () => {}),
     toggleHideAmounts: vi.fn(),
     biometric: { biometricAvailable: false, biometricType: "none", biometricEnabled: false, systemAppLock: false },
+    recoveryStatus: { passkeys: null, devices: null, recoveryUpdatedAt: null },
+    recoveryStatusArgs: [],
   };
 });
+vi.mock("../src/utils/recoveryTranslations.js", () => ({}));
+vi.mock("../src/hooks/useVaultRecoveryStatus.js", () => ({
+  useVaultRecoveryStatus: (...args) => { mocks.recoveryStatusArgs.push(args); return mocks.recoveryStatus; },
+}));
+vi.mock("../src/components/Profile/VaultRecoverySheets.jsx", () => ({
+  default: ({ kind }) => <div role="dialog" aria-label="recovery sheet">{kind}</div>,
+}));
 
 vi.mock("react-i18next", () => {
   const value = {
@@ -116,6 +125,32 @@ describe("Profile", () => {
     setCurrentVault({ uid: "u1", canPair: () => true, close: vi.fn() });
     rerender(<Profile />);
     expect(screen.getByText("profilePage.archiveAccess.description")).toBeInTheDocument();
+  });
+
+  it("shows the recovery options of an unlocked PIN archive and opens their sheets", async () => {
+    render(<Profile />);
+    expect(screen.queryByTestId("row-recovery-code")).toBeNull();
+    expect(mocks.recoveryStatusArgs.at(-1)).toEqual(["u1", false]);
+    cleanup();
+
+    setCurrentVault({ uid: "u1", canPair: () => true, close: vi.fn() });
+    mocks.recoveryStatus = { passkeys: 0, devices: 1, recoveryUpdatedAt: null };
+    render(<Profile />);
+    expect(mocks.recoveryStatusArgs.at(-1)).toEqual(["u1", true]);
+    expect(screen.getByTestId("row-recovery-code")).toHaveTextContent("recovery:profile.codeCreated");
+    expect(screen.getByTestId("row-recovery-passkeys")).toHaveTextContent("recovery:profile.passkeysAdvice");
+    expect(screen.getByTestId("row-recovery-devices")).toHaveTextContent('recovery:profile.devicesCount:{"count":1}');
+    for (const [row, kind] of [["row-recovery-code", "code"], ["row-recovery-passkeys", "passkeys"], ["row-recovery-devices", "devices"]]) {
+      fireEvent.click(screen.getByTestId(row));
+      expect(await screen.findByRole("dialog", { name: "recovery sheet" })).toHaveTextContent(kind);
+    }
+    cleanup();
+
+    mocks.recoveryStatus = { passkeys: 2, devices: 3, recoveryUpdatedAt: "2026-11-20T10:00:00Z" };
+    render(<Profile />);
+    expect(screen.getByTestId("row-recovery-code")).toHaveTextContent(/recovery:profile.codeUpdated.*20 novembre 2026/);
+    expect(screen.getByTestId("row-recovery-passkeys")).toHaveTextContent('recovery:profile.passkeysCount:{"count":2}');
+    mocks.recoveryStatus = { passkeys: null, devices: null, recoveryUpdatedAt: null };
   });
 
   it("switches theme and language inline", async () => {

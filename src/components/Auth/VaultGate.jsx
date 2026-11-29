@@ -1,25 +1,33 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
+import "../../utils/recoveryTranslations.js";
 import { useAuth } from "../../context/AuthProvider.jsx";
 import { useNotification } from "../../utils/notificationUtils.jsx";
 import { archiveKeychain } from "../../platform/authStorage.js";
 import { clearOfflineForUser } from "../../utils/offlineCache.js";
-import { createRecoveryVault, decodeBytes, encodeBytes, isVaultPin, newRecoveryCode, unwrapVaultKey } from "../../utils/vaultCrypto.js";
+import { createRecoveryVault, decodeBytes, encodeBytes, isVaultPin, newRecoveryCode, unwrapVaultKey, unwrapWithPasskey, vaultBinding } from "../../utils/vaultCrypto.js";
 import { clearPairedVaultSession, clearVaultDeviceSession, isVaultPinLocked, loadVaultPin, rememberPairedVaultSession, rememberVaultDeviceSession, resumePairedVaultSession, resumeVaultDeviceSession, saveVaultPin, verifyVaultPin } from "../../utils/vaultDeviceUnlock.js";
 import { loadVaultAccount, openVault, readCachedVaultAccount, startVault, vaultAuthSession, watchVaultAccount } from "../../services/vaultService.js";
 import { hasLegacyVaultQueue, runVaultQueue } from "../../services/vaultQueue.js";
 import { currentVault, setCurrentVault } from "../../services/vaultSession.js";
+import { confirmArchiveGone, forgetVaultOnDevice, listVaultPasskeys, syncVaultDevice } from "../../services/vaultRecoveryService.js";
+import { evaluatePasskey, passkeyRpId, passkeySupport } from "../../utils/vaultPasskey.js";
 import { Button } from "../ui/button.jsx";
 import { Label } from "../ui/label.jsx";
 import { Input } from "../ui/input.jsx";
 import Sheet from "../ui/sheet.jsx";
 
 const RequestDeviceSheet = lazy(() => import("./RequestDeviceSheet.jsx"));
+const ResetVaultSheet = lazy(() => import("./ResetVaultSheet.jsx"));
 const setupEnabled = import.meta.env.VITE_ENABLE_ENCRYPTED_VAULT === "true";
+const VERIFY_DELAY = 400;
 
-const VaultAccess = ({ uid, logout, children }) => {
-  const { t } = useTranslation();
+const RECOVERY_ERRORS = new Set(["passkeyFailed", "passkeyCancelled", "deviceRemoved", "archiveReplaced"]);
+const errorKey = (error) => (RECOVERY_ERRORS.has(error) ? `recovery:access.${error}` : `vault.${error}`);
+
+const VaultAccess = ({ uid, email, logout, children }) => {
+  const { t, i18n } = useTranslation(["translation", "recovery"]);
   const notification = useNotification();
   const [account, setAccount] = useState(undefined);
   const [ready, setReady] = useState(false);
@@ -37,6 +45,10 @@ const VaultAccess = ({ uid, logout, children }) => {
   const [keepSession, setKeepSession] = useState(true);
   const [showPairing, setShowPairing] = useState(false);
   const [paired, setPaired] = useState(false);
+  const [pairedWith, setPairedWith] = useState("device");
+  const [passkeys, setPasskeys] = useState([]);
+  const [passkeyMode, setPasskeyMode] = useState(null);
+  const [resetting, setResetting] = useState(false);
   const pairedKey = useRef(null);
   const [deleting, setDeleting] = useState(false);
   const [password, setPassword] = useState("");
@@ -54,6 +66,36 @@ const VaultAccess = ({ uid, logout, children }) => {
       if (currentVault(uid)) setCurrentVault(null);
     };
   }, [uid]);
+
+  const reloadRef = useRef(null);
+  const relock = useCallback(async (reason) => {
+    await forgetVaultOnDevice(uid);
+    if (!alive.current) return;
+    setReady(false);
+    setAccount(undefined);
+    setPaired(false);
+    setPinEntry(null);
+    setUsingCode(false);
+    setError(reason);
+    reloadRef.current?.({ keepError: true });
+  }, [uid]);
+
+  // After the archive opens: notice a reset or replacement made on another
+  // device, and keep this device in the list of devices with access.
+  const verifyAccess = useCallback(async (current, archive) => {
+    const fresh = await loadVaultAccount(uid).catch(() => undefined);
+    if (!alive.current || currentVault(uid) !== archive) return;
+    const replaced = fresh ? vaultBinding(fresh.keys) !== vaultBinding(current.keys)
+      : fresh === null && await confirmArchiveGone(uid);
+    if (!alive.current || currentVault(uid) !== archive) return;
+    if (replaced) {
+      await relock("archiveReplaced");
+      return;
+    }
+    if (await syncVaultDevice(archive, (fresh || current).keys) === "revoked" && alive.current && currentVault(uid) === archive) {
+      await relock("deviceRemoved");
+    }
+  }, [relock, uid]);
 
   const unlock = useCallback(async (current, bytes, keepKey, trustedPin, options) => {
     const archive = await openVault(uid, bytes);
@@ -85,6 +127,8 @@ const VaultAccess = ({ uid, logout, children }) => {
       if (!alive.current) return;
       setCurrentVault(archive);
       setReady(true);
+      // Deferred so the first screen loads its data before these checks.
+      setTimeout(() => { verifyAccess(current, archive).catch(() => {}); }, VERIFY_DELAY);
       pairedKey.current?.fill(0);
       pairedKey.current = null;
       setCredential("");
@@ -98,7 +142,7 @@ const VaultAccess = ({ uid, logout, children }) => {
         opening.current = null;
       }
     }
-  }, [uid, notification, t]);
+  }, [uid, notification, t, verifyAccess]);
 
   const tryAutoUnlock = useCallback(async (current, localKey, localPin, options) => {
     if (!current?.active) return;
@@ -140,11 +184,11 @@ const VaultAccess = ({ uid, logout, children }) => {
     }
   }, [t, uid, unlock]);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async ({ keepError = false } = {}) => {
     if (processing.current || currentVault(uid)) return;
     processing.current = true;
     setBusy(true);
-    setError(null);
+    if (!keepError) setError(null);
     try {
       const [cached, localKey] = await Promise.all([
         readCachedVaultAccount(uid),
@@ -161,7 +205,27 @@ const VaultAccess = ({ uid, logout, children }) => {
       }
       const current = await loadVaultAccount(uid);
       if (!alive.current) return;
+      // The archive was reset or replaced on another device: what this device
+      // remembers belongs to a key that no longer exists.
+      const stale = cached && (current ? vaultBinding(current.keys) !== vaultBinding(cached.keys) : await confirmArchiveGone(uid));
+      if (!alive.current) return;
+      if (stale) {
+        await forgetVaultOnDevice(uid);
+        if (!alive.current) return;
+        setDeviceKey(await archiveKeychain.status(uid).catch(() => null));
+      }
       if (!current && setupEnabled) setCode((previous) => previous || newRecoveryCode());
+      if (current?.active && current.keys?.v === 2) {
+        const [rows, support] = await Promise.all([
+          listVaultPasskeys(uid).catch(() => []),
+          passkeySupport().catch(() => "unsupported"),
+        ]);
+        if (!alive.current) return;
+        setPasskeys(rows);
+        setPasskeyMode(support);
+      } else {
+        setPasskeys([]);
+      }
       const localPin = await loadVaultPin(uid, current?.keys).catch(() => null);
       if (!alive.current) return;
       setPinEntry(localPin);
@@ -178,6 +242,7 @@ const VaultAccess = ({ uid, logout, children }) => {
     }
   }, [tryAutoUnlock, uid]);
 
+  reloadRef.current = load;
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
     if (account !== null) return undefined;
@@ -266,7 +331,7 @@ const VaultAccess = ({ uid, logout, children }) => {
     }
   };
 
-  const onDeviceApproved = useCallback(async (secret) => {
+  const onDeviceApproved = useCallback(async (secret, source = "device") => {
     if (!alive.current || processing.current) {
       secret.fill(0);
       return;
@@ -276,8 +341,61 @@ const VaultAccess = ({ uid, logout, children }) => {
     setShowPairing(false);
     pairedKey.current?.fill(0);
     pairedKey.current = secret;
+    setPairedWith(source);
     setPaired(true);
   }, []);
+
+  const unlockWithPasskey = async () => {
+    if (processing.current || !account?.active) return;
+    processing.current = true;
+    setBusy(true);
+    setError(null);
+    let secret = null;
+    try {
+      const { entry, output } = await evaluatePasskey(passkeys);
+      try {
+        secret = await unwrapWithPasskey(uid, entry.id, output, entry.wrapped);
+      } finally {
+        output.fill(0);
+      }
+    } catch (failure) {
+      if (alive.current) setError(failure?.code === "cancelled" ? "passkeyCancelled" : "passkeyFailed");
+    } finally {
+      processing.current = false;
+      if (alive.current) setBusy(false);
+    }
+    if (secret) onDeviceApproved(secret, "passkey");
+  };
+
+  const downloadKit = async () => {
+    try {
+      await import("../../utils/recoveryTranslations.js");
+      const { buildRecoveryKit } = await import("../../utils/recoveryKit.js");
+      await buildRecoveryKit({
+        t: i18n.getFixedT(null, "recovery"), code, email,
+        locale: i18n.language === "en" ? "en-GB" : "it-IT",
+      });
+    } catch (failure) {
+      console.error("Unable to create the recovery kit", failure);
+      notification.error(t("recovery:access.kitError"));
+    }
+  };
+
+  const onReset = useCallback(() => {
+    setResetting(false);
+    notification.success(t("recovery:access.resetDone"));
+    pairedKey.current?.fill(0);
+    pairedKey.current = null;
+    setPaired(false);
+    setPinEntry(null);
+    setUsingCode(false);
+    setCredential("");
+    setCode("");
+    setSavedCode(false);
+    setPasskeys([]);
+    setAccount(undefined);
+    reloadRef.current?.();
+  }, [notification, t]);
 
   const unlockWithDevice = async () => {
     if (processing.current || !account?.active) return;
@@ -339,17 +457,19 @@ const VaultAccess = ({ uid, logout, children }) => {
   }
   const canUseDevice = account?.active && deviceKey?.configured;
   const legacyDescription = account?.active ? "unlockDescription" : "migrationDescription";
-  const accessDescription = paired ? "pairedDescription" : usingPin ? "pinDescription" : "recoverDeviceDescription";
+  const accessDescription = paired ? (pairedWith === "passkey" ? "passkeyDescription" : "pairedDescription") : usingPin ? "pinDescription" : "recoverDeviceDescription";
+  const recoveryPasskeys = passkeys.filter((entry) => entry.rp_id === passkeyRpId());
+  const offerRecovery = devicePinArchive && account.active && recovering && !paired;
   const description = canUseDevice && !paired ? "deviceDescription" : setup ? "setupDescription" : devicePinArchive ? accessDescription : legacyDescription;
   return (
     <main className="flex min-h-[100dvh] items-center justify-center bg-background p-4">
       <div className="surface w-full max-w-md space-y-4 rounded-3xl p-6 sm:p-8">
         <h1 className="text-2xl font-extrabold">{t(setup ? "vault.setup" : "vault.title")}</h1>
-        {account !== undefined && <p className="text-sm text-muted-foreground">{t(`vault.${description}`)}</p>}
+        {account !== undefined && <p className="text-sm text-muted-foreground">{t(description === "passkeyDescription" ? "recovery:access.passkeyDescription" : `vault.${description}`)}</p>}
         {devicePinArchive && account.active && !paired && (
           <p className="text-sm text-muted-foreground">{t("vault.unlockHelp")}</p>
         )}
-        {error && !deleting && <p role="alert" className="text-sm text-destructive">{t(`vault.${error}`)}</p>}
+        {error && !deleting && <p role="alert" className="text-sm text-destructive">{t(errorKey(error))}</p>}
         {canUseDevice && !paired && (
           <Button className="w-full" disabled={busy} onClick={unlockWithDevice}>{t("vault.unlockWithDevice")}</Button>
         )}
@@ -386,6 +506,7 @@ const VaultAccess = ({ uid, logout, children }) => {
                 <p className="text-sm font-semibold">{t("vault.recovery")}</p>
                 <p className="text-sm text-muted-foreground">{t("vault.recoveryHelp")}</p>
                 <p id="archive-recovery-code" className="select-all break-all rounded-xl bg-muted p-3 font-mono text-sm">{code}</p>
+                <Button variant="outline" className="w-full" disabled={busy || !code} onClick={downloadKit}>{t("recovery:access.downloadKit")}</Button>
                 <label className="flex gap-2 text-sm">
                   <input type="checkbox" required checked={savedCode} disabled={busy} onChange={(event) => setSavedCode(event.target.checked)} />
                   {t("vault.savedRecovery")}
@@ -408,11 +529,27 @@ const VaultAccess = ({ uid, logout, children }) => {
             }}>{t(usingCode ? (devicePinArchive ? "vault.usePin" : "vault.usePassphrase") : "vault.useRecovery")}</Button>}
           </form>
         )}
-        {devicePinArchive && account.active && recovering && !paired && (
+        {offerRecovery && (
           <Button variant="outline" className="w-full" disabled={busy} onClick={() => setShowPairing(true)}>
             {t("pairing.request")}
           </Button>
         )}
+        {offerRecovery && passkeyMode === "available" && recoveryPasskeys.length > 0 && (
+          <Button variant="outline" className="w-full" disabled={busy} onClick={unlockWithPasskey}>
+            {t("recovery:access.usePasskey")}
+          </Button>
+        )}
+        {offerRecovery && ["native", "outdated"].includes(passkeyMode) && passkeys.length > 0 && (
+          <p className="text-sm text-muted-foreground">{t("recovery:access.passkeyWebHint")}</p>
+        )}
+        {account && !setup && !paired && (
+          <Button variant="ghost" className="w-full text-sm text-muted-foreground" disabled={busy} onClick={() => { setError(null); setResetting(true); }}>
+            {t("recovery:access.lostAccess")}
+          </Button>
+        )}
+        {resetting && <Suspense fallback={null}>
+          <ResetVaultSheet uid={uid} onClose={() => setResetting(false)} onReset={onReset} />
+        </Suspense>}
         {showPairing && <Suspense fallback={null}>
           <RequestDeviceSheet uid={uid} onClose={() => setShowPairing(false)} onApproved={onDeviceApproved} />
         </Suspense>}
@@ -437,10 +574,10 @@ const VaultAccess = ({ uid, logout, children }) => {
   );
 };
 
-VaultAccess.propTypes = { uid: PropTypes.string.isRequired, logout: PropTypes.func.isRequired, children: PropTypes.node.isRequired };
+VaultAccess.propTypes = { uid: PropTypes.string.isRequired, email: PropTypes.string, logout: PropTypes.func.isRequired, children: PropTypes.node.isRequired };
 
 export default function VaultGate({ children }) {
   const { currentUser, logout } = useAuth();
-  return <VaultAccess key={currentUser.uid} uid={currentUser.uid} logout={logout}>{children}</VaultAccess>;
+  return <VaultAccess key={currentUser.uid} uid={currentUser.uid} email={currentUser.email} logout={logout}>{children}</VaultAccess>;
 }
 VaultGate.propTypes = { children: PropTypes.node.isRequired };

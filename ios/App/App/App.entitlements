@@ -7,11 +7,14 @@
 	  https://<domain>/.well-known/apple-app-site-association with the matching
 	  appID (TEAMID.com.ducatapp.ducat); scripts/generate-aasa.mjs writes it at build time.
 	  Custom scheme links keep working as a fallback during TestFlight.
+	  webcredentials lets VaultPasskeyPlugin use the recovery passkeys of the
+	  ducatapp.com relying party, shared with the web app.
 	-->
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<string>applinks:ducatapp.com</string>
 		<string>applinks:www.ducatapp.com</string>
+		<string>webcredentials:ducatapp.com</string>
 	</array>
 </dict>
 </plist>

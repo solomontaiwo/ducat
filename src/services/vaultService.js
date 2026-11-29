@@ -1,5 +1,5 @@
 import { supabase, unwrap } from "../utils/supabaseClient.js";
-import { decodeBytes, encryptVaultPairing, vaultCrypto } from "../utils/vaultCrypto.js";
+import { decodeBytes, encryptVaultPairing, replaceRecoveryCode, vaultCrypto, wrapWithPasskey } from "../utils/vaultCrypto.js";
 import { readVaultLocal, storeVaultLocal } from "../utils/vaultStorage.js";
 import { clearOfflineForUser } from "../utils/offlineCache.js";
 import { emitLocalChange, watchTable } from "./changeEvents.js";
@@ -201,6 +201,26 @@ export const openVault = async (uid, key) => {
         const keyCheck = await cryptography.id("pairing-key", uid);
         requireOpen();
         return { ...response, keyCheck };
+      } finally {
+        secret.fill(0);
+      }
+    }),
+    // Proves to the server that this device holds the archive key, without revealing it.
+    proof: () => run(async () => cryptography.id("key-proof", uid)),
+    replaceRecovery: (keys, code) => run(async () => {
+      if (keyVersion !== 2) throw new Error("Recovery code replacement unavailable");
+      const secret = pairingKey.slice();
+      try {
+        return await replaceRecoveryCode(uid, keys, code, secret);
+      } finally {
+        secret.fill(0);
+      }
+    }),
+    wrapPasskey: (credentialId, output) => run(async () => {
+      if (keyVersion !== 2) throw new Error("Passkeys unavailable");
+      const secret = pairingKey.slice();
+      try {
+        return await wrapWithPasskey(uid, credentialId, output, secret);
       } finally {
         secret.fill(0);
       }

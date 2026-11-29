@@ -32,6 +32,10 @@ Le migrazioni vanno applicate nell'ordine del nome del file:
 | `20261127000000_encrypted_vault.sql` | archivio cifrato per account, sincronizzazione a revisioni, migrazione dello storico |
 | `20261127000001_vault_recovery_keys.sql` | formato per i nuovi archivi, con chiave protetta dal codice di recupero e PIN per dispositivo |
 | `20261127000002_vault_pairing.sql` | richieste di abbinamento con scadenza e trasferimento cifrato della chiave |
+| `20261127000003_vault_pairing_requests.sql` | rifiuto delle richieste di abbinamento |
+| `20261128000000_vault_pairing_single_approval.sql` | abbinamento con un’unica approvazione e codice a tre cifre |
+| `20261128120000_account_currency.sql` | valuta dell’account |
+| `20261129000000_vault_recovery_options.sql` | sostituzione del codice di recupero, passkey di recupero, elenco dei dispositivi con accesso e reimpostazione dell’archivio |
 
 In alternativa al terminale: **SQL Editor → New query**, esegui i file uno alla volta nell'ordine. Questa modalità crea lo schema ma non registra le migrazioni nella cronologia usata dalla CLI e da Supabase Preview. Non rieseguire solo lo schema iniziale dopo la seconda migrazione: sostituirebbe la funzione di eliminazione con la versione precedente.
 
@@ -127,5 +131,18 @@ Gli stessi due valori servono:
 ## 6. Backup
 
 Il piano Free non offre backup scaricabili. Oltre al "Backup completo" nel profilo dell'app, ogni tanto puoi esportare il database con `pg_dump` usando la connection string di **Project Settings → Database** (es. `pg_dump "$DATABASE_URL" --data-only --schema=public -f backup.sql`).
+
+### Opzioni di recupero dell’archivio
+
+La migrazione `20261129000000_vault_recovery_options.sql` aggiunge le opzioni di recupero per gli archivi con codice di recupero (versione 2):
+
+- **Sostituzione del codice** (Profilo → Sicurezza → Codice di recupero): il dispositivo cifra la stessa chiave dell’archivio con un nuovo codice e la funzione `rotate_vault_recovery` sostituisce l’involucro. Il codice precedente smette di funzionare. Il campo `keys.id` conserva l’involucro originale: i PIN e gli sblocchi ricordati dei dispositivi sono legati a quel valore e continuano a funzionare. La chiave che cifra i dati non cambia. Il kit di recupero in PDF viene generato sul dispositivo e non viene caricato.
+- **Passkey di recupero** (`vault_passkeys`): l’estensione WebAuthn PRF produce un segreto che solo la passkey può generare, dopo la verifica dell’utente; da questo segreto deriva la chiave che cifra la chiave dell’archivio. Il server conserva l’identificativo della passkey, il dominio, il sale, la chiave cifrata e una descrizione cifrata, e non verifica asserzioni WebAuthn. Il dominio della passkey (relying party) è `ducatapp.com` anche per `www.` e `dev.ducatapp.com`, così la stessa passkey funziona sul web e nell’app iOS. Nel browser serve un’origine https o `localhost`. L’app iOS (da iOS 18, con l’estensione PRF) usa AuthenticationServices tramite `VaultPasskeyPlugin.swift`: richiede `webcredentials:ducatapp.com` negli entitlement e l’ID dell’app nella sezione `webcredentials` del file `apple-app-site-association`, che `scripts/generate-aasa.mjs` scrive già. Le chiavi di sicurezza fisiche sono supportate nell’app da iOS 26.4. Le app desktop indicano ancora di usare il browser e poi di approvare il dispositivo.
+- **Dispositivi con accesso** (`vault_devices`): ogni client aggiornato si registra dopo lo sblocco con un identificativo casuale e una descrizione cifrata con la chiave dell’archivio. Un dispositivo rimosso dall’elenco dimentica PIN, sblocco ricordato e copia locale al successivo collegamento. La revoca richiede la collaborazione del dispositivo rimosso: non sostituisce il cambio del codice di recupero.
+- **Reimpostazione** (`reset_vault`): elimina definitivamente l’archivio con record, richieste di abbinamento, dispositivi e passkey. Come l’eliminazione dell’account, richiede un’autenticazione con password negli ultimi due minuti. I dati ancora nelle tabelle legacy durante una migrazione non completata restano e vengono migrati dal nuovo archivio.
+
+Le scritture che cambiano il modo di aprire l’archivio richiedono una prova di possesso della chiave: un HMAC derivato dalla chiave dell’archivio, di cui il server conserva solo lo SHA-256 (`vault_accounts.key_proof`). Il valore viene registrato alla prima scrittura, cioè alla registrazione automatica del dispositivo dopo il primo sblocco con un client aggiornato. Una sessione di accesso rubata, da sola, non può quindi sostituire il codice, aggiungere passkey o rimuovere dispositivi.
+
+I client aggiornati funzionano anche prima della migrazione: senza le nuove tabelle e funzioni, le opzioni di recupero non compaiono e la registrazione del dispositivo viene saltata. Applica la migrazione prima di annunciare le nuove funzioni.
 
 Per il nuovo abbinamento a tre cifre distribuisci client aggiornati su entrambi i dispositivi e applica anche la migrazione `20261128000000_vault_pairing_single_approval.sql`: i client precedenti mostrano il codice lungo e non possono essere abbinati usando il nuovo flusso. Se la migrazione non è disponibile, l’utente può sbloccare l’archivio con il codice di recupero.

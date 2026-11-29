@@ -29,6 +29,8 @@ import UpdateChecker from "../Update/UpdateChecker";
 import { downloadJson } from "../../utils/accountExport.js";
 import { deleteCurrentAccount } from "../../services/accountService.js";
 import { currentVault } from "../../services/vaultSession.js";
+import { useVaultRecoveryStatus } from "../../hooks/useVaultRecoveryStatus.js";
+import "../../utils/recoveryTranslations.js";
 import { removeLocalValue } from "../../utils/storage.js";
 import { loadEnglish } from "../../utils/loadEnglish.js";
 import { useAppDownloads } from "../../utils/appDownloads.js";
@@ -73,6 +75,7 @@ const CurrencyGlyph = ({ className }) => {
 
 CurrencyGlyph.propTypes = { className: PropTypes.string };
 const ApproveDeviceSheet = lazy(() => import("./ApproveDeviceSheet.jsx"));
+const VaultRecoverySheet = lazy(() => import("./VaultRecoverySheets.jsx"));
 const RestoreBackupSheet = lazy(() => import("./RestoreBackupSheet.jsx"));
 const ImportCsvSheet = lazy(() => import("./ImportCsvSheet.jsx"));
 const BACKUP_REMINDER_DAYS = 30;
@@ -174,6 +177,9 @@ const Profile = () => {
   const [togglingReminders, setTogglingReminders] = useState(false);
   const [deletePassword, setDeletePassword] = useState("");
   const [deleting, setDeleting] = useState(false);
+
+  const archiveManaged = Boolean(currentUser?.emailVerified && currentVault(currentUser.uid)?.canPair());
+  const recoveryStatus = useVaultRecoveryStatus(currentUser?.uid, archiveManaged);
 
   const loading = userLoading || transactionsLoading || profileNameLoading;
   const displayName = profileName || currentUser?.displayName || "";
@@ -552,10 +558,28 @@ const Profile = () => {
           </SettingsGroup>
 
           <SettingsGroup title={t("profilePage.security")}>
-            {currentUser?.emailVerified && currentVault(currentUser.uid)?.canPair() && (
+            {archiveManaged && (
               <>
                 <SettingsRow icon={FiLock} title={t("profilePage.archiveAccess.title")} subtitle={t("profilePage.archiveAccess.description")} subtitleWrap />
                 <SettingsRow icon={FiSmartphone} title={t("pairing.approve")} onClick={() => setSheet("approveDevice")} />
+                <SettingsRow icon={FiKey} tone="amber" title={t("recovery:profile.codeTitle")} testId="row-recovery-code"
+                  subtitle={recoveryStatus.recoveryUpdatedAt
+                    ? t("recovery:profile.codeUpdated", { date: format(new Date(recoveryStatus.recoveryUpdatedAt), "d MMMM yyyy", { locale }) })
+                    : t("recovery:profile.codeCreated")}
+                  onClick={() => setSheet("recoveryCode")} />
+                <SettingsRow icon={FiShield} tone="amber" title={t("recovery:profile.passkeysTitle")} testId="row-recovery-passkeys"
+                  subtitle={recoveryStatus.passkeys
+                    ? t("recovery:profile.passkeysCount", { count: recoveryStatus.passkeys })
+                    : t(recoveryStatus.passkeys === 0 && recoveryStatus.devices !== null && recoveryStatus.devices <= 1
+                      ? "recovery:profile.passkeysAdvice" : "recovery:profile.passkeysNone")}
+                  subtitleTone={recoveryStatus.passkeys === 0 && recoveryStatus.devices !== null && recoveryStatus.devices <= 1 ? "warning" : undefined}
+                  subtitleWrap
+                  onClick={() => setSheet("recoveryPasskeys")} />
+                <SettingsRow icon={FiSmartphone} tone="amber" title={t("recovery:profile.devicesTitle")} testId="row-recovery-devices"
+                  subtitle={recoveryStatus.devices
+                    ? t("recovery:profile.devicesCount", { count: recoveryStatus.devices })
+                    : t("recovery:profile.devicesUnknown")}
+                  onClick={() => setSheet("recoveryDevices")} />
               </>
             )}
             {/* iOS 18+ locks apps itself: point there instead of a second lock.
@@ -624,6 +648,12 @@ const Profile = () => {
         <DownloadAppSheet open={sheet === "downloadApp"} onClose={close} downloads={downloads} />
       )}
       {sheet === "approveDevice" && <Suspense fallback={null}><ApproveDeviceSheet uid={currentUser.uid} onClose={close} /></Suspense>}
+      {["recoveryCode", "recoveryPasskeys", "recoveryDevices"].includes(sheet) && (
+        <Suspense fallback={null}>
+          <VaultRecoverySheet uid={currentUser.uid} onClose={close}
+            kind={{ recoveryCode: "code", recoveryPasskeys: "passkeys", recoveryDevices: "devices" }[sheet]} />
+        </Suspense>
+      )}
       {sheet === "restore" && <Suspense fallback={null}><RestoreBackupSheet onClose={close} /></Suspense>}
       {sheet === "importCsv" && <Suspense fallback={null}><ImportCsvSheet onClose={close} /></Suspense>}
       {ACCOUNT_DELETION_ENABLED && (
