@@ -919,7 +919,6 @@
     "body": "Puoi comunque aggiungere nuovi movimenti: verranno sincronizzati appena torna la connessione.",
     "bodyWithPending_one": "1 movimento in attesa di sincronizzazione.",
     "bodyWithPending_other": "{{count}} movimenti in attesa di sincronizzazione.",
-    "queuedSuccess": "Salvato sul dispositivo. Si sincronizzerà appena torni online.",
     "queueFull": "Troppi movimenti in coda offline. Connettiti per sincronizzarli.",
     "syncing_one": "Sincronizzazione di 1 movimento…",
     "syncing_other": "Sincronizzazione di {{count}} movimenti…",

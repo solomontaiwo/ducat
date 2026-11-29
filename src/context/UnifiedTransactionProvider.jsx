@@ -417,7 +417,6 @@ const AccountTransactionWrapper = ({ children, stopDemo }) => {
         }
         setPendingMutations(result.mutations);
         setQueueRevision((value) => value + 1);
-        if (!silent) notification.info(t("offline.queuedSuccess"));
         return true;
       } catch (error) {
         console.error("Error queuing offline update:", error);
@@ -469,7 +468,6 @@ const AccountTransactionWrapper = ({ children, stopDemo }) => {
         }
         setPendingMutations(result.mutations);
         setQueueRevision((value) => value + 1);
-        if (!silent) notification.info(t("offline.queuedSuccess"));
         return true;
       } catch (error) {
         console.error("Error queuing offline delete:", error);
