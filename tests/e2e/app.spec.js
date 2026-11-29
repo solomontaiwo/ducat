@@ -2,7 +2,7 @@ import { Buffer } from "node:buffer";
 import process from "node:process";
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { createVaultKeys, newRecoveryCode, unwrapVaultKey, vaultCrypto } from "../../src/utils/vaultCrypto.js";
+import { createRecoveryVault, createVaultKeys, newRecoveryCode, unwrapVaultKey, vaultCrypto } from "../../src/utils/vaultCrypto.js";
 
 test("landing supports demo navigation without serious accessibility violations", async ({ page }) => {
   const pageErrors = [];
@@ -105,6 +105,28 @@ const mockVaultAccount = (uid, keys) => {
   let pairingRequestsMigrated = true;
   let automaticPairing = false;
   let pairingKeyCheck = null;
+  let keyProof = null;
+  let recoveryUpdatedAt = null;
+  const devices = new Map();
+  const passkeys = new Map();
+  const resets = [];
+  const proven = (proof) => {
+    if (!/^[0-9a-f]{64}$/.test(proof || "") || !active || keys?.v !== 2) return false;
+    keyProof ??= proof;
+    return keyProof === proof;
+  };
+  const listRows = (route, rows) => {
+    const params = new URL(route.request().url()).searchParams;
+    const id = params.get("id")?.slice(3);
+    const selected = id ? rows.filter((row) => row.id === id) : rows;
+    if (route.request().method() === "HEAD") {
+      return route.fulfill({ status: 200, headers: {
+        "content-range": `${selected.length ? `0-${selected.length - 1}` : "*"}/${selected.length}`,
+        "access-control-expose-headers": "Content-Range",
+      }, body: "" });
+    }
+    return route.fulfill({ json: selected });
+  };
   const prepare = async (tab, sessionId) => {
     const browserSession = sessionId ? {
       ...session,
@@ -120,8 +142,54 @@ const mockVaultAccount = (uid, keys) => {
       const endpoint = new URL(route.request().url()).pathname.split("/").at(-1);
       if (endpoint === "vault_accounts") {
         const select = new URL(route.request().url()).searchParams.get("select");
-        const values = select === "pairing_key_check" ? { pairing_key_check: pairingKeyCheck } : { keys, active, revision };
+        const row = { keys, active, revision, pairing_key_check: pairingKeyCheck, recovery_updated_at: recoveryUpdatedAt, user_id: uid };
+        const values = Object.fromEntries(select.split(",").map((column) => column.trim()).map((column) => [column, row[column]]));
         return route.fulfill({ json: keys ? [values] : [] });
+      }
+      if (endpoint === "vault_devices") return listRows(route, [...devices.values()]);
+      if (endpoint === "vault_passkeys") return listRows(route, [...passkeys.values()]);
+      if (endpoint === "register_vault_device") {
+        const { p_id, p_ciphertext, p_proof } = route.request().postDataJSON();
+        if (!proven(p_proof)) return route.fulfill({ json: false });
+        const now = new Date().toISOString();
+        devices.set(p_id, { id: p_id, ciphertext: p_ciphertext, created_at: devices.get(p_id)?.created_at ?? now, last_seen_at: now });
+        return route.fulfill({ json: true });
+      }
+      if (endpoint === "remove_vault_device") {
+        const { p_id, p_proof } = route.request().postDataJSON();
+        return route.fulfill({ json: proven(p_proof) && devices.delete(p_id) });
+      }
+      if (endpoint === "add_vault_passkey") {
+        const { p_id, p_rp_id, p_salt, p_wrapped, p_label, p_proof } = route.request().postDataJSON();
+        if (!proven(p_proof) || passkeys.has(p_id)) return route.fulfill({ json: false });
+        passkeys.set(p_id, { id: p_id, rp_id: p_rp_id, salt: p_salt, wrapped: p_wrapped, label: p_label, created_at: new Date().toISOString() });
+        return route.fulfill({ json: true });
+      }
+      if (endpoint === "remove_vault_passkey") {
+        const { p_id, p_proof } = route.request().postDataJSON();
+        return route.fulfill({ json: proven(p_proof) && passkeys.delete(p_id) });
+      }
+      if (endpoint === "rotate_vault_recovery") {
+        const { p_expected, p_keys, p_proof } = route.request().postDataJSON();
+        if (!proven(p_proof) || keys.recovery !== p_expected || p_keys.recovery === p_expected
+          || p_keys.id !== (keys.id || keys.recovery)) return route.fulfill({ json: false });
+        keys = p_keys;
+        recoveryUpdatedAt = new Date().toISOString();
+        return route.fulfill({ json: true });
+      }
+      if (endpoint === "reset_vault") {
+        resets.push(route.request().headers().authorization);
+        keys = null;
+        active = false;
+        revision = 0;
+        keyProof = null;
+        for (const store of [records, devices, passkeys, pairings]) store.clear();
+        return route.fulfill({ json: true });
+      }
+      if (endpoint === "token" && new URL(route.request().url()).searchParams.get("grant_type") === "password") {
+        const { password } = route.request().postDataJSON();
+        if (password !== "login password") return route.fulfill({ status: 400, json: { error: "invalid_grant", error_code: "invalid_credentials", msg: "Invalid login credentials" } });
+        return route.fulfill({ json: { ...session, token_type: "bearer", expires_in: 3600 } });
       }
       if (endpoint === "start_vault") {
         if (keys) return route.fulfill({ json: false });
@@ -200,7 +268,7 @@ const mockVaultAccount = (uid, keys) => {
     });
   };
   return {
-    prepare, records, writes, getKeys: () => keys,
+    prepare, records, writes, devices, passkeys, resets, getKeys: () => keys,
     setPairingRequestsMigrated: (value) => { pairingRequestsMigrated = value; },
     enableAutomaticPairing: () => { automaticPairing = true; },
     addCollidingPairing: () => {
@@ -414,6 +482,141 @@ test("activates an archive with a device PIN and resumes or recovers on demand",
     await ready(tab);
   } finally {
     await second.close();
+  }
+});
+
+test("replaces the recovery code, lists devices, recovers with a passkey and resets the archive", async ({ browser }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium", "The virtual authenticator runs once, on desktop Chromium");
+  test.setTimeout(120_000);
+  const uid = "00000000-0000-4000-8000-0000000000dd";
+  const code = newRecoveryCode();
+  const { secret, keys } = await createRecoveryVault(uid, code);
+  const fixture = mockVaultAccount(uid, keys);
+  // WebAuthn needs a domain: "localhost" is a secure origin, an IP address is not a valid RP ID.
+  const context = await browser.newContext({ locale: "it-IT", baseURL: "http://localhost:4173/" });
+  const page = await context.newPage();
+  const ready = () => expect(page.getByRole("button", { name: ADD_BUTTON }).first()).toBeVisible();
+  const fillPin = async (value) => {
+    await page.getByLabel("Scegli un PIN di 6 cifre").fill(value);
+    await page.getByLabel("Conferma il PIN").fill(value);
+  };
+  const forgetLocal = (names) => page.evaluate(({ userId, keys: entries }) => new Promise((resolve, reject) => {
+    const request = indexedDB.open("ducat-encrypted-archive");
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const db = request.result;
+      const transaction = db.transaction("accounts", "readwrite");
+      for (const name of entries) transaction.objectStore("accounts").delete(`${userId}:${name}`);
+      transaction.oncomplete = () => { db.close(); resolve(); };
+      transaction.onabort = () => reject(transaction.error);
+    };
+  }), { userId: uid, keys: names });
+  const openRow = async (testId) => {
+    await page.getByTestId(testId).click();
+    return page.getByRole("dialog");
+  };
+  try {
+    await fixture.prepare(page);
+    await page.goto("transactions");
+    await page.getByLabel("Codice di recupero", { exact: true }).fill(code);
+    await fillPin("246810");
+    await page.getByRole("button", { name: /^sblocca$/i }).click();
+    await ready();
+    await expect.poll(() => fixture.devices.size).toBe(1);
+
+    // The devices that open the archive, with this one marked.
+    await page.reload();
+    await ready();
+    await page.goto("profile");
+    await expect(page.getByTestId("row-recovery-devices")).toBeVisible();
+    let sheet = await openRow("row-recovery-devices");
+    await expect(sheet.getByTestId("vault-device")).toHaveCount(1);
+    await expect(sheet.getByTestId("vault-device")).toContainText("Questo dispositivo");
+    await expect(sheet.getByRole("button", { name: "Rimuovi" })).toHaveCount(0);
+    expect(JSON.stringify([...fixture.devices.values()])).not.toMatch(/chrome|mac|linux|web/i);
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    await expect(page.getByTestId("row-recovery-passkeys")).toContainText("Consigliata");
+
+    // A new recovery code, with the printable kit.
+    sheet = await openRow("row-recovery-code");
+    await sheet.getByRole("button", { name: "Genera un nuovo codice" }).click();
+    const replacement = await sheet.getByTestId("new-recovery-code").innerText();
+    expect(replacement).toMatch(/^([0-9a-f]{8}-){7}[0-9a-f]{8}$/);
+    const download = page.waitForEvent("download");
+    await sheet.getByRole("button", { name: "Scarica il kit di recupero (PDF)" }).click();
+    const kit = await download;
+    expect(kit.suggestedFilename()).toMatch(/^ducat-recovery-kit-\d{4}-\d{2}-\d{2}\.pdf$/);
+    await sheet.getByRole("button", { name: "Sostituisci il codice" }).click();
+    await expect(sheet.getByRole("alert")).toHaveText("Conferma di aver salvato il nuovo codice.");
+    expect(fixture.getKeys()).toEqual(keys);
+    await sheet.getByLabel("Ho salvato il nuovo codice").check();
+    await sheet.getByRole("button", { name: "Sostituisci il codice" }).click();
+    await expect(page.getByText("Codice sostituito. Il codice precedente non apre più l’archivio.")).toBeVisible();
+    const rotated = fixture.getKeys();
+    expect(rotated).toEqual({ v: 2, recovery: expect.stringMatching(/^[A-Za-z0-9+/]{80}$/), id: keys.recovery });
+    expect(await unwrapVaultKey(uid, rotated, replacement, true)).toEqual(secret);
+    await expect(unwrapVaultKey(uid, rotated, code, true)).rejects.toBeDefined();
+    await expect(page.getByTestId("row-recovery-code")).toContainText("Sostituito il");
+
+    // A recovery passkey on a virtual authenticator with PRF support.
+    const cdp = await context.newCDPSession(page);
+    await cdp.send("WebAuthn.enable");
+    await cdp.send("WebAuthn.addVirtualAuthenticator", { options: {
+      protocol: "ctap2", ctap2Version: "ctap2_1", transport: "internal", hasResidentKey: true,
+      hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true, hasPrf: true,
+    } });
+    sheet = await openRow("row-recovery-passkeys");
+    await sheet.getByRole("button", { name: "Aggiungi una passkey" }).click();
+    await expect(page.getByText("Passkey aggiunta. Puoi usarla dalla schermata di sblocco.")).toBeVisible();
+    await expect(sheet.getByTestId("vault-passkey")).toHaveCount(1);
+    expect([...fixture.passkeys.values()][0]).toMatchObject({ rp_id: "localhost" });
+    expect(JSON.stringify([...fixture.passkeys.values()])).not.toContain(Buffer.from(secret).toString("base64"));
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("row-recovery-passkeys")).toContainText("1 passkey configurata");
+
+    // A device without its PIN recovers with the passkey and sets a new one.
+    await forgetLocal(["pin", "device-unlock"]);
+    await page.goto("transactions");
+    await page.getByRole("button", { name: "Usa una passkey" }).click();
+    await expect(page.getByText("Passkey verificata. Scegli il PIN da usare qui.")).toBeVisible();
+    await fillPin("135790");
+    await page.getByRole("button", { name: /^sblocca$/i }).click();
+    await ready();
+
+    // Removed from another device: the next unlock forgets the local access.
+    await expect.poll(() => fixture.devices.size).toBe(1);
+    fixture.devices.clear();
+    await page.reload();
+    await expect(page.getByRole("alert")).toContainText("Questo dispositivo è stato rimosso", { timeout: 10_000 });
+    await expect(page.getByLabel("Codice di recupero", { exact: true })).toBeVisible();
+
+    // Every way in is lost: the explicit reset, with its warning.
+    await page.getByRole("button", { name: "Hai perso l’accesso all’archivio?" }).click();
+    sheet = page.getByRole("dialog");
+    await expect(sheet.getByRole("note")).toContainText("Lo storico verrà eliminato per sempre");
+    await sheet.getByLabel("Password di accesso").fill("login password");
+    await sheet.getByRole("button", { name: "Elimina lo storico e reimposta" }).click();
+    await expect(sheet.getByRole("alert")).toContainText("scrivi ELIMINA");
+    expect(fixture.resets).toHaveLength(0);
+    await sheet.getByLabel("Ho capito che lo storico verrà eliminato e non potrà essere recuperato").check();
+    await sheet.getByLabel("Per confermare, scrivi ELIMINA").fill("elimina");
+    await sheet.getByLabel("Password di accesso").fill("wrong password");
+    await sheet.getByRole("button", { name: "Elimina lo storico e reimposta" }).click();
+    await expect(sheet.getByRole("alert")).toContainText("Verifica la password");
+    expect(fixture.getKeys()).not.toBeNull();
+    await sheet.getByLabel("Password di accesso").fill("login password");
+    await sheet.getByRole("button", { name: "Elimina lo storico e reimposta" }).click();
+    await expect(page.getByText("Archivio reimpostato. Ora puoi crearne uno nuovo.")).toBeVisible();
+    expect(fixture.resets).toHaveLength(1);
+    expect(fixture.getKeys()).toBeNull();
+    expect(fixture.devices.size + fixture.passkeys.size + fixture.records.size).toBe(0);
+    if (process.env.VITE_ENABLE_ENCRYPTED_VAULT === "true") {
+      await expect(page.getByRole("heading", { name: "Proteggi il tuo archivio" })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Scarica il kit di recupero (PDF)" })).toBeEnabled();
+    }
+  } finally {
+    await context.close();
   }
 });
 

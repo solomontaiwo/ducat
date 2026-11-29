@@ -15,9 +15,21 @@ const mocks = vi.hoisted(() => ({
   watchVaultAccount: vi.fn(() => () => {}),
   loadVaultPin: vi.fn(),
   resumeVaultDeviceSession: vi.fn(),
+  saveVaultPin: vi.fn(),
+  syncVaultDevice: vi.fn(),
+  confirmArchiveGone: vi.fn(),
+  forgetVaultOnDevice: vi.fn(),
+  listVaultPasskeys: vi.fn(),
+  passkeySupport: vi.fn(),
+  evaluatePasskey: vi.fn(),
+  resetVault: vi.fn(),
 }));
 
-vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key }) }));
+// Like the real hook, the translation function keeps its identity between renders.
+vi.mock("react-i18next", () => {
+  const value = { t: (key) => key, i18n: { language: "it", getFixedT: () => (key) => key } };
+  return { useTranslation: () => value };
+});
 vi.mock("../src/context/AuthProvider.jsx", () => ({
   useAuth: () => ({ currentUser: mocks.currentUser, logout: mocks.logout }),
 }));
@@ -47,9 +59,22 @@ vi.mock("../src/utils/vaultDeviceUnlock.js", () => ({
   rememberVaultDeviceSession: vi.fn(() => Promise.resolve()),
   resumeVaultDeviceSession: mocks.resumeVaultDeviceSession,
   resumePairedVaultSession: vi.fn(() => Promise.resolve(null)),
-  saveVaultPin: vi.fn(),
+  saveVaultPin: mocks.saveVaultPin,
   verifyVaultPin: vi.fn(),
 }));
+vi.mock("../src/services/vaultRecoveryService.js", () => ({
+  confirmArchiveGone: mocks.confirmArchiveGone,
+  forgetVaultOnDevice: mocks.forgetVaultOnDevice,
+  listVaultPasskeys: mocks.listVaultPasskeys,
+  syncVaultDevice: mocks.syncVaultDevice,
+  resetVault: mocks.resetVault,
+}));
+vi.mock("../src/utils/vaultPasskey.js", () => ({
+  evaluatePasskey: mocks.evaluatePasskey,
+  passkeyRpId: () => "localhost",
+  passkeySupport: mocks.passkeySupport,
+}));
+vi.mock("../src/utils/recoveryTranslations.js", () => ({}));
 vi.mock("../src/services/vaultQueue.js", () => ({
   hasLegacyVaultQueue: () => false,
   runVaultQueue: vi.fn(),
@@ -59,17 +84,25 @@ vi.mock("../src/utils/offlineCache.js", () => ({
 }));
 
 import VaultGate from "../src/components/Auth/VaultGate.jsx";
-import { setCurrentVault } from "../src/services/vaultSession.js";
+import { currentVault, setCurrentVault } from "../src/services/vaultSession.js";
+import { wrapWithPasskey } from "../src/utils/vaultCrypto.js";
 
 const KEY_B64 = btoa(String.fromCharCode(...new Uint8Array(32).fill(7)));
 const ACCOUNT = { active: true, revision: 1, keys: { v: 2, recovery: "abc" } };
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.evaluatePasskey.mockReset();
   setCurrentVault(null);
   mocks.loadVaultAccount.mockResolvedValue(ACCOUNT);
   mocks.readCachedVaultAccount.mockResolvedValue(null);
   mocks.loadVaultPin.mockResolvedValue(null);
+  mocks.syncVaultDevice.mockResolvedValue("registered");
+  mocks.confirmArchiveGone.mockResolvedValue(false);
+  mocks.forgetVaultOnDevice.mockImplementation(async () => setCurrentVault(null));
+  mocks.listVaultPasskeys.mockResolvedValue([]);
+  mocks.passkeySupport.mockResolvedValue("available");
+  mocks.saveVaultPin.mockResolvedValue({ recovery: "abc", attempts: 0 });
   mocks.openVault.mockResolvedValue({
     uid: mocks.currentUser.uid,
     initialize: vi.fn(() => Promise.resolve()),
@@ -138,5 +171,162 @@ describe("VaultGate", () => {
     fireEvent.click(button);
     await waitFor(() => expect(screen.getByText("Unlocked content")).toBeInTheDocument());
     expect(mocks.get).toHaveBeenCalledTimes(1);
+  });
+
+  const silentUnlock = () => {
+    mocks.status.mockResolvedValue({ available: true, configured: true, requiresPrompt: false });
+    mocks.get.mockResolvedValue(KEY_B64);
+  };
+
+  it("registers this device after unlocking", async () => {
+    silentUnlock();
+    render(<VaultGate><div>Unlocked content</div></VaultGate>);
+    expect(await screen.findByText("Unlocked content")).toBeInTheDocument();
+    await waitFor(() => expect(mocks.syncVaultDevice).toHaveBeenCalledWith(currentVault(), ACCOUNT.keys));
+    expect(mocks.forgetVaultOnDevice).not.toHaveBeenCalled();
+  });
+
+  it("locks again and forgets the local unlock when another device removed this one", async () => {
+    silentUnlock();
+    mocks.syncVaultDevice.mockResolvedValue("revoked");
+    // After forgetting, the keychain no longer has the key.
+    mocks.forgetVaultOnDevice.mockImplementation(async () => {
+      setCurrentVault(null);
+      mocks.status.mockResolvedValue({ available: true, configured: false });
+    });
+    render(<VaultGate><div>Unlocked content</div></VaultGate>);
+    expect(await screen.findByText("recovery:access.deviceRemoved", {}, { timeout: 3000 })).toBeInTheDocument();
+    expect(screen.queryByText("Unlocked content")).toBeNull();
+    expect(mocks.forgetVaultOnDevice).toHaveBeenCalledWith(mocks.currentUser.uid);
+    expect(await screen.findByLabelText("vault.recovery")).toBeInTheDocument();
+  });
+
+  it("locks again when the archive was replaced on another device", async () => {
+    silentUnlock();
+    mocks.loadVaultAccount
+      .mockResolvedValueOnce(ACCOUNT)
+      .mockResolvedValue({ ...ACCOUNT, keys: { v: 2, recovery: "replaced" } });
+    mocks.forgetVaultOnDevice.mockImplementation(async () => {
+      setCurrentVault(null);
+      mocks.status.mockResolvedValue({ available: true, configured: false });
+    });
+    render(<VaultGate><div>Unlocked content</div></VaultGate>);
+    expect(await screen.findByText("recovery:access.archiveReplaced", {}, { timeout: 3000 })).toBeInTheDocument();
+    expect(mocks.syncVaultDevice).not.toHaveBeenCalled();
+  });
+
+  it("keeps the archive open after a rotated recovery code, which keeps the binding", async () => {
+    silentUnlock();
+    mocks.loadVaultAccount
+      .mockResolvedValueOnce(ACCOUNT)
+      .mockResolvedValue({ ...ACCOUNT, keys: { v: 2, recovery: "rotated", id: "abc" } });
+    render(<VaultGate><div>Unlocked content</div></VaultGate>);
+    expect(await screen.findByText("Unlocked content")).toBeInTheDocument();
+    await waitFor(() => expect(mocks.syncVaultDevice).toHaveBeenCalled());
+    expect(mocks.forgetVaultOnDevice).not.toHaveBeenCalled();
+  });
+
+  it("does not forget anything when an empty read is not confirmed by the server", async () => {
+    silentUnlock();
+    mocks.loadVaultAccount.mockResolvedValueOnce(ACCOUNT).mockResolvedValue(null);
+    render(<VaultGate><div>Unlocked content</div></VaultGate>);
+    expect(await screen.findByText("Unlocked content")).toBeInTheDocument();
+    await waitFor(() => expect(mocks.confirmArchiveGone).toHaveBeenCalledWith(mocks.currentUser.uid));
+    expect(mocks.forgetVaultOnDevice).not.toHaveBeenCalled();
+    expect(screen.getByText("Unlocked content")).toBeInTheDocument();
+  });
+
+  it("unlocks a new device with a recovery passkey and asks for a PIN", async () => {
+    mocks.status.mockResolvedValue({ available: false, configured: false });
+    const uid = mocks.currentUser.uid;
+    const secret = new Uint8Array(32).fill(7);
+    const output = new Uint8Array(32).fill(9);
+    const entry = { id: "credential-id-0001", rp_id: "localhost", salt: "s", wrapped: await wrapWithPasskey(uid, "credential-id-0001", output, secret) };
+    mocks.listVaultPasskeys.mockResolvedValue([entry, { ...entry, id: "elsewhere-0000001", rp_id: "ducatapp.com" }]);
+    mocks.evaluatePasskey.mockImplementation(async () => ({ entry, output: output.slice() }));
+    let opened;
+    mocks.openVault.mockImplementationOnce(async (_uid, bytes) => {
+      opened = [...bytes];
+      return { uid, initialize: vi.fn(() => Promise.resolve()), migrate: vi.fn(() => Promise.resolve()), close: vi.fn() };
+    });
+
+    render(<VaultGate><div>Unlocked content</div></VaultGate>);
+    fireEvent.click(await screen.findByRole("button", { name: "recovery:access.usePasskey" }));
+    expect(await screen.findByText("recovery:access.passkeyDescription")).toBeInTheDocument();
+    expect(mocks.evaluatePasskey).toHaveBeenCalledWith([entry, expect.objectContaining({ rp_id: "ducatapp.com" })]);
+    fireEvent.change(screen.getByLabelText("vault.newPin"), { target: { value: "123456" } });
+    fireEvent.change(screen.getByLabelText("vault.confirmPin"), { target: { value: "123456" } });
+    fireEvent.click(await screen.findByRole("button", { name: "vault.unlock" }));
+    expect(await screen.findByText("Unlocked content")).toBeInTheDocument();
+    expect(mocks.saveVaultPin).toHaveBeenCalledWith(uid, ACCOUNT.keys, "123456", expect.any(Uint8Array));
+    expect(opened).toEqual([...secret]);
+  });
+
+  it("reports a cancelled or failed passkey without leaving the recovery screen", async () => {
+    mocks.status.mockResolvedValue({ available: false, configured: false });
+    mocks.listVaultPasskeys.mockResolvedValue([{ id: "credential-id-0001", rp_id: "localhost", salt: "s", wrapped: "w" }]);
+    mocks.evaluatePasskey.mockRejectedValueOnce(Object.assign(new Error("cancelled"), { code: "cancelled" }));
+    render(<VaultGate><div>Unlocked content</div></VaultGate>);
+    fireEvent.click(await screen.findByRole("button", { name: "recovery:access.usePasskey" }));
+    expect(await screen.findByText("recovery:access.passkeyCancelled")).toBeInTheDocument();
+    mocks.evaluatePasskey.mockResolvedValueOnce({
+      entry: { id: "credential-id-0001", wrapped: "A".repeat(80) }, output: new Uint8Array(32),
+    });
+    fireEvent.click(screen.getByRole("button", { name: "recovery:access.usePasskey" }));
+    expect(await screen.findByText("recovery:access.passkeyFailed")).toBeInTheDocument();
+    expect(screen.getByLabelText("vault.recovery")).toBeInTheDocument();
+  });
+
+  it.each(["native", "outdated"])("points the %s apps to the browser when a recovery passkey exists", async (support) => {
+    mocks.status.mockResolvedValue({ available: true, configured: false });
+    mocks.passkeySupport.mockResolvedValue(support);
+    mocks.listVaultPasskeys.mockResolvedValue([{ id: "credential-id-0001", rp_id: "ducatapp.com", salt: "s", wrapped: "w" }]);
+    render(<VaultGate><div>Unlocked content</div></VaultGate>);
+    expect(await screen.findByText("recovery:access.passkeyWebHint")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "recovery:access.usePasskey" })).toBeNull();
+  });
+
+  it("hides the passkey option when none is registered for this site", async () => {
+    mocks.status.mockResolvedValue({ available: false, configured: false });
+    mocks.listVaultPasskeys.mockResolvedValue([{ id: "credential-id-0001", rp_id: "ducatapp.com", salt: "s", wrapped: "w" }]);
+    render(<VaultGate><div>Unlocked content</div></VaultGate>);
+    expect(await screen.findByLabelText("vault.recovery")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "recovery:access.usePasskey" })).toBeNull();
+  });
+
+  it("resets the archive only after the explicit confirmation, then starts over", async () => {
+    mocks.status.mockResolvedValue({ available: false, configured: false });
+    mocks.resetVault.mockResolvedValue(true);
+    render(<VaultGate><div>Unlocked content</div></VaultGate>);
+    fireEvent.click(await screen.findByRole("button", { name: "recovery:access.lostAccess" }));
+    const sheet = await screen.findByRole("dialog");
+    expect(sheet).toHaveTextContent("recovery:reset.warningTitle");
+    fireEvent.change(screen.getByLabelText("recovery:reset.password"), { target: { value: "login password" } });
+    fireEvent.click(screen.getByRole("button", { name: "recovery:reset.submit" }));
+    expect(await screen.findByText("recovery:reset.mustConfirm")).toBeInTheDocument();
+    expect(mocks.resetVault).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByLabelText("recovery:reset.understand"));
+    fireEvent.change(screen.getByLabelText("recovery:reset.typeLabel"), { target: { value: "recovery:reset.word" } });
+    mocks.loadVaultAccount.mockResolvedValue(null);
+    fireEvent.click(screen.getByRole("button", { name: "recovery:reset.submit" }));
+    await waitFor(() => expect(mocks.resetVault).toHaveBeenCalledWith(mocks.currentUser.uid, "login password"));
+    expect(mocks.notification.success).toHaveBeenCalledWith("recovery:access.resetDone");
+    // Without new activations enabled in this build, the account goes on without an archive.
+    expect(await screen.findByText("Unlocked content")).toBeInTheDocument();
+  });
+
+  it("keeps the archive and shows an error when the reset fails", async () => {
+    mocks.status.mockResolvedValue({ available: false, configured: false });
+    mocks.resetVault.mockRejectedValue(new Error("wrong password"));
+    render(<VaultGate><div>Unlocked content</div></VaultGate>);
+    fireEvent.click(await screen.findByRole("button", { name: "recovery:access.lostAccess" }));
+    await screen.findByRole("dialog");
+    fireEvent.click(screen.getByLabelText("recovery:reset.understand"));
+    fireEvent.change(screen.getByLabelText("recovery:reset.typeLabel"), { target: { value: "recovery:reset.word" } });
+    fireEvent.change(screen.getByLabelText("recovery:reset.password"), { target: { value: "wrong" } });
+    fireEvent.click(screen.getByRole("button", { name: "recovery:reset.submit" }));
+    expect(await screen.findByText("recovery:reset.error")).toBeInTheDocument();
+    expect(screen.getByLabelText("vault.recovery")).toBeInTheDocument();
   });
 });

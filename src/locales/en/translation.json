@@ -208,7 +208,7 @@
       },
       "recovery": {
         "question": "What is the recovery code for?",
-        "answer": "It lets you open your archive if you cannot access your configured devices. Keep it safe: if you lose the code and access to every usable device, Ducat cannot reopen your archive for you."
+        "answer": "It lets you open your archive if you cannot access your configured devices. You can replace it in your profile and add a recovery passkey. If you lose the code, passkeys and devices, Ducat cannot reopen the archive: you can only reset it and lose your history."
       },
       "export": {
         "question": "Can I export my data?",

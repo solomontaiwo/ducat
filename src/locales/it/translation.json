@@ -208,7 +208,7 @@
       },
       "recovery": {
         "question": "A cosa serve il codice di recupero?",
-        "answer": "Ti permette di aprire l’archivio se non hai accesso ai dispositivi configurati. Conservalo: se perdi sia il codice sia l’accesso a tutti i dispositivi utilizzabili, Ducat non può riaprire l’archivio per te."
+        "answer": "Ti permette di aprire l’archivio se non hai accesso ai dispositivi configurati. Puoi sostituirlo dal profilo e aggiungere una passkey di recupero. Se perdi codice, passkey e dispositivi, Ducat non può riaprire l’archivio: puoi solo reimpostarlo, perdendo lo storico."
       },
       "export": {
         "question": "Posso esportare i miei dati?",

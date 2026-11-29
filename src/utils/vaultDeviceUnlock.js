@@ -1,4 +1,4 @@
-import { createDevicePin, createPairedVaultSession, decodeBytes, deviceSessionCrypto, encodeBytes, openPairedVaultSession, unlockDevicePin } from "./vaultCrypto.js";
+import { createDevicePin, createPairedVaultSession, decodeBytes, deviceSessionCrypto, encodeBytes, openPairedVaultSession, unlockDevicePin, vaultBinding } from "./vaultCrypto.js";
 import { readVaultLocal, removeVaultLocal, storeVaultLocal } from "./vaultStorage.js";
 
 const MAX_PIN_ATTEMPTS = 5;
@@ -8,7 +8,7 @@ const PAIRED_SESSION = "paired-session";
 export const loadVaultPin = async (uid, keys) => {
   if (keys?.v !== 2) return null;
   const entry = await readVaultLocal(uid, "pin");
-  return entry?.recovery === keys.recovery ? entry : null;
+  return entry?.recovery && entry.recovery === vaultBinding(keys) ? entry : null;
 };
 
 export const isVaultPinLocked = (entry) => entry?.attempts >= MAX_PIN_ATTEMPTS;
@@ -16,7 +16,7 @@ export const isVaultPinLocked = (entry) => entry?.attempts >= MAX_PIN_ATTEMPTS;
 export const clearVaultDeviceSession = (uid) => removeVaultLocal(uid, DEVICE_UNLOCK).catch(() => {});
 
 export const saveVaultPin = async (uid, keys, pin, secret) => {
-  const entry = await createDevicePin(uid, keys.recovery, pin, secret);
+  const entry = await createDevicePin(uid, vaultBinding(keys), pin, secret);
   await storeVaultLocal(uid, "pin", entry);
   await clearVaultDeviceSession(uid);
   return entry;
@@ -71,7 +71,7 @@ export const resumeVaultDeviceSession = async (uid, entry) => {
 export const clearPairedVaultSession = (uid) => removeVaultLocal(uid, PAIRED_SESSION).catch(() => {});
 
 export const rememberPairedVaultSession = async (uid, keys, authSession, secret) => {
-  const entry = await createPairedVaultSession(uid, authSession, keys.recovery, secret);
+  const entry = await createPairedVaultSession(uid, authSession, vaultBinding(keys), secret);
   await storeVaultLocal(uid, PAIRED_SESSION, entry);
 };
 
@@ -80,5 +80,5 @@ export const resumePairedVaultSession = async (uid, keys, getAuthSession) => {
   if (!entry || keys?.v !== 2) return null;
   const authSession = await getAuthSession(uid);
   if (!authSession || authSession !== entry.authSession) return null;
-  return openPairedVaultSession(uid, authSession, keys.recovery, entry);
+  return openPairedVaultSession(uid, authSession, vaultBinding(keys), entry);
 };
