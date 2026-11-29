@@ -1,17 +1,17 @@
 {
   "en": {
-    "approveHelp": "Select the request with the code shown on the new device or enter the code manually.",
-    "requestHelp": "On a device you already set up, unlock Ducat, select View requests and look for the code below.",
+    "approveHelp": "Enter the 3-digit code shown on the new device.",
+    "requestHelp": "Enter this code on a device where Ducat is already unlocked.",
     "awaitingApproval": "Waiting for approval on your other device…",
     "manualConfirmation": "Enter the confirmation code manually",
-    "automaticApproved": "Device approved. Ducat will open on your new device.",
+    "automaticApproved": "Device approved. Choose an archive PIN on the new device.",
     "automaticFailed": "Ducat could not verify this approval. Try again or use your recovery code.",
     "requestCode": "Pairing code",
     "confirmation": "Confirmation code",
     "approvedHelp": "On the new device, check that the same confirmation code appears or enter it manually.",
     "confirm": "Confirm pairing",
     "invalidCode": "Check the code and try again.",
-    "requestMissing": "This request is no longer available.",
+    "requestMissing": "No active request matches this code.",
     "expired": "Code expired. Generate a new one.",
     "waiting": "Approve the request on your other device first.",
     "confirmFailed": "Check the confirmation code.",
@@ -24,21 +24,23 @@
     "codesMatch": "The codes match",
     "reject": "Reject request",
     "rejected": "The request was rejected.",
-    "back": "Back"
+    "back": "Back",
+    "ambiguousCode": "More than one request has this code. Cancel the other requests and try again.",
+    "expiresHelp": "The code expires after 10 minutes."
   },
   "it": {
-    "approveHelp": "Seleziona la richiesta con il codice che vedi sul nuovo dispositivo oppure inseriscilo a mano.",
-    "requestHelp": "Su un dispositivo già configurato, sblocca Ducat, seleziona Vedi richieste e cerca il codice qui sotto.",
+    "approveHelp": "Inserisci il codice a 3 cifre che vedi sul nuovo dispositivo.",
+    "requestHelp": "Inserisci questo codice sul dispositivo su cui hai già sbloccato Ducat.",
     "awaitingApproval": "In attesa di approvazione sull’altro dispositivo…",
     "manualConfirmation": "Inserisci il codice di conferma a mano",
-    "automaticApproved": "Dispositivo approvato. Ducat si aprirà sul nuovo dispositivo.",
+    "automaticApproved": "Dispositivo approvato. Sul nuovo dispositivo scegli un PIN per l’archivio.",
     "automaticFailed": "Ducat non ha potuto verificare l’approvazione. Riprova oppure usa il codice di recupero.",
     "requestCode": "Codice di abbinamento",
     "confirmation": "Codice di conferma",
     "approvedHelp": "Sul nuovo dispositivo, verifica che compaia lo stesso codice di conferma oppure inseriscilo a mano.",
     "confirm": "Conferma abbinamento",
     "invalidCode": "Controlla il codice e riprova.",
-    "requestMissing": "La richiesta non è più disponibile.",
+    "requestMissing": "Nessuna richiesta attiva corrisponde a questo codice.",
     "expired": "Il codice è scaduto. Generane uno nuovo.",
     "waiting": "Approva prima la richiesta sull’altro dispositivo.",
     "confirmFailed": "Verifica il codice di conferma e riprova.",
@@ -51,6 +53,8 @@
     "codesMatch": "I codici coincidono",
     "reject": "Rifiuta richiesta",
     "rejected": "La richiesta è stata rifiutata.",
-    "back": "Indietro"
+    "back": "Indietro",
+    "ambiguousCode": "Più richieste hanno questo codice. Annulla le altre richieste e riprova.",
+    "expiresHelp": "Il codice scade dopo 10 minuti."
   }
 }

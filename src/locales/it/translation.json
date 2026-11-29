@@ -30,8 +30,9 @@
     "pin": "PIN del dispositivo",
     "newPin": "Scegli un PIN di 6 cifre",
     "confirmPin": "Conferma il PIN",
-    "pinHelp": "Usa il PIN su questo dispositivo. Per aggiungerne un altro puoi approvarlo o usare il codice di recupero.",
+    "pinHelp": "Il PIN funziona su questo dispositivo, anche dopo il logout. Per aggiungerne un altro puoi approvarlo o usare il codice di recupero.",
     "pinDescription": "Inserisci il PIN che hai scelto per questo dispositivo.",
+    "unlockHelp": "Dopo il logout, accedi al tuo account e usa il PIN di questo dispositivo, se configurato. Su un nuovo dispositivo puoi chiedere l’approvazione oppure usare il codice di recupero.",
     "recoverDeviceDescription": "Sblocca l’archivio da un dispositivo già configurato oppure inserisci il codice di recupero.",
     "usePin": "Usa il PIN del dispositivo",
     "invalidPin": "Inserisci esattamente 6 cifre.",
@@ -182,8 +183,37 @@
       "nav": "Sicurezza",
       "title": "I tuoi movimenti, leggibili solo da te",
       "body": "Quando attivi l’archivio cifrato, Ducat cifra i movimenti sul tuo dispositivo prima di sincronizzarli. Chi gestisce Ducat o il database può vedere che hai un account, ma non può leggere il contenuto dell’archivio cifrato.",
-      "devices": "Su un nuovo dispositivo puoi sbloccare l’archivio approvandolo da uno già sbloccato oppure usando il tuo codice di recupero.",
+      "devices": "Puoi sbloccare l’archivio con il PIN del dispositivo. Su un nuovo dispositivo puoi chiedere l’approvazione da uno già sbloccato oppure usare il tuo codice di recupero.",
       "privacy": "Leggi l’informativa privacy"
+    },
+    "faq": {
+      "title": "Domande frequenti",
+      "intro": "Le risposte essenziali per iniziare con Ducat.",
+      "support": "Visita il centro di supporto",
+      "demo": {
+        "question": "Posso provare Ducat senza creare un account?",
+        "answer": "Sì. La demo non richiede un’email e conserva i dati sul dispositivo. Puoi aggiungere fino a 10 movimenti personali."
+      },
+      "security": {
+        "question": "Come sono protetti i miei dati?",
+        "answer": "Se attivi l’archivio cifrato, Ducat cifra i dati finanziari sul dispositivo prima di sincronizzarli. Per leggerli devi sbloccare l’archivio."
+      },
+      "devices": {
+        "question": "Posso accedere da un altro dispositivo?",
+        "answer": "Sì. Per l’archivio cifrato puoi approvare il nuovo dispositivo da uno già sbloccato oppure usare il codice di recupero."
+      },
+      "logout": {
+        "question": "Cosa succede se faccio logout?",
+        "answer": "Dopo il nuovo accesso all’account, puoi sbloccare l’archivio con il PIN configurato sul dispositivo o con lo sblocco ricordato, se disponibile."
+      },
+      "recovery": {
+        "question": "A cosa serve il codice di recupero?",
+        "answer": "Ti permette di aprire l’archivio se non hai accesso ai dispositivi configurati. Conservalo: se perdi sia il codice sia l’accesso a tutti i dispositivi utilizzabili, Ducat non può riaprire l’archivio per te."
+      },
+      "export": {
+        "question": "Posso esportare i miei dati?",
+        "answer": "Sì. Puoi esportare report in CSV o PDF e creare un backup JSON dell’account da usare per il ripristino."
+      }
     },
     "how": {
       "title": "Come funziona",
@@ -699,6 +729,10 @@
     "preferences": "Preferenze",
     "data": "I tuoi dati",
     "security": "Sicurezza",
+    "archiveAccess": {
+      "title": "Accesso all’archivio",
+      "description": "Dopo il logout, accedi al tuo account e usa il PIN del dispositivo, se configurato, o lo sblocco ricordato. Su un nuovo dispositivo puoi chiedere l’approvazione oppure usare il codice di recupero. Conserva il codice in un luogo sicuro: ti servirà se perdi l’accesso ai dispositivi configurati."
+    },
     "terms": "Termini",
     "name": {
       "title": "Modifica nome",

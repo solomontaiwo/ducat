@@ -1,7 +1,7 @@
 import { useState } from "react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
-import { FiAward, FiCalendar, FiCheck, FiDownload, FiExternalLink, FiFileText, FiMinus, FiMonitor, FiMoon, FiSearch, FiShield, FiSmartphone } from "react-icons/fi";
+import { FiAward, FiCalendar, FiCheck, FiChevronDown, FiDownload, FiExternalLink, FiFileText, FiMinus, FiMonitor, FiMoon, FiSearch, FiShield, FiSmartphone } from "react-icons/fi";
 import { Link, useNavigate } from "../../router/RouterProvider";
 import { useAuth } from "../../context/AuthProvider.jsx";
 import { useUnifiedTransactions } from "../../context/UnifiedTransactionProvider.jsx";
@@ -18,6 +18,8 @@ const EXTRAS = [
   { icon: FiFileText, key: "export" },
   { icon: FiMoon, key: "everywhere" },
 ];
+
+const FAQ_ITEMS = ["demo", "security", "devices", "logout", "recovery", "export"];
 
 const COMPARISON = [
   { key: "features", demo: true, account: true },
@@ -76,7 +78,7 @@ const LandingPage = () => {
   const { isDemo, startDemo } = useUnifiedTransactions();
   const navigate = useNavigate();
   const [startingDemo, setStartingDemo] = useState(false);
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const downloads = useAppDownloads();
   const install = useInstallPrompt();
 
@@ -215,6 +217,27 @@ const LandingPage = () => {
                 {t("landing.security.privacy")} <span aria-hidden="true">→</span>
               </Link>
             </div>
+          </div>
+        </section>
+
+        <section id="faq" className="grid scroll-mt-24 gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-12" aria-labelledby="faq-title">
+          <div className="space-y-3">
+            <h2 id="faq-title" className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t("landing.faq.title")}</h2>
+            <p className="leading-relaxed text-muted-foreground">{t("landing.faq.intro")}</p>
+            <a href={`${import.meta.env.BASE_URL}support/#${i18n.language?.startsWith("en") ? "english" : "italiano"}`} className="inline-flex items-center gap-2 font-semibold text-primary underline-offset-4 hover:underline">
+              {t("landing.faq.support")} <span aria-hidden="true">→</span>
+            </a>
+          </div>
+          <div className="surface divide-y divide-border overflow-hidden">
+            {FAQ_ITEMS.map((item) => (
+              <details key={item} className="group">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-left font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
+                  {t(`landing.faq.${item}.question`)}
+                  <FiChevronDown aria-hidden="true" className="h-5 w-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+                </summary>
+                <p className="px-5 pb-4 text-sm leading-relaxed text-muted-foreground">{t(`landing.faq.${item}.answer`)}</p>
+              </details>
+            ))}
           </div>
         </section>
 

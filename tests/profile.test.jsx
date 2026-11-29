@@ -86,13 +86,17 @@ vi.mock("../src/context/PrivacyProvider.jsx", () => ({
 
 import ImportCsvSheet from "../src/components/Profile/ImportCsvSheet.jsx";
 import Profile from "../src/components/Profile/Profile.jsx";
+import { setCurrentVault } from "../src/services/vaultSession.js";
 
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.savePreferences.mockResolvedValue(true);
   mocks.biometric = { biometricAvailable: false, biometricType: "none", biometricEnabled: false, systemAppLock: false };
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  setCurrentVault(null);
+});
 
 describe("Profile", () => {
   it("shows the summary and the planning previews", async () => {
@@ -103,6 +107,15 @@ describe("Profile", () => {
     expect(screen.getByText(/profilePage.recurringSummary/)).toHaveTextContent("650");
     await waitFor(() => expect(screen.getByText(/profilePage.budgetSummary/)).toHaveTextContent('"onTrack":1'));
     expect(screen.getByText(/profilePage.backup.never/)).toBeInTheDocument();
+  });
+
+  it("shows archive access guidance only when the PIN archive is available", () => {
+    const { rerender } = render(<Profile />);
+    expect(screen.queryByText("profilePage.archiveAccess.description")).not.toBeInTheDocument();
+
+    setCurrentVault({ uid: "u1", canPair: () => true, close: vi.fn() });
+    rerender(<Profile />);
+    expect(screen.getByText("profilePage.archiveAccess.description")).toBeInTheDocument();
   });
 
   it("switches theme and language inline", async () => {

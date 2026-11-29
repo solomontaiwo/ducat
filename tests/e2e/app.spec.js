@@ -28,6 +28,15 @@ test("landing supports demo navigation without serious accessibility violations"
   const security = page.getByRole("region", { name: "I tuoi movimenti, leggibili solo da te" });
   await expect(security).toContainText("prima di sincronizzarli");
   await expect(security.getByRole("link", { name: "Leggi l’informativa privacy" })).toHaveAttribute("href", "/privacy");
+  const faq = page.getByRole("region", { name: "Domande frequenti" });
+  const question = faq.getByText("A cosa serve il codice di recupero?", { exact: true });
+  const answer = faq.getByText(/Ti permette di aprire l’archivio se non hai accesso/);
+  await expect(answer).toBeHidden();
+  await question.click();
+  await expect(answer).toBeVisible();
+  await question.click();
+  await expect(answer).toBeHidden();
+  await expect(faq.getByRole("link", { name: /centro di supporto/i })).toHaveAttribute("href", /support\/#italiano$/);
   const demo = page.getByRole("button", { name: /try (the )?demo|prova (la )?demo/i }).first();
   await expect(demo).toBeVisible();
   await page.locator(".animate-page-in").evaluateAll((elements) =>
@@ -184,6 +193,7 @@ const mockVaultAccount = (uid, keys) => {
         for (const record of payload.p_changes) records.set(record.id, { ...record, revision });
         return route.fulfill({ json: true });
       }
+      if (endpoint === "logout") return route.fulfill({ status: 204 });
       if (endpoint === "user") return route.fulfill({ json: authUser });
       if (endpoint === "profiles") return route.fulfill({ json: [{ username: "Ada", display_name: "Ada", email: authUser.email }] });
       return route.fulfill({ status: 404, json: { message: `Unexpected test request: ${endpoint}` } });
@@ -193,6 +203,13 @@ const mockVaultAccount = (uid, keys) => {
     prepare, records, writes, getKeys: () => keys,
     setPairingRequestsMigrated: (value) => { pairingRequestsMigrated = value; },
     enableAutomaticPairing: () => { automaticPairing = true; },
+    addCollidingPairing: () => {
+      const original = [...pairings.values()][0];
+      const number = BigInt(`0x${original.id}`);
+      const collision = (number < 1000n ? number + 1000n : number - 1000n).toString(16).padStart(16, "0");
+      pairings.set(collision, { ...original, id: collision });
+      return () => pairings.delete(collision);
+    },
   };
 };
 
@@ -324,112 +341,79 @@ test("activates an archive with a device PIN and resumes or recovers on demand",
   await unlock(page);
   await ready(page);
 
+  fixture.enableAutomaticPairing();
   const second = await browser.newContext({ locale: "it-IT", baseURL: page.url() });
   try {
     const tab = await second.newPage();
-    await fixture.prepare(tab);
-    fixture.setPairingRequestsMigrated(false);
+    await fixture.prepare(tab, "pairing-requester");
     await tab.goto("transactions");
     await tab.getByRole("button", { name: "Approva da un altro dispositivo" }).click();
-    const manualCode = await tab.getByTestId("pairing-request-code").innerText();
     const request = tab.getByRole("dialog");
-    const source = page.getByRole("dialog");
+    const pairingCode = await request.getByTestId("pairing-request-code").innerText();
+    expect(pairingCode).toMatch(/^\d{3}$/);
+    await expect(request.getByRole("status")).toContainText("In attesa di approvazione");
+
     await page.goto("profile");
     await page.getByLabel("PIN del dispositivo", { exact: true }).fill("135791");
     await page.getByLabel("Ricorda lo sblocco su questo dispositivo").uncheck();
     await unlock(page);
     await page.getByRole("button", { name: "Approva un dispositivo", exact: true }).click();
-    await source.getByLabel("Codice di abbinamento").fill(manualCode);
-    await source.getByRole("button", { name: "Approva un dispositivo" }).click();
-    const manualConfirmation = await source.getByTestId("pairing-confirmation").innerText();
-    await request.getByText("Inserisci il codice di conferma a mano", { exact: true }).click();
-    await request.getByLabel("Codice di conferma").fill(manualConfirmation);
-    await request.getByRole("button", { name: "Conferma abbinamento" }).click();
-    await expect(tab.getByText("Dispositivo approvato. Scegli il PIN da usare qui.")).toBeVisible();
+    const source = page.getByRole("dialog");
+    const codeInput = source.getByLabel("Codice di abbinamento");
+    const approve = source.getByRole("button", { name: "Approva un dispositivo" });
+    await codeInput.fill(pairingCode === "999" ? "998" : "999");
+    await approve.click();
+    await expect(source.getByRole("alert")).toContainText("Nessuna richiesta attiva");
 
-    fixture.setPairingRequestsMigrated(true);
-    await tab.reload();
-    await tab.getByRole("button", { name: "Approva da un altro dispositivo" }).click();
-    const pairingCode = await tab.getByTestId("pairing-request-code").innerText();
-    await expect(request.getByRole("status")).toContainText("In attesa di approvazione");
-    await expect(request.getByLabel("Codice di conferma")).toBeHidden();
-    const openPending = async (code) => {
-      await page.getByRole("button", { name: "Vedi richieste" }).click();
-      await source.getByRole("button", { name: code, exact: true }).click();
-    };
+    const removeCollision = fixture.addCollidingPairing();
+    await codeInput.fill(pairingCode);
+    await approve.click();
+    await expect(source.getByRole("alert")).toContainText("Più richieste hanno questo codice");
+    removeCollision();
 
-    await page.goto("transactions");
-    await page.getByLabel("PIN del dispositivo", { exact: true }).fill("135791");
-    await unlock(page);
-    await openPending(pairingCode);
     await source.getByRole("button", { name: "Rifiuta richiesta" }).click();
     await expect(request.getByRole("alert")).toHaveText("La richiesta è stata rifiutata.", { timeout: 12000 });
     await request.getByRole("button", { name: "Riprova" }).click();
-    await expect(tab.getByTestId("pairing-request-code")).not.toHaveText(pairingCode);
-
-    const renewedCode = await tab.getByTestId("pairing-request-code").innerText();
+    await expect(request.getByRole("status")).toContainText("In attesa di approvazione");
+    const renewedCode = await request.getByTestId("pairing-request-code").innerText();
     await page.evaluate(() => window.dispatchEvent(new Event("focus")));
-    await openPending(renewedCode);
-    await source.getByRole("button", { name: "I codici coincidono" }).click();
-    const confirmation = await source.getByTestId("pairing-confirmation").innerText();
-    await request.getByText("Inserisci il codice di conferma a mano", { exact: true }).click();
-    await request.getByLabel("Codice di conferma").fill("0000 0000 0000");
-    await request.getByRole("button", { name: "Conferma abbinamento" }).click();
-    await expect(request.getByRole("alert")).toBeVisible();
-    await expect(request.getByTestId("pairing-compare-confirmation")).toHaveText(confirmation, { timeout: 12000 });
-    await request.getByRole("button", { name: "I codici coincidono" }).click();
-    await expect(request).toBeHidden();
+    await page.getByRole("button", { name: "Approva un dispositivo", exact: true }).click();
+    await source.getByLabel("Codice di abbinamento").fill(renewedCode);
+    await source.getByRole("button", { name: "Approva un dispositivo" }).click();
+    await expect(source.getByText("Dispositivo approvato. Sul nuovo dispositivo scegli un PIN per l’archivio.")).toBeVisible();
+    await expect(request).toBeHidden({ timeout: 15000 });
     await expect(tab.getByText("Dispositivo approvato. Scegli il PIN da usare qui.")).toBeVisible();
     await fillPin(tab, "135791");
-    await tab.getByLabel("Ricorda lo sblocco su questo dispositivo").check();
+    await tab.getByLabel("Ricorda lo sblocco su questo dispositivo").uncheck();
     await unlock(tab);
     await ready(tab);
     await tab.reload();
+    await tab.getByLabel("PIN del dispositivo", { exact: true }).fill("135791");
+    await tab.getByLabel("Ricorda lo sblocco su questo dispositivo").uncheck();
+    await unlock(tab);
     await ready(tab);
-    await tab.evaluate(() => {
-      const auth = JSON.parse(localStorage.getItem("ducat-auth"));
+
+    const authBeforeLogout = await tab.evaluate(() => localStorage.getItem("ducat-auth"));
+    await tab.goto("profile");
+    await tab.getByLabel("PIN del dispositivo", { exact: true }).fill("135791");
+    await tab.getByLabel("Ricorda lo sblocco su questo dispositivo").uncheck();
+    await unlock(tab);
+    await tab.getByRole("button", { name: "Logout", exact: true }).first().click();
+    await expect(tab).toHaveURL(/\/$/);
+    await tab.evaluate((saved) => {
+      const auth = JSON.parse(saved);
       const [header, payload, signature] = auth.access_token.split(".");
       const claims = JSON.parse(atob(payload.replaceAll("-", "+").replaceAll("_", "/")));
-      claims.session_id = "new-vault-test-session";
+      claims.session_id = "new-login-session";
       auth.access_token = [header, btoa(JSON.stringify(claims)).replace(/=+$/, ""), signature].join(".");
       localStorage.setItem("ducat-auth", JSON.stringify(auth));
-    });
-    await tab.reload();
+    }, authBeforeLogout);
+    await tab.goto("transactions");
+    await tab.getByLabel("PIN del dispositivo", { exact: true }).fill("135791");
+    await unlock(tab);
     await ready(tab);
   } finally {
     await second.close();
-  }
-
-  fixture.enableAutomaticPairing();
-  const third = await browser.newContext({ locale: "it-IT", baseURL: page.url() });
-  try {
-    const tab = await third.newPage();
-    await fixture.prepare(tab, "automatic-pairing-requester");
-    await tab.goto("transactions");
-    await tab.getByRole("button", { name: "Approva da un altro dispositivo" }).click();
-    const pairingCode = await tab.getByTestId("pairing-request-code").innerText();
-    await page.getByRole("dialog").getByRole("button", { name: "Chiudi", exact: true }).click();
-    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
-    await page.getByRole("button", { name: "Vedi richieste" }).click();
-    const source = page.getByRole("dialog");
-    await source.getByRole("button", { name: pairingCode, exact: true }).click();
-    await source.getByRole("button", { name: "I codici coincidono" }).click();
-    await expect(source.getByText("Dispositivo approvato. Ducat si aprirà sul nuovo dispositivo.")).toBeVisible();
-    await expect(tab.getByRole("button", { name: ADD_BUTTON }).first()).toBeVisible({ timeout: 15000 });
-    await tab.reload();
-    await ready(tab);
-    await tab.evaluate(() => {
-      const auth = JSON.parse(localStorage.getItem("ducat-auth"));
-      const [header, payload, signature] = auth.access_token.split(".");
-      const claims = JSON.parse(atob(payload.replaceAll("-", "+").replaceAll("_", "/")));
-      claims.session_id = "unapproved-session";
-      auth.access_token = [header, btoa(JSON.stringify(claims)).replace(/=+$/, ""), signature].join(".");
-      localStorage.setItem("ducat-auth", JSON.stringify(auth));
-    });
-    await tab.reload();
-    await expect(tab.getByLabel("Codice di recupero", { exact: true })).toBeVisible();
-  } finally {
-    await third.close();
   }
 });
 

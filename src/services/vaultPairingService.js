@@ -2,18 +2,13 @@ import { supabase, unwrap } from "../utils/supabaseClient.js";
 import { emitLocalChange, watchTable } from "./changeEvents.js";
 import { createVaultPairing } from "../utils/vaultCrypto.js";
 
-export const normalizePairingCode = (value) => value.toLowerCase().replace(/[\s-]/g, "");
-export const formatPairingCode = (value) => value.match(/.{4}/g).join(" ").toUpperCase();
+export const pairingCode = (id) => (BigInt(`0x${id}`) % 1000n).toString().padStart(3, "0");
 
 export const requestVaultPairing = async (uid) => {
   const request = await createVaultPairing();
   const args = { p_user: uid, p_id: request.id, p_receiver: request.publicKey };
   const result = await supabase.rpc("start_vault_pairing_automatic", args);
-  if (result.error?.code === "PGRST202" || (!result.error && !result.data)) {
-    if (!unwrap(await supabase.rpc("start_vault_pairing", args))) throw new Error("Could not start pairing");
-    return request;
-  }
-  unwrap(result);
+  if (!unwrap(result)) throw new Error("Could not start pairing");
   return { ...request, automatic: true };
 };
 
@@ -23,10 +18,9 @@ export const watchVaultPairings = (uid, reload) =>
   watchTable({ supabase, table, userId: uid, reload, watchDeletes: false });
 
 export const listPendingVaultPairings = async (uid) => unwrap(await supabase.from(table)
-  .select("id,expires_at").eq("user_id", uid).is("ciphertext", null).is("rejected_at", null)
+  .select("id,expires_at,request_session").eq("user_id", uid).is("ciphertext", null).is("rejected_at", null)
   .order("expires_at", { ascending: false }));
 
-// Older schemas omit rejected_at. Keep manual pairing available during rollout.
 export const readVaultPairing = async (uid, id) => unwrap(await supabase.from(table)
   .select().eq("user_id", uid).eq("id", id).maybeSingle());
 
@@ -35,17 +29,14 @@ export const readVaultPairingKeyCheck = async (uid) => unwrap(await supabase.fro
 
 export const approveVaultPairing = async (vault, id) => {
   const request = await readVaultPairing(vault.uid, id);
-  if (!request || request.ciphertext || request.rejected_at) return null;
+  if (!request || request.ciphertext || request.rejected_at || !request.request_session) return null;
   const receiver = request.receiver_public;
-  const { sender, ciphertext, confirmation, keyCheck } = await vault.pairDevice(id, receiver);
+  const { sender, ciphertext, keyCheck } = await vault.pairDevice(id, receiver);
   if (!vault.isOpen()) throw new Error("Archive is locked");
   const args = { p_user: vault.uid, p_id: id, p_receiver: receiver, p_sender: sender, p_ciphertext: ciphertext };
-  const automatic = Boolean(request.request_session);
-  const sent = unwrap(await (automatic
-    ? supabase.rpc("approve_vault_pairing_automatic", { ...args, p_key_check: keyCheck })
-    : supabase.rpc("approve_vault_pairing", args)));
+  const sent = unwrap(await supabase.rpc("approve_vault_pairing_automatic", { ...args, p_key_check: keyCheck }));
   if (sent) emitLocalChange(table);
-  return sent ? { automatic, confirmation } : null;
+  return Boolean(sent);
 };
 
 export const cancelVaultPairing = async (uid, id) =>

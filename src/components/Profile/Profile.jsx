@@ -553,7 +553,10 @@ const Profile = () => {
 
           <SettingsGroup title={t("profilePage.security")}>
             {currentUser?.emailVerified && currentVault(currentUser.uid)?.canPair() && (
-              <SettingsRow icon={FiSmartphone} title={t("pairing.approve")} onClick={() => setSheet("approveDevice")} />
+              <>
+                <SettingsRow icon={FiLock} title={t("profilePage.archiveAccess.title")} subtitle={t("profilePage.archiveAccess.description")} subtitleWrap />
+                <SettingsRow icon={FiSmartphone} title={t("pairing.approve")} onClick={() => setSheet("approveDevice")} />
+              </>
             )}
             {/* iOS 18+ locks apps itself: point there instead of a second lock.
                 Anyone who already turned the in-app lock on keeps its switch. */}

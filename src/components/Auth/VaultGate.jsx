@@ -266,7 +266,7 @@ const VaultAccess = ({ uid, logout, children }) => {
     }
   };
 
-  const onDeviceApproved = useCallback(async (secret, automatic) => {
+  const onDeviceApproved = useCallback(async (secret) => {
     if (!alive.current || processing.current) {
       secret.fill(0);
       return;
@@ -274,26 +274,10 @@ const VaultAccess = ({ uid, logout, children }) => {
     setCredential("");
     setError(null);
     setShowPairing(false);
-    if (!automatic) {
-      pairedKey.current?.fill(0);
-      pairedKey.current = secret;
-      setPaired(true);
-      return;
-    }
-
-    processing.current = true;
-    setBusy(true);
-    try {
-      const keepKey = Boolean(deviceKey?.available && !deviceKey.configured && remember);
-      await unlock(account, secret, keepKey, false, { rememberPairing: !deviceKey?.available && keepSession && !pinEntry });
-    } catch {
-      if (alive.current) setError("unavailable");
-    } finally {
-      secret.fill(0);
-      processing.current = false;
-      if (alive.current) setBusy(false);
-    }
-  }, [account, deviceKey, keepSession, pinEntry, remember, unlock]);
+    pairedKey.current?.fill(0);
+    pairedKey.current = secret;
+    setPaired(true);
+  }, []);
 
   const unlockWithDevice = async () => {
     if (processing.current || !account?.active) return;
@@ -362,6 +346,9 @@ const VaultAccess = ({ uid, logout, children }) => {
       <div className="surface w-full max-w-md space-y-4 rounded-3xl p-6 sm:p-8">
         <h1 className="text-2xl font-extrabold">{t(setup ? "vault.setup" : "vault.title")}</h1>
         {account !== undefined && <p className="text-sm text-muted-foreground">{t(`vault.${description}`)}</p>}
+        {devicePinArchive && account.active && !paired && (
+          <p className="text-sm text-muted-foreground">{t("vault.unlockHelp")}</p>
+        )}
         {error && !deleting && <p role="alert" className="text-sm text-destructive">{t(`vault.${error}`)}</p>}
         {canUseDevice && !paired && (
           <Button className="w-full" disabled={busy} onClick={unlockWithDevice}>{t("vault.unlockWithDevice")}</Button>
