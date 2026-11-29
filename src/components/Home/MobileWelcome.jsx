@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FiChevronRight, FiLock, FiRepeat, FiZap } from "react-icons/fi";
 import { Link, useNavigate } from "../../router/RouterProvider";
@@ -28,6 +28,19 @@ const MobileWelcome = () => {
   const { isDemo, startDemo } = useUnifiedTransactions();
   const [step, setStep] = useState(0);
   const [startingDemo, setStartingDemo] = useState(false);
+  const screenRef = useRef(null);
+  const touchStart = useRef(null);
+
+  useEffect(() => {
+    const screen = screenRef.current;
+    const preventBounce = (event) => {
+      if (event.touches.length === 1 && screen.scrollHeight <= window.innerHeight + 1) {
+        event.preventDefault();
+      }
+    };
+    screen.addEventListener("touchmove", preventBounce, { passive: false });
+    return () => screen.removeEventListener("touchmove", preventBounce);
+  }, []);
 
   const slide = SLIDES[step];
   const Icon = slide.icon;
@@ -42,6 +55,24 @@ const MobileWelcome = () => {
     setStep((current) => (current + 1) % SLIDES.length);
   };
 
+  const handleTouchStart = (event) => {
+    const touch = event.touches.length === 1 ? event.touches[0] : null;
+    touchStart.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
+  };
+
+  const handleTouchEnd = (event) => {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start || event.changedTouches.length !== 1) return;
+
+    const dx = event.changedTouches[0].clientX - start.x;
+    const dy = event.changedTouches[0].clientY - start.y;
+    if (Math.abs(dx) < 50 || Math.abs(dx) <= Math.abs(dy)) return;
+
+    hapticTap();
+    setStep((current) => (current + (dx < 0 ? 1 : -1) + SLIDES.length) % SLIDES.length);
+  };
+
   const handleStartDemo = () => {
     hapticTap("medium");
     setStartingDemo(true);
@@ -51,13 +82,14 @@ const MobileWelcome = () => {
   };
 
   return (
-    <div className="relative flex min-h-[100dvh] flex-col justify-between overflow-x-clip pb-[calc(env(safe-area-inset-bottom)+1.5rem)] pl-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))] pt-[calc(env(safe-area-inset-top)+1.5rem)] text-foreground">
+    <div ref={screenRef} className="relative flex min-h-[100dvh] flex-col justify-between overflow-x-clip pb-[calc(env(safe-area-inset-bottom)+1.5rem)] pl-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))] pt-[calc(env(safe-area-inset-top)+1.5rem)] text-foreground">
       <header className="flex items-center justify-center gap-2.5">
         <img src={logo} alt="" width="36" height="36" className="h-9 w-9 rounded-[11px] shadow-sm" />
         <span className="font-display text-2xl font-extrabold tracking-tight">{t("appName")}</span>
       </header>
 
-      <section className="mx-auto my-auto flex w-full max-w-sm flex-col items-center py-8 text-center" aria-label={t("mobileWelcome.highlights")}>
+      <section className="mx-auto my-auto flex w-full max-w-sm flex-col items-center py-8 text-center" aria-label={t("mobileWelcome.highlights")}
+        onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd} onTouchCancel={() => { touchStart.current = null; }}>
         <div key={slide.key} className="animate-page-in flex flex-col items-center space-y-5">
           <span className={cn("flex h-16 w-16 items-center justify-center rounded-3xl", slide.tone)} aria-hidden="true">
             <Icon className="h-8 w-8" />
