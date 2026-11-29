@@ -57,6 +57,45 @@ describe("Home shell selection", () => {
 });
 
 describe("MobileWelcome", () => {
+  it("swipes between highlights in both directions and ignores vertical or short gestures", () => {
+    render(<MobileWelcome />);
+    const highlights = screen.getByRole("region", { name: "mobileWelcome.highlights" });
+    const swipe = (start, end) => {
+      fireEvent.touchStart(highlights, { touches: [start] });
+      fireEvent.touchEnd(highlights, { changedTouches: [end] });
+    };
+
+    swipe({ clientX: 200, clientY: 100 }, { clientX: 100, clientY: 110 });
+    expect(screen.getByRole("heading", { name: "mobileWelcome.slides.plan.title" })).toBeInTheDocument();
+    swipe({ clientX: 100, clientY: 100 }, { clientX: 200, clientY: 110 });
+    expect(screen.getByRole("heading", { name: "mobileWelcome.slides.fast.title" })).toBeInTheDocument();
+    swipe({ clientX: 100, clientY: 100 }, { clientX: 200, clientY: 110 });
+    expect(screen.getByRole("heading", { name: "mobileWelcome.slides.private.title" })).toBeInTheDocument();
+    swipe({ clientX: 100, clientY: 100 }, { clientX: 130, clientY: 100 });
+    swipe({ clientX: 100, clientY: 100 }, { clientX: 160, clientY: 200 });
+    expect(screen.getByRole("heading", { name: "mobileWelcome.slides.private.title" })).toBeInTheDocument();
+  });
+
+  it("blocks touch scrolling only when the welcome screen fits the viewport", () => {
+    const { container, unmount } = render(<MobileWelcome />);
+    const welcome = container.firstChild;
+    const move = () => new TouchEvent("touchmove", { bubbles: true, cancelable: true, touches: [{}] });
+    Object.defineProperty(welcome, "scrollHeight", { configurable: true, value: window.innerHeight });
+    const fittingMove = move();
+    welcome.dispatchEvent(fittingMove);
+    expect(fittingMove.defaultPrevented).toBe(true);
+
+    Object.defineProperty(welcome, "scrollHeight", { configurable: true, value: window.innerHeight + 100 });
+    const overflowingMove = move();
+    welcome.dispatchEvent(overflowingMove);
+    expect(overflowingMove.defaultPrevented).toBe(false);
+
+    unmount();
+    const afterUnmount = move();
+    welcome.dispatchEvent(afterUnmount);
+    expect(afterUnmount.defaultPrevented).toBe(false);
+  });
+
   it("cycles through highlights and routes to register, login and demo", async () => {
     render(<MobileWelcome />);
 
