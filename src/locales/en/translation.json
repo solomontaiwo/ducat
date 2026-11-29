@@ -919,7 +919,6 @@
     "body": "You can still add new transactions: they will sync automatically when you are back online.",
     "bodyWithPending_one": "1 transaction waiting to sync.",
     "bodyWithPending_other": "{{count}} transactions waiting to sync.",
-    "queuedSuccess": "Saved on this device. It will sync once you are back online.",
     "queueFull": "Too many queued offline transactions. Reconnect to sync them.",
     "syncing_one": "Syncing 1 transaction…",
     "syncing_other": "Syncing {{count}} transactions…",
