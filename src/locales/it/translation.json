@@ -926,8 +926,6 @@
     "pendingReady_one": "1 movimento offline pronto da sincronizzare.",
     "pendingReady_other": "{{count}} movimenti offline pronti da sincronizzare.",
     "syncNow": "Sincronizza ora",
-    "synced_one": "Sincronizzato 1 movimento offline.",
-    "synced_other": "Sincronizzati {{count}} movimenti offline.",
     "pendingBadge": "In coda"
   },
   "privacy": {

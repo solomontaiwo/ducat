@@ -281,7 +281,6 @@ const AccountTransactionWrapper = ({ children, stopDemo }) => {
       const totalSynced = addResult.synced + mutResult.synced;
       setOfflineSyncFailed(addResult.failed + mutResult.failed > 0);
       if (totalSynced > 0) setLastOfflineSync(Date.now());
-      if (totalSynced > 0) notification.success(t("offline.synced", { count: totalSynced }));
       return { synced: totalSynced, failed: addResult.failed + mutResult.failed };
     } catch (error) {
       setOfflineSyncFailed(true);
@@ -290,7 +289,7 @@ const AccountTransactionWrapper = ({ children, stopDemo }) => {
       syncingRef.current = false;
       setSyncingOfflineQueue(false);
     }
-  }, [currentUser, notification, t]);
+  }, [currentUser]);
 
   useEffect(() => {
     if (!currentUser) return undefined;
@@ -319,7 +318,6 @@ const AccountTransactionWrapper = ({ children, stopDemo }) => {
         }
         setPendingTransactions(result.pending);
         setQueueRevision((value) => value + 1);
-        if (!silent) notification.info(t("offline.queuedSuccess"));
         return true;
       } catch (error) {
         console.error("Error queuing offline transaction:", error);
