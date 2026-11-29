@@ -163,6 +163,14 @@ export const TransactionService = {
     let request = 0;
     const reload = async () => {
       const currentRequest = ++request;
+      if (!vault && typeof navigator !== "undefined" && navigator.onLine === false) {
+        // Offline: the last copy right away, no request that is bound to fail.
+        const offlineRows = readOffline(cacheId);
+        if (Array.isArray(offlineRows)) {
+          onUpdate(normalizeRows(offlineRows, onInvalid), []);
+          return;
+        }
+      }
       try {
         const rows = vault ? await vault.read(({ list }) => list(TABLE)
           .sort((first, second) => new Date(second.created_at) - new Date(first.created_at))

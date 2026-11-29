@@ -51,6 +51,14 @@ const subscribe = (table, userId, load, onData, onError) => {
   let request = 0;
   const reload = async () => {
     const currentRequest = ++request;
+    if (!vault && typeof navigator !== "undefined" && navigator.onLine === false) {
+      // Offline: the last copy right away, no request that is bound to fail.
+      const cached = readOffline(cacheId);
+      if (cached !== null && cached !== undefined) {
+        onData(cached);
+        return;
+      }
+    }
     try {
       const data = await load();
       if (!vault) writeOffline(cacheId, data);
