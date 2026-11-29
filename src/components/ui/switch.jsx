@@ -10,7 +10,7 @@ const Switch = ({ checked, onCheckedChange, disabled = false, className, ...prop
     aria-checked={checked}
     onClick={() => onCheckedChange?.(!checked)}
     className={cn(
-      "relative h-8 w-[52px] shrink-0 rounded-full transition-colors disabled:opacity-50",
+      "relative inline-flex h-8 w-[3.25rem] min-w-[3.25rem] shrink-0 grow-0 items-center rounded-full p-1 transition-colors disabled:opacity-50",
       checked ? "bg-primary" : "bg-input",
       className
     )}
@@ -19,8 +19,8 @@ const Switch = ({ checked, onCheckedChange, disabled = false, className, ...prop
     <span
       aria-hidden="true"
       className={cn(
-        "absolute top-1 h-6 w-6 rounded-full bg-white shadow-sm transition-[left]",
-        checked ? "left-[24px]" : "left-1"
+        "pointer-events-none block h-6 w-6 shrink-0 rounded-full bg-white shadow-sm transition-transform",
+        checked ? "translate-x-5" : "translate-x-0"
       )}
     />
   </button>
