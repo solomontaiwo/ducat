@@ -13,9 +13,28 @@ const networkError = (error) => error.code === "unknown" && /fetch|network|load 
 const readAccount = async (uid) => unwrap(await supabase.from(TABLE)
   .select("keys, active, revision").eq("user_id", uid).maybeSingle());
 
+// Once the local copy is loaded, the network is only a refresh: it must never
+// make the screen wait. A dead connection can hang (supabase-js also retries
+// the token refresh), so reads give up quickly and stay on the local copy for
+// a while instead of paying that wait again on every screen.
+const NETWORK_TIMEOUT_MS = 5000;
+const OFFLINE_RETRY_MS = 15000;
+let offlineUntil = 0;
+if (typeof window !== "undefined") window.addEventListener("online", () => { offlineUntil = 0; });
+const isDeviceOffline = () => typeof navigator !== "undefined" && navigator.onLine === false;
+const withTimeout = (promise, ms) => new Promise((resolve, reject) => {
+  const timer = setTimeout(() => reject(Object.assign(new Error("Network timeout"), { code: "unknown" })), ms);
+  promise.then(resolve, reject).finally(() => clearTimeout(timer));
+});
+
 export const readCachedVaultAccount = (uid) => readVaultLocal(uid, "keys").catch(() => null);
 
 export const loadVaultAccount = async (uid) => {
+  if (isDeviceOffline()) {
+    // No point waiting for a request that cannot succeed.
+    const local = await readVaultLocal(uid, "keys").catch(() => null);
+    if (local?.active) return local;
+  }
   try {
     const account = await readAccount(uid);
     if (account?.active) await storeVaultLocal(uid, "keys", account).catch(() => {});
@@ -128,9 +147,13 @@ export const openVault = async (uid, key) => {
 
   const sync = async ({ offline = true, force = false } = {}) => {
     if (!force && initialized && Date.now() - lastSync < 1000) return;
+    const useLocal = offline && initialized;
+    // Offline (or just failed to connect): the local copy is the answer, at once.
+    if (useLocal && (isDeviceOffline() || (!force && Date.now() < offlineUntil))) return null;
     try {
       for (let attempt = 0; attempt < MAX_RETRIES; attempt += 1) {
-        const account = await readAccount(uid);
+        const account = await (useLocal ? withTimeout(readAccount(uid), NETWORK_TIMEOUT_MS) : readAccount(uid));
+        offlineUntil = 0;
         requireOpen();
         if (!account) throw new Error("Archive unavailable");
         if (account.revision < revision) {
@@ -162,7 +185,10 @@ export const openVault = async (uid, key) => {
       }
       throw new Error("Archive changed while syncing. Retry the operation.");
     } catch (error) {
-      if (offline && initialized && (navigator.onLine === false || networkError(error))) return null;
+      if (offline && initialized && (navigator.onLine === false || networkError(error))) {
+        offlineUntil = Date.now() + OFFLINE_RETRY_MS;
+        return null;
+      }
       throw error;
     }
   };
