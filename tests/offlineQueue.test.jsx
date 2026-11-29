@@ -138,7 +138,7 @@ describe("UnifiedTransactionProvider offline write queue", () => {
     expect(result.current.pendingOfflineCount).toBe(1);
     expect(result.current.transactions).toHaveLength(1);
     expect(result.current.transactions[0]).toMatchObject({ description: "Biglietto metro", pendingSync: true });
-    expect(mocks.notification.info).toHaveBeenCalledWith("offline.queuedSuccess");
+    expect(mocks.notification.info).not.toHaveBeenCalled();
 
     // Reconnect: auto-flush replays the idempotent requestId and clears the queue.
     setNavigatorOnline(true);
@@ -150,7 +150,7 @@ describe("UnifiedTransactionProvider offline write queue", () => {
       { requestId: "req-offline" }
     ));
     await waitFor(() => expect(result.current.pendingOfflineCount).toBe(0));
-    expect(mocks.notification.success).toHaveBeenCalledWith('offline.synced:{"count":1}');
+    expect(mocks.notification.success).not.toHaveBeenCalled();
   });
 
   it("falls back to local cached + pending transactions for page, count and totals while offline", async () => {

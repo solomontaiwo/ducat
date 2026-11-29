@@ -9,6 +9,7 @@ import { setBiometricLockEnabled } from "../platform/biometricLock.js";
 
 const AuthContext = createContext();
 const PENDING_KEY = "ducat-pending-verification";
+const PROFILE_NAME_KEY = "ducat-profile-name:";
 
 export const useAuth = () => useContext(AuthContext);
 
@@ -55,10 +56,23 @@ export const AuthProvider = ({ children }) => {
       setProfileNameLoading(false);
       return "";
     }
-    setProfileNameLoading(true);
+    // The last known name is shown at once; the profile row only refreshes it.
+    const remembered = readLocalValue(`${PROFILE_NAME_KEY}${user.uid}`);
+    const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+    if (remembered) {
+      setProfileName(remembered);
+      setProfileNameLoading(false);
+      if (offline) return remembered;
+    } else {
+      setProfileNameLoading(true);
+    }
     const name = await getCurrentProfileName(user);
     setProfileName(name);
     setProfileNameLoading(false);
+    // The offline fallback is derived from the account, not the profile: never remember it.
+    if (name && !offline) {
+      writeLocalValue(`${PROFILE_NAME_KEY}${user.uid}`, name);
+    }
     return name;
   }, []);
 
@@ -101,6 +115,7 @@ export const AuthProvider = ({ children }) => {
       }
     }
     if (uid) {
+      removeLocalValue(`${PROFILE_NAME_KEY}${uid}`);
       import("../utils/offlineCache.js")
         .then(({ clearOfflineForUser }) => clearOfflineForUser(uid))
         .catch(() => {});

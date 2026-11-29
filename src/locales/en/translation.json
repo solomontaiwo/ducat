@@ -926,8 +926,6 @@
     "pendingReady_one": "1 offline transaction ready to sync.",
     "pendingReady_other": "{{count}} offline transactions ready to sync.",
     "syncNow": "Sync now",
-    "synced_one": "Synced 1 offline transaction.",
-    "synced_other": "Synced {{count}} offline transactions.",
     "pendingBadge": "Queued"
   },
   "privacy": {

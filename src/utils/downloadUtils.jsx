@@ -6,6 +6,8 @@ export { generateExportFileName, getUserName, sanitizeFilename } from "./exportF
 export const getCurrentProfileName = async (user) => {
   if (!user || typeof user === "string") return getUserName(user);
   if (!user.uid) return getUserName(user);
+  // Offline there is no profile to read: do not wait for a request that cannot succeed.
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return getUserName(user);
 
   try {
     const { getProfile } = await import("../services/profileService.js");
