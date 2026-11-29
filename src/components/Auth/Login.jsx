@@ -94,12 +94,6 @@ const Login = () => {
           <p className="text-xs text-muted-foreground">{t("login.usernameOrEmailHelp")}</p>
         </div>
 
-        <div className="text-right">
-          <Link to="/forgot-password" className="text-sm font-medium text-primary">
-            {t("auth.forgotPassword.link")}
-          </Link>
-        </div>
-
         <PasswordField
           id="password"
           label={t("login.password")}
@@ -108,6 +102,12 @@ const Login = () => {
           autoComplete="current-password"
           placeholder={t("login.passwordPlaceholder")}
         />
+
+        <div className="-mt-2 text-right">
+          <Link to="/forgot-password" className="text-sm font-medium text-primary">
+            {t("auth.forgotPassword.link")}
+          </Link>
+        </div>
 
         <Button type="submit" className="w-full gap-2" size="lg" disabled={loading}>
           <FiLogIn className="h-4 w-4" aria-hidden="true" />
