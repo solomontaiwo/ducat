@@ -1,13 +1,26 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "../../router/RouterProvider";
 import { useAuth } from "../../context/AuthProvider";
-import { FiLogIn, FiUser } from "react-icons/fi";
+import { FiLogIn, FiShield, FiUser } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { Button } from "../ui/button";
 import AuthShell from "./AuthShell.jsx";
 import PasswordField from "./PasswordField.jsx";
+import { APP_NAME } from "../../utils/brand.js";
+import { blockQuickLoginAutoStart, isQuickLoginAutoStartBlocked, setPendingQuickLogin } from "../../utils/quickLoginOffer.js";
+
+// I moduli nativi si caricano solo nell'app iOS: sul web restano fuori dal bundle iniziale.
+const isMobileShell = () => import.meta.env.MODE === "mobile";
+const loadSavedLogin = () => import("../../platform/savedLogin.js");
+const loadBiometrics = () => import("../../platform/biometrics.js");
+
+const methodKey = (biometryType) => (biometryType === "touchID"
+  ? "privacy.biometric.touchId"
+  : biometryType === "faceID"
+    ? "privacy.biometric.faceId"
+    : "privacy.biometric.device");
 
 const Login = () => {
   const [email, setEmail] = useState("");
@@ -18,22 +31,72 @@ const Login = () => {
   const { markPendingVerification } = useAuth();
   const { t } = useTranslation();
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!email.trim() || !password) {
-      setError(t("errors.missingCredentials"));
-      return;
+  const handleQuickLoginRef = useRef(() => {});
+  const [quick, setQuick] = useState(null);
+  const [biometryType, setBiometryType] = useState("none");
+  const method = t(methodKey(biometryType));
+
+  // Nell'app iOS: c'è già un accesso rapido salvato su questo dispositivo?
+  useEffect(() => {
+    if (!isMobileShell()) return undefined;
+    let cancelled = false;
+    Promise.all([
+      loadSavedLogin().then((saved) => saved.quickLoginStatus()),
+      loadBiometrics().then((biometrics) => biometrics.checkBiometricAvailability()),
+    ])
+      .then(([status, biometrics]) => {
+        if (cancelled) return;
+        setQuick(status);
+        setBiometryType(biometrics.biometryType);
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
+
+  const goToDashboard = () => navigate("/dashboard", { replace: true });
+
+  /**
+   * Dopo un accesso con password nell'app iOS: se l'accesso rapido è già attivo
+   * per questo account ne aggiorna la password, altrimenti lascia la proposta di
+   * attivarlo al layout dell'app (una sola volta, se l'utente rifiuta): questa
+   * pagina viene lasciata appena l'accesso riesce.
+   */
+  const continueAfterSignIn = async (emailValue, passwordValue, source) => {
+    if (isMobileShell() && source !== "quick") {
+      try {
+        const saved = await loadSavedLogin();
+        const status = await saved.quickLoginStatus();
+        const account = emailValue.trim().toLowerCase();
+        if (status.available) {
+          if (status.configured && status.email?.toLowerCase() === account) {
+            await saved.enableQuickLogin(account, passwordValue);
+          } else if (!saved.isQuickLoginDeclined()) {
+            setPendingQuickLogin({ email: account, password: passwordValue });
+          }
+        }
+      } catch {
+        // L'accesso rapido è un extra: non deve mai bloccare l'accesso.
+      }
     }
+    goToDashboard();
+  };
+
+  const signInWith = async (emailValue, passwordValue, source = "form") => {
     setLoading(true);
     setError("");
 
     try {
       const { signIn } = await import("../../services/authService.js");
-      const user = await signIn(email, password);
-      navigate(user?.emailVerified ? "/dashboard" : "/verify-email", { replace: true });
+      const user = await signIn(emailValue, passwordValue);
+      if (!user?.emailVerified) {
+        navigate("/verify-email", { replace: true });
+        return;
+      }
+      blockQuickLoginAutoStart(false);
+      await continueAfterSignIn(emailValue, passwordValue, source);
     } catch (err) {
       if (err.code === "auth/email-not-verified") {
-        markPendingVerification(email, password);
+        markPendingVerification(emailValue, passwordValue);
         navigate("/verify-email", { replace: true });
         return;
       }
@@ -41,7 +104,14 @@ const Login = () => {
       switch (err.code) {
         case "auth/user-not-found":
         case "auth/invalid-credential":
-          errorMessage = t("errors.invalidCredentials");
+          if (source === "quick") {
+            // La password è cambiata dopo averla salvata: l'accesso rapido non serve più.
+            loadSavedLogin().then((saved) => saved.disableQuickLogin()).catch(() => {});
+            setQuick((current) => (current ? { ...current, configured: false } : current));
+            errorMessage = t("login.quick.outdated");
+          } else {
+            errorMessage = t("errors.invalidCredentials");
+          }
           break;
         case "auth/wrong-password":
           errorMessage = t("errors.wrongPassword");
@@ -62,6 +132,42 @@ const Login = () => {
     }
   };
 
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!email.trim() || !password) {
+      setError(t("errors.missingCredentials"));
+      return;
+    }
+    await signInWith(email, password);
+  };
+
+  // Come nelle app delle banche, Face ID parte da solo all'apertura del login: una volta sola,
+  // il pulsante resta per riprovare e il modulo per usare un altro account. Non parte dopo un
+  // logout: la pagina si apre da sola e l'utente ha appena scelto di uscire.
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (!quick?.configured || autoStarted.current) return;
+    autoStarted.current = true;
+    if (isQuickLoginAutoStartBlocked()) return;
+    handleQuickLoginRef.current();
+  }, [quick]);
+
+  const handleQuickLogin = async () => {
+    if (loading) return;
+    setLoading(true);
+    setError("");
+    const saved = await loadSavedLogin();
+    const result = await saved.unlockQuickLogin(t("login.quick.reason", { app: APP_NAME }));
+    if (result.errorCode) {
+      setLoading(false);
+      if (result.errorCode === "notFound") setQuick((current) => (current ? { ...current, configured: false } : current));
+      else if (result.errorCode !== "userCancel") setError(t("login.quick.failed"));
+      return;
+    }
+    await signInWith(result.email, result.password, "quick");
+  };
+  handleQuickLoginRef.current = handleQuickLogin;
+
   return (
     <AuthShell
       title={t("login.title")}
@@ -76,6 +182,17 @@ const Login = () => {
         </>
       )}
     >
+      {quick?.configured && (
+        <div className="mb-4 space-y-2">
+          <Button type="button" variant="outline" className="w-full gap-2" size="lg" disabled={loading} onClick={handleQuickLogin}>
+            <FiShield className="h-4 w-4" aria-hidden="true" />
+            {t("login.quick.button", { method })}
+          </Button>
+          {quick.email && (
+            <p className="text-center text-xs text-muted-foreground">{t("login.quick.account", { email: quick.email })}</p>
+          )}
+        </div>
+      )}
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="email">{t("login.usernameOrEmail")}</Label>

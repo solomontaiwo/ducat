@@ -523,7 +523,20 @@
     "loginButton": "Accedi",
     "noAccount": "Non hai un account?",
     "registerNow": "Registrati ora",
-    "backToHome": "Torna alla Home"
+    "backToHome": "Torna alla Home",
+    "quick": {
+      "button": "Accedi con {{method}}",
+      "account": "Account salvato: {{email}}",
+      "reason": "Accedi a {{app}}",
+      "outdated": "La password salvata non è più valida. Accedi con la password attuale per salvarla di nuovo.",
+      "failed": "Non riesco a leggere l’accesso salvato. Accedi con la password.",
+      "offer": {
+        "title": "Accedi più in fretta",
+        "body": "Salva l’accesso su questo dispositivo: la prossima volta ti basta {{method}}, senza digitare la password. iOS potrebbe proporti anche di salvarla tra le Password, per usarla su tutti i tuoi dispositivi.",
+        "enable": "Attiva con {{method}}",
+        "skip": "Non ora"
+      }
+    }
   },
   "register": {
     "title": "Crea Account",
@@ -944,6 +957,16 @@
       "lockedSubtitle": "Verifica la tua identità per vedere saldi e movimenti.",
       "unlockWith": "Sblocca con {{method}}",
       "unlocking": "Verifica…"
+    },
+    "quickLogin": {
+      "title": "Accesso rapido con {{method}}",
+      "summary": "Accedi senza digitare la password",
+      "sheetDescription": "Conferma la password: verrà salvata solo su questo dispositivo e protetta da {{method}}.",
+      "enable": "Attiva accesso rapido",
+      "enabling": "Attivazione…",
+      "enabled": "Accesso rapido attivato.",
+      "disabled": "Accesso rapido disattivato.",
+      "error": "Non è stato possibile attivare l’accesso rapido."
     }
   },
   "mobileWelcome": {

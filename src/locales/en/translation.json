@@ -523,7 +523,20 @@
     "loginButton": "Login",
     "noAccount": "Don't have an account?",
     "registerNow": "Register now",
-    "backToHome": "Back to Home"
+    "backToHome": "Back to Home",
+    "quick": {
+      "button": "Sign in with {{method}}",
+      "account": "Saved account: {{email}}",
+      "reason": "Sign in to {{app}}",
+      "outdated": "The saved password is no longer valid. Sign in with your current password to save it again.",
+      "failed": "Couldn’t read the saved sign-in. Sign in with your password.",
+      "offer": {
+        "title": "Sign in faster",
+        "body": "Save your sign-in on this device: next time {{method}} is all you need, with no password to type. iOS may also offer to save it in Passwords, so you can use it on all your devices.",
+        "enable": "Turn on with {{method}}",
+        "skip": "Not now"
+      }
+    }
   },
   "register": {
     "title": "Create Account",
@@ -944,6 +957,16 @@
       "lockedSubtitle": "Verify your identity to view balances and transactions.",
       "unlockWith": "Unlock with {{method}}",
       "unlocking": "Verifying…"
+    },
+    "quickLogin": {
+      "title": "Quick sign-in with {{method}}",
+      "summary": "Sign in without typing your password",
+      "sheetDescription": "Confirm your password: it is saved only on this device and protected by {{method}}.",
+      "enable": "Turn on quick sign-in",
+      "enabling": "Turning on…",
+      "enabled": "Quick sign-in turned on.",
+      "disabled": "Quick sign-in turned off.",
+      "error": "Couldn’t turn on quick sign-in."
     }
   },
   "mobileWelcome": {

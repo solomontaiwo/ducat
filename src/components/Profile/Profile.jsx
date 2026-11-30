@@ -21,7 +21,7 @@ import { Label } from "../ui/label";
 import Sheet from "../ui/sheet";
 import Switch from "../ui/switch";
 import { SettingsGroup, SettingsRow, InlineSegmented } from "./SettingsList.jsx";
-import { CategoriesSheet, CurrencySheet, DownloadAppSheet, EmailSheet, ExportSheet, InstallSheet, MonthStartSheet, NameSheet, PasswordSheet, QuickAddSheet } from "./ProfileSheets.jsx";
+import { CategoriesSheet, CurrencySheet, DownloadAppSheet, EmailSheet, ExportSheet, InstallSheet, MonthStartSheet, NameSheet, PasswordSheet, QuickAddSheet, QuickLoginSheet } from "./ProfileSheets.jsx";
 import { currencySymbol } from "../../utils/currency.js";
 import { currencyName } from "../../utils/currencyRegions.js";
 import { useAccountCurrency } from "../../hooks/useAccountCurrency.js";
@@ -48,6 +48,7 @@ import { buildFeedbackMailto } from "../../utils/feedback.js";
 import { openExternal } from "../../utils/openExternal.js";
 import { hapticTap } from "../../platform/haptics.js";
 import { isMobile } from "../../platform/index.js";
+import { disableQuickLogin, quickLoginStatus } from "../../platform/savedLogin.js";
 import {
   clearRecurringReminders,
   isRecurringRemindersEnabled,
@@ -172,6 +173,8 @@ const Profile = () => {
   const downloads = useAppDownloads();
   const [backingUp, setBackingUp] = useState(false);
   const [togglingBiometric, setTogglingBiometric] = useState(false);
+  // Accesso rapido (solo app iOS): `available` se il dispositivo ha un codice.
+  const [quickLogin, setQuickLogin] = useState({ available: false, configured: false });
   const showRemindersToggle = isMobile();
   const [remindersEnabled, setRemindersEnabled] = useState(() => isRecurringRemindersEnabled());
   const [togglingReminders, setTogglingReminders] = useState(false);
@@ -288,6 +291,24 @@ const Profile = () => {
     } finally {
       setTogglingReminders(false);
     }
+  };
+
+  useEffect(() => {
+    if (!isMobile()) return undefined;
+    let cancelled = false;
+    quickLoginStatus().then((status) => { if (!cancelled) setQuickLogin(status); });
+    return () => { cancelled = true; };
+  }, []);
+
+  const handleToggleQuickLogin = async () => {
+    hapticTap();
+    if (!quickLogin.configured) {
+      setSheet("quickLogin");
+      return;
+    }
+    await disableQuickLogin();
+    setQuickLogin((current) => ({ ...current, configured: false }));
+    notification.success(t("privacy.quickLogin.disabled"));
   };
 
   const biometricLabel = t(
@@ -611,6 +632,22 @@ const Profile = () => {
                 )}
               />
             )}
+            {quickLogin.available && (
+              <SettingsRow
+                icon={FiKey}
+                tone="blue"
+                title={t("privacy.quickLogin.title", { method: biometricLabel })}
+                subtitle={t("privacy.quickLogin.summary")}
+                testId="row-quick-login"
+                trailing={(
+                  <Switch
+                    checked={quickLogin.configured}
+                    aria-label={t("privacy.quickLogin.title", { method: biometricLabel })}
+                    onCheckedChange={handleToggleQuickLogin}
+                  />
+                )}
+              />
+            )}
             <SettingsRow icon={FiKey} title={t("profilePage.password.title")} subtitle={t("profilePage.password.summary")} onClick={() => setSheet("password")} />
             <SettingsRow icon={FiMail} title={t("profilePage.email.title")} subtitle={currentUser?.email} onClick={() => setSheet("email")} />
             {ACCOUNT_DELETION_ENABLED && (
@@ -638,6 +675,12 @@ const Profile = () => {
       <NameSheet open={sheet === "name"} onClose={close} currentName={displayName} onSave={saveName} />
       <EmailSheet open={sheet === "email"} onClose={close} />
       <PasswordSheet open={sheet === "password"} onClose={close} />
+      <QuickLoginSheet
+        open={sheet === "quickLogin"}
+        onClose={close}
+        method={biometricLabel}
+        onEnabled={() => setQuickLogin((current) => ({ ...current, configured: true }))}
+      />
       <MonthStartSheet open={sheet === "monthStart"} onClose={close} />
       <CurrencySheet open={sheet === "currency"} onClose={close} />
       <QuickAddSheet open={sheet === "quickAdd"} onClose={close} />
