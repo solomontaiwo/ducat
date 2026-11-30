@@ -54,6 +54,8 @@ import Dashboard from "../src/components/Dashboard/Dashboard.jsx";
 import TransactionList from "../src/components/Transaction/TransactionList.jsx";
 
 beforeEach(() => {
+  // The fixtures are dated November 2026: keep "this month" on them whatever the real date.
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 10, 20, 12) });
   mocks.isDemo = true;
   mocks.fetchAll.mockReset().mockResolvedValue(mocks.transactions);
   mocks.deleteTransaction.mockReset();
@@ -66,6 +68,7 @@ afterEach(() => {
   cleanup();
   window.history.replaceState({}, "", "/");
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 describe("Category drill-down & Dashboard privacy toggle", () => {
