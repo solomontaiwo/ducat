@@ -219,6 +219,9 @@ describe("VaultGate and the splash screen", () => {
     mocks.resumeVaultDeviceSession.mockResolvedValue(null);
     render(<VaultGate><div>App content</div></VaultGate>);
     expect(await screen.findByLabelText("vault.pin")).toBeInTheDocument();
+    // The announcement runs in an effect after the screen is drawn: on a busy
+    // machine it can land just after the field shows up.
+    await waitFor(() => expect(announced).toHaveBeenCalled());
     expect(announced).toHaveBeenCalledTimes(1);
   });
 
