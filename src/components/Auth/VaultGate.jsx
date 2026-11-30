@@ -6,6 +6,8 @@ import { useAuth } from "../../context/AuthProvider.jsx";
 import { useNotification } from "../../utils/notificationUtils.jsx";
 import { archiveKeychain } from "../../platform/authStorage.js";
 import { clearOfflineForUser } from "../../utils/offlineCache.js";
+import { readLocalValue, removeLocalValue, writeLocalValue } from "../../utils/storage.js";
+import { noVaultKey } from "../../utils/authStorageKey.js";
 import { createRecoveryVault, decodeBytes, encodeBytes, isVaultPin, newRecoveryCode, unwrapVaultKey, unwrapWithPasskey, vaultBinding } from "../../utils/vaultCrypto.js";
 import { clearPairedVaultSession, clearVaultDeviceSession, isVaultPinLocked, loadVaultPin, rememberPairedVaultSession, rememberVaultDeviceSession, resumePairedVaultSession, resumeVaultDeviceSession, saveVaultPin, verifyVaultPin } from "../../utils/vaultDeviceUnlock.js";
 import { loadVaultAccount, openVault, readCachedVaultAccount, startVault, vaultAuthSession, watchVaultAccount } from "../../services/vaultService.js";
@@ -196,6 +198,9 @@ const VaultAccess = ({ uid, email, logout, children }) => {
       ]);
       if (!alive.current) return;
       setDeviceKey(localKey);
+      // No archive at the last check (see noVaultKey): show the app now. The check below still
+      // runs, and brings up the unlock screen if an archive has appeared since.
+      if (!cached && !setupEnabled && readLocalValue(noVaultKey(uid)) === "1") setAccount(null);
       if (cached?.active) {
         const cachedPin = await loadVaultPin(uid, cached.keys).catch(() => null);
         if (!alive.current) return;
@@ -205,6 +210,10 @@ const VaultAccess = ({ uid, email, logout, children }) => {
       }
       const current = await loadVaultAccount(uid);
       if (!alive.current) return;
+      if (!setupEnabled) {
+        if (current) removeLocalValue(noVaultKey(uid));
+        else writeLocalValue(noVaultKey(uid), "1");
+      }
       // The archive was reset or replaced on another device: what this device
       // remembers belongs to a key that no longer exists.
       const stale = cached && (current ? vaultBinding(current.keys) !== vaultBinding(cached.keys) : await confirmArchiveGone(uid));
@@ -440,14 +449,17 @@ const VaultAccess = ({ uid, email, logout, children }) => {
   };
 
   const showSilentLoading = !ready && account === undefined && !error;
+  const showsApp = ready || (account === null && !setupEnabled);
+  // The splash leaves when this gate shows a screen of its own. When it hands
+  // over to the app, the app announces itself once its first page is on display.
   useEffect(() => {
-    if (!ready && !showSilentLoading) {
+    if (!showsApp && !showSilentLoading) {
       window.__ducatReady = true;
       window.dispatchEvent(new Event("ducat:ready"));
     }
-  }, [ready, showSilentLoading]);
+  }, [showsApp, showSilentLoading]);
 
-  if (ready || (account === null && !setupEnabled)) return children;
+  if (showsApp) return children;
   if (showSilentLoading) {
     return (
       <main className="flex min-h-[100dvh] items-center justify-center bg-background" role="status" aria-label={t("common.loadingPage")}>
