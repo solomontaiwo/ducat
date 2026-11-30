@@ -6,12 +6,19 @@ import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 
 /** Password input with the show/hide control used by every auth form. */
-const PasswordField = ({ id, label, value, onChange, autoComplete, placeholder, minLength, required = false }) => {
+const PasswordField = ({ id, label, labelAction, value, onChange, autoComplete, placeholder, minLength, required = false }) => {
   const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
   return (
     <div className="space-y-2">
-      <Label htmlFor={id}>{label}</Label>
+      {labelAction ? (
+        <div className="flex items-baseline justify-between gap-3">
+          <Label htmlFor={id}>{label}</Label>
+          {labelAction}
+        </div>
+      ) : (
+        <Label htmlFor={id}>{label}</Label>
+      )}
       <div className="flex items-center gap-2 rounded-xl border border-input bg-card px-3.5 focus-within:ring-2 focus-within:ring-ring">
         <FiLock className="text-muted-foreground" aria-hidden="true" />
         <Input
@@ -42,6 +49,7 @@ const PasswordField = ({ id, label, value, onChange, autoComplete, placeholder, 
 PasswordField.propTypes = {
   id: PropTypes.string.isRequired,
   label: PropTypes.string.isRequired,
+  labelAction: PropTypes.node,
   value: PropTypes.string.isRequired,
   onChange: PropTypes.func.isRequired,
   autoComplete: PropTypes.string,

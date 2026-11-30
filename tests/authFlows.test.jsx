@@ -177,6 +177,37 @@ describe("Register", () => {
   });
 });
 
+describe("AuthShell", () => {
+  const touch = (target, type, x, y) => {
+    const event = new TouchEvent(type, { bubbles: true, cancelable: true, touches: [{ clientX: x, clientY: y }] });
+    target.dispatchEvent(event);
+    return event;
+  };
+
+  it("keeps taps working and stops the page from bouncing only on a real drag", () => {
+    const { container } = render(<Login />);
+    const page = container.querySelector(".auth-page");
+    Object.defineProperty(page, "scrollHeight", { configurable: true, value: window.innerHeight });
+    const link = screen.getByText("login.registerNow");
+
+    touch(link, "touchstart", 100, 100);
+    expect(touch(link, "touchmove", 102, 101).defaultPrevented).toBe(false);
+    expect(touch(link, "touchmove", 100, 160).defaultPrevented).toBe(true);
+
+    touch(document.getElementById("email"), "touchstart", 100, 100);
+    expect(touch(document.getElementById("email"), "touchmove", 160, 100).defaultPrevented).toBe(false);
+
+    Object.defineProperty(page, "scrollHeight", { configurable: true, value: window.innerHeight + 200 });
+    touch(link, "touchstart", 100, 100);
+    expect(touch(link, "touchmove", 100, 160).defaultPrevented).toBe(false);
+  });
+
+  it("keeps the link to the other page under the form unless the screen is wide and short", () => {
+    render(<Register />);
+    expect(screen.getByText("register.loginNow").closest(".auth-actions")).not.toBeNull();
+  });
+});
+
 describe("ForgotPassword", () => {
   it("explains that desktop password reset continues in the browser", async () => {
     vi.stubEnv("MODE", "desktop");

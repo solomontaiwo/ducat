@@ -81,6 +81,13 @@ const Register = () => {
       title={t("register.title")}
       subtitle={t("register.subtitle")}
       error={error}
+      onSubmit={handleSubmit}
+      submit={(
+        <Button type="submit" className="w-full gap-2" size="lg" disabled={loading}>
+          <FiUserPlus className="h-4 w-4" aria-hidden="true" />
+          {t("register.registerButton")}
+        </Button>
+      )}
       footer={(
         <>
           {t("register.haveAccount")}{" "}
@@ -90,43 +97,43 @@ const Register = () => {
         </>
       )}
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="space-y-2">
-          <Label htmlFor="username">{t("profile.username")}</Label>
-          <div className="flex items-center gap-2 rounded-xl border border-input bg-card px-3.5 focus-within:ring-2 focus-within:ring-ring">
-            <FiUser className="text-muted-foreground" aria-hidden="true" />
-            <Input
-              id="username"
-              type="text"
-              placeholder="solomon"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              bare
-              autoComplete="nickname"
-              minLength={3}
-              maxLength={50}
-              required
-            />
-          </div>
+      <div className="space-y-2">
+        <Label htmlFor="username">{t("profile.username")}</Label>
+        <div className="flex items-center gap-2 rounded-xl border border-input bg-card px-3.5 focus-within:ring-2 focus-within:ring-ring">
+          <FiUser className="text-muted-foreground" aria-hidden="true" />
+          <Input
+            id="username"
+            type="text"
+            placeholder="solomon"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            bare
+            autoComplete="nickname"
+            minLength={3}
+            maxLength={50}
+            required
+          />
         </div>
+      </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="email">{t("auth.emailLabel")}</Label>
-          <div className="flex items-center gap-2 rounded-xl border border-input bg-card px-3.5 focus-within:ring-2 focus-within:ring-ring">
-            <FiMail className="text-muted-foreground" aria-hidden="true" />
-            <Input
-              id="email"
-              type="email"
-              placeholder="you@email.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              bare
-              autoComplete="username"
-              required
-            />
-          </div>
+      <div className="space-y-2">
+        <Label htmlFor="email">{t("auth.emailLabel")}</Label>
+        <div className="flex items-center gap-2 rounded-xl border border-input bg-card px-3.5 focus-within:ring-2 focus-within:ring-ring">
+          <FiMail className="text-muted-foreground" aria-hidden="true" />
+          <Input
+            id="email"
+            type="email"
+            placeholder="you@email.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            bare
+            autoComplete="username"
+            required
+          />
         </div>
+      </div>
 
+      <div className="auth-pair">
         <PasswordField
           id="password"
           label={t("login.password")}
@@ -148,12 +155,7 @@ const Register = () => {
           minLength={8}
           required
         />
-
-        <Button type="submit" className="w-full gap-2" size="lg" disabled={loading}>
-          <FiUserPlus className="h-4 w-4" aria-hidden="true" />
-          {t("register.registerButton")}
-        </Button>
-      </form>
+      </div>
     </AuthShell>
   );
 };

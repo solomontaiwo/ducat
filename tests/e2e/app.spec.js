@@ -846,6 +846,43 @@ for (const [name, viewport, columns] of [
   });
 }
 
+// iPhone Duo: sign-in, sign-up and password recovery fit the screen without scrolling.
+for (const [name, viewport, split] of [
+  ["outer screen", { width: 466, height: 678 }, false],
+  ["inner screen in landscape", { width: 951, height: 669 }, true],
+  ["inner screen in portrait", { width: 669, height: 951 }, false],
+]) {
+  test(`iPhone Duo ${name}: auth pages fit without scrolling`, async ({ browser }, testInfo) => {
+    test.skip(testInfo.project.name !== "chromium", "Sets its own viewport: one project is enough");
+    const context = await browser.newContext({ viewport, isMobile: true, hasTouch: true, locale: "it-IT" });
+    const page = await context.newPage();
+    for (const path of ["login", "register", "forgot-password"]) {
+      await page.goto(path);
+      const submit = page.locator("form button[type='submit']");
+      await expect(submit).toBeVisible();
+      const { scrollHeight, scrollWidth } = await page.evaluate(() => ({
+        scrollHeight: document.documentElement.scrollHeight - window.innerHeight,
+        scrollWidth: document.documentElement.scrollWidth - window.innerWidth,
+      }));
+      expect(scrollHeight, path).toBeLessThanOrEqual(0);
+      expect(scrollWidth, path).toBeLessThanOrEqual(0);
+      const box = await submit.boundingBox();
+      expect(box.y + box.height, path).toBeLessThanOrEqual(viewport.height);
+    }
+    // Two panels: the link to sign in sits in the brand panel beside the form.
+    await page.goto("register");
+    const switchLink = page.getByRole("link", { name: "Accedi ora" });
+    await expect(switchLink).toBeVisible();
+    const [linkBox, formBox] = await Promise.all([switchLink.boundingBox(), page.locator("form").boundingBox()]);
+    expect(linkBox.x + linkBox.width <= formBox.x).toBe(split);
+    if (split) {
+      const [password, confirm] = await Promise.all([page.locator("#password").boundingBox(), page.locator("#confirm").boundingBox()]);
+      expect(Math.abs(password.y - confirm.y)).toBeLessThan(2);
+    }
+    await context.close();
+  });
+}
+
 test("iPhone Duo outer screen: transaction actions rise from the bottom and the delete prompt fits", async ({ browser }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium", "Sets its own viewport: one project is enough");
   const viewport = { width: 466, height: 678 };

@@ -173,6 +173,13 @@ const Login = () => {
       title={t("login.title")}
       subtitle={t("login.subtitle")}
       error={error}
+      onSubmit={handleSubmit}
+      submit={(
+        <Button type="submit" className="w-full gap-2" size="lg" disabled={loading}>
+          <FiLogIn className="h-4 w-4" aria-hidden="true" />
+          {t("login.loginButton")}
+        </Button>
+      )}
       footer={(
         <>
           {t("login.noAccount")}{" "}
@@ -183,54 +190,49 @@ const Login = () => {
       )}
     >
       {quick?.configured && (
-        <div className="mb-4 space-y-2">
-          <Button type="button" variant="outline" className="w-full gap-2" size="lg" disabled={loading} onClick={handleQuickLogin}>
-            <FiShield className="h-4 w-4" aria-hidden="true" />
-            {t("login.quick.button", { method })}
-          </Button>
-          {quick.email && (
-            <p className="text-center text-xs text-muted-foreground">{t("login.quick.account", { email: quick.email })}</p>
-          )}
-        </div>
-      )}
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="space-y-2">
-          <Label htmlFor="email">{t("login.usernameOrEmail")}</Label>
-          <div className="flex items-center gap-2 rounded-xl border border-input bg-card px-3.5 focus-within:ring-2 focus-within:ring-ring">
-            <FiUser className="text-muted-foreground" aria-hidden="true" />
-            <Input
-              id="email"
-              type="email"
-              placeholder={t("login.usernameOrEmailPlaceholder")}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              bare
-              autoComplete="username"
-            />
+        <>
+          <div className="space-y-2">
+            <Button type="button" variant="outline" className="w-full gap-2" size="lg" disabled={loading} onClick={handleQuickLogin}>
+              <FiShield className="h-4 w-4" aria-hidden="true" />
+              {t("login.quick.button", { method })}
+            </Button>
+            {quick.email && (
+              <p className="text-center text-xs text-muted-foreground">{t("login.quick.account", { email: quick.email })}</p>
+            )}
           </div>
-          <p className="text-xs text-muted-foreground">{t("login.usernameOrEmailHelp")}</p>
+          <div className="auth-separator">{t("login.quick.or")}</div>
+        </>
+      )}
+      <div className="space-y-2">
+        <Label htmlFor="email">{t("login.usernameOrEmail")}</Label>
+        <div className="flex items-center gap-2 rounded-xl border border-input bg-card px-3.5 focus-within:ring-2 focus-within:ring-ring">
+          <FiUser className="text-muted-foreground" aria-hidden="true" />
+          <Input
+            id="email"
+            type="email"
+            placeholder={t("login.usernameOrEmailPlaceholder")}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            bare
+            autoComplete="username"
+          />
         </div>
+        <p className="auth-help text-xs text-muted-foreground">{t("login.usernameOrEmailHelp")}</p>
+      </div>
 
-        <PasswordField
-          id="password"
-          label={t("login.password")}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          autoComplete="current-password"
-          placeholder={t("login.passwordPlaceholder")}
-        />
-
-        <div className="-mt-2 text-right">
+      <PasswordField
+        id="password"
+        label={t("login.password")}
+        labelAction={(
           <Link to="/forgot-password" className="text-sm font-medium text-primary">
             {t("auth.forgotPassword.link")}
           </Link>
-        </div>
-
-        <Button type="submit" className="w-full gap-2" size="lg" disabled={loading}>
-          <FiLogIn className="h-4 w-4" aria-hidden="true" />
-          {t("login.loginButton")}
-        </Button>
-      </form>
+        )}
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        autoComplete="current-password"
+        placeholder={t("login.passwordPlaceholder")}
+      />
     </AuthShell>
   );
 };
