@@ -52,6 +52,7 @@ const INERT_VALUE = Object.freeze({
   generateSampleTransactions: async () => false,
   clearTransactions: () => {},
   fetchAllTransactions: async () => [],
+  readCachedTransactions: async () => null,
   getTotalTransactionCount: async () => 0,
   getTransactionTotals: async () => ({ count: 0, incomeMinor: 0, expenseMinor: 0 }),
   getFirstTransactionDate: async () => null,
@@ -82,6 +83,7 @@ const AccountTransactionWrapper = ({ children, stopDemo }) => {
     loading,
     recentRevision: serverRevision,
     fetchAllTransactions: fetchAllServer,
+    readCachedTransactions: readCachedServer,
     fetchTransactionPage: fetchPageServer,
     getTotalTransactionCount: getTotalCountServer,
     getTransactionTotals: getTotalsServer,
@@ -161,22 +163,35 @@ const AccountTransactionWrapper = ({ children, stopDemo }) => {
 
   const recentRevision = serverRevision + queueRevision;
 
+  const withPending = useCallback(async (remote, options) => {
+    if (!pendingTransactions.length && !pendingMutations.length) return remote;
+    const { applyOfflineMutations, mergePendingTransactions } = await loadOfflineQueue();
+    const mutated = applyOfflineMutations(remote, pendingMutations);
+    return mergePendingTransactions(mutated, pendingTransactions, options);
+  }, [pendingTransactions, pendingMutations]);
+
   const fetchAllTransactions = useCallback(async (options = {}) => {
     let remote = [];
     try {
       remote = await fetchAllServer(options);
     } catch (error) {
       if (typeof navigator !== "undefined" && navigator.onLine === false) {
-        remote = serverTransactions;
+        // Offline: the saved copy of this very range beats the short recent list.
+        remote = (await readCachedServer(options).catch(() => null)) ?? serverTransactions;
       } else {
         throw error;
       }
     }
-    if (!pendingTransactions.length && !pendingMutations.length) return remote;
-    const { applyOfflineMutations, mergePendingTransactions } = await loadOfflineQueue();
-    const mutated = applyOfflineMutations(remote, pendingMutations);
-    return mergePendingTransactions(mutated, pendingTransactions, options);
-  }, [fetchAllServer, pendingTransactions, pendingMutations, serverTransactions]);
+    return withPending(remote, options);
+  }, [fetchAllServer, readCachedServer, withPending, serverTransactions]);
+
+  // A head start for screens that would otherwise wait for the network: the
+  // saved copy of a range, with the queued offline changes applied. Null when
+  // there is none.
+  const readCachedTransactions = useCallback(async (options = {}) => {
+    const remote = await readCachedServer(options);
+    return remote ? withPending(remote, options) : null;
+  }, [readCachedServer, withPending]);
 
   const fetchTransactionPage = useCallback(async (options = {}) => {
     try {
@@ -520,6 +535,7 @@ const AccountTransactionWrapper = ({ children, stopDemo }) => {
     updateTransaction,
     deleteTransaction,
     fetchAllTransactions, // Expose specifically for analytics
+    readCachedTransactions,
     fetchTransactionPage,
     getTotalTransactionCount,
     getTransactionTotals,
@@ -538,7 +554,7 @@ const AccountTransactionWrapper = ({ children, stopDemo }) => {
     syncOfflineQueue,
   }), [
     transactions, loading, isProcessing, addTransaction, addTransactionsBatch, updateTransaction, deleteTransaction,
-    fetchAllTransactions, fetchTransactionPage, getTotalTransactionCount, getTransactionTotals,
+    fetchAllTransactions, readCachedTransactions, fetchTransactionPage, getTotalTransactionCount, getTransactionTotals,
     getFirstTransactionDate, recentRevision, getStats, stopDemo, pendingTransactions.length, pendingMutations.length, syncingOfflineQueue, offlineSyncFailed, lastOfflineSync, syncOfflineQueue,
   ]);
 

@@ -51,7 +51,7 @@ const rememberMonth = (key, data) => {
 
 const Dashboard = () => {
   const { currentUser, profileName, profileNameLoading } = useAuth();
-  const { transactions, isDemo, loading: transactionsLoading, fetchAllTransactions, syncOfflineQueue, deleteTransaction } = useUnifiedTransactions();
+  const { transactions, isDemo, loading: transactionsLoading, fetchAllTransactions, readCachedTransactions, syncOfflineQueue, deleteTransaction } = useUnifiedTransactions();
   const { openAddTransaction, canAdd } = useAddTransaction();
   const { recurring, budgets, preferences } = usePlanning();
   const { hideAmounts, toggleHideAmounts } = usePrivacy();
@@ -78,9 +78,18 @@ const Dashboard = () => {
       } else if (currentUser) {
         setLoadError("");
         const cached = monthCache.get(monthKey);
-        if (cached) setMonthResult((previous) => (previous.key === monthKey ? previous : { key: monthKey, data: cached }));
+        if (cached) {
+          setMonthResult((previous) => (previous.key === monthKey ? previous : { key: monthKey, data: cached }));
+        } else if (isCurrentMonth) {
+          // First look of this launch: the month saved by the last one is shown
+          // while the network answers, and never over a real answer.
+          readCachedTransactions?.({ startDate, endDate }).then((saved) => {
+            if (!saved || requestId !== requestIdRef.current) return;
+            setMonthResult((previous) => (previous.key === monthKey ? previous : { key: monthKey, data: saved }));
+          }).catch(() => {});
+        }
         try {
-          const data = await fetchAllTransactions({ startDate, endDate });
+          const data = await fetchAllTransactions({ startDate, endDate, remember: isCurrentMonth });
           rememberMonth(monthKey, data);
           if (requestId === requestIdRef.current) setMonthResult({ key: monthKey, data });
         } catch (error) {
@@ -96,7 +105,7 @@ const Dashboard = () => {
     };
     load();
     return () => { requestIdRef.current += 1; };
-  }, [isDemo, transactions, currentUser, fetchAllTransactions, startDate, endDate, monthKey, t]);
+  }, [isDemo, transactions, currentUser, fetchAllTransactions, readCachedTransactions, isCurrentMonth, startDate, endDate, monthKey, t]);
 
   useEffect(() => {
     const intervalId = window.setInterval(() => {
@@ -160,7 +169,7 @@ const Dashboard = () => {
         const { TransactionService } = await import("../../services/transactionService.jsx");
         TransactionService.invalidateCache();
       }
-      const data = await fetchAllTransactions({ startDate, endDate, forceRefresh: true });
+      const data = await fetchAllTransactions({ startDate, endDate, forceRefresh: true, remember: isCurrentMonth });
       if (requestId === requestIdRef.current) {
         setMonthResult({ key: monthKey, data });
         setLoadError("");
@@ -170,7 +179,7 @@ const Dashboard = () => {
         setLoadError(error.code === "permission-denied" ? t("security.emailVerificationRequired") : t("error"));
       }
     }
-  }, [isDemo, currentUser, syncOfflineQueue, fetchAllTransactions, startDate, endDate, monthKey, t]);
+  }, [isDemo, currentUser, syncOfflineQueue, fetchAllTransactions, isCurrentMonth, startDate, endDate, monthKey, t]);
 
   const confirmDelete = useCallback(async () => {
     if (!editing || deletingRef.current) return;
@@ -183,7 +192,7 @@ const Dashboard = () => {
         setDeleteConfirm(false);
         setEditing(null);
         if (!isDemo) {
-          fetchAllTransactions({ startDate, endDate, forceRefresh: true }).then((data) => {
+          fetchAllTransactions({ startDate, endDate, forceRefresh: true, remember: isCurrentMonth }).then((data) => {
             if (requestId === requestIdRef.current) setMonthResult({ key: monthKey, data });
           }).catch((error) => {
             if (requestId === requestIdRef.current) {
@@ -196,7 +205,7 @@ const Dashboard = () => {
       deletingRef.current = false;
       setDeleting(false);
     }
-  }, [deleteTransaction, editing, isDemo, fetchAllTransactions, startDate, endDate, monthKey, t]);
+  }, [deleteTransaction, editing, isDemo, fetchAllTransactions, isCurrentMonth, startDate, endDate, monthKey, t]);
 
   return (
     <PullToRefresh onRefresh={handleRefresh} disabled={isLoading}>

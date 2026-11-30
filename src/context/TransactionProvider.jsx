@@ -50,6 +50,13 @@ export const TransactionProvider = ({ children }) => {
     return TransactionService.fetchAll(currentUser.uid, options);
   }, [currentUser]);
 
+  // The copy of a range saved by the last launch, if any (see TransactionService.readRangeCopy).
+  const readCachedTransactions = useCallback(async (options = {}) => {
+    if (!currentUser) return null;
+    const { TransactionService } = await import("../services/transactionService.jsx");
+    return TransactionService.readRangeCopy(currentUser.uid, options);
+  }, [currentUser]);
+
   const getTotalTransactionCount = useCallback(async (options = {}) => {
     if (!currentUser) return 0;
     const { TransactionService } = await import("../services/transactionService.jsx");
@@ -75,8 +82,8 @@ export const TransactionProvider = ({ children }) => {
   }, [currentUser]);
 
   const value = useMemo(
-    () => ({ transactions, loading, recentRevision, fetchAllTransactions, fetchTransactionPage, getTotalTransactionCount, getTransactionTotals, getFirstTransactionDate }),
-    [transactions, loading, recentRevision, fetchAllTransactions, fetchTransactionPage, getTotalTransactionCount, getTransactionTotals, getFirstTransactionDate]
+    () => ({ transactions, loading, recentRevision, fetchAllTransactions, readCachedTransactions, fetchTransactionPage, getTotalTransactionCount, getTransactionTotals, getFirstTransactionDate }),
+    [transactions, loading, recentRevision, fetchAllTransactions, readCachedTransactions, fetchTransactionPage, getTotalTransactionCount, getTransactionTotals, getFirstTransactionDate]
   );
 
   return (

@@ -1,6 +1,6 @@
 import { supabase, toDataError, unwrap } from "../utils/supabaseClient.js";
 import { emitLocalChange, watchTable } from "./changeEvents.js";
-import { readOffline, writeOffline } from "../utils/offlineCache.js";
+import { readOffline, removeOffline, writeOffline } from "../utils/offlineCache.js";
 import { transactionV2InputSchema, transactionV2PatchSchema } from "../schemas/transaction.jsx";
 import { DEFAULT_CURRENCY, minorToMajor, parseMoneyToMinor } from "../utils/money.js";
 import { getAccountCurrency } from "../utils/currency.js";
@@ -82,6 +82,22 @@ const queryKey = ({ userId, type = "all", category = "all", startDate, endDate }
   endDate ? coerceDateKey(endDate) : "end",
 ].join(":");
 
+// The month a person opens the app on is kept on the device, so the next launch
+// can show it before the network answers. Only a few ranges are kept per user
+// and very large ones are skipped, to stay well inside the storage quota.
+const RANGE_COPIES = 4;
+const RANGE_COPY_MAX_ROWS = 1500;
+const rangeCopyId = (key) => `transactions-range:${key}`;
+const rangeIndexId = (userId) => `transactions-range-index:${userId}`;
+
+const saveRangeCopy = (userId, key, rows) => {
+  if (rows.length > RANGE_COPY_MAX_ROWS || !writeOffline(rangeCopyId(key), rows)) return;
+  const saved = readOffline(rangeIndexId(userId));
+  const index = [key, ...(Array.isArray(saved) ? saved.filter((entry) => entry !== key) : [])];
+  for (const evicted of index.splice(RANGE_COPIES)) removeOffline(rangeCopyId(evicted));
+  writeOffline(rangeIndexId(userId), index);
+};
+
 const dedupe = async (key, loader) => {
   if (inFlight.has(key)) return inFlight.get(key);
   const promise = loader().finally(() => {
@@ -161,14 +177,34 @@ export const TransactionService = {
     const cacheId = `transactions-recent:${userId}:${limitCount}`;
     let active = true;
     let request = 0;
+    let delivered = false;
     const reload = async () => {
       const currentRequest = ++request;
       if (!vault && typeof navigator !== "undefined" && navigator.onLine === false) {
         // Offline: the last copy right away, no request that is bound to fail.
         const offlineRows = readOffline(cacheId);
         if (Array.isArray(offlineRows)) {
+          delivered = true;
           onUpdate(normalizeRows(offlineRows, onInvalid), []);
           return;
+        }
+      }
+      if (!vault && !delivered) {
+        // First load of this subscription: show the last copy at once and let
+        // the request below refresh it, so opening the app never waits for the
+        // network. Later reloads keep the screen as it is until fresh rows
+        // arrive.
+        // A damaged copy must never get in the way of that request.
+        const lastCopy = readOffline(cacheId);
+        let rows = null;
+        try {
+          if (Array.isArray(lastCopy)) rows = normalizeRows(lastCopy);
+        } catch (error) {
+          console.warn("Ignoring the saved transactions", error);
+        }
+        if (rows) {
+          delivered = true;
+          onUpdate(rows, []);
         }
       }
       try {
@@ -181,12 +217,14 @@ export const TransactionService = {
         if (!active || currentRequest !== request) return;
         invalidateCache();
         if (!vault) writeOffline(cacheId, rows);
+        delivered = true;
         onUpdate(normalizeRows(rows, onInvalid), []);
       } catch (error) {
         if (!active || currentRequest !== request) return;
         // Offline: show the last copy instead of an empty dashboard.
         const cached = !vault && readOffline(cacheId);
         if (Array.isArray(cached)) {
+          delivered = true;
           onUpdate(normalizeRows(cached, onInvalid), []);
           return;
         }
@@ -206,6 +244,7 @@ export const TransactionService = {
       onRevalidated,
       revalidateIfFresh = false,
       onInvalid,
+      remember = false,
       type = "all",
       startDate,
       endDate,
@@ -219,15 +258,32 @@ export const TransactionService = {
       const rows = await selectAll({ userId, type, startDate, endDate });
       if (revision !== cacheRevision) return load();
       const data = normalizeRows(rows, onInvalid);
-      dataCache.set(key, { data, cachedAt: Date.now() });
+      dataCache.set(key, { data, rows, cachedAt: Date.now() });
+      if (remember) saveRangeCopy(userId, key, rows);
       return data;
     });
 
     if (!forceRefresh && isFresh) {
+      if (remember && cached.rows) saveRangeCopy(userId, key, cached.rows);
       if (revalidateIfFresh) load().then((data) => onRevalidated?.(data)).catch(() => {});
       return cached.data;
     }
     return load();
+  },
+
+  /**
+   * The last copy of a range that was fetched with `remember`, or null. It is
+   * only a head start: callers show it until the real answer replaces it.
+   * Encrypted accounts have no plain copy.
+   */
+  readRangeCopy: (userId, { type = "all", startDate, endDate } = {}) => {
+    if (currentVault(userId)) return null;
+    try {
+      const rows = readOffline(rangeCopyId(queryKey({ userId, type, startDate, endDate })));
+      return Array.isArray(rows) ? normalizeRows(rows) : null;
+    } catch {
+      return null;
+    }
   },
 
   fetchAll: (userId, options = {}) => TransactionService.fetchRange(userId, options),

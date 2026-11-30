@@ -9,6 +9,7 @@ import { supabase } from "../src/utils/supabaseClient.js";
 import { TransactionService as service, compareTransactions } from "../src/services/transactionService.jsx";
 import { emitLocalChange } from "../src/services/changeEvents.js";
 import { transactionRow } from "./helpers/fakeSupabase.js";
+import { writeOffline } from "../src/utils/offlineCache.js";
 
 const deferred = () => {
   let resolve, reject;
@@ -19,7 +20,7 @@ const rows = (id) => ({ data: [transactionRow(id)], error: null });
 const isCount = (call) => call.options?.head === true;
 
 describe("transaction cache freshness", () => {
-  beforeEach(() => { vi.restoreAllMocks(); supabase.reset(); service.invalidateCache(); });
+  beforeEach(() => { vi.restoreAllMocks(); localStorage.clear(); supabase.reset(); service.invalidateCache(); });
 
   it("counts matching categories beyond the first 1000 matches and isolates cached totals", async () => {
     supabase.respond = ({ columns, filters }) => {
@@ -149,6 +150,25 @@ describe("transaction cache freshness", () => {
     const stop = service.subscribeToRecent("owner", 50, update);
     await vi.waitFor(() => expect(update).toHaveBeenCalled());
     const [data, count] = await update.mock.results[0].value;
+    expect(data[0].id).toBe("new");
+    expect(count).toBe(2);
+    stop();
+  });
+
+  it("with a saved copy and warm ranges, the fresh delivery still sees invalidated data", async () => {
+    // The saved copy is delivered first (provisional); the answer then invalidates the
+    // in-memory ranges before it is delivered, exactly as without a saved copy.
+    writeOffline("transactions-recent:owner:50", [transactionRow("saved")]);
+    supabase.respond = (call) => (isCount(call) ? { count: 1 } : rows("old"));
+    await service.fetchAll("owner");
+    await service.getTotalCount("owner");
+    supabase.respond = (call) => (isCount(call) ? { count: 2 } : rows("new"));
+    const update = vi.fn(() => Promise.all([service.fetchAll("owner"), service.getTotalCount("owner")]));
+    const stop = service.subscribeToRecent("owner", 50, update);
+    await vi.waitFor(() => expect(update).toHaveBeenCalledTimes(2));
+    expect(update.mock.calls[0][0][0].id).toBe("saved");
+    expect(update.mock.calls[1][0][0].id).toBe("new");
+    const [data, count] = await update.mock.results[1].value;
     expect(data[0].id).toBe("new");
     expect(count).toBe(2);
     stop();
