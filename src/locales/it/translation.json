@@ -526,6 +526,7 @@
     "backToHome": "Torna alla Home",
     "quick": {
       "button": "Accedi con {{method}}",
+      "or": "oppure",
       "account": "Account salvato: {{email}}",
       "reason": "Accedi a {{app}}",
       "outdated": "La password salvata non è più valida. Accedi con la password attuale per salvarla di nuovo.",
@@ -573,6 +574,11 @@
   },
   "auth": {
     "emailLabel": "Email",
+    "highlights": {
+      "encrypted": "Cifratura dell’archivio sul dispositivo",
+      "offline": "I tuoi movimenti anche offline",
+      "insights": "Analisi e budget a colpo d’occhio"
+    },
     "showPassword": "Mostra password",
     "hidePassword": "Nascondi password",
     "forgotPassword": {

@@ -526,6 +526,7 @@
     "backToHome": "Back to Home",
     "quick": {
       "button": "Sign in with {{method}}",
+      "or": "or",
       "account": "Saved account: {{email}}",
       "reason": "Sign in to {{app}}",
       "outdated": "The saved password is no longer valid. Sign in with your current password to save it again.",
@@ -573,6 +574,11 @@
   },
   "auth": {
     "emailLabel": "Email",
+    "highlights": {
+      "encrypted": "On-device archive encryption",
+      "offline": "Your transactions, even offline",
+      "insights": "Insights and budgets at a glance"
+    },
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "forgotPassword": {
