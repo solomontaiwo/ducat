@@ -102,7 +102,7 @@ const Register = () => {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               bare
-              autoComplete="username"
+              autoComplete="nickname"
               minLength={3}
               maxLength={50}
               required
@@ -121,7 +121,7 @@ const Register = () => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               bare
-              autoComplete="email"
+              autoComplete="username"
               required
             />
           </div>

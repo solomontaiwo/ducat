@@ -72,6 +72,8 @@ describe("Login", () => {
   it("signs in and sends verified users to the dashboard", async () => {
     mocks.signIn.mockResolvedValue({ uid: "u1", emailVerified: true });
     render(<Login />);
+    expect(document.getElementById("email")).toHaveAttribute("autocomplete", "username");
+    expect(document.getElementById("password")).toHaveAttribute("autocomplete", "current-password");
     fill("email", "  Ada@Example.COM ");
     fill("password", "secret-pass");
     submit();
@@ -148,6 +150,9 @@ describe("Register", () => {
   it("creates the account with the chosen name, then waits for the email confirmation", async () => {
     mocks.signUp.mockResolvedValue({ user: { uid: "u1", emailVerified: false }, hasSession: false });
     render(<Register />);
+    expect(document.getElementById("username")).toHaveAttribute("autocomplete", "nickname");
+    expect(document.getElementById("email")).toHaveAttribute("autocomplete", "username");
+    expect(document.getElementById("password")).toHaveAttribute("autocomplete", "new-password");
     fillAll();
     await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith("/verify-email", { replace: true }));
     expect(mocks.signUp).toHaveBeenCalledWith({ email: "ada@example.com", password: "long-enough-1", displayName: "Ada Lovelace" });

@@ -88,7 +88,7 @@ const Login = () => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               bare
-              autoComplete="email"
+              autoComplete="username"
             />
           </div>
           <p className="text-xs text-muted-foreground">{t("login.usernameOrEmailHelp")}</p>
