@@ -1,6 +1,6 @@
 [package]
 name = "ducat"
-version = "4.0.102"
+version = "4.0.103"
 description = "Gestione personale delle finanze"
 authors = ["Ducat"]
 license = "MIT"
