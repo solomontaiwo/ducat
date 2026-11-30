@@ -96,6 +96,8 @@ export const openVault = async (uid, key) => {
   let revision = 0;
   let initialized = false;
   let lastSync = 0;
+  // True while the refresh deferred after a fast unlock is still running.
+  let refreshing = false;
   const encrypted = new Map();
   const records = new Map();
   const byKind = new Map();
@@ -256,13 +258,14 @@ export const openVault = async (uid, key) => {
       if (account.active) await loadSnapshot();
       if (fast && account.active && initialized) {
         lastSync = Date.now();
+        refreshing = true;
         setTimeout(() => {
           run(async () => {
             const previous = revision;
             const updated = await sync({ force: true, offline: true });
             if (updated?.active) storeVaultLocal(uid, "keys", updated).catch(() => {});
             if (updated && updated.revision !== previous) emitLocalChange(TABLE);
-          }).catch(() => {});
+          }).catch(() => {}).finally(() => { refreshing = false; });
         }, 80);
         return;
       }
@@ -304,11 +307,20 @@ export const openVault = async (uid, key) => {
       await loadVaultAccount(uid);
       clearOfflineForUser(uid);
     }),
-    read: (select, force = false) => run(async () => {
-      await sync({ force });
-      requireOpen();
-      return select(view);
-    }),
+    read: async (select, force = false) => {
+      // The local copy is already loaded and the deferred refresh is only
+      // catching up: reading must not queue behind a slow connection. The
+      // refresh announces any change it finds, which reads again.
+      if (!force && refreshing && initialized) {
+        requireOpen();
+        return select(view);
+      }
+      return run(async () => {
+        await sync({ force });
+        requireOpen();
+        return select(view);
+      });
+    },
     change: (build) => run(async () => {
       for (let attempt = 0; attempt < MAX_RETRIES; attempt += 1) {
         await sync({ force: true, offline: false });
