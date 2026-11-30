@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -114,6 +114,120 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   setCurrentVault(null);
+  localStorage.clear();
+});
+
+describe("VaultGate for an account without an archive", () => {
+  const key = `ducat-no-vault:${mocks.currentUser.uid}`;
+  const deferred = () => {
+    let resolve;
+    const promise = new Promise((done) => { resolve = done; });
+    return { promise, resolve };
+  };
+  beforeEach(() => {
+    localStorage.clear();
+    mocks.status.mockResolvedValue({ available: false, configured: false });
+  });
+
+  it("first launch: waits for the server, then remembers there is no archive", async () => {
+    const answer = deferred();
+    mocks.loadVaultAccount.mockReturnValue(answer.promise);
+    render(<VaultGate><div>App content</div></VaultGate>);
+
+    expect(await screen.findByRole("status")).toBeInTheDocument();
+    expect(screen.queryByText("App content")).toBeNull();
+    expect(localStorage.getItem(key)).toBeNull();
+
+    await act(async () => { answer.resolve(null); });
+    expect(await screen.findByText("App content")).toBeInTheDocument();
+    expect(localStorage.getItem(key)).toBe("1");
+  });
+
+  it("next launch: opens the app at once, while the server is still being asked", async () => {
+    localStorage.setItem(key, "1");
+    const answer = deferred();
+    mocks.loadVaultAccount.mockReturnValue(answer.promise);
+    render(<VaultGate><div>App content</div></VaultGate>);
+
+    expect(await screen.findByText("App content")).toBeInTheDocument();
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(mocks.loadVaultAccount).toHaveBeenCalled(); // the check still runs
+
+    await act(async () => { answer.resolve(null); });
+    expect(screen.getByText("App content")).toBeInTheDocument();
+    expect(localStorage.getItem(key)).toBe("1");
+  });
+
+  it("an archive created on another device brings up the unlock screen and clears the hint", async () => {
+    localStorage.setItem(key, "1");
+    const answer = deferred();
+    mocks.loadVaultAccount.mockReturnValue(answer.promise);
+    mocks.loadVaultPin.mockResolvedValue({ recovery: "abc", attempts: 0 });
+    mocks.resumeVaultDeviceSession.mockResolvedValue(null);
+    render(<VaultGate><div>App content</div></VaultGate>);
+    expect(await screen.findByText("App content")).toBeInTheDocument();
+
+    await act(async () => { answer.resolve(ACCOUNT); });
+    expect(await screen.findByLabelText("vault.pin")).toBeInTheDocument();
+    expect(screen.queryByText("App content")).toBeNull();
+    expect(localStorage.getItem(key)).toBeNull();
+  });
+
+  it("never applies to an account whose archive is known on this device", async () => {
+    localStorage.setItem(key, "1");
+    mocks.readCachedVaultAccount.mockResolvedValue(ACCOUNT);
+    mocks.status.mockResolvedValue({ available: false, configured: false });
+    mocks.loadVaultPin.mockResolvedValue({ recovery: "abc", attempts: 0 });
+    mocks.resumeVaultDeviceSession.mockResolvedValue(null);
+    render(<VaultGate><div>App content</div></VaultGate>);
+
+    expect(await screen.findByLabelText("vault.pin")).toBeInTheDocument();
+    expect(screen.queryByText("App content")).toBeNull();
+  });
+
+  it("does not remember anything when the server cannot be reached", async () => {
+    mocks.loadVaultAccount.mockRejectedValue(Object.assign(new Error("Failed to fetch"), { code: "unknown" }));
+    render(<VaultGate><div>App content</div></VaultGate>);
+    expect(await screen.findByText("vault.unavailable")).toBeInTheDocument();
+    expect(localStorage.getItem(key)).toBeNull();
+  });
+});
+
+describe("VaultGate and the splash screen", () => {
+  const announced = vi.fn();
+  beforeEach(() => {
+    delete window.__ducatReady;
+    announced.mockClear();
+    window.addEventListener("ducat:ready", announced);
+    mocks.status.mockResolvedValue({ available: false, configured: false });
+  });
+  afterEach(() => {
+    window.removeEventListener("ducat:ready", announced);
+    delete window.__ducatReady;
+  });
+
+  it("leaves the announcement to the app when it hands over to it", async () => {
+    mocks.loadVaultAccount.mockResolvedValue(null); // no archive: the app opens
+    render(<VaultGate><div>App content</div></VaultGate>);
+    expect(await screen.findByText("App content")).toBeInTheDocument();
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+    expect(announced).not.toHaveBeenCalled();
+  });
+
+  it("announces when it shows a screen of its own", async () => {
+    mocks.loadVaultPin.mockResolvedValue({ recovery: "abc", attempts: 0 });
+    mocks.resumeVaultDeviceSession.mockResolvedValue(null);
+    render(<VaultGate><div>App content</div></VaultGate>);
+    expect(await screen.findByLabelText("vault.pin")).toBeInTheDocument();
+    expect(announced).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not announce while it is still waiting silently", async () => {
+    mocks.loadVaultAccount.mockReturnValue(new Promise(() => {}));
+    render(<VaultGate><div>App content</div></VaultGate>);
+    expect(await screen.findByRole("status")).toBeInTheDocument();
+    expect(announced).not.toHaveBeenCalled();
+  });
 });
 
 describe("VaultGate", () => {

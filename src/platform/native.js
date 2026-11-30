@@ -11,6 +11,14 @@
 
 import { MOBILE, runtime } from "./index.js";
 
+/**
+ * Safety net for the splash screen: it normally leaves when the app announces
+ * `ducat:ready`, but must never stay up for good if that signal is missed.
+ * It is long enough for a slow cold start to finish behind the logo, so the
+ * logo is not followed by a bare spinner.
+ */
+export const SPLASH_FALLBACK_MS = 4000;
+
 const darkMode = () => document.documentElement.classList.contains("dark");
 
 export const dismissKeyboardOnEnter = (event) => {
@@ -101,7 +109,7 @@ export const startNativeShell = async ({ onActive, onInactive } = {}) => {
     if (window.__ducatReady) {
       hideSplash();
     } else {
-      const fallback = window.setTimeout(hideSplash, 1800);
+      const fallback = window.setTimeout(hideSplash, SPLASH_FALLBACK_MS);
       const onReady = () => {
         window.clearTimeout(fallback);
         hideSplash();

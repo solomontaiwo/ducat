@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import PropTypes from "prop-types";
 import { getCurrentProfileName } from "../utils/downloadUtils.jsx";
 import { readLocalValue, removeLocalValue, writeLocalValue } from "../utils/storage.js";
-import { AUTH_STORAGE_KEY } from "../utils/authStorageKey.js";
+import { AUTH_STORAGE_KEY, noVaultKey } from "../utils/authStorageKey.js";
 import i18n from "../utils/i18n.jsx";
 import { toEmailLanguage } from "../utils/emailLanguage.js";
 import { setBiometricLockEnabled } from "../platform/biometricLock.js";
@@ -29,10 +29,12 @@ const sameUser = (left, right) => Boolean(left && right)
   && left.displayName === right.displayName
   && left.language === right.language;
 
+const AUTH_HASH = /(access_token|refresh_token|error_description|type=recovery)/;
+
 /** Removes OAuth/recovery tokens from the address bar once the session exists. */
 const clearAuthHash = () => {
   if (!window.location.hash) return;
-  if (!/(access_token|refresh_token|error_description|type=recovery)/.test(window.location.hash)) return;
+  if (!AUTH_HASH.test(window.location.hash)) return;
   window.history.replaceState(
     window.history.state,
     "",
@@ -49,6 +51,9 @@ export const AuthProvider = ({ children }) => {
   const [profileNameLoading, setProfileNameLoading] = useState(true);
   const sessionUserRef = useRef(null);
   const pendingCredentialsRef = useRef(null);
+  // True while the signed-in user is only the one remembered by the device and
+  // the auth client has not confirmed the session yet.
+  const rememberedUserRef = useRef(false);
 
   const refreshProfileName = useCallback(async (user) => {
     if (!user?.uid) {
@@ -116,6 +121,7 @@ export const AuthProvider = ({ children }) => {
     }
     if (uid) {
       removeLocalValue(`${PROFILE_NAME_KEY}${uid}`);
+      removeLocalValue(noVaultKey(uid));
       import("../utils/offlineCache.js")
         .then(({ clearOfflineForUser }) => clearOfflineForUser(uid))
         .catch(() => {});
@@ -195,15 +201,59 @@ export const AuthProvider = ({ children }) => {
     const timeout = setTimeout(() => {
       setLoading(false);
       setProfileNameLoading(false);
+      // The remembered user is already using the app: nothing to recover.
+      if (rememberedUserRef.current) return;
       // A stored session means a signed-in user is waiting: avoid the landing
       // page flash. Otherwise the app is simply offline and can still demo.
       markStalledIfStored();
     }, 10000);
+    let answered = false;
+    const stillStored = () => import("../platform/authStorage.js")
+      .then(({ hasStoredAuthSession }) => hasStoredAuthSession(AUTH_STORAGE_KEY))
+      .catch(() => false);
+
+    // iOS: the auth client emits the session only after refreshing an expired
+    // token, which needs the network (a round trip, or up to ~25 s without a
+    // connection). The device already knows who signed in, so open the app for
+    // that user at once; the client confirms or revokes the session later.
+    if (import.meta.env.MODE === "mobile" && !AUTH_HASH.test(window.location.hash)) {
+      import("../services/authService.js")
+        .then(({ readStoredSessionUser }) => readStoredSessionUser())
+        .then((user) => {
+          if (cancelled || answered || sessionUserRef.current || !user?.emailVerified) return;
+          rememberedUserRef.current = true;
+          applySessionUser(user);
+          const remembered = readLocalValue(`${PROFILE_NAME_KEY}${user.uid}`);
+          if (remembered) {
+            setProfileName(remembered);
+            setProfileNameLoading(false);
+          }
+          setLoading(false);
+        })
+        .catch(() => {});
+    }
 
     import("../services/authService.js")
       .then(({ onAuthChange }) => {
         if (cancelled) return;
-        unsubscribe = onAuthChange((user) => {
+        unsubscribe = onAuthChange((user, event) => {
+          answered = true;
+          if (event === "INITIAL_SESSION" && !user && rememberedUserRef.current) {
+            // The client has no session to report while the refresh cannot
+            // complete (no connection), yet it keeps the session stored: stay
+            // signed in as the remembered user. If it was really discarded,
+            // the sign-out follows.
+            clearTimeout(timeout);
+            stillStored().then((stored) => {
+              if (cancelled || stored || !rememberedUserRef.current) return;
+              rememberedUserRef.current = false;
+              applySessionUser(null);
+              setProfileName(null);
+              setProfileNameLoading(false);
+            });
+            return;
+          }
+          rememberedUserRef.current = false;
           clearTimeout(timeout);
           setAuthStalled(false);
           const current = applySessionUser(user);

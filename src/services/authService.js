@@ -1,6 +1,8 @@
 import { supabase } from "../utils/supabaseClient.js";
 import { toEmailLanguage } from "../utils/emailLanguage.js";
 import { isDesktop, isMobile } from "../platform/index.js";
+import { nativeAuthStorage } from "../platform/authStorage.js";
+import { AUTH_STORAGE_KEY } from "../utils/authStorageKey.js";
 
 const PUBLIC_WEB_URL = "https://ducatapp.com/";
 
@@ -38,6 +40,22 @@ export const toAppUser = (user) => {
     // Accounts moved from Firebase keep their original sign-up date.
     metadata: { creationTime: user.user_metadata?.member_since ?? user.created_at ?? null },
   };
+};
+
+/**
+ * The user remembered by this device, read from the stored session without any
+ * request. The session itself is not trusted here: the auth client still
+ * refreshes it and reports the outcome. Null when nothing usable is stored.
+ */
+export const readStoredSessionUser = async (storage = nativeAuthStorage) => {
+  try {
+    const raw = await storage.getItem(AUTH_STORAGE_KEY);
+    const session = typeof raw === "string" ? JSON.parse(raw) : raw;
+    if (!session?.refresh_token || !session.user?.id) return null;
+    return toAppUser(session.user);
+  } catch {
+    return null;
+  }
 };
 
 const AUTH_CODES = {

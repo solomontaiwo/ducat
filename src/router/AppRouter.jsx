@@ -39,6 +39,25 @@ const PageLoader = () => {
   );
 };
 
+/**
+ * Tells the native shell the first screen is on display, so the splash screen
+ * can leave. It is mounted next to a page inside that page's Suspense
+ * boundary, which means it only mounts once the page has actually rendered:
+ * announcing earlier, when the data is merely loaded, would lift the splash
+ * onto a spinner while the page's code is still being fetched.
+ */
+const ReadySignal = () => {
+  useEffect(() => {
+    if (window.__ducatReady) return undefined;
+    const frame = window.requestAnimationFrame(() => {
+      window.__ducatReady = true;
+      window.dispatchEvent(new Event("ducat:ready"));
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+  return null;
+};
+
 /** New pages start at the top; the main tabs come back where they were left. */
 const ScrollManager = () => {
   const { pathname } = useLocation();
@@ -64,6 +83,7 @@ const AuthUnavailable = () => {
         <p className="text-sm text-muted-foreground">{t("auth.unavailable.description")}</p>
         <Button onClick={() => window.location.reload()}>{t("common.retry")}</Button>
       </div>
+      <ReadySignal />
     </main>
   );
 };
@@ -128,14 +148,6 @@ const AppRouter = () => {
     pathname: location.pathname,
   }) : null;
   const ready = !authLoading && !transactionLoading && !(authStalled && !currentUser);
-  useEffect(() => {
-    if (authLoading || (transactionLoading && !authStalled)) return undefined;
-    const frame = window.requestAnimationFrame(() => {
-      window.__ducatReady = true;
-      window.dispatchEvent(new Event("ducat:ready"));
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [authLoading, authStalled, transactionLoading]);
   const activeTab = ready && route && !redirect && session && isTabPath(route.path) ? route.path : null;
   // Pages inside the app shell keep the opened tabs alive; leaving the app
   // (sign-out, public pages) releases them.
@@ -184,6 +196,7 @@ const AppRouter = () => {
         <RouteLocationScope active={active}>
           <Suspense fallback={active ? <PageLoader /> : null}>
             <TabPage />
+            {active && <ReadySignal />}
           </Suspense>
         </RouteLocationScope>
       </div>
@@ -200,6 +213,7 @@ const AppRouter = () => {
           <div className="w-full">
             <Page />
           </div>
+          <ReadySignal />
         </Suspense>
       )}
     </AppLayout>
