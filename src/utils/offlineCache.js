@@ -45,6 +45,14 @@ export const readOffline = (key, { maxAgeMs = DEFAULT_MAX_AGE_MS, now = Date.now
   }
 };
 
+export const removeOffline = (key) => {
+  try {
+    localStorage.removeItem(cacheKey(key));
+  } catch {
+    // Ignore.
+  }
+};
+
 /** Removes every cached entry of one user (account deletion). */
 export const clearOfflineForUser = (userId) => {
   if (!userId) return;
