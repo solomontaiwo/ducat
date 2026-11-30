@@ -819,7 +819,7 @@ for (const [name, viewport, columns] of [
       localStorage.setItem("ducat-demo-enabled", "true");
       localStorage.setItem("ducat-demo-transactions", JSON.stringify([{
         id: "duo-income", type: "income", amountMinor: 1263000, currency: "EUR", description: "Stipendio",
-        category: "stipendio", dateKey: new Date().toISOString().slice(0, 10), isSample: false,
+        category: "stipendio", dateKey: new Date().toLocaleDateString("sv-SE"), isSample: false,
       }]));
     });
     await page.goto("dashboard");
@@ -893,7 +893,7 @@ test("iPhone Duo outer screen: transaction actions rise from the bottom and the 
     localStorage.setItem("ducat-demo-enabled", "true");
     localStorage.setItem("ducat-demo-transactions", JSON.stringify([{
       id: "duo-lunch", type: "expense", amountMinor: 1250, currency: "EUR", description: "Pranzo al sacco",
-      category: "alimentazione", dateKey: new Date().toISOString().slice(0, 10), isSample: false,
+      category: "alimentazione", dateKey: new Date().toLocaleDateString("sv-SE"), isSample: false,
     }]));
   });
   await page.goto("transactions");
@@ -928,6 +928,8 @@ test("iPhone Duo outer screen: transaction actions rise from the bottom and the 
   await context.close();
 });
 
+// Demo transactions dated today in local time (sv-SE gives YYYY-MM-DD): the app
+// files transactions by local day, not UTC.
 const openDuoDemo = async (browser, viewport, transactions) => {
   const context = await browser.newContext({ viewport, isMobile: true, hasTouch: true, locale: "it-IT" });
   const page = await context.newPage();
@@ -935,7 +937,7 @@ const openDuoDemo = async (browser, viewport, transactions) => {
   await page.evaluate((items) => {
     localStorage.setItem("ducat-demo-enabled", "true");
     localStorage.setItem("ducat-demo-transactions", JSON.stringify(items));
-  }, transactions.map((item) => ({ currency: "EUR", dateKey: new Date().toISOString().slice(0, 10), isSample: false, ...item })));
+  }, transactions.map((item) => ({ currency: "EUR", dateKey: new Date().toLocaleDateString("sv-SE"), isSample: false, ...item })));
   return { context, page };
 };
 
