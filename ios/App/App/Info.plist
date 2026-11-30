@@ -44,7 +44,7 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Use Face ID to protect your balances and transactions when opening Ducat.</string>
+	<string>Use Face ID to protect your balances and transactions, and to sign in to Ducat quickly.</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.finance</string>
 	<key>LSRequiresIPhoneOS</key>

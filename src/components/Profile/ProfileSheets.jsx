@@ -19,7 +19,8 @@ import { cycleMonthFor, cycleRange, suggestMonthStartDay } from "../../utils/mon
 import { formatCycleRange } from "../../utils/monthLabel.js";
 import { exportAnalyticsCsv, exportAnalyticsPdf } from "../../utils/analyticsExport.js";
 import { dateToDateKey } from "../../utils/dateUtils.js";
-import { requestEmailChange, requestPasswordReset } from "../../services/accountService.js";
+import { reauthenticateWithPassword, requestEmailChange, requestPasswordReset } from "../../services/accountService.js";
+import { enableQuickLogin, saveToSystemPasswords, setQuickLoginDeclined } from "../../platform/savedLogin.js";
 import { DEFAULT_QUICK_AMOUNTS, MAX_QUICK_AMOUNT } from "../../schemas/planning.js";
 import { SUPPORTED_CURRENCIES, currencySymbol } from "../../utils/currency.js";
 import { currencyName, deviceCurrency } from "../../utils/currencyRegions.js";
@@ -170,6 +171,65 @@ export const PasswordSheet = ({ open, onClose }) => {
 };
 
 PasswordSheet.propTypes = { open: PropTypes.bool.isRequired, onClose: PropTypes.func.isRequired };
+
+/* ── Accesso rapido (app iOS) ──────────────────────────────────────────── */
+/** Chiede la password per salvare l'accesso rapido: qui l'app non la conosce. */
+export const QuickLoginSheet = ({ open, onClose, method, onEnabled }) => {
+  const { t } = useTranslation();
+  const { currentUser } = useAuth();
+  const notification = useNotification();
+  const [password, setPassword] = useState("");
+  const [saving, setSaving] = useState(false);
+  useEffect(() => { if (open) setPassword(""); }, [open]);
+
+  const submit = async (event) => {
+    event.preventDefault();
+    if (!password || !currentUser?.email) {
+      notification.error(t("profile.deletePasswordRequired"));
+      return;
+    }
+    setSaving(true);
+    try {
+      await reauthenticateWithPassword(password);
+      if (!(await enableQuickLogin(currentUser.email, password))) throw new Error("quick login unavailable");
+      setQuickLoginDeclined(false);
+      saveToSystemPasswords(currentUser.email, password);
+      notification.success(t("privacy.quickLogin.enabled"));
+      onEnabled();
+      onClose();
+    } catch (error) {
+      console.error("Unable to turn on quick sign-in", error);
+      notification.error(error.code === "auth/invalid-credential" ? t("profile.invalidPassword") : t("privacy.quickLogin.error"));
+    } finally {
+      setSaving(false);
+      setPassword("");
+    }
+  };
+
+  return (
+    <Sheet
+      open={open}
+      onOpenChange={(next) => !next && onClose()}
+      title={t("privacy.quickLogin.title", { method })}
+      description={t("privacy.quickLogin.sheetDescription", { method })}
+      footer={<Button type="submit" form="quick-login-form" size="lg" className="w-full" disabled={saving}>{saving ? t("privacy.quickLogin.enabling") : t("privacy.quickLogin.enable")}</Button>}
+    >
+      <form id="quick-login-form" onSubmit={submit} className="space-y-4">
+        <div className="space-y-2">
+          <Label htmlFor="quick-login-password">{t("profile.currentPassword")}</Label>
+          <Input id="quick-login-password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" />
+        </div>
+      </form>
+    </Sheet>
+  );
+};
+
+QuickLoginSheet.propTypes = {
+  open: PropTypes.bool.isRequired,
+  onClose: PropTypes.func.isRequired,
+  method: PropTypes.string.isRequired,
+  onEnabled: PropTypes.func.isRequired,
+};
 
 /* ── Month start ───────────────────────────────────────────────────────── */
 export const MonthStartSheet = ({ open, onClose }) => {

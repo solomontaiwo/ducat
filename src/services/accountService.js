@@ -7,6 +7,7 @@ import { clearAllOfflineQueues } from "../utils/offlineQueue.js";
 import { setBiometricLockEnabled } from "../platform/biometricLock.js";
 import { clearRecurringReminders } from "../platform/reminders.js";
 import { resetReviewState } from "../platform/appReview.js";
+import { disableQuickLogin } from "../platform/savedLogin.js";
 
 const currentEmail = async () => {
   const { data, error } = await supabase.auth.getSession();
@@ -44,6 +45,7 @@ export const deleteCurrentAccount = async (password) => {
   clearOffline();
   clearAllOfflineQueues();
   setBiometricLockEnabled(false);
+  await disableQuickLogin();
   await clearRecurringReminders();
   resetReviewState();
   await supabase.auth.signOut({ scope: "local" });

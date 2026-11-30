@@ -25,6 +25,7 @@ const AppLockOverlay = lazy(() => import("./AppLockOverlay"));
 const ShortcutsDialog = lazy(() => import("./ShortcutsDialog"));
 const DemoImportPrompt = lazy(() => import("./DemoImportPrompt"));
 const NativeNavigationBridge = lazy(() => import("./NativeNavigationBridge"));
+const QuickLoginOfferHost = lazy(() => import("./QuickLoginOfferHost"));
 
 const PUBLIC_ROUTES = ["/", "/landing", "/login", "/register", "/forgot-password", "/verify-email", "/privacy", "/terms"];
 const isEditableTarget = (el) => Boolean(el && (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName)));
@@ -270,6 +271,11 @@ const AppLayout = ({ children }) => {
         {showNavigation && hasAccount && locked && (
           <Suspense fallback={null}>
             <AppLockOverlay />
+          </Suspense>
+        )}
+        {showNavigation && hasAccount && isMobileApp() && (
+          <Suspense fallback={null}>
+            <QuickLoginOfferHost />
           </Suspense>
         )}
       </div>

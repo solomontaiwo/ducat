@@ -32,6 +32,10 @@ const ResetPassword = () => {
     try {
       const { updatePassword } = await import("../../services/authService.js");
       await updatePassword(password);
+      // L'accesso rapido salvato ha la password vecchia: l'utente lo riattiva al prossimo accesso.
+      if (import.meta.env.MODE === "mobile") {
+        import("../../platform/savedLogin.js").then(({ disableQuickLogin }) => disableQuickLogin()).catch(() => {});
+      }
       notification.success(t("auth.resetPassword.success"));
       navigate("/dashboard", { replace: true });
     } catch (updateError) {

@@ -6,6 +6,7 @@ import { AUTH_STORAGE_KEY, noVaultKey } from "../utils/authStorageKey.js";
 import i18n from "../utils/i18n.jsx";
 import { toEmailLanguage } from "../utils/emailLanguage.js";
 import { setBiometricLockEnabled } from "../platform/biometricLock.js";
+import { blockQuickLoginAutoStart } from "../utils/quickLoginOffer.js";
 
 const AuthContext = createContext();
 const PENDING_KEY = "ducat-pending-verification";
@@ -111,6 +112,7 @@ export const AuthProvider = ({ children }) => {
     removeLocalValue(PENDING_KEY);
     setPendingEmail(null);
     setBiometricLockEnabled(false);
+    blockQuickLoginAutoStart();
     if (import.meta.env.MODE === "mobile") {
       try {
         const { clearRecurringReminders } = await import("../platform/reminders.js");

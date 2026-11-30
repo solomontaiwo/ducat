@@ -3,4 +3,4 @@
 "New Income" = "New Income";
 
 /* Face ID permission prompt. */
-"NSFaceIDUsageDescription" = "Use Face ID to protect your balances and transactions when opening Ducat.";
+"NSFaceIDUsageDescription" = "Use Face ID to protect your balances and transactions, and to sign in to Ducat quickly.";

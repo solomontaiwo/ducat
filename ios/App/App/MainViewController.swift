@@ -103,6 +103,7 @@ class MainViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(NativeNavigationPlugin())
         bridge?.registerPluginInstance(NativeRefreshPlugin())
         bridge?.registerPluginInstance(VaultPasskeyPlugin())
+        bridge?.registerPluginInstance(SavedLoginPlugin())
     }
 
     @available(iOS 17.0, *)
