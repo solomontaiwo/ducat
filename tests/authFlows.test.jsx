@@ -185,21 +185,28 @@ describe("AuthShell", () => {
   };
 
   it("keeps taps working and stops the page from bouncing only on a real drag", () => {
-    const { container } = render(<Login />);
-    const page = container.querySelector(".auth-page");
-    Object.defineProperty(page, "scrollHeight", { configurable: true, value: window.innerHeight });
+    render(<Login />);
+    const root = document.documentElement;
+    Object.defineProperty(root, "scrollHeight", { configurable: true, value: window.innerHeight });
     const link = screen.getByText("login.registerNow");
 
     touch(link, "touchstart", 100, 100);
     expect(touch(link, "touchmove", 102, 101).defaultPrevented).toBe(false);
     expect(touch(link, "touchmove", 100, 160).defaultPrevented).toBe(true);
 
-    touch(document.getElementById("email"), "touchstart", 100, 100);
-    expect(touch(document.getElementById("email"), "touchmove", 160, 100).defaultPrevented).toBe(false);
+    // A drag that starts on a field moves the page too, unless the field is being typed in.
+    const email = document.getElementById("email");
+    touch(email, "touchstart", 100, 100);
+    expect(touch(email, "touchmove", 100, 160).defaultPrevented).toBe(true);
+    email.focus();
+    touch(email, "touchstart", 100, 100);
+    expect(touch(email, "touchmove", 160, 100).defaultPrevented).toBe(false);
+    email.blur();
 
-    Object.defineProperty(page, "scrollHeight", { configurable: true, value: window.innerHeight + 200 });
+    Object.defineProperty(root, "scrollHeight", { configurable: true, value: window.innerHeight + 200 });
     touch(link, "touchstart", 100, 100);
     expect(touch(link, "touchmove", 100, 160).defaultPrevented).toBe(false);
+    delete root.scrollHeight;
   });
 
   it("keeps the link to the other page under the form unless the screen is wide and short", () => {
