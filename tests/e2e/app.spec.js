@@ -854,16 +854,24 @@ for (const [name, viewport, split] of [
 ]) {
   test(`iPhone Duo ${name}: auth pages fit without scrolling`, async ({ browser }, testInfo) => {
     test.skip(testInfo.project.name !== "chromium", "Sets its own viewport: one project is enough");
-    const context = await browser.newContext({ viewport, isMobile: true, hasTouch: true, locale: "it-IT" });
+    // With motion on, the card's entrance must not make the page scrollable while it plays.
+    const context = await browser.newContext({ viewport, isMobile: true, hasTouch: true, locale: "it-IT", reducedMotion: "no-preference" });
     const page = await context.newPage();
     for (const path of ["login", "register", "forgot-password"]) {
       await page.goto(path);
       const submit = page.locator("form button[type='submit']");
       await expect(submit).toBeVisible();
-      const { scrollHeight, scrollWidth } = await page.evaluate(() => ({
-        scrollHeight: document.documentElement.scrollHeight - window.innerHeight,
-        scrollWidth: document.documentElement.scrollWidth - window.innerWidth,
-      }));
+      // Measure at the first frame of the entrance, when the card sits lowest.
+      const { scrollHeight, scrollWidth } = await page.evaluate(() => {
+        const animations = document.getAnimations();
+        animations.forEach((animation) => { animation.pause(); animation.currentTime = 0; });
+        const overflow = {
+          scrollHeight: document.documentElement.scrollHeight - window.innerHeight,
+          scrollWidth: document.documentElement.scrollWidth - window.innerWidth,
+        };
+        animations.forEach((animation) => animation.finish());
+        return overflow;
+      });
       expect(scrollHeight, path).toBeLessThanOrEqual(0);
       expect(scrollWidth, path).toBeLessThanOrEqual(0);
       const box = await submit.boundingBox();

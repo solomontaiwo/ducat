@@ -41,9 +41,10 @@ const AuthShell = ({ title, subtitle, error, children, submit, onSubmit, footer,
   const pageRef = useRef(null);
 
   // When everything fits, a drag must not bounce the page (as on the welcome
-  // screen). Fields keep their own gestures, such as moving the caret, and a
-  // touch that has not moved yet stays a tap: cancelling its first touchmove
-  // would cancel the click on links and buttons.
+  // screen), wherever it starts. Only the field being typed in keeps its own
+  // gestures, such as moving the caret, and a touch that has not moved yet
+  // stays a tap: cancelling its first touchmove would cancel the click on
+  // links and buttons.
   useEffect(() => {
     const page = pageRef.current;
     let start = null;
@@ -52,10 +53,12 @@ const AuthShell = ({ title, subtitle, error, children, submit, onSubmit, footer,
       start = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
     };
     const preventBounce = (event) => {
-      if (!start || event.touches.length !== 1 || event.target.closest?.("input, textarea")) return;
+      if (!start || event.touches.length !== 1) return;
+      const field = event.target.closest?.("input, textarea");
+      if (field && field === document.activeElement) return;
       const touch = event.touches[0];
       if (Math.hypot(touch.clientX - start.x, touch.clientY - start.y) < TAP_SLOP_PX) return;
-      if (page.scrollHeight <= window.innerHeight + 1) event.preventDefault();
+      if (document.documentElement.scrollHeight <= window.innerHeight + 1) event.preventDefault();
     };
     page.addEventListener("touchstart", remember, { passive: true });
     page.addEventListener("touchmove", preventBounce, { passive: false });

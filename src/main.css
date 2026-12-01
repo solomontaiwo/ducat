@@ -820,6 +820,9 @@ body::-webkit-scrollbar-thumb {
   from { opacity: 0; transform: translateY(16px); }
   to { opacity: 1; transform: none; }
 }
+@media (prefers-reduced-motion: reduce) {
+  .auth-card-in { animation: none; }
+}
 
 /*
  * Sign-in, sign-up and password recovery (AuthShell). By default a centred
@@ -830,6 +833,11 @@ body::-webkit-scrollbar-thumb {
 .auth-page {
   display: flex;
   min-height: 100dvh;
+  /* The card rises 16px as it appears: clip that motion to the page so a
+     layout that fills the screen never becomes scrollable while it plays.
+     `clip` (unlike `hidden`) makes no scroll container: content taller than
+     the screen still grows the page and scrolls with it. */
+  overflow: clip;
   align-items: center;
   justify-content: center;
   background: hsl(var(--background));
