@@ -34,6 +34,11 @@ const Login = () => {
   const handleQuickLoginRef = useRef(() => {});
   const [quick, setQuick] = useState(null);
   const [biometryType, setBiometryType] = useState("none");
+  // Nell'app iOS il modulo si mostra solo dopo il controllo dell'accesso rapido, per non
+  // farlo comparire un istante e poi sostituirlo con il solo pulsante biometrico.
+  const [checked, setChecked] = useState(() => !isMobileShell());
+  // Con l'accesso rapido attivo la password è il ripiego: si apre da un link o se la biometria non funziona.
+  const [showPassword, setShowPassword] = useState(false);
   const method = t(methodKey(biometryType));
 
   // Nell'app iOS: c'è già un accesso rapido salvato su questo dispositivo?
@@ -49,9 +54,13 @@ const Login = () => {
         setQuick(status);
         setBiometryType(biometrics.biometryType);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => { if (!cancelled) setChecked(true); });
     return () => { cancelled = true; };
   }, []);
+
+  const biometricFirst = Boolean(quick?.configured) && !showPassword;
+  const formVisible = checked && !biometricFirst;
 
   const goToDashboard = () => navigate("/dashboard", { replace: true });
 
@@ -162,7 +171,11 @@ const Login = () => {
     if (result.errorCode) {
       setLoading(false);
       if (result.errorCode === "notFound") setQuick((current) => (current ? { ...current, configured: false } : current));
-      else if (result.errorCode !== "userCancel") setError(t("login.quick.failed"));
+      else if (result.errorCode !== "userCancel") {
+        // La biometria non funziona: si ripiega sull'accesso con la password.
+        setShowPassword(true);
+        setError(t("login.quick.failed"));
+      }
       return;
     }
     await signInWith(result.email, result.password, "quick");
@@ -175,12 +188,12 @@ const Login = () => {
       subtitle={t("login.subtitle")}
       error={error}
       onSubmit={handleSubmit}
-      submit={(
+      submit={formVisible ? (
         <Button type="submit" className="w-full gap-2" size="lg" disabled={loading}>
           <FiLogIn className="h-4 w-4" aria-hidden="true" />
           {t("login.loginButton")}
         </Button>
-      )}
+      ) : undefined}
       footer={(
         <>
           {t("login.noAccount")}{" "}
@@ -193,47 +206,56 @@ const Login = () => {
       {quick?.configured && (
         <>
           <div className="space-y-2">
-            <Button type="button" variant="outline" className="w-full gap-2" size="lg" disabled={loading} onClick={handleQuickLogin}>
+            <Button type="button" variant={biometricFirst ? "default" : "outline"} className="w-full gap-2" size="lg" disabled={loading} onClick={handleQuickLogin}>
               <FiShield className="h-4 w-4" aria-hidden="true" />
               {t("login.quick.button", { method })}
             </Button>
             {quick.email && (
               <p className="text-center text-xs text-muted-foreground">{t("login.quick.account", { email: quick.email })}</p>
             )}
+            {biometricFirst && (
+              <Button type="button" variant="ghost" className="w-full" disabled={loading} onClick={() => setShowPassword(true)}>
+                {t("login.quick.usePassword")}
+              </Button>
+            )}
           </div>
-          <div className="auth-separator">{t("login.quick.or")}</div>
+          {formVisible && <div className="auth-separator">{t("login.quick.or")}</div>}
         </>
       )}
-      <div className="space-y-2">
-        <Label htmlFor="email">{t("login.usernameOrEmail")}</Label>
-        <div className="flex items-center gap-2 rounded-xl border border-input bg-card px-3.5 focus-within:ring-2 focus-within:ring-ring">
-          <FiUser className="text-muted-foreground" aria-hidden="true" />
-          <Input
-            id="email"
-            type="email"
-            placeholder={t("login.usernameOrEmailPlaceholder")}
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            bare
-            autoComplete="username"
-          />
+      {formVisible && (
+        <>
+        <div className="space-y-2">
+          <Label htmlFor="email">{t("login.usernameOrEmail")}</Label>
+          <div className="flex items-center gap-2 rounded-xl border border-input bg-card px-3.5 focus-within:ring-2 focus-within:ring-ring">
+            <FiUser className="text-muted-foreground" aria-hidden="true" />
+            <Input
+              id="email"
+              type="email"
+              placeholder={t("login.usernameOrEmailPlaceholder")}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              bare
+              autoComplete="username"
+            />
+          </div>
+          <p className="auth-help text-xs text-muted-foreground">{t("login.usernameOrEmailHelp")}</p>
         </div>
-        <p className="auth-help text-xs text-muted-foreground">{t("login.usernameOrEmailHelp")}</p>
-      </div>
 
-      <PasswordField
-        id="password"
-        label={t("login.password")}
-        labelAction={(
-          <Link to="/forgot-password" className="text-sm font-medium text-primary">
-            {t("auth.forgotPassword.link")}
-          </Link>
-        )}
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        autoComplete="current-password"
-        placeholder={t("login.passwordPlaceholder")}
-      />
+        <PasswordField
+          id="password"
+          label={t("login.password")}
+          labelAction={(
+            <Link to="/forgot-password" className="text-sm font-medium text-primary">
+              {t("auth.forgotPassword.link")}
+            </Link>
+          )}
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          autoComplete="current-password"
+          placeholder={t("login.passwordPlaceholder")}
+        />
+        </>
+      )}
     </AuthShell>
   );
 };

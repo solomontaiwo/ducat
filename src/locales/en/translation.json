@@ -14,7 +14,7 @@
     "deviceReason": "Unlock your Ducat archive",
     "deviceUnavailable": "Device unlock failed. Try again or use your archive credentials.",
     "deviceSaveError": "Could not enable device unlock. Your archive is open and you can try again next time.",
-    "remember": "Remember unlock on this device",
+    "remember": "Remember unlock on this device (no PIN needed)",
     "activate": "Enable encryption",
     "unlock": "Unlock",
     "opening": "Opening archive…",
@@ -28,9 +28,9 @@
     "deleteDescription": "Deleting your account permanently removes your transactions and archive data. Confirm with your sign-in password.",
     "deleteError": "Could not delete your account. Check your password and try again.",
     "pin": "Device PIN",
-    "newPin": "Choose a 6-digit PIN",
+    "newPin": "Choose a 6-digit recovery PIN",
     "confirmPin": "Confirm your PIN",
-    "pinHelp": "This PIN works on this device, even after you sign out. Approve new devices or use your recovery code.",
+    "pinHelp": "This PIN reopens your archive on this device when your unlock isn’t remembered, for example if you untick the option below, clear site data or reinstall the app. While unlock is remembered, you won’t be asked for it every time. To add another device, approve it or use your recovery code.",
     "pinDescription": "Enter the PIN you chose for this device.",
     "unlockHelp": "After signing out, sign in to your account and use this device’s PIN, if set up. On a new device, request approval or use your recovery code.",
     "recoverDeviceDescription": "Approve from an unlocked device or enter your recovery code.",
@@ -41,10 +41,10 @@
     "pinLocked": "You’ve run out of attempts. Use your recovery code to set a new PIN.",
     "saveRecoveryError": "Save the recovery code to continue.",
     "pinSaveError": "Could not save your PIN. Use your recovery code the next time you unlock.",
-    "rememberSession": "Remember unlock on this device",
+    "rememberSession": "Remember unlock on this device (no PIN needed)",
     "sessionSaveError": "Ducat could not remember your unlock.",
     "invalidRecovery": "The recovery code is incorrect.",
-    "pairedDescription": "Device approved. Choose a PIN for this device."
+    "pairedDescription": "Device approved. Choose a recovery PIN for this device."
   },
   "pairing": {
     "approve": "Approve a device",
@@ -527,6 +527,7 @@
     "quick": {
       "button": "Sign in with {{method}}",
       "or": "or",
+      "usePassword": "Sign in with your password",
       "account": "Saved account: {{email}}",
       "reason": "Sign in to {{app}}",
       "outdated": "The saved password is no longer valid. Sign in with your current password to save it again.",
