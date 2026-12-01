@@ -354,7 +354,7 @@ test("activates an archive with a device PIN and resumes or recovers on demand",
   const pin = "012345";
   const fixture = mockVaultAccount(uid);
   const fillPin = async (tab, value) => {
-    await tab.getByLabel("Scegli un PIN di 6 cifre").fill(value);
+    await tab.getByLabel("Scegli un PIN di recupero di 6 cifre").fill(value);
     await tab.getByLabel("Conferma il PIN").fill(value);
   };
   const unlock = (tab) => tab.getByRole("button", { name: /^sblocca$/i }).click();
@@ -450,7 +450,7 @@ test("activates an archive with a device PIN and resumes or recovers on demand",
     await source.getByRole("button", { name: "Approva un dispositivo" }).click();
     await expect(source.getByText("Dispositivo approvato. Sul nuovo dispositivo scegli un PIN per l’archivio.")).toBeVisible();
     await expect(request).toBeHidden({ timeout: 15000 });
-    await expect(tab.getByText("Dispositivo approvato. Scegli il PIN da usare qui.")).toBeVisible();
+    await expect(tab.getByText("Dispositivo approvato. Scegli un PIN di recupero da usare qui.")).toBeVisible();
     await fillPin(tab, "135791");
     await tab.getByLabel("Ricorda lo sblocco su questo dispositivo").uncheck();
     await unlock(tab);
@@ -497,7 +497,7 @@ test("replaces the recovery code, lists devices, recovers with a passkey and res
   const page = await context.newPage();
   const ready = () => expect(page.getByRole("button", { name: ADD_BUTTON }).first()).toBeVisible();
   const fillPin = async (value) => {
-    await page.getByLabel("Scegli un PIN di 6 cifre").fill(value);
+    await page.getByLabel("Scegli un PIN di recupero di 6 cifre").fill(value);
     await page.getByLabel("Conferma il PIN").fill(value);
   };
   const forgetLocal = (names) => page.evaluate(({ userId, keys: entries }) => new Promise((resolve, reject) => {

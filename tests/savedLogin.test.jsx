@@ -155,6 +155,38 @@ describe("Login on iOS", () => {
     await waitFor(() => expect(mocks.saved.unlock).toHaveBeenCalledTimes(2));
   });
 
+  it("shows only the biometric button when quick login is on, with the password one tap away", async () => {
+    blockQuickLoginAutoStart();
+    mocks.saved.status.mockResolvedValue({ available: true, configured: true, email: "ada@example.com" });
+    render(<Login />);
+    await screen.findByText(/login\.quick\.button/);
+    expect(document.getElementById("email")).toBeNull();
+    expect(document.getElementById("password")).toBeNull();
+    fireEvent.click(screen.getByText("login.quick.usePassword"));
+    expect(document.getElementById("email")).not.toBeNull();
+    expect(document.getElementById("password")).not.toBeNull();
+    expect(screen.getByText(/login\.quick\.button/)).toBeTruthy();
+  });
+
+  it("falls back to the password form when Face ID fails", async () => {
+    mocks.saved.status.mockResolvedValue({ available: true, configured: true, email: "ada@example.com" });
+    mocks.saved.unlock.mockRejectedValue({ code: "failed" });
+    render(<Login />);
+    expect(await screen.findByText("login.quick.failed")).toBeTruthy();
+    expect(document.getElementById("email")).not.toBeNull();
+    expect(document.getElementById("password")).not.toBeNull();
+  });
+
+  it("keeps the password form hidden when Face ID is only cancelled", async () => {
+    mocks.saved.status.mockResolvedValue({ available: true, configured: true, email: "ada@example.com" });
+    mocks.saved.unlock.mockRejectedValue({ code: "userCancel" });
+    render(<Login />);
+    await waitFor(() => expect(mocks.saved.unlock).toHaveBeenCalledTimes(1));
+    await act(async () => {});
+    expect(document.getElementById("email")).toBeNull();
+    expect(screen.getByText("login.quick.usePassword")).toBeTruthy();
+  });
+
   it("queues the offer after a password sign-in when quick login is off", async () => {
     render(<Login />);
     await ready();
@@ -182,6 +214,7 @@ describe("Login on iOS", () => {
     render(<Login />);
     await screen.findByText(/login\.quick\.button/);
     await waitFor(() => expect(mocks.saved.unlock).toHaveBeenCalled());
+    fireEvent.click(screen.getByText("login.quick.usePassword"));
     fill("email", "ada@example.com");
     fill("password", "new-secret");
     submit();
@@ -194,6 +227,7 @@ describe("Login on iOS", () => {
     mocks.saved.status.mockResolvedValue({ available: true, configured: true, email: null });
     render(<Login />);
     await screen.findByText(/login\.quick\.button/);
+    fireEvent.click(screen.getByText("login.quick.usePassword"));
     fill("email", "ada@example.com");
     fill("password", "secret-pass");
     submit();
@@ -207,6 +241,7 @@ describe("Login on iOS", () => {
     mocks.saved.status.mockResolvedValue({ available: true, configured: true, email: "other@example.com" });
     render(<Login />);
     await screen.findByText(/login\.quick\.button/);
+    fireEvent.click(screen.getByText("login.quick.usePassword"));
     fill("email", "ada@example.com");
     fill("password", "secret-pass");
     submit();
@@ -261,6 +296,7 @@ describe("QuickLoginOfferHost", () => {
     blockQuickLoginAutoStart();
     render(<Login />);
     await screen.findByText(/login\.quick\.button/);
+    fireEvent.click(screen.getByText("login.quick.usePassword"));
     fill("email", "ada@example.com");
     fill("password", "secret");
     submit();
