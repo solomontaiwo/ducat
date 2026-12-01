@@ -25,7 +25,13 @@ class MainViewController: CAPBridgeViewController {
 
     override open func instanceDescriptor() -> InstanceDescriptor {
         let descriptor = super.instanceDescriptor()
-        if #available(iOS 17.0, *), !ProcessInfo.processInfo.isiOSAppOnMac {
+        // On Mac there is no software keyboard, so the plugin must never touch
+        // the WebView frame; on iPhone/iPad iOS 17+ the keyboard layout guide
+        // does the resizing instead (see constrainWebViewToKeyboard).
+        let macHost = ProcessInfo.processInfo.isiOSAppOnMac
+        var needsNoResize = macHost
+        if #available(iOS 17.0, *), !macHost { needsNoResize = true }
+        if needsNoResize {
             var plugins = descriptor.pluginConfigurations
             var keyboard = plugins["Keyboard"] as? [String: Any] ?? [:]
             keyboard["resize"] = "none"
