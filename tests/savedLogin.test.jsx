@@ -189,6 +189,32 @@ describe("Login on iOS", () => {
     expect(getPendingQuickLogin()).toBeNull();
   });
 
+  it("does not offer or replace a saved login when its account cannot be read", async () => {
+    blockQuickLoginAutoStart();
+    mocks.saved.status.mockResolvedValue({ available: true, configured: true, email: null });
+    render(<Login />);
+    await screen.findByText(/login\.quick\.button/);
+    fill("email", "ada@example.com");
+    fill("password", "secret-pass");
+    submit();
+    await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith("/dashboard", { replace: true }));
+    expect(getPendingQuickLogin()).toBeNull();
+    expect(mocks.saved.save).not.toHaveBeenCalled();
+  });
+
+  it("offers quick login for a different account", async () => {
+    blockQuickLoginAutoStart();
+    mocks.saved.status.mockResolvedValue({ available: true, configured: true, email: "other@example.com" });
+    render(<Login />);
+    await screen.findByText(/login\.quick\.button/);
+    fill("email", "ada@example.com");
+    fill("password", "secret-pass");
+    submit();
+    await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith("/dashboard", { replace: true }));
+    expect(getPendingQuickLogin()).toEqual({ email: "ada@example.com", password: "secret-pass" });
+    expect(mocks.saved.save).not.toHaveBeenCalled();
+  });
+
   it("does not offer quick login when the device has no passcode", async () => {
     mocks.saved.status.mockResolvedValue({ available: false, configured: false, email: null });
     render(<Login />);
@@ -220,6 +246,40 @@ describe("QuickLoginOfferHost", () => {
     expect(mocks.saved.save).toHaveBeenCalledWith({ email: "ada@example.com", password: "secret" });
     expect(mocks.saved.saveToPasswords).toHaveBeenCalledWith({ domain: "ducatapp.com", email: "ada@example.com", password: "secret" });
     expect(isQuickLoginDeclined()).toBe(false);
+  });
+
+  it("does not offer activation again after saving and signing in with the same account", async () => {
+    let stored = null;
+    mocks.saved.save.mockImplementation(async ({ email, password }) => { stored = { email, password }; });
+    mocks.saved.status.mockImplementation(async () => ({ available: true, configured: Boolean(stored), email: stored?.email || null }));
+    setPendingQuickLogin({ email: "ada@example.com", password: "secret" });
+    const offer = render(<QuickLoginOfferHost />);
+    fireEvent.click(screen.getByText(/login\.quick\.offer\.enable/));
+    await waitFor(() => expect(getPendingQuickLogin()).toBeNull());
+    offer.unmount();
+
+    blockQuickLoginAutoStart();
+    render(<Login />);
+    await screen.findByText(/login\.quick\.button/);
+    fill("email", "ada@example.com");
+    fill("password", "secret");
+    submit();
+    await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith("/dashboard", { replace: true }));
+    expect(getPendingQuickLogin()).toBeNull();
+  });
+
+  it("reports a failed save and lets the user retry without removing an existing login", async () => {
+    mocks.saved.save.mockRejectedValueOnce({ code: "keychainError" });
+    setPendingQuickLogin({ email: "ada@example.com", password: "secret" });
+    render(<QuickLoginOfferHost />);
+    fireEvent.click(screen.getByText(/login\.quick\.offer\.enable/));
+    expect(await screen.findByRole("alert")).toHaveTextContent("privacy.quickLogin.error");
+    expect(getPendingQuickLogin()).toEqual({ email: "ada@example.com", password: "secret" });
+    expect(mocks.saved.remove).not.toHaveBeenCalled();
+    expect(mocks.saved.saveToPasswords).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText(/login\.quick\.offer\.enable/));
+    await waitFor(() => expect(getPendingQuickLogin()).toBeNull());
+    expect(mocks.saved.save).toHaveBeenCalledTimes(2);
   });
 
   it("remembers the refusal and drops the password when skipped", async () => {
