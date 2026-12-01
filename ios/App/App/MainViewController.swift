@@ -41,6 +41,13 @@ class MainViewController: CAPBridgeViewController {
         return descriptor
     }
 
+    override open func webView(with frame: CGRect, configuration: WKWebViewConfiguration) -> WKWebView {
+        guard ProcessInfo.processInfo.isiOSAppOnMac else {
+            return super.webView(with: frame, configuration: configuration)
+        }
+        return MacHostWebView(frame: frame, configuration: configuration)
+    }
+
     override open func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
@@ -95,8 +102,27 @@ class MainViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         // The same iPad binary runs on Apple silicon with a resizable Mac window.
         if ProcessInfo.processInfo.isiOSAppOnMac {
+            // Typing predictions are the other reason UIKit docks the shortcuts
+            // bar (see MacHostWebView); turning autocorrection off on every
+            // field before it can take focus removes them.
             let script = WKUserScript(
-                source: "document.documentElement.dataset.host = 'macos';",
+                source: """
+                document.documentElement.dataset.host = 'macos';
+                (function () {
+                  var selector = 'input, textarea, [contenteditable]';
+                  var disable = function (field) {
+                    if (field.getAttribute('autocorrect') !== 'off') field.setAttribute('autocorrect', 'off');
+                  };
+                  var sweep = function (node) {
+                    if (node.nodeType !== 1) return;
+                    if (node.matches(selector)) disable(node);
+                    node.querySelectorAll(selector).forEach(disable);
+                  };
+                  new MutationObserver(function (records) {
+                    records.forEach(function (record) { record.addedNodes.forEach(sweep); });
+                  }).observe(document, { childList: true, subtree: true });
+                })();
+                """,
                 injectionTime: .atDocumentStart,
                 forMainFrameOnly: true
             )
@@ -253,5 +279,33 @@ class MainViewController: CAPBridgeViewController {
             """
         }
         webView?.evaluateJavaScript(script, completionHandler: nil)
+    }
+}
+
+/// On Mac the iPad binary has no software keyboard, yet UIKit still docks the
+/// iPad shortcuts bar (the input assistant, 55 pt tall) along the bottom of
+/// the window as soon as the user types in a web field, as it does on an iPad
+/// with a hardware keyboard, covering the page with an empty grey strip.
+/// UIKit shows it only when it holds shortcut buttons or typing predictions.
+/// WKContentView takes its assistant item from the web view, so an item that
+/// never holds any button removes the first reason.
+private final class MacHostWebView: WKWebView {
+    private let emptyAssistantItem = EmptyInputAssistantItem()
+
+    override var inputAssistantItem: UITextInputAssistantItem {
+        emptyAssistantItem
+    }
+}
+
+/// Ignores the buttons WebKit adds for form navigation and autofill.
+private final class EmptyInputAssistantItem: UITextInputAssistantItem {
+    override var leadingBarButtonGroups: [UIBarButtonItemGroup] {
+        get { [] }
+        set {}
+    }
+
+    override var trailingBarButtonGroups: [UIBarButtonItemGroup] {
+        get { [] }
+        set {}
     }
 }
