@@ -35,12 +35,19 @@ jobs:
       VITE_ENABLE_ACCOUNT_DELETION: ${{ vars.VITE_ENABLE_ACCOUNT_DELETION || 'true' }}
       VITE_APP_VERSION: ${{ inputs.ref || github.sha }}
       UPLOAD_TO_TESTFLIGHT: ${{ inputs.upload }}
-      IOS_BUILD_NUMBER: ${{ github.run_number }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.VITE_APP_VERSION }}
+          # Full history: the build number is the commit count (see below).
+          fetch-depth: 0
+
+      # App Store Connect wants an ever-increasing build number. The run number
+      # is a per-workflow counter (it restarts when a workflow is renamed or
+      # started from another one), so use the commit count, which only grows.
+      - name: Set the build number
+        run: echo "IOS_BUILD_NUMBER=$(git rev-list --count HEAD)" >> "$GITHUB_ENV"
 
       - name: Select Xcode
         # Xcode 27 (iOS 27 SDK) is required: apps built with an older SDK run in
