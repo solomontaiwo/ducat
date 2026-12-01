@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -51,6 +51,7 @@ vi.mock("../src/utils/downloadUtils.jsx", () => ({
 }));
 
 import TransactionAnalytics from "../src/components/Analytics/TransactionAnalytics.jsx";
+import { useAnalyticsData } from "../src/hooks/useAnalyticsData.js";
 
 const now = new Date();
 const tx = (id, type, category, amountMinor, day) => ({
@@ -141,5 +142,49 @@ describe("TransactionAnalytics", () => {
     await screen.findByText("analytics.title");
     expect(mocks.fetchAll).not.toHaveBeenCalled();
     expect(within(document.body).queryByRole("alert")).toBeNull();
+  });
+});
+
+describe("analytics range cache", () => {
+  const recent = [];
+  const startDate = new Date(2026, 0, 1);
+  const endDate = new Date(2026, 0, 31);
+  const user = { uid: "cache-owner" };
+
+  it("does not cache a superseded response for the same range", async () => {
+    let resolveOld;
+    const fetchAllTransactions = vi.fn()
+      .mockImplementationOnce(() => new Promise((resolve) => { resolveOld = resolve; }))
+      .mockResolvedValueOnce([{ id: "new" }])
+      .mockImplementation(() => new Promise(() => {}));
+    const props = { isDemo: false, recentTransactions: recent, currentUser: user, fetchAllTransactions, startDate, endDate, refreshKey: 0 };
+    const { result, rerender } = renderHook((input) => useAnalyticsData(input), { initialProps: props });
+    rerender({ ...props, refreshKey: 1 });
+    await waitFor(() => expect(result.current.analyticsData).toEqual([{ id: "new" }]));
+    await act(async () => { resolveOld([{ id: "old" }]); });
+    rerender({ ...props, refreshKey: 2 });
+    await waitFor(() => expect(fetchAllTransactions).toHaveBeenCalledTimes(3));
+    expect(result.current.analyticsData).toEqual([{ id: "new" }]);
+  });
+
+  it("discards cached data when the view is unmounted", async () => {
+    const fetchAllTransactions = vi.fn().mockResolvedValueOnce([{ id: "private" }]).mockImplementation(() => new Promise(() => {}));
+    const props = { isDemo: false, recentTransactions: recent, currentUser: user, fetchAllTransactions, startDate, endDate };
+    const first = renderHook(() => useAnalyticsData(props));
+    await waitFor(() => expect(first.result.current.analyticsData).toEqual([{ id: "private" }]));
+    first.unmount();
+    const second = renderHook(() => useAnalyticsData(props));
+    expect(second.result.current.analyticsData).toEqual([]);
+    expect(second.result.current.isLoadingAnalyticsData).toBe(true);
+  });
+
+  it("clears the previous owner's data when the account changes", async () => {
+    const fetchAllTransactions = vi.fn().mockResolvedValueOnce([{ id: "private" }]).mockImplementation(() => new Promise(() => {}));
+    const props = { isDemo: false, recentTransactions: recent, currentUser: user, fetchAllTransactions, startDate, endDate };
+    const { result, rerender } = renderHook((input) => useAnalyticsData(input), { initialProps: props });
+    await waitFor(() => expect(result.current.analyticsData).toEqual([{ id: "private" }]));
+    rerender({ ...props, currentUser: { uid: "other-owner" } });
+    expect(result.current.analyticsData).toEqual([]);
+    expect(result.current.isLoadingAnalyticsData).toBe(true);
   });
 });

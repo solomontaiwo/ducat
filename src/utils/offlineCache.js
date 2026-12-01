@@ -6,9 +6,8 @@
  * falls back to the last copy instead of showing an empty screen — which is
  * also what App Review expects from a native-feeling app.
  *
- * Only GET responses are stored: writes still require a connection, so the
- * cache can never contain something the server rejected. Keys are namespaced
- * per user, so signing in as someone else never exposes the previous account.
+ * This cache stores successful reads, not pending writes. Offline transaction
+ * changes are kept separately in offlineQueue.js. Keys are namespaced per user.
  */
 
 const PREFIX = "ducat-cache:";

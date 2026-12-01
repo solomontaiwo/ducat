@@ -13,7 +13,7 @@ import { DemoProvider, useDemo, MAX_DEMO_TRANSACTIONS } from "./DemoProvider.jsx
 import { useNotification } from "../utils/notificationUtils.jsx";
 import PropTypes from "prop-types";
 import { useTranslation } from 'react-i18next';
-import { getTransactionAmountMinor, minorToMajor } from "../utils/money.js";
+import { usePendingTransactions } from "../hooks/usePendingTransactions.js";
 import { readLocalValue, removeLocalValue, writeLocalValue } from "../utils/storage.js";
 import { DEMO_FLAG_KEY } from "../utils/demoStorage.js";
 import { currentVault } from "../services/vaultSession.js";
@@ -32,13 +32,6 @@ const runQueue = async (uid, operation, archive = currentVault(uid)) => {
 };
 
 const EMPTY_PAGE = Object.freeze({ items: [], nextCursor: null, hasMore: false });
-const EMPTY_STATS = Object.freeze({
-  totalIncome: 0,
-  totalExpense: 0,
-  balance: 0,
-  transactionCount: 0,
-  categoryBreakdown: {},
-});
 
 // Shared base for every state in which no transaction source is available
 // (booting, unverified account, signed out). Each state overrides only what
@@ -49,7 +42,6 @@ const INERT_VALUE = Object.freeze({
   addTransaction: async () => false,
   updateTransaction: async () => false,
   deleteTransaction: async () => false,
-  generateSampleTransactions: async () => false,
   clearTransactions: () => {},
   fetchAllTransactions: async () => [],
   readCachedTransactions: async () => null,
@@ -60,7 +52,6 @@ const INERT_VALUE = Object.freeze({
   recentRevision: 0,
   canAddMoreTransactions: false,
   maxTransactions: 0,
-  getStats: () => EMPTY_STATS,
   isDemo: false,
   isAuthenticated: false,
   seedOnMount: false,
@@ -135,40 +126,10 @@ const AccountTransactionWrapper = ({ children, stopDemo }) => {
     refreshPending(currentUser?.uid).catch((error) => console.error("Unable to read offline queue", error));
   }, [currentUser?.uid, refreshPending]);
 
-  // Apply queued offline updates/deletes to server rows before merging queued adds.
-  const effectiveServerTransactions = useMemo(() => {
-    if (!pendingMutations.length) return serverTransactions;
-    const deleted = new Set();
-    const updates = new Map();
-    for (const item of pendingMutations) {
-      if (item.op === "delete") deleted.add(item.id);
-      else if (item.op === "update") updates.set(item.id, item.patch);
-    }
-    return serverTransactions.flatMap((row) => {
-      if (deleted.has(row.id)) return [];
-      const patch = updates.get(row.id);
-      if (!patch) return [row];
-      const nextMinor = patch.amountMinor ?? row.amountMinor;
-      return [{ ...row, ...patch, amountMinor: nextMinor, amount: minorToMajor(nextMinor), pendingSync: true }];
-    });
-  }, [pendingMutations, serverTransactions]);
-
-  // Merge optimistic pending offline items ahead of server rows, deduplicating by id.
-  const transactions = useMemo(() => {
-    if (!pendingTransactions.length) return effectiveServerTransactions;
-    const seen = new Set(effectiveServerTransactions.map((item) => item.id));
-    const extras = pendingTransactions.filter((item) => !seen.has(item.id));
-    return extras.length ? [...extras, ...effectiveServerTransactions] : effectiveServerTransactions;
-  }, [pendingTransactions, effectiveServerTransactions]);
-
+  const { effectiveServerTransactions, transactions, withPending } = usePendingTransactions(
+    serverTransactions, pendingTransactions, pendingMutations,
+  );
   const recentRevision = serverRevision + queueRevision;
-
-  const withPending = useCallback(async (remote, options) => {
-    if (!pendingTransactions.length && !pendingMutations.length) return remote;
-    const { applyOfflineMutations, mergePendingTransactions } = await loadOfflineQueue();
-    const mutated = applyOfflineMutations(remote, pendingMutations);
-    return mergePendingTransactions(mutated, pendingTransactions, options);
-  }, [pendingTransactions, pendingMutations]);
 
   const fetchAllTransactions = useCallback(async (options = {}) => {
     let remote = [];
@@ -505,26 +466,6 @@ const AccountTransactionWrapper = ({ children, stopDemo }) => {
     }
   }, [currentUser, pendingTransactions, notification, t, beginProcessing, endProcessing]);
 
-  // Totals over the realtime stream only (the most recent transactions);
-  // range-accurate figures come from fetchAllTransactions.
-  const getStats = useCallback(() => {
-    const totalIncome = transactions
-      .filter(t => t.type === "income")
-      .reduce((sum, transaction) => sum + getTransactionAmountMinor(transaction), 0);
-    
-    const totalExpense = transactions
-      .filter(t => t.type === "expense")
-      .reduce((sum, transaction) => sum + getTransactionAmountMinor(transaction), 0);
-
-    return {
-      totalIncome: minorToMajor(totalIncome),
-      totalExpense: minorToMajor(totalExpense),
-      balance: minorToMajor(totalIncome - totalExpense),
-      transactionCount: transactions.length,
-      canAddMore: true, // No limit for registered users
-    };
-  }, [transactions]);
-
   const value = useMemo(() => ({
     ...INERT_VALUE,
     transactions,
@@ -543,7 +484,6 @@ const AccountTransactionWrapper = ({ children, stopDemo }) => {
     recentRevision,
     canAddMoreTransactions: true,
     maxTransactions: Infinity,
-    getStats,
     isAuthenticated: true,
     // Lets the demo import end the local trial once its data reached the account.
     stopDemo,
@@ -555,7 +495,7 @@ const AccountTransactionWrapper = ({ children, stopDemo }) => {
   }), [
     transactions, loading, isProcessing, addTransaction, addTransactionsBatch, updateTransaction, deleteTransaction,
     fetchAllTransactions, readCachedTransactions, fetchTransactionPage, getTotalTransactionCount, getTransactionTotals,
-    getFirstTransactionDate, recentRevision, getStats, stopDemo, pendingTransactions.length, pendingMutations.length, syncingOfflineQueue, offlineSyncFailed, lastOfflineSync, syncOfflineQueue,
+    getFirstTransactionDate, recentRevision, stopDemo, pendingTransactions.length, pendingMutations.length, syncingOfflineQueue, offlineSyncFailed, lastOfflineSync, syncOfflineQueue,
   ]);
 
   return (
@@ -575,8 +515,6 @@ const DemoTransactionWrapper = ({ children, startDemo, seedDemo, stopDemo }) => 
     updateTransaction,
     deleteTransaction,
     canAddMoreTransactions,
-    getDemoStats,
-    generateSampleTransactions,
     clearTransactions,
   } = useDemo();
 
@@ -607,7 +545,6 @@ const DemoTransactionWrapper = ({ children, startDemo, seedDemo, stopDemo }) => 
     addTransaction,
     updateTransaction,
     deleteTransaction,
-    generateSampleTransactions,
     clearTransactions,
     fetchAllTransactions,
     fetchTransactionPage,
@@ -615,15 +552,14 @@ const DemoTransactionWrapper = ({ children, startDemo, seedDemo, stopDemo }) => 
     recentRevision: revision,
     canAddMoreTransactions,
     maxTransactions: MAX_DEMO_TRANSACTIONS,
-    getStats: getDemoStats,
     isDemo: true,
     seedOnMount: seedDemo,
     startDemo,
     stopDemo,
   }), [
     transactions, revision, loading, addTransaction, updateTransaction, deleteTransaction,
-    generateSampleTransactions, clearTransactions, fetchAllTransactions, fetchTransactionPage,
-    getTotalTransactionCount, canAddMoreTransactions, getDemoStats, seedDemo, startDemo, stopDemo,
+    clearTransactions, fetchAllTransactions, fetchTransactionPage,
+    getTotalTransactionCount, canAddMoreTransactions, seedDemo, startDemo, stopDemo,
   ]);
 
   return (

@@ -7,6 +7,7 @@ import i18n from "../utils/i18n.jsx";
 import { toEmailLanguage } from "../utils/emailLanguage.js";
 import { setBiometricLockEnabled } from "../platform/biometricLock.js";
 import { blockQuickLoginAutoStart } from "../utils/quickLoginOffer.js";
+import { clearOfflineForUser } from "../utils/offlineCache.js";
 
 const AuthContext = createContext();
 const PENDING_KEY = "ducat-pending-verification";
@@ -124,9 +125,7 @@ export const AuthProvider = ({ children }) => {
     if (uid) {
       removeLocalValue(`${PROFILE_NAME_KEY}${uid}`);
       removeLocalValue(noVaultKey(uid));
-      import("../utils/offlineCache.js")
-        .then(({ clearOfflineForUser }) => clearOfflineForUser(uid))
-        .catch(() => {});
+      clearOfflineForUser(uid);
     }
     try {
       const { TransactionService } = await import("../services/transactionService.jsx");

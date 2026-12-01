@@ -35,6 +35,7 @@ export default defineConfig(({ mode }) => {
   ].filter(Boolean),
   base: '/',
   build: {
+    manifest: true,
     rollupOptions: {
       output: {
         // Only split stable, framework-level vendors. A catch-all "vendor"

@@ -17,9 +17,11 @@ const parseAmountBound = (raw) => {
 export const useTransactionFilter = (
   transactions,
   dateRange,
-  { searchSource = null, getCategoryLabel, initialCategory = "all", initialType = "all" } = {}
+  { searchSource = null, getCategoryLabel, initialCategory = "all", initialType = "all", searchTerm: controlledSearch, setSearchTerm: setControlledSearch } = {}
 ) => {
-  const [searchTerm, setSearchTerm] = useState("");
+  const [localSearch, setLocalSearch] = useState("");
+  const searchTerm = controlledSearch ?? localSearch;
+  const setSearchTerm = setControlledSearch ?? setLocalSearch;
   const [selectedCategory, setSelectedCategory] = useState(initialCategory || "all");
   const [selectedType, setSelectedType] = useState(initialType || "all");
   const [sortBy, setSortBy] = useState("date-desc");
