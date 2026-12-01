@@ -206,28 +206,6 @@ export const DemoProvider = ({ children, seedOnMount = false }) => {
   // Checks if user can add more transactions (excluding samples)
   const canAddMoreTransactions = demoTransactions.filter(t => !t.isSample).length < MAX_DEMO_TRANSACTIONS;
 
-  // Demo statistics
-  const getDemoStats = useCallback(() => {
-    const totalIncome = demoTransactions
-      .filter(t => t.type === "income")
-      .reduce((sum, t) => sum + getTransactionAmountMinor(t), 0);
-    
-    const totalExpense = demoTransactions
-      .filter(t => t.type === "expense")
-      .reduce((sum, t) => sum + getTransactionAmountMinor(t), 0);
-
-    const userTransactionCount = demoTransactions.filter(t => !t.isSample).length;
-
-    return {
-      totalIncome: minorToMajor(totalIncome),
-      totalExpense: minorToMajor(totalExpense),
-      balance: minorToMajor(totalIncome - totalExpense),
-      transactionCount: userTransactionCount,
-      maxTransactions: MAX_DEMO_TRANSACTIONS,
-      canAddMore: userTransactionCount < MAX_DEMO_TRANSACTIONS,
-    };
-  }, [demoTransactions]);
-
   // Generate some sample transactions if none exist
   const generateSampleTransactions = useCallback(() => {
     const today = new Date();
@@ -307,14 +285,12 @@ export const DemoProvider = ({ children, seedOnMount = false }) => {
     updateTransaction: updateDemoTransaction,
     deleteTransaction: deleteDemoTransaction,
     clearTransactions: clearDemoTransactions,
-    generateSampleTransactions,
     canAddMoreTransactions,
     maxTransactions: MAX_DEMO_TRANSACTIONS,
-    getDemoStats,
     isDemo: true,
   }), [
     demoTransactions, revision, loading, addDemoTransaction, updateDemoTransaction, deleteDemoTransaction,
-    clearDemoTransactions, generateSampleTransactions, canAddMoreTransactions, getDemoStats,
+    clearDemoTransactions, canAddMoreTransactions,
   ]);
 
   return (

@@ -2,15 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getAnalyticsQueryRange } from "../utils/analyticsModel";
 
-// Ranges already loaded in this session: shown at once when the user comes
-// back to a period, then refreshed in the background.
-const rangeCache = new Map();
 const RANGE_CACHE_LIMIT = 8;
-const remember = (key, data) => {
-  rangeCache.delete(key);
-  rangeCache.set(key, data);
-  if (rangeCache.size > RANGE_CACHE_LIMIT) rangeCache.delete(rangeCache.keys().next().value);
-};
 
 /**
  * Loads the transactions the analytics view needs (one bounded range, never the
@@ -22,6 +14,10 @@ const remember = (key, data) => {
 export const useAnalyticsData = ({ isDemo, recentTransactions, currentUser, fetchAllTransactions, startDate, endDate, compareStart = null, startDay = 1, refreshKey = 0 }) => {
   const { t } = useTranslation();
   const uid = currentUser?.uid ?? null;
+  // The cache belongs to this mounted view, so it is discarded on sign-out or
+  // archive lock when the view unmounts.
+  const rangeCache = useRef(new Map()).current;
+  const cacheOwnerRef = useRef(uid);
   const cacheKey = useMemo(() => {
     if (isDemo || !uid || !startDate || !endDate) return null;
     const range = getAnalyticsQueryRange(startDate, endDate, new Date(), compareStart, startDay);
@@ -34,6 +30,12 @@ export const useAnalyticsData = ({ isDemo, recentTransactions, currentUser, fetc
   const shownKeyRef = useRef(cacheKey && rangeCache.has(cacheKey) ? cacheKey : null);
 
   useEffect(() => {
+    if (cacheOwnerRef.current !== uid || isDemo) {
+      rangeCache.clear();
+      if (cacheOwnerRef.current !== uid) setAnalyticsData([]);
+      cacheOwnerRef.current = uid;
+      shownKeyRef.current = null;
+    }
     const loadData = async () => {
       const requestId = ++requestIdRef.current;
       if (isDemo) {
@@ -53,8 +55,12 @@ export const useAnalyticsData = ({ isDemo, recentTransactions, currentUser, fetc
         try {
           const range = getAnalyticsQueryRange(startDate, endDate, new Date(), compareStart, startDay);
           const data = await fetchAllTransactions(refreshKey > 0 ? { ...range, forceRefresh: true } : range);
-          if (cacheKey) remember(cacheKey, data);
           if (requestId === requestIdRef.current) {
+            if (cacheKey) {
+              rangeCache.delete(cacheKey);
+              rangeCache.set(cacheKey, data);
+              if (rangeCache.size > RANGE_CACHE_LIMIT) rangeCache.delete(rangeCache.keys().next().value);
+            }
             setAnalyticsData(data);
             shownKeyRef.current = cacheKey;
           }
@@ -73,7 +79,8 @@ export const useAnalyticsData = ({ isDemo, recentTransactions, currentUser, fetc
       }
     };
     loadData();
-  }, [isDemo, recentTransactions, currentUser, fetchAllTransactions, startDate, endDate, compareStart, startDay, refreshKey, cacheKey, t]);
+    return () => { requestIdRef.current += 1; };
+  }, [isDemo, recentTransactions, currentUser, fetchAllTransactions, startDate, endDate, compareStart, startDay, refreshKey, cacheKey, uid, rangeCache, t]);
 
   return { analyticsData, isLoadingAnalyticsData, analyticsError };
 };

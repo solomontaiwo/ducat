@@ -10,7 +10,8 @@ import DeleteTransactionDialog from "./DeleteTransactionDialog.jsx";
 import { readLocalValue, writeLocalValue } from "../../utils/storage.js";
 import { transactionComparator } from "../../utils/transactionOrder.js";
 import { formatGroupDate as formatGroupDateLabel, formatRowDate, groupNetAmount, groupTransactionsByDate } from "../../utils/transactionGrouping.js";
-import { groupTransactionsByMonth, mergeTransactions } from "../../utils/transactionSearch.js";
+import { groupTransactionsByMonth } from "../../utils/transactionSearch.js";
+import { useTransactionHistory } from "../../hooks/useTransactionHistory.js";
 import { FiCheckSquare, FiChevronDown, FiCopy, FiSearch, FiSliders, FiTrash2, FiX } from "react-icons/fi";
 import { useCategories } from "../../utils/categories.jsx";
 import { useTranslation } from "react-i18next";
@@ -140,13 +141,9 @@ const TransactionList = () => {
   }, [expenseCategories, incomeCategories, t]);
 
   // Refresh the full-history search snapshot after every transaction revision.
-  const [historyIndex, setHistoryIndex] = useState(null);
-  const [historyRevision, setHistoryRevision] = useState(null);
-  const [historyScope, setHistoryScope] = useState(null);
-  const [historyOwner, setHistoryOwner] = useState(null);
   const userId = currentUser?.uid;
-  const [isLoadingHistory, setIsLoadingHistory] = useState(false);
   const [removedIds, setRemovedIds] = useState(() => new Set());
+  const [searchTerm, setSearchTerm] = useState("");
   // Deletes are optimistic: an id stays here while the undo toast is open, so
   // it must be hidden from the list source too (not only from the merged history).
   const baseTransactions = isDemo || (!loadedPageKey.current && allLoadedTransactions.length === 0)
@@ -156,15 +153,13 @@ const TransactionList = () => {
     () => (removedIds.size ? baseTransactions.filter((item) => !removedIds.has(item.id)) : baseTransactions),
     [baseTransactions, removedIds],
   );
-  const searchSource = useMemo(() => {
-    if (isDemo) return visibleTransactions;
-    return mergeTransactions(historyOwner === userId && historyRevision === recentRevision ? historyIndex || [] : [], transactions, removedIds);
-  }, [isDemo, visibleTransactions, historyIndex, historyOwner, userId, historyRevision, recentRevision, transactions, removedIds]);
+  const { searchSource, historyReady, isLoadingHistory, setHistoryIndex } = useTransactionHistory({
+    searchTerm, isDemo, userId, recentRevision, transactions, visibleTransactions,
+    removedIds, startDate, endDate, reloadKey, fetchAllTransactions, setLoadError, t,
+  });
 
   const {
     filteredTransactions: matchingTransactions,
-    searchTerm,
-    setSearchTerm,
     isSearching,
     selectedCategory,
     setSelectedCategory,
@@ -181,6 +176,8 @@ const TransactionList = () => {
     { startDate, endDate },
     {
       searchSource,
+      searchTerm,
+      setSearchTerm,
       getCategoryLabel,
       initialCategory: initialFilters.category,
       initialType: initialFilters.type,
@@ -188,8 +185,6 @@ const TransactionList = () => {
   );
 
   const hasSearch = Boolean(searchTerm.trim());
-  const searchScope = isSearching ? "history" : `${startDate?.getTime() ?? "start"}:${endDate?.getTime() ?? "end"}`;
-  const historyReady = historyOwner === userId && historyRevision === recentRevision && historyScope === searchScope;
   const pageFilters = useMemo(() => ({
     startDate, endDate, category: selectedCategory, type: selectedType,
   }), [startDate, endDate, selectedCategory, selectedType]);
@@ -211,33 +206,6 @@ const TransactionList = () => {
     setAllTime(next.allTime);
     setMonth(next.month);
   }, [routeSearch, setSelectedType, setSelectedCategory, setMonth]);
-
-  useEffect(() => {
-    if (!hasSearch || isDemo || !userId) {
-      setIsLoadingHistory(false);
-      return undefined;
-    }
-    if (historyIndex && historyReady) {
-      setIsLoadingHistory(false);
-      return undefined;
-    }
-    let cancelled = false;
-    setIsLoadingHistory(true);
-    setLoadError("");
-    fetchAllTransactions({ forceRefresh: true, ...(!isSearching && { startDate, endDate }) })
-      .then((data) => {
-        if (!cancelled) {
-          setHistoryIndex(data);
-          setHistoryScope(searchScope);
-          setHistoryOwner(userId);
-          setHistoryRevision(recentRevision);
-          setIsLoadingHistory(false);
-        }
-      })
-      .catch(() => { if (!cancelled) setLoadError(t("transactions.loadError")); })
-      .finally(() => { if (!cancelled) setIsLoadingHistory(false); });
-    return () => { cancelled = true; };
-  }, [hasSearch, isSearching, isDemo, userId, historyIndex, historyReady, searchScope, startDate, endDate, recentRevision, reloadKey, fetchAllTransactions, t]);
 
   useEffect(() => {
     let cancelled = false;
@@ -491,7 +459,7 @@ const TransactionList = () => {
       setHistoryIndex((prev) => prev && prev.map((item) => (item.id === target.id ? { ...item, ...payload } : item)));
     }
     return success;
-  }, [updateTransaction]);
+  }, [updateTransaction, setHistoryIndex]);
 
   const handleModalSubmit = useCallback(async (payload) => {
     if (editTransaction) return saveEdit(editTransaction, payload);
@@ -550,7 +518,7 @@ const TransactionList = () => {
     } finally {
       setBulkBusy(false);
     }
-  }, [selectedItems, bulkBusy, hasMixedBulkTypes, updateTransaction, exitSelection]);
+  }, [selectedItems, bulkBusy, hasMixedBulkTypes, updateTransaction, exitSelection, setHistoryIndex]);
 
   const confirmBulkDelete = useCallback(() => {
     const ids = selectedItems.map((item) => item.id);

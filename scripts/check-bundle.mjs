@@ -4,6 +4,15 @@ import { gzipSync } from "node:zlib";
 const assetsDirectory = new URL("../dist/assets/", import.meta.url);
 const files = await readdir(assetsDirectory);
 const html = await readFile(new URL("../dist/index.html", import.meta.url), "utf8");
+const manifest = JSON.parse(await readFile(new URL("../dist/.vite/manifest.json", import.meta.url), "utf8"));
+const staticImports = (entry, seen = new Set()) => {
+  if (seen.has(entry)) return seen;
+  const chunk = manifest[entry];
+  if (!chunk) throw new Error(`Missing manifest entry: ${entry}`);
+  seen.add(entry);
+  for (const dependency of chunk.imports || []) staticImports(dependency, seen);
+  return seen;
+};
 const entryMatch = html.match(/<script[^>]+src="[^"]*\/assets\/(index-[^"]+\.js)"/);
 if (!entryMatch) throw new Error("Unable to resolve the JavaScript entry from dist/index.html");
 
@@ -25,7 +34,6 @@ console.log(`initial (${initialFiles.length} files): ${initialBytes} / ${INITIAL
 const budgets = [
   { label: "main", filename: entryMatch[1], maxGzipBytes: 99_000 },
   { label: "analytics", pattern: /^TransactionAnalytics-[^.]+\.js$/, maxGzipBytes: 150_000 },
-  { label: "pdf", pattern: /^pdfUtils-[^.]+\.js$/, maxGzipBytes: 155_000 },
   // English is loaded on demand; keep its chunk from creeping into the initial payload.
   // Raised by 500 bytes for the landing FAQ and archive access copy.
   { label: "english locale", pattern: /^translation-[^.]+\.js$/, maxGzipBytes: 13_000 },
@@ -39,5 +47,17 @@ for (const budget of budgets) {
   console.log(`${budget.label}: ${bytes} / ${budget.maxGzipBytes} gzip bytes`);
   if (bytes > budget.maxGzipBytes) failed = true;
 }
+
+// Measure the PDF entry together with its static imports, excluding chunks
+// already counted in the initial load. Optional dynamic imports are separate.
+const initialChunks = staticImports("index.html");
+const pdfChunks = [...staticImports("src/utils/pdfUtils.jsx")].filter((key) => !initialChunks.has(key));
+let pdfBytes = 0;
+for (const key of pdfChunks) {
+  pdfBytes += gzipSync(await readFile(new URL(`../dist/${manifest[key].file}`, import.meta.url))).byteLength;
+}
+const PDF_BUDGET = 155_000;
+console.log(`pdf static dependencies (${pdfChunks.length} files): ${pdfBytes} / ${PDF_BUDGET} gzip bytes`);
+if (pdfBytes > PDF_BUDGET) failed = true;
 
 if (failed) process.exitCode = 1;

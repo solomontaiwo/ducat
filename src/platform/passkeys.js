@@ -16,8 +16,3 @@ export const nativePasskeys = () => {
   if (!cachedPlugin) cachedPlugin = registerPlugin("VaultPasskey");
   return cachedPlugin;
 };
-
-/** Test helper: clears the cached Capacitor plugin proxy. */
-export const resetNativePasskeysForTests = () => {
-  cachedPlugin = null;
-};
