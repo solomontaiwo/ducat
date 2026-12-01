@@ -8,7 +8,7 @@ import { Button } from "../ui/button";
  * l'accesso su questo dispositivo per entrare la volta dopo con Face ID.
  * Chiuderla equivale a «Non ora».
  */
-const QuickLoginOffer = ({ method, busy, onEnable, onSkip }) => {
+const QuickLoginOffer = ({ method, busy, error, onEnable, onSkip }) => {
   const { t } = useTranslation();
   return (
     <Sheet
@@ -26,13 +26,16 @@ const QuickLoginOffer = ({ method, busy, onEnable, onSkip }) => {
           </Button>
         </div>
       )}
-    />
+    >
+      {error && <p role="alert" className="text-sm text-destructive">{t("privacy.quickLogin.error")}</p>}
+    </Sheet>
   );
 };
 
 QuickLoginOffer.propTypes = {
   method: PropTypes.string.isRequired,
   busy: PropTypes.bool,
+  error: PropTypes.bool,
   onEnable: PropTypes.func.isRequired,
   onSkip: PropTypes.func.isRequired,
 };

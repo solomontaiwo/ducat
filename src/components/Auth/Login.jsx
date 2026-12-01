@@ -68,9 +68,10 @@ const Login = () => {
         const status = await saved.quickLoginStatus();
         const account = emailValue.trim().toLowerCase();
         if (status.available) {
+          // Senza email non sappiamo a chi appartiene l'accesso salvato: non sostituirlo.
           if (status.configured && status.email?.toLowerCase() === account) {
             await saved.enableQuickLogin(account, passwordValue);
-          } else if (!saved.isQuickLoginDeclined()) {
+          } else if ((!status.configured || status.email) && !saved.isQuickLoginDeclined()) {
             setPendingQuickLogin({ email: account, password: passwordValue });
           }
         }
