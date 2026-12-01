@@ -4,3 +4,4 @@
 
 /* Richiesta di autorizzazione Face ID. */
 "NSFaceIDUsageDescription" = "Usa Face ID per proteggere saldi e movimenti e per accedere a Ducat più in fretta.";
+"NSCameraUsageDescription" = "Scansiona gli scontrini per precompilare una nuova spesa in Ducat.";

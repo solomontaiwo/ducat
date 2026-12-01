@@ -195,7 +195,9 @@ const AppLayout = ({ children }) => {
           <div className="w-full space-y-5">
             {showNavigation && !locked && currentUser?.emailVerified && currentVault(currentUser.uid)?.canPair() && (
               <Suspense fallback={null}>
-                <PendingDeviceApproval key={currentUser.uid} uid={currentUser.uid} />
+                <PendingDeviceApproval key={currentUser.uid} uid={currentUser.uid}
+                  openFromNotification={isMobileApp() && location.pathname === "/profile" && location.search === "?approveDevice=1"}
+                  onCloseNotification={() => navigate("/profile", { replace: true })} />
               </Suspense>
             )}
             {showNavigation && (!online || pendingOfflineCount > 0) && (

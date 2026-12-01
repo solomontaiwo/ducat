@@ -42,7 +42,7 @@ import { calculateStats } from "../../utils/statsUtils.jsx";
 import { budgetRows } from "../../utils/budgets.js";
 import { monthlyEquivalentMinor } from "../../utils/recurrence.js";
 import { cycleMonthFor, cycleRange } from "../../utils/monthCycle.js";
-import formatCurrency, { formatCompactCurrency, formatSignedCompact, moneyLocale } from "../../utils/formatCurrency.jsx";
+import { formatCompactCurrency, formatSignedCompact, moneyLocale } from "../../utils/formatCurrency.jsx";
 import { minorToMajor } from "../../utils/money.js";
 import { cn } from "../../lib/utils.js";
 import { APP_VERSION } from "../../utils/appVersion";
@@ -53,10 +53,14 @@ import { isMobile } from "../../platform/index.js";
 import { disableQuickLogin, quickLoginStatus } from "../../platform/savedLogin.js";
 import {
   clearRecurringReminders,
+  isDeviceApprovalNotificationsEnabled,
   isRecurringRemindersEnabled,
   requestReminderPermission,
+  setDeviceApprovalNotificationsEnabled,
+  setRecurringReminderDetails,
   setRecurringRemindersEnabled,
-  syncRecurringReminders,
+  showRecurringReminderDetails,
+  syncLocalizedRecurringReminders,
 } from "../../platform/reminders.js";
 
 // Enable only after deploying the database migration that enforces reauthentication.
@@ -179,7 +183,10 @@ const Profile = () => {
   const [quickLogin, setQuickLogin] = useState({ available: false, configured: false });
   const showRemindersToggle = isMobile();
   const [remindersEnabled, setRemindersEnabled] = useState(() => isRecurringRemindersEnabled());
+  const [reminderDetails, setReminderDetails] = useState(showRecurringReminderDetails);
   const [togglingReminders, setTogglingReminders] = useState(false);
+  const [togglingDeviceAlerts, setTogglingDeviceAlerts] = useState(false);
+  const [deviceAlertsEnabled, setDeviceAlertsEnabled] = useState(() => isDeviceApprovalNotificationsEnabled(currentUser?.uid));
   const [deletePassword, setDeletePassword] = useState("");
   const [deleting, setDeleting] = useState(false);
 
@@ -283,17 +290,42 @@ const Profile = () => {
       }
       setRecurringRemindersEnabled(true);
       setRemindersEnabled(true);
-      await syncRecurringReminders(recurring, {
-        formatTitle: (rule) => t("reminders.notifTitle", { description: rule.description }),
-        formatBody: (_rule, amount, isDayBefore) => t(
-          isDayBefore ? "reminders.notifBodyTomorrow" : "reminders.notifBodyToday",
-          { amount: formatCurrency(amount, moneyLocale(i18n.language)) }
-        ),
-      });
+      await syncLocalizedRecurringReminders(recurring, { t, language: i18n.language, currency: preferences.currency });
     } finally {
       setTogglingReminders(false);
     }
   };
+
+  const handleReminderDetails = async (enabled) => {
+    if (togglingReminders) return;
+    setTogglingReminders(true);
+    try {
+      await setRecurringReminderDetails(enabled);
+      setReminderDetails(enabled);
+      await syncLocalizedRecurringReminders(recurring, { t, language: i18n.language, currency: preferences.currency });
+    } finally {
+      setTogglingReminders(false);
+    }
+  };
+
+  const handleDeviceAlerts = async (enabled) => {
+    if (!currentUser?.uid || togglingDeviceAlerts) return;
+    setTogglingDeviceAlerts(true);
+    try {
+      if (enabled && !await requestReminderPermission()) {
+        notification.error(t("reminders.denied"));
+        return;
+      }
+      await setDeviceApprovalNotificationsEnabled(currentUser.uid, enabled);
+      setDeviceAlertsEnabled(enabled);
+    } finally {
+      setTogglingDeviceAlerts(false);
+    }
+  };
+
+  useEffect(() => {
+    setDeviceAlertsEnabled(isDeviceApprovalNotificationsEnabled(currentUser?.uid));
+  }, [currentUser?.uid]);
 
   useEffect(() => {
     if (!isMobile()) return undefined;
@@ -539,6 +571,11 @@ const Profile = () => {
                 )}
               />
             )}
+            {showRemindersToggle && remindersEnabled && (
+              <SettingsRow icon={FiEyeOff} title={t("ios:reminders.showDetails")} subtitle={t("ios:reminders.showDetailsHint")} subtitleWrap
+                trailing={<Switch checked={reminderDetails} disabled={togglingReminders}
+                  aria-label={t("ios:reminders.showDetails")} onCheckedChange={handleReminderDetails} />} />
+            )}
           </SettingsGroup>
 
           <SettingsGroup title={t("profilePage.data")}>
@@ -585,6 +622,11 @@ const Profile = () => {
               <>
                 <SettingsRow icon={FiLock} title={t("profilePage.archiveAccess.title")} subtitle={t("profilePage.archiveAccess.description")} subtitleWrap />
                 <SettingsRow icon={FiSmartphone} title={t("pairing.approve")} onClick={() => setSheet("approveDevice")} />
+                {showRemindersToggle && (
+                  <SettingsRow icon={FiBell} title={t("ios:reminders.deviceApproval")} subtitle={t("ios:reminders.deviceApprovalHint")} subtitleWrap
+                    trailing={<Switch checked={deviceAlertsEnabled} disabled={togglingDeviceAlerts}
+                      aria-label={t("ios:reminders.deviceApproval")} onCheckedChange={handleDeviceAlerts} />} />
+                )}
                 <SettingsRow icon={FiKey} tone="amber" title={t("recovery:profile.codeTitle")} testId="row-recovery-code"
                   subtitle={recoveryStatus.recoveryUpdatedAt
                     ? t("recovery:profile.codeUpdated", { date: format(new Date(recoveryStatus.recoveryUpdatedAt), "d MMMM yyyy", { locale }) })

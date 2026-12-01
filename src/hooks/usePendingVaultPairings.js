@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { listPendingVaultPairings, watchVaultPairings } from "../services/vaultPairingService.js";
 
 export function usePendingVaultPairings(uid) {
-  const [requests, setRequests] = useState([]);
+  const [requests, setRequests] = useState(null);
 
   useEffect(() => {
     if (!uid) return undefined;
@@ -21,7 +21,7 @@ export function usePendingVaultPairings(uid) {
           expiryTimer = setTimeout(reload, Math.min(30000, Math.max(1000, expiry - Date.now() + 100)));
         }
       } catch {
-        if (active && load === generation) setRequests([]);
+        if (active && load === generation) setRequests(null);
       }
     };
     const stop = watchVaultPairings(uid, reload);

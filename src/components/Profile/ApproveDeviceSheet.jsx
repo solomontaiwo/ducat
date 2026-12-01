@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import "../../utils/pairingTranslations.js";
@@ -9,6 +9,7 @@ import { Button } from "../ui/button.jsx";
 import { Input } from "../ui/input.jsx";
 import { Label } from "../ui/label.jsx";
 import Sheet from "../ui/sheet.jsx";
+import { isDeviceApprovalNotificationsEnabled, subscribeDeviceApprovalNotifications, syncDeviceApprovalNotification } from "../../platform/reminders.js";
 
 export default function ApproveDeviceSheet({ uid, onClose }) {
   const { t } = useTranslation(["translation", "pairing"]);
@@ -75,21 +76,42 @@ export default function ApproveDeviceSheet({ uid, onClose }) {
 
 ApproveDeviceSheet.propTypes = { uid: PropTypes.string.isRequired, onClose: PropTypes.func.isRequired };
 
-export function PendingDeviceApproval({ uid }) {
+export function PendingDeviceApproval({ uid, openFromNotification = false, onCloseNotification }) {
   const { t } = useTranslation(["translation", "pairing"]);
   const requests = usePendingVaultPairings(uid);
   const [open, setOpen] = useState(false);
+  const alertsEnabled = useSyncExternalStore(
+    subscribeDeviceApprovalNotifications,
+    () => isDeviceApprovalNotificationsEnabled(uid),
+    () => false,
+  );
+  useEffect(() => {
+    if (!alertsEnabled || !requests) return;
+    syncDeviceApprovalNotification(uid, requests, {
+      title: t("ios:reminders.deviceApprovalTitle"),
+      body: t("ios:reminders.deviceApprovalBody"),
+    });
+  }, [alertsEnabled, requests, t, uid]);
+
+  const close = () => {
+    setOpen(false);
+    if (openFromNotification) onCloseNotification?.();
+  };
   return (
     <>
-      {requests.length > 0 && (
+      {requests?.length > 0 && (
         <div className="workspace-width flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4 text-sm">
           <p role="status">{t("pairing:pending", { count: requests.length })}</p>
           <Button variant="outline" onClick={() => setOpen(true)}>{t("pairing:review")}</Button>
         </div>
       )}
-      {open && <ApproveDeviceSheet uid={uid} onClose={() => setOpen(false)} />}
+      {(open || openFromNotification) && <ApproveDeviceSheet uid={uid} onClose={close} />}
     </>
   );
 }
 
-PendingDeviceApproval.propTypes = { uid: PropTypes.string.isRequired };
+PendingDeviceApproval.propTypes = {
+  uid: PropTypes.string.isRequired,
+  openFromNotification: PropTypes.bool,
+  onCloseNotification: PropTypes.func,
+};

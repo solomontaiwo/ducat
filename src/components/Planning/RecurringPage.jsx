@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FiEdit2, FiPause, FiPlay, FiSkipForward, FiTrash2, FiZap } from "react-icons/fi";
 import { usePlanning } from "../../context/PlanningProvider.jsx";
+import { usePrivacy } from "../../context/PrivacyProvider.jsx";
 import { useAddTransaction } from "../../context/AddTransactionContext.jsx";
 import { useCategories } from "../../utils/categories.jsx";
 import { useNotification } from "../../utils/notificationUtils.jsx";
@@ -19,6 +20,9 @@ import { todayDateKey } from "../../utils/dateUtils.js";
 import { FREQUENCIES, firstIndexFrom, monthlyEquivalentMinor, nextOccurrence, reanchorForFrequency, upcomingOccurrences } from "../../utils/recurrence.js";
 import { handleRadioKeyDown } from "../../utils/radioGroup.js";
 import { hapticSuccess } from "../../platform/haptics.js";
+import { isMobile } from "../../platform/index.js";
+import { readReminderOccurrence } from "../../platform/reminders.js";
+import { useOptionalLocation, useOptionalNavigate } from "../../router/RouterProvider";
 import { cn } from "../../lib/utils.js";
 import UpcomingList from "./UpcomingList.jsx";
 import BackButton from "./BackButton.jsx";
@@ -32,7 +36,10 @@ const toAmountInput = (minor, language) => {
 const RecurringPage = () => {
   const { t, i18n } = useTranslation();
   const currency = useAccountCurrency();
-  const { recurring, ready, updateRecurring, deleteRecurring, skipOccurrence } = usePlanning();
+  const { recurring, ready, updateRecurring, deleteRecurring, registerOccurrence, skipOccurrence } = usePlanning();
+  const location = useOptionalLocation();
+  const navigate = useOptionalNavigate();
+  const { locked } = usePrivacy();
   const { openAddTransaction, canAdd } = useAddTransaction();
   const { expenseCategories, incomeCategories } = useCategories();
   const notification = useNotification();
@@ -103,6 +110,26 @@ const RecurringPage = () => {
   };
 
   const today = todayDateKey();
+  const reminder = isMobile() && location?.pathname === "/recurring" ? readReminderOccurrence(location.search) : null;
+  const reminderRule = reminder && recurring.find((rule) => rule.id === reminder.ruleId && rule.mode === "confirm" && !rule.paused);
+  const reminderNext = reminderRule && nextOccurrence(reminderRule);
+  const currentReminder = reminderNext && reminderNext.index === reminder.index && reminderNext.dateKey === reminder.dateKey;
+  const closeReminder = () => navigate?.("/recurring", { replace: true });
+
+  const actOnReminder = async (register) => {
+    if (!ready || busy || !currentReminder || (register && reminder.dateKey > todayDateKey())) return;
+    setBusy(true);
+    try {
+      const completed = await (register ? registerOccurrence(reminderRule) : skipOccurrence(reminderRule));
+      if (completed) {
+        hapticSuccess();
+        closeReminder();
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const upcoming = useMemo(() => upcomingOccurrences(recurring, today), [recurring, today]);
   const sorted = useMemo(() => [...recurring].sort((first, second) => (
     Number(first.paused) - Number(second.paused)
@@ -205,6 +232,25 @@ const RecurringPage = () => {
             })}
           </ul>
         </section>
+      )}
+
+      {reminder && ready && !locked && (
+        <Sheet open onOpenChange={(open) => { if (!open && !busy) closeReminder(); }}
+          title={currentReminder ? reminderRule.description : t("ios:reminders.occurrenceTitle")}
+          description={currentReminder ? shortDate(reminder.dateKey, i18n.language) : t("ios:reminders.occurrenceUnavailable")}>
+          {currentReminder && (
+            <div className="space-y-3">
+              <p className="amount font-display text-3xl font-extrabold">{formatCurrency(minorToMajor(reminderRule.amountMinor), moneyLocale(i18n.language), currency)}</p>
+              {reminder.dateKey > today && <p className="text-sm text-muted-foreground">{t("ios:reminders.occurrenceFuture")}</p>}
+              <Button className="w-full" disabled={busy || reminder.dateKey > today} onClick={() => actOnReminder(true)}>
+                {t("recurring.register")}
+              </Button>
+              <Button variant="outline" className="w-full" disabled={busy} onClick={() => actOnReminder(false)}>
+                {t("ios:reminders.occurrenceSkip")}
+              </Button>
+            </div>
+          )}
+        </Sheet>
       )}
 
       <Sheet

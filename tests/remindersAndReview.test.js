@@ -5,6 +5,8 @@ const nativeMock = vi.hoisted(() => ({
   requestNotificationPermission: vi.fn(async () => ({ granted: true })),
   syncRecurringReminders: vi.fn(async ({ reminders }) => ({ scheduled: reminders.length })),
   clearRecurringReminders: vi.fn(async () => ({ cleared: true })),
+  clearDeviceApprovalNotification: vi.fn(async () => ({})),
+  showDeviceApprovalNotification: vi.fn(async () => ({ delivered: true })),
   consumePendingRoute: vi.fn(async () => ({ route: null })),
   addListener: vi.fn(async (_event, callback) => {
     nativeMock._listener = callback;
@@ -23,9 +25,13 @@ import {
   clearRecurringReminders,
   installReminderTapHandler,
   isRecurringRemindersEnabled,
+  readReminderOccurrence,
   requestReminderPermission,
   resetRemindersForTests,
   setRecurringRemindersEnabled,
+  setDeviceApprovalNotificationsEnabled,
+  syncDeviceApprovalNotification,
+  syncLocalizedRecurringReminders,
   syncRecurringReminders,
 } from "../src/platform/reminders.js";
 import {
@@ -66,6 +72,7 @@ describe("recurring reminders", () => {
     expect(schedule).toEqual([
       {
         id: "r-tomorrow-2026-11-26",
+        route: "/recurring?reminder=r-tomorrow&occurrence=1&due=2026-11-26",
         title: "In arrivo: Affitto",
         body: "Oggi 800",
         year: 2026,
@@ -76,6 +83,7 @@ describe("recurring reminders", () => {
       },
       {
         id: "r-later-2026-11-30",
+        route: "/recurring?reminder=r-later&occurrence=1&due=2026-11-30",
         title: "In arrivo: Bolletta",
         body: "Domani 65.5",
         year: 2026,
@@ -85,6 +93,38 @@ describe("recurring reminders", () => {
         minute: 0,
       },
     ]);
+  });
+
+  it("keeps description and amount out of notifications by default", async () => {
+    vi.stubEnv("MODE", "mobile");
+    setRecurringRemindersEnabled(true);
+    await syncLocalizedRecurringReminders([{
+      id: "r1", description: "Private", amountMinor: 1234, mode: "confirm", frequency: "monthly",
+      anchorDateKey: "2099-12-10", nextIndex: 1,
+    }], { t: (key) => key, language: "it", currency: "EUR" });
+    const [notice] = nativeMock.syncRecurringReminders.mock.lastCall[0].reminders;
+    expect(notice.title).toBe("ios:reminders.privateTitle");
+    expect(notice.body).toBe("ios:reminders.privateTomorrow");
+    expect(readReminderOccurrence(notice.route.split("?")[1])).toEqual({ ruleId: "r1", index: 1, dateKey: "2100-01-10" });
+    expect(readReminderOccurrence("reminder=r1&occurrence=1&due=2100-02-30")).toBeNull();
+  });
+
+  it("shows a generic device approval notice once for an active request after opt-in", async () => {
+    vi.stubEnv("MODE", "mobile");
+    const fresh = { id: "request", request_session: "session", expires_at: new Date(Date.now() + 60_000).toISOString() };
+    const copy = { title: "Device approval", body: "Open Ducat to review the request." };
+    await syncDeviceApprovalNotification("owner", [fresh], copy);
+    expect(nativeMock.showDeviceApprovalNotification).not.toHaveBeenCalled();
+    await setDeviceApprovalNotificationsEnabled("owner", true);
+    await syncDeviceApprovalNotification("owner", [{ ...fresh, expires_at: "2000-01-01" }], copy);
+    expect(nativeMock.showDeviceApprovalNotification).not.toHaveBeenCalled();
+    await Promise.all([
+      syncDeviceApprovalNotification("owner", [fresh], copy),
+      syncDeviceApprovalNotification("owner", [fresh], copy),
+    ]);
+    expect(nativeMock.showDeviceApprovalNotification).toHaveBeenCalledExactlyOnceWith(copy);
+    await setDeviceApprovalNotificationsEnabled("owner", false);
+    expect(nativeMock.clearDeviceApprovalNotification).toHaveBeenCalledTimes(2);
   });
 
   it("syncs and clears reminders through NativeFeatures on mobile and no-ops on web", async () => {
@@ -120,7 +160,10 @@ describe("recurring reminders", () => {
     nativeMock._listener?.({ route: "/dashboard" });
     expect(onNavigate).toHaveBeenCalledWith("/dashboard");
     nativeMock._listener?.({ route: "https://evil.example" });
-    expect(onNavigate).toHaveBeenCalledTimes(2);
+    nativeMock._listener?.({ route: "/profile?approveDevice=1" });
+    nativeMock._listener?.({ route: "/profile?other=1" });
+    expect(onNavigate).toHaveBeenCalledTimes(3);
+    expect(onNavigate).toHaveBeenLastCalledWith("/profile?approveDevice=1");
     cleanup();
   });
 });

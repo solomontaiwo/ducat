@@ -100,6 +100,14 @@ class MainViewController: CAPBridgeViewController {
     }
 
     override open func capacitorDidLoad() {
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            let script = WKUserScript(
+                source: "document.documentElement.dataset.iosPhone = 'true';",
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: true
+            )
+            webView?.configuration.userContentController.addUserScript(script)
+        }
         // The same iPad binary runs on Apple silicon with a resizable Mac window.
         if ProcessInfo.processInfo.isiOSAppOnMac {
             // Typing predictions are the other reason UIKit docks the shortcuts
@@ -136,6 +144,7 @@ class MainViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(NativeRefreshPlugin())
         bridge?.registerPluginInstance(VaultPasskeyPlugin())
         bridge?.registerPluginInstance(SavedLoginPlugin())
+        bridge?.registerPluginInstance(ReceiptScannerPlugin())
     }
 
     @available(iOS 17.0, *)

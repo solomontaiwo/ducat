@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   updateRecurring: vi.fn(async () => true),
   deleteRecurring: vi.fn(async () => true),
   skipOccurrence: vi.fn(async () => true),
+  registerOccurrence: vi.fn(async () => true),
   notification: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
   hapticSuccess: vi.fn(async () => true),
 }));
@@ -20,6 +21,7 @@ vi.mock("../src/context/PlanningProvider.jsx", () => ({
     updateRecurring: mocks.updateRecurring,
     deleteRecurring: mocks.deleteRecurring,
     skipOccurrence: mocks.skipOccurrence,
+    registerOccurrence: mocks.registerOccurrence,
   }),
 }));
 vi.mock("../src/context/AddTransactionContext.jsx", () => ({
@@ -46,6 +48,8 @@ vi.mock("../src/components/Planning/UpcomingList.jsx", () => ({ default: () => n
 
 import RecurringPage from "../src/components/Planning/RecurringPage.jsx";
 import { nextOccurrence, reanchorForFrequency } from "../src/utils/recurrence.js";
+import { RouterProvider } from "../src/router/RouterProvider.jsx";
+import { todayDateKey } from "../src/utils/dateUtils.js";
 
 const sampleRule = {
   id: "rule-1",
@@ -67,7 +71,11 @@ beforeEach(() => {
   mocks.updateRecurring.mockResolvedValue(true);
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllEnvs();
+  window.history.replaceState({}, "", "/");
+});
 
 describe("reanchorForFrequency", () => {
   it("preserves the next occurrence date when changing frequency without lowering nextIndex", () => {
@@ -87,6 +95,28 @@ describe("reanchorForFrequency", () => {
 });
 
 describe("RecurringPage editing", () => {
+  it("opens the exact local reminder and records only the occurrence currently due", async () => {
+    vi.stubEnv("MODE", "mobile");
+    const date = todayDateKey();
+    const rule = { ...sampleRule, mode: "confirm", anchorDateKey: date, nextIndex: 0 };
+    mocks.rules = [rule];
+    window.history.replaceState({}, "", `/recurring?reminder=${rule.id}&occurrence=0&due=${date}`);
+    render(<RouterProvider><RecurringPage /></RouterProvider>);
+    const reminder = screen.getByRole("dialog", { name: "Netflix" });
+    fireEvent.click(within(reminder).getByRole("button", { name: "recurring.register" }));
+    await waitFor(() => expect(mocks.registerOccurrence).toHaveBeenCalledExactlyOnceWith(rule));
+  });
+
+  it("shows a safe fallback when the reminder occurrence is already past the current index", () => {
+    vi.stubEnv("MODE", "mobile");
+    mocks.rules = [{ ...sampleRule, mode: "confirm", nextIndex: 4 }];
+    window.history.replaceState({}, "", "/recurring?reminder=rule-1&occurrence=3&due=2026-04-10");
+    render(<RouterProvider><RecurringPage /></RouterProvider>);
+    const reminder = screen.getByRole("dialog", { name: "ios:reminders.occurrenceTitle" });
+    expect(within(reminder).getByText("ios:reminders.occurrenceUnavailable")).toBeInTheDocument();
+    expect(within(reminder).queryByRole("button", { name: "recurring.register" })).not.toBeInTheDocument();
+  });
+
   it("edits description, amount, category, frequency and mode of an existing rule", async () => {
     render(<RecurringPage />);
     fireEvent.click(screen.getByRole("button", { name: /Netflix/ }));

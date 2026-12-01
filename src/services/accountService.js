@@ -5,7 +5,7 @@ import { currentVault, setCurrentVault } from "./vaultSession.js";
 import { archiveKeychain } from "../platform/authStorage.js";
 import { clearAllOfflineQueues } from "../utils/offlineQueue.js";
 import { setBiometricLockEnabled } from "../platform/biometricLock.js";
-import { clearRecurringReminders } from "../platform/reminders.js";
+import { clearRecurringReminders, setDeviceApprovalNotificationsEnabled, setRecurringReminderDetails } from "../platform/reminders.js";
 import { resetReviewState } from "../platform/appReview.js";
 import { disableQuickLogin } from "../platform/savedLogin.js";
 
@@ -46,7 +46,11 @@ export const deleteCurrentAccount = async (password) => {
   clearAllOfflineQueues();
   setBiometricLockEnabled(false);
   await disableQuickLogin();
-  await clearRecurringReminders();
+  await Promise.all([
+    clearRecurringReminders(),
+    setRecurringReminderDetails(false),
+    setDeviceApprovalNotificationsEnabled(user?.uid, false),
+  ]);
   resetReviewState();
   await supabase.auth.signOut({ scope: "local" });
 };

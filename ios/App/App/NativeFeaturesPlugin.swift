@@ -23,6 +23,9 @@ public class NativeFeaturesPlugin: CAPPlugin, CAPBridgedPlugin, UNUserNotificati
         CAPPluginMethod(name: "requestNotificationPermission", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "syncRecurringReminders", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "clearRecurringReminders", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "clearDeliveredRecurringReminders", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "showDeviceApprovalNotification", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "clearDeviceApprovalNotification", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "consumePendingRoute", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "requestAppReview", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setAppearance", returnType: CAPPluginReturnPromise),
@@ -36,6 +39,8 @@ public class NativeFeaturesPlugin: CAPPlugin, CAPBridgedPlugin, UNUserNotificati
     ]
 
     private static let reminderPrefix = "ducat-rec-"
+    private static let deviceApprovalNotificationID = "ducat-device-approval"
+    private static let tapEvent = "reminderTapped"
     private static let keychainService = "com.ducatapp.ducat.auth"
     private static let maxReminders = 40
     private static weak var sharedInstance: NativeFeaturesPlugin?
@@ -49,8 +54,12 @@ public class NativeFeaturesPlugin: CAPPlugin, CAPBridgedPlugin, UNUserNotificati
     /// Routes an iOS Home Screen Quick Action or notification tap into the SPA.
     public static func enqueueRoute(_ route: String) {
         DispatchQueue.main.async {
-            queuedRoute = route
-            sharedInstance?.notifyListeners("reminderTapped", data: ["route": route])
+            if let plugin = sharedInstance, plugin.hasListeners(tapEvent) {
+                queuedRoute = nil
+                plugin.notifyListeners(tapEvent, data: ["route": route])
+            } else {
+                queuedRoute = route
+            }
         }
     }
 
@@ -71,12 +80,40 @@ public class NativeFeaturesPlugin: CAPPlugin, CAPBridgedPlugin, UNUserNotificati
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
-        let request = response.notification.request
-        if request.identifier.hasPrefix(Self.reminderPrefix) {
-            let route = (request.content.userInfo["route"] as? String) ?? "/recurring"
-            Self.enqueueRoute(route)
-        }
+        Self.handleNotificationResponse(response)
         completionHandler()
+    }
+
+    static func handleNotificationResponse(_ response: UNNotificationResponse) {
+        guard response.actionIdentifier == UNNotificationDefaultActionIdentifier else { return }
+        let request = response.notification.request
+        if request.identifier == deviceApprovalNotificationID {
+            enqueueRoute("/profile?approveDevice=1")
+        } else if request.identifier.hasPrefix(reminderPrefix) {
+            enqueueRoute((request.content.userInfo["route"] as? String) ?? "/recurring")
+        }
+    }
+
+    @objc func showDeviceApprovalNotification(_ call: CAPPluginCall) {
+        guard let title = call.getString("title"), let body = call.getString("body") else {
+            call.reject("Missing notification content")
+            return
+        }
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        content.sound = .default
+        let request = UNNotificationRequest(identifier: Self.deviceApprovalNotificationID, content: content, trigger: nil)
+        UNUserNotificationCenter.current().add(request) { error in
+            call.resolve(["delivered": error == nil])
+        }
+    }
+
+    @objc func clearDeviceApprovalNotification(_ call: CAPPluginCall) {
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [Self.deviceApprovalNotificationID])
+        center.removeDeliveredNotifications(withIdentifiers: [Self.deviceApprovalNotificationID])
+        call.resolve()
     }
 
     @objc func consumePendingRoute(_ call: CAPPluginCall) {
@@ -145,7 +182,7 @@ public class NativeFeaturesPlugin: CAPPlugin, CAPBridgedPlugin, UNUserNotificati
                 content.title = title
                 content.body = body
                 content.sound = .default
-                content.userInfo = ["route": "/recurring"]
+                content.userInfo = ["route": (item["route"] as? String) ?? "/recurring"]
 
                 var components = DateComponents()
                 components.year = year
@@ -187,7 +224,21 @@ public class NativeFeaturesPlugin: CAPPlugin, CAPBridgedPlugin, UNUserNotificati
             if !ids.isEmpty {
                 center.removePendingNotificationRequests(withIdentifiers: ids)
             }
-            call.resolve(["cleared": ids.count])
+            Self.removeDeliveredRecurringReminders(center) {
+                call.resolve(["cleared": ids.count])
+            }
+        }
+    }
+
+    @objc func clearDeliveredRecurringReminders(_ call: CAPPluginCall) {
+        Self.removeDeliveredRecurringReminders(UNUserNotificationCenter.current()) { call.resolve() }
+    }
+
+    private static func removeDeliveredRecurringReminders(_ center: UNUserNotificationCenter, completion: @escaping () -> Void) {
+        center.getDeliveredNotifications { notifications in
+            let ids = notifications.map { $0.request.identifier }.filter { $0.hasPrefix(reminderPrefix) }
+            if !ids.isEmpty { center.removeDeliveredNotifications(withIdentifiers: ids) }
+            completion()
         }
     }
 

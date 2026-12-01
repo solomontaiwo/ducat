@@ -7,6 +7,7 @@ import { Button } from "../ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "../ui/dialog";
 import TransactionForm from "./TransactionForm.jsx";
 import { isMobile } from "../../platform/index.js";
+import { useMediaQuery } from "react-responsive";
 
 /**
  * Full-screen sheet on phones, centred dialog from `sm` up, wider with the
@@ -21,6 +22,9 @@ const TransactionModal = ({ show, onClose, onSubmit, onDelete, transaction, init
   const activeTransaction = show ? transaction : snapshot.transaction;
   const activeDraft = show ? initialDraft : snapshot.initialDraft;
   const isEdit = !!activeTransaction;
+  const phoneWidth = useMediaQuery({ maxWidth: 767 });
+  const nativeCreation = !isEdit && isMobile() && document.documentElement.dataset.host !== "macos";
+  const quickEntry = nativeCreation && (phoneWidth || document.documentElement.dataset.iosPhone === "true");
   const { addTransaction, updateTransaction } = useUnifiedTransactions();
   const { t } = useTranslation();
   const contentRef = useRef(null);
@@ -109,6 +113,8 @@ const TransactionModal = ({ show, onClose, onSubmit, onDelete, transaction, init
         <TransactionForm
           transaction={activeTransaction}
           initialDraft={activeDraft}
+          quickEntry={quickEntry}
+          allowReceiptScan={nativeCreation}
           onSubmit={handleSubmit}
           onCancel={closeDialog}
         />

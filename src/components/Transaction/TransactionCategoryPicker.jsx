@@ -9,10 +9,11 @@ import { getCategoryIcon } from "../../utils/categoryIcons.jsx";
 import { handleRadioKeyDown } from "../../utils/radioGroup.js";
 import { Dialog, DialogContent, DialogTitle } from "../ui/dialog";
 
-const TransactionCategoryPicker = ({ categories, type, value, onChange }) => {
+const TransactionCategoryPicker = ({ categories, type, value, onChange, sheetOnly = false }) => {
   const { t } = useTranslation();
   // A keyboard changes the viewport height. The picker follows the available width.
-  const compact = useMediaQuery({ maxWidth: 479.98 });
+  const narrow = useMediaQuery({ maxWidth: 479.98 });
+  const compact = sheetOnly || narrow;
   const selected = categories.find((category) => category.value === value);
   const selectedOption = useRef(null);
   const selectedRadio = useRef(null);
@@ -52,11 +53,12 @@ const TransactionCategoryPicker = ({ categories, type, value, onChange }) => {
         <DialogTrigger asChild>
           <button
             type="button"
-            aria-label={selected ? `${t("transactionModal.category")}: ${selected.label}` : title}
+            aria-label={sheetOnly ? undefined : selected ? `${t("transactionModal.category")}: ${selected.label}` : title}
             className="flex min-h-12 w-full touch-manipulation items-center gap-3 rounded-xl border border-input bg-card px-3 py-2 text-left font-semibold outline-none transition hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
           >
             <SelectedIcon aria-hidden="true" className="h-5 w-5 shrink-0 text-muted-foreground" />
-            <span className="min-w-0 flex-1 break-words">{selected?.label ?? title}</span>
+            <span className="min-w-0 flex-1 break-words">{sheetOnly ? t("ios:transactionModal.otherCategories") : selected?.label ?? title}</span>
+            {sheetOnly && selected && <span className="min-w-0 break-words text-sm text-muted-foreground">{selected.label}</span>}
             <FiChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 text-muted-foreground" />
           </button>
         </DialogTrigger>
@@ -99,6 +101,7 @@ TransactionCategoryPicker.propTypes = {
   type: PropTypes.oneOf(["expense", "income"]).isRequired,
   value: PropTypes.string.isRequired,
   onChange: PropTypes.func.isRequired,
+  sheetOnly: PropTypes.bool,
 };
 
 export default TransactionCategoryPicker;

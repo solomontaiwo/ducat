@@ -34,6 +34,16 @@ const syncLanguage = (language) => {
  */
 export const ensureLanguage = async () => {
   const language = detectLanguage();
+  if (import.meta.env.MODE === 'mobile') {
+    try {
+      const { default: iosTranslations } = await import('../locales/ios.json');
+      for (const [locale, resource] of Object.entries(iosTranslations)) {
+        i18n.addResourceBundle(locale, 'ios', resource);
+      }
+    } catch {
+      // The native bundle can still start with its base translations.
+    }
+  }
   try {
     if (language === 'en') await loadEnglish(i18n);
     if (i18n.resolvedLanguage !== language) await i18n.changeLanguage(language);

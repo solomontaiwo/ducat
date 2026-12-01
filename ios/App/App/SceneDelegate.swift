@@ -21,6 +21,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         if let shortcutItem = connectionOptions.shortcutItem {
             handleShortcut(shortcutItem)
         }
+        if let response = connectionOptions.notificationResponse {
+            NativeFeaturesPlugin.handleNotificationResponse(response)
+        }
 
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
     }

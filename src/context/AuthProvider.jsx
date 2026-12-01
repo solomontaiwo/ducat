@@ -116,8 +116,12 @@ export const AuthProvider = ({ children }) => {
     blockQuickLoginAutoStart();
     if (import.meta.env.MODE === "mobile") {
       try {
-        const { clearRecurringReminders } = await import("../platform/reminders.js");
-        await clearRecurringReminders();
+        const { clearRecurringReminders, setDeviceApprovalNotificationsEnabled, setRecurringReminderDetails } = await import("../platform/reminders.js");
+        await Promise.all([
+          clearRecurringReminders(),
+          setRecurringReminderDetails(false),
+          setDeviceApprovalNotificationsEnabled(uid, false),
+        ]);
       } catch {
         // Ignore native reminder cleanup errors on sign-out.
       }

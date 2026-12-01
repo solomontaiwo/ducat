@@ -1,19 +1,27 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { UnifiedTransactionProvider } from "../src/context/UnifiedTransactionProvider.jsx";
 import TransactionModal from "../src/components/Transaction/TransactionModal.jsx";
+import TransactionForm from "../src/components/Transaction/TransactionForm.jsx";
 import AppRouter from "../src/router/AppRouter.jsx";
 import { RouterProvider } from "../src/router/RouterProvider.jsx";
+import { parseReceipt } from "../src/platform/receiptScanner.js";
 
 const mocks = vi.hoisted(() => ({
   user: { uid: "owner", emailVerified: true },
   add: vi.fn(),
-  notification: { success: vi.fn(), error: vi.fn() },
+  notification: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
+  scanReceipt: vi.fn(),
   t: (key) => key,
 }));
 vi.mock("../src/context/AuthProvider.jsx", () => ({ useAuth: () => ({ currentUser: mocks.user, loading: false }) }));
 vi.mock("../src/utils/notificationUtils.jsx", () => ({ useNotification: () => mocks.notification }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: mocks.t, i18n: { language: "it" } }) }));
+vi.mock("../src/platform/receiptScanner.js", async (importOriginal) => ({
+  ...await importOriginal(),
+  getReceiptSources: async () => ({ camera: true, photos: true }),
+  scanReceipt: mocks.scanReceipt,
+}));
 vi.mock("../src/services/transactionService.jsx", () => ({ TransactionService: {
   subscribeToRecent: (uid, limit, callback) => { callback([]); return () => {}; },
   add: mocks.add,
@@ -26,10 +34,60 @@ vi.mock("../src/components/Profile/Profile.jsx", async () => {
 
 afterEach(() => {
   cleanup();
+  vi.clearAllMocks();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
+  delete document.documentElement.dataset.iosPhone;
   delete navigator.connection;
+});
+
+it("keeps the optional description accessible during quick entry and falls back to the selected category", async () => {
+  const onSubmit = vi.fn(async () => true);
+  render(<TransactionForm quickEntry initialDraft={{ type: "expense", amount: "12,50" }} onSubmit={onSubmit} />);
+  const description = screen.getByLabelText("transactionModal.description");
+  expect(description.closest("details")).toBeNull();
+  const choices = within(screen.getByRole("group", { name: "ios:transactionModal.recentCategories" }));
+  const category = choices.getAllByRole("button")[1];
+  fireEvent.click(category);
+  fireEvent.submit(description.closest("form"));
+  await waitFor(() => expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({
+    amountMinor: 1250,
+    description: category.textContent,
+  })));
+});
+
+it("fills the merchant, date and total from receipt text while ignoring tax and ambiguous amounts", () => {
+  const options = { currency: "EUR", today: "2026-12-01" };
+  const rows = ["FORNO CENTRALE", "DOCUMENTO COMMERCIALE", "01/12/2026 09:18", "TOTALE IVA 1,50", "TOTALE COMPLESSIVO", "€ 1.018,70"];
+  expect(parseReceipt([rows], options)).toEqual({ amount: "1018.7", date: "2026-12-01", description: "FORNO CENTRALE" });
+  expect(parseReceipt([[...rows, "TOTALE PAGATO € 16,70"]], options).amount).toBeUndefined();
+  expect(parseReceipt([rows], { ...options, currency: "USD" }).amount).toBeUndefined();
+});
+
+it("offers both receipt sources in the wide iPhone form and keeps the draft for review", async () => {
+  vi.stubEnv("MODE", "mobile");
+  document.documentElement.dataset.iosPhone = "true";
+  mocks.scanReceipt.mockResolvedValueOnce({ amount: "18.7", date: "2026-11-30", description: "Forno Centrale" });
+  const onSubmit = vi.fn(async () => true);
+  render(<TransactionModal show onClose={() => {}} onSubmit={onSubmit} />);
+  expect(screen.getByRole("group", { name: "ios:transactionModal.recentCategories" })).toBeVisible();
+  fireEvent.click(await screen.findByRole("button", { name: "ios:transactionModal.receipt" }));
+  const menu = screen.getByRole("group", { name: "ios:transactionModal.receipt" });
+  expect(within(menu).getByRole("button", { name: "ios:transactionModal.scanReceipt" })).toBeVisible();
+  fireEvent.click(within(menu).getByRole("button", { name: "ios:transactionModal.chooseReceiptPhoto" }));
+  await waitFor(() => expect(screen.getByLabelText("transactionModal.description")).toHaveValue("Forno Centrale"));
+  expect(screen.getByLabelText("transactionModal.amount")).toHaveValue("18.7");
+  fireEvent.click(screen.getByText(/^ios:transactionModal.moreDetails/));
+  fireEvent.click(screen.getByRole("radio", { name: "transactionModal.otherDate" }));
+  expect(document.getElementById("transaction-date")).toHaveValue("2026-11-30");
+  expect(mocks.scanReceipt).toHaveBeenLastCalledWith("photos", expect.objectContaining({ currency: expect.any(String) }));
+  mocks.scanReceipt.mockResolvedValueOnce(null);
+  fireEvent.click(screen.getByRole("button", { name: "ios:transactionModal.receipt" }));
+  fireEvent.click(screen.getByRole("button", { name: "ios:transactionModal.scanReceipt" }));
+  await waitFor(() => expect(mocks.scanReceipt).toHaveBeenLastCalledWith("camera", expect.any(Object)));
+  expect(screen.getByLabelText("transactionModal.description")).toHaveValue("Forno Centrale");
+  expect(onSubmit).not.toHaveBeenCalled();
 });
 
 it("offers deletion in an editable transaction modal but not in a new transaction", () => {

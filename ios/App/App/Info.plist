@@ -45,6 +45,8 @@
 	<false/>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Use Face ID to protect your balances and transactions, and to sign in to Ducat quickly.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Scan receipts to prefill a new expense in Ducat.</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.finance</string>
 	<key>LSRequiresIPhoneOS</key>

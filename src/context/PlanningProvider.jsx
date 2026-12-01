@@ -6,7 +6,6 @@ import { useUnifiedTransactions } from "./UnifiedTransactionProvider.jsx";
 import { useNotification } from "../utils/notificationUtils.jsx";
 import { readLocalValue, writeLocalValue } from "../utils/storage.js";
 import { dateKeyToDate, todayDateKey } from "../utils/dateUtils.js";
-import formatCurrency, { moneyLocale } from "../utils/formatCurrency.jsx";
 import { minorToMajor } from "../utils/money.js";
 import { dueOccurrences, nextOccurrence, occurrenceRequestId } from "../utils/recurrence.js";
 import { DEFAULT_PREFERENCES, budgetLimitsSchema, normalizePreferences, preferencesSchema, recurringInputSchema } from "../schemas/planning.js";
@@ -420,15 +419,9 @@ export const PlanningProvider = ({ children }) => {
   // Keep native iOS local reminders in sync with active `confirm` recurring rules.
   useEffect(() => {
     if (import.meta.env.MODE !== "mobile" || !ready || isDemo || !userId) return;
-    import("../platform/reminders.js").then(({ isRecurringRemindersEnabled, syncRecurringReminders }) => {
+    import("../platform/reminders.js").then(({ isRecurringRemindersEnabled, syncLocalizedRecurringReminders }) => {
       if (!isRecurringRemindersEnabled()) return;
-      syncRecurringReminders(recurring, {
-        formatTitle: (rule) => t("reminders.notifTitle", { description: rule.description }),
-        formatBody: (_rule, amount, isDayBefore) => t(
-          isDayBefore ? "reminders.notifBodyTomorrow" : "reminders.notifBodyToday",
-          { amount: formatCurrency(amount, moneyLocale(i18n?.language)) }
-        ),
-      });
+      syncLocalizedRecurringReminders(recurring, { t, language: i18n?.language, currency });
     }).catch(() => {});
   }, [ready, isDemo, userId, recurring, t, i18n?.language, currency]);
 
