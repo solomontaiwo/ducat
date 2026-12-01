@@ -1,9 +1,11 @@
-name: Quality and deploy
+name: CI
 
+# Controlli su dev e sulle pull request, più il deploy di dev. Il push su main
+# è gestito da Release, che esegue gli stessi controlli prima di rilasciare.
 on:
   push:
     branches:
-      - "**"
+      - dev
   pull_request:
   workflow_dispatch:
 
@@ -11,58 +13,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: deploy-${{ github.ref }}
+  group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   quality:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Setup Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with:
-          node-version: 24
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Lint
-        run: npm run lint
-
-      - name: Unit and component tests (with coverage floor)
-        run: npm run test:coverage
-
-      - name: Database schema and row level security tests
-        run: npm run test:db
-
-      - name: Runtime dependency audit
-        run: npm audit --omit=dev --audit-level=high
-
-      - name: Build
-        run: npm run build
-        env:
-          VITE_SUPABASE_URL: ${{ github.ref != 'refs/heads/dev' && github.base_ref != 'dev' && github.head_ref != 'dev' && secrets.VITE_SUPABASE_URL || 'https://demo-ducat.supabase.co' }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ github.ref != 'refs/heads/dev' && github.base_ref != 'dev' && github.head_ref != 'dev' && secrets.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_demo' }}
-          VITE_ENABLE_ENCRYPTED_VAULT: ${{ vars.VITE_ENABLE_ENCRYPTED_VAULT }}
-          VITE_IOS_DOWNLOAD_URL: ${{ vars.VITE_IOS_DOWNLOAD_URL }}
-
-      - name: Bundle budget
-        run: npm run check:bundle
-
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
-
-      - name: End-to-end tests
-        run: npm run test:e2e
-        env:
-          VITE_SUPABASE_URL: ${{ github.ref != 'refs/heads/dev' && github.base_ref != 'dev' && github.head_ref != 'dev' && secrets.VITE_SUPABASE_URL || 'https://demo-ducat.supabase.co' }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ github.ref != 'refs/heads/dev' && github.base_ref != 'dev' && github.head_ref != 'dev' && secrets.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_demo' }}
-          VITE_ENABLE_ENCRYPTED_VAULT: "true"
-          VITE_IOS_DOWNLOAD_URL: ${{ vars.VITE_IOS_DOWNLOAD_URL }}
+    uses: ./.github/workflows/quality.yml
+    secrets: inherit
 
   deploy-dev:
     name: Deploy dev to Cloudflare

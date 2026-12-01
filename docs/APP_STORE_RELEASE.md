@@ -32,8 +32,9 @@ npm run ios:open        # apre il progetto in Xcode
 
 In Xcode: seleziona il team, poi Run su un simulatore iPhone o iPad.
 
-La CI carica la build su TestFlight dopo che **Quality and deploy** termina
-con successo sul commit `chore(release)` pubblicato su `main`. Per rilanciare
+La CI carica la build su TestFlight nel workflow **Release**: dopo i controlli
+di qualità e il bump di versione su `main`, compila il commit `chore(release)`
+appena creato. Per rilanciare
 manualmente il caricamento, usa **Actions → iOS build → Run workflow** su
 `main` con `upload` attivo.
 

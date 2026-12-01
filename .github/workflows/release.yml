@@ -1,0 +1,113 @@
+name: Release
+
+# Ogni push su main: controlli di qualità, bump di versione, poi build e
+# pubblicazione di desktop e iOS dal commit di bump, tutto in una sola run.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Le release vanno in coda e non si interrompono a metà.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  quality:
+    uses: ./.github/workflows/quality.yml
+    secrets: inherit
+
+  bump:
+    name: Bump patch version
+    needs: [quality]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      sha: ${{ steps.bump.outputs.sha }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # RELEASE_PAT serve solo se main è protetto e il token predefinito non
+          # può pushare; altrimenti si usa il token del workflow.
+          token: ${{ secrets.RELEASE_PAT || github.token }}
+          # Full history: needed to read the version of the previous release.
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+
+      - name: Bump, commit and push
+        id: bump
+        run: |
+          # Se nel frattempo è arrivato un commit più recente su main, lascia
+          # fare alla run successiva: pushare ora sarebbe un non fast-forward.
+          git fetch origin main
+          if [ "$(git rev-parse origin/main)" != "$(git rev-parse HEAD)" ]; then
+            echo "::notice::main has moved on; the newer run will publish the release."
+            exit 0
+          fi
+
+          # Respect an intentional manual version change (e.g. a minor/major
+          # bump): don't auto-bump the patch, but still push a release marker
+          # commit so the build runs with the manually-chosen version.
+          last_release=$(git log --format='%H' --grep='^chore(release):' -n 1 2>/dev/null || true)
+          manual=""
+          if [ -n "$last_release" ]; then
+            git show "$last_release:package.json" > "$RUNNER_TEMP/last-release-package.json" 2>/dev/null || true
+            prev_version=$(node -p "require('$RUNNER_TEMP/last-release-package.json').version" 2>/dev/null || true)
+            current_version=$(node -p "require('./package.json').version")
+            if [ -n "$prev_version" ] && [ "$prev_version" != "$current_version" ]; then
+              manual="$current_version"
+            fi
+          fi
+
+          # Author the release commit as the repository owner (not the Actions
+          # bot) so automated releases do not add to a separate bot contributor.
+          git config user.name "Solomon Taiwo"
+          git config user.email "95451488+solomontaiwo@users.noreply.github.com"
+
+          # "[skip ci]": il push del bump non fa ripartire nessun workflow,
+          # perché build e release girano già in questa run.
+          if [ -n "$manual" ]; then
+            echo "Version manually changed to ${manual}; committing release marker."
+            git add package-lock.json
+            git commit --allow-empty -m "chore(release): ${manual} [skip ci]"
+          else
+            VERSION=$(node scripts/bump-version.mjs)
+            git add package.json package-lock.json src-tauri/Cargo.toml src-tauri/Cargo.lock
+            git commit -m "chore(release): ${VERSION} [skip ci]"
+          fi
+          git push
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  desktop:
+    name: Desktop
+    needs: [bump]
+    if: needs.bump.outputs.sha != ''
+    uses: ./.github/workflows/desktop.yml
+    with:
+      ref: ${{ needs.bump.outputs.sha }}
+    permissions:
+      contents: write
+    secrets: inherit
+
+  ios:
+    name: iOS
+    needs: [bump]
+    if: needs.bump.outputs.sha != ''
+    uses: ./.github/workflows/ios.yml
+    with:
+      ref: ${{ needs.bump.outputs.sha }}
+      upload: true
+    permissions:
+      contents: read
+    secrets: inherit

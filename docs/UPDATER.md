@@ -70,14 +70,16 @@ gh secret set TAURI_SIGNING_PRIVATE_KEY --body "$(cat ~/.tauri/ducat.key)"
 > Senza questo secret la build CI fallisce (non può firmare gli aggiornamenti). Il file
 > `~/.tauri/ducat.key` va salvato anche fuori dal repository (password manager o vault).
 
-### 2. Aggiungere un PAT per il bump automatico
+### 2. PAT per il bump automatico (solo se `main` è protetto)
 
-Il bump di versione è **automatico**: il workflow `bump-version.yml` incrementa il **patch**
-(`4.0.0` → `4.0.1`) a ogni push su `main` e committa `chore(release): <versione>`.
+Il bump di versione è **automatico**: il job `bump` di `release.yml` incrementa il **patch**
+(`4.0.0` → `4.0.1`) a ogni push su `main` e committa `chore(release): <versione> [skip ci]`.
+Il suffisso `[skip ci]` evita che il push del bump avvii un secondo giro di workflow: build e
+release partono già nella stessa run, dal commit di bump.
 
-Perché quel commit faccia ripartire la build desktop, serve un **Personal Access Token (PAT)**
-con permesso `contents: write` sul repository (GitHub → Settings → Developer settings →
-Personal access tokens). Il token `GITHUB_TOKEN` di default **non** fa scattare nuovi workflow.
+Se `main` è protetto e il token predefinito non può pushare, serve un **Personal Access Token
+(PAT)** con permesso `contents: write` (GitHub → Settings → Developer settings → Personal
+access tokens). Senza il secret, il workflow usa `GITHUB_TOKEN`.
 
 ```bash
 gh secret set RELEASE_PAT --body "ghp_..."
@@ -85,8 +87,9 @@ gh secret set RELEASE_PAT --body "ghp_..."
 
 ### 3. Pubblicare un aggiornamento
 
-1. Push su `main`. `bump-version.yml` incrementa la versione; il commit del bump fa partire
-   `desktop.yml`, che compila, firma e pubblica la release con `latest.json` e i bundle.
+1. Push su `main`. `release.yml` esegue i controlli di qualità, incrementa la versione e da quel
+   commit avvia `desktop.yml` (compila, firma e pubblica la release con `latest.json` e i bundle)
+   e `ios.yml` (TestFlight).
 2. Le installazioni con la versione precedente ricevono il prompt al successivo avvio.
 
 Il confronto è **semver** e il bump automatico garantisce una versione crescente, quindi
@@ -106,8 +109,8 @@ patch con una gestione manuale/tag.
 - `src/components/Update/*` — prompt, progress, voce «Aggiornamenti» e avviso per le installazioni da aggiornare a mano.
 - `scripts/build-update-manifest.mjs` — genera `latest.json`.
 - `scripts/bump-version.mjs` — incrementa il patch di versione (package.json, lockfile, Cargo.toml).
-- `.github/workflows/bump-version.yml` — bump automatico a ogni push su `main`.
-- `.github/workflows/desktop.yml` — build macOS e Windows firmate, manifest + bundle.
+- `.github/workflows/release.yml` — a ogni push su `main`: controlli, bump di versione, poi build desktop e iOS.
+- `.github/workflows/desktop.yml` — build macOS e Windows firmate, manifest + bundle (richiamato da `release.yml`).
 
 ## Rigenerare le chiavi (solo se necessario)
 

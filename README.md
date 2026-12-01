@@ -126,8 +126,9 @@ Universal Links: the app declares `applinks:<domain>` in
 
 ## App Store releases
 
-- **iOS build** (`.github/workflows/ios.yml`) uploads to TestFlight after the
-  quality checks pass for a `chore(release)` push on `main`. Under **Actions →
+- **iOS build** (`.github/workflows/ios.yml`) uploads to TestFlight as part of
+  the **Release** workflow, after the quality checks and the version bump on
+  `main`. Under **Actions →
   iOS build → Run workflow**, you can build for the simulator or enable
   `upload` on `main` to sign, archive and upload a build manually. Use CI for
   TestFlight builds because local archives embed `.env.mobile.local` settings.
@@ -142,7 +143,7 @@ Capacitor over Tauri mobile is recorded in
 
 ## Releases and auto-updates
 
-Every push to `main` bumps the patch version and runs `.github/workflows/desktop.yml`, which builds macOS Apple Silicon and Windows x64/ARM64 packages and publishes a GitHub Release with the installers, the signed update bundles, their `.sig` signatures and a `latest.json` manifest. The updater reads `latest.json` from the latest release, verifies the minisign signature with the public key in `src-tauri/tauri.conf.json` and only then installs the new version. Builds from the default branch and tags are full releases; builds from other branches are prereleases.
+Every push to `main` runs a single **Release** workflow (`.github/workflows/release.yml`): quality checks, patch version bump, then the desktop and iOS builds from the bump commit. The desktop build (`.github/workflows/desktop.yml`) produces macOS Apple Silicon and Windows x64/ARM64 packages and publishes a GitHub Release with the installers, the signed update bundles, their `.sig` signatures and a `latest.json` manifest. The updater reads `latest.json` from the latest release, verifies the minisign signature with the public key in `src-tauri/tauri.conf.json` and only then installs the new version. Desktop builds started manually from another branch (**Actions → Desktop builds → Run workflow**) are prereleases.
 
 Each Windows job verifies the executable architecture and installs the package before uploading it. Signing and macOS notarization require separately configured certificates and credentials. The app still needs Internet access for Supabase account data and synchronization.
 
@@ -152,7 +153,7 @@ The web app at `ducatapp.com` is built and deployed by Cloudflare Workers
 (static assets, `wrangler.jsonc`) from `main`; the build variables live in the
 Cloudflare dashboard (see [docs/APP_STORE_RELEASE.md](docs/APP_STORE_RELEASE.md) §8).
 The `dev` branch is published to `dev.ducatapp.com` by
-`.github/workflows/deploy.yml` after the quality checks (see
+`.github/workflows/ci.yml` after the quality checks (see
 [docs/DEV_ENVIRONMENT.md](docs/DEV_ENVIRONMENT.md)).
 
 The iOS and desktop builds read the Supabase settings from these repository

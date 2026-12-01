@@ -40,12 +40,12 @@ Il branch `dev` pubblica su `https://dev.ducatapp.com/` con GitHub Actions dopo 
    | `DEV_CLOUDFLARE_ACCOUNT_ID` | Variable | Account ID Cloudflare |
    | `DEV_CLOUDFLARE_API_TOKEN` | Secret | API token Cloudflare |
 
-3. Ogni push su `dev` avvia **Quality and deploy**. Per riprovare dopo una modifica alle impostazioni, apri **Actions → Quality and deploy → Run workflow** e seleziona `dev`.
+3. Ogni push su `dev` avvia **CI**. Per riprovare dopo una modifica alle impostazioni, apri **Actions → CI → Run workflow** e seleziona `dev`.
 4. Dopo il primo deploy, in Cloudflare apri **Workers & Pages → ducat-dev → Settings → Domains & Routes → Add → Custom Domain**. Inserisci `dev.ducatapp.com` e attendi DNS e certificato. Le URL `workers.dev` e le preview del Worker sono disabilitate dalla configurazione del progetto. [Domini personalizzati Cloudflare](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)
 
 ## 4. Verifica e flusso di lavoro
 
-1. In GitHub, verifica che `quality` e **Deploy dev to Cloudflare** siano verdi e che per il push su `dev` non parta **Desktop builds**.
+1. In GitHub, verifica che `quality` e **Deploy dev to Cloudflare** siano verdi e che per il push su `dev` non parta **Release** (né le build desktop e iOS).
 2. Apri `https://dev.ducatapp.com/` e verifica il badge **DEV**. Ricarica `https://dev.ducatapp.com/reset-password` per verificare il fallback delle rotte web. Nel pannello Network del browser controlla che le richieste a Supabase puntino a `<REF_DEV>.supabase.co`.
 3. Registra un account di prova, conferma l'indirizzo via email, accedi, crea un movimento e verifica che appaia in una seconda sessione. Prova anche il reset password. Controlla che gli utenti e i movimenti di prova compaiano nel progetto `ducat-dev`.
 4. Porta le modifiche verificate da `dev` verso `main` con una pull request. Dopo gli aggiornamenti diretti a `main`, compresi i commit automatici di versione, integra di nuovo `main` in `dev` per mantenere allineati i branch.
