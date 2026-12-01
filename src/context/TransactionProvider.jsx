@@ -7,6 +7,7 @@ import {
   useMemo,
 } from "react";
   import { useAuth } from "./AuthProvider";
+  import { beginSync, endSync, failSync } from "../utils/syncActivity.js";
   import PropTypes from "prop-types";
   
   const TransactionContext = createContext();
@@ -32,15 +33,30 @@ export const TransactionProvider = ({ children }) => {
     // Use service to subscribe to recent transactions
     let unsubscribe = () => {};
     let cancelled = false;
+    // The saved copy appears first; the bar tells that fresh rows are on the way.
+    let syncToken = beginSync();
+    const settle = (failed) => {
+      if (syncToken === null) return;
+      (failed ? failSync : endSync)(syncToken);
+      syncToken = null;
+    };
     import("../services/transactionService.jsx").then(({ TransactionService }) => {
       if (cancelled) return;
       unsubscribe = TransactionService.subscribeToRecent(currentUser.uid, 50,
-        (data) => { setTransactions(data); setRecentRevision((revision) => revision + 1); setLoading(false); },
-        (error) => { console.error("Error fetching transactions:", error); setLoading(false); }
+        (data, _unused, meta) => {
+          setTransactions(data);
+          setRecentRevision((revision) => revision + 1);
+          setLoading(false);
+          // A saved copy keeps the bar going; the answer from the server (or a failed one) ends it.
+          if (!meta || meta.fresh) settle(false);
+          else if (meta.failed) settle(true);
+          else if (typeof navigator !== "undefined" && navigator.onLine === false) settle(false);
+        },
+        (error) => { console.error("Error fetching transactions:", error); setLoading(false); settle(true); }
       );
-    }).catch((error) => { console.error("Error loading transaction service:", error); setLoading(false); });
+    }).catch((error) => { console.error("Error loading transaction service:", error); setLoading(false); settle(true); });
 
-    return () => { cancelled = true; unsubscribe(); };
+    return () => { cancelled = true; unsubscribe(); settle(false); };
   }, [currentUser]);
 
   // Expose a way to fetch all transactions for analytics if needed

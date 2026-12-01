@@ -6,14 +6,17 @@ import { compareTransactions } from "../../utils/transactionOrder.js";
 import { formatRowDate } from "../../utils/transactionGrouping.js";
 import TransactionRow from "../Transaction/TransactionRow.jsx";
 import { Button } from "../ui/button";
+import { useEnteringIds } from "../../hooks/useEnteringIds.js";
 
-const RecentTransactions = ({ transactions = [], loading = false, onSelect, onAddFirst, emptyLabel, limit = 5 }) => {
+const RecentTransactions = ({ transactions = [], loading = false, onSelect, onAddFirst, emptyLabel, limit = 5, resetKey = "" }) => {
   const { t, i18n } = useTranslation();
   const recent = [...transactions].sort((first, second) => {
     const dateDifference = new Date(second.date) - new Date(first.date);
     const creationDifference = (new Date(second.createdAt).getTime() || 0) - (new Date(first.createdAt).getTime() || 0);
     return dateDifference || creationDifference || compareTransactions(first, second);
   }).slice(0, limit);
+
+  const entering = useEnteringIds(loading ? [] : recent.map((item) => item.id), resetKey);
 
   if (loading) {
     return (
@@ -44,7 +47,7 @@ const RecentTransactions = ({ transactions = [], loading = false, onSelect, onAd
   return (
     <ul className="divide-y divide-border">
       {recent.map((transaction) => (
-        <li key={transaction.id}>
+        <li key={transaction.id} className={entering.has(transaction.id) ? "row-reveal" : undefined}>
           <TransactionRow
             transaction={transaction}
             onSelect={onSelect}
@@ -73,6 +76,7 @@ RecentTransactions.propTypes = {
   onAddFirst: PropTypes.func,
   emptyLabel: PropTypes.string,
   limit: PropTypes.number,
+  resetKey: PropTypes.string,
 };
 
 export default RecentTransactions;

@@ -1035,5 +1035,10 @@
     "readySummary": "{{ready}} pronti · {{duplicates}} già presenti · {{skipped}} ignorati",
     "importAction": "Importa {{count}} movimenti",
     "importing": "Importazione… {{progress}}%"
+  },
+  "syncStatus": {
+    "syncing": "Sincronizzo…",
+    "done": "Aggiornato",
+    "failed": "Sincronizzazione non riuscita"
   }
 }

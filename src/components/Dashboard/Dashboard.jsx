@@ -25,6 +25,8 @@ import { hapticTap } from "../../platform/haptics.js";
 import HeaderProfileButton from "../Layout/HeaderProfileButton.jsx";
 import PullToRefresh from "../ui/PullToRefresh.jsx";
 import { todayDateKey } from "../../utils/dateUtils.js";
+import AnimatedNumber from "../ui/AnimatedNumber.jsx";
+import { beginSync, endSync, failSync } from "../../utils/syncActivity.js";
 import { upcomingOccurrences } from "../../utils/recurrence.js";
 import { computeMonthProjection } from "../../utils/projection.js";
 import { formatGroupDate } from "../../utils/transactionGrouping.js";
@@ -43,6 +45,10 @@ const getGreetingKey = (hour) => {
 // to them and refreshed in the background.
 const monthCache = new Map();
 const MONTH_CACHE_LIMIT = 12;
+const settledMonths = new Set();
+const formatBalance = (value) => (value < 0 ? formatSignedAmount(value, "expense") : formatCurrency(value));
+const formatIncome = (value) => formatSignedAmount(value, "income");
+const formatExpense = (value) => formatSignedAmount(value, "expense");
 const rememberMonth = (key, data) => {
   monthCache.delete(key);
   monthCache.set(key, data);
@@ -88,11 +94,18 @@ const Dashboard = () => {
             setMonthResult((previous) => (previous.key === monthKey ? previous : { key: monthKey, data: saved }));
           }).catch(() => {});
         }
+        // Only the first look at a month is a visible refresh; later reloads
+        // (live updates) happen silently behind the screen.
+        const firstLook = !settledMonths.has(monthKey);
+        const syncToken = firstLook ? beginSync() : null;
         try {
           const data = await fetchAllTransactions({ startDate, endDate, remember: isCurrentMonth });
           rememberMonth(monthKey, data);
+          settledMonths.add(monthKey);
+          if (syncToken !== null) endSync(syncToken);
           if (requestId === requestIdRef.current) setMonthResult({ key: monthKey, data });
         } catch (error) {
+          if (syncToken !== null) (typeof navigator !== "undefined" && navigator.onLine === false ? endSync : failSync)(syncToken);
           if (requestId === requestIdRef.current) {
             setLoadError(error.code === "permission-denied" ? t("security.emailVerificationRequired") : t("error"));
             setMonthResult((previous) => previous.key === monthKey ? previous : { key: monthKey, data: EMPTY_TRANSACTIONS });
@@ -256,7 +269,7 @@ const Dashboard = () => {
                 <div className="min-w-0 space-y-1.5 cols2:flex-1 cols2:basis-0 short:flex-1 short:basis-0">
                   <p className="text-sm font-semibold text-hero-muted">{balanceLabel}</p>
                   <p className="amount [overflow-wrap:anywhere] text-[2.75rem] leading-none sm:text-5xl lg:text-[3.5rem] cols2:whitespace-nowrap cols2:text-[2.25rem] short:whitespace-nowrap short:text-[2rem]">
-                    {balance < 0 ? formatSignedAmount(balance, "expense") : formatCurrency(balance)}
+                    <AnimatedNumber value={balance} format={formatBalance} />
                   </p>
                 </div>
                 <button
@@ -285,7 +298,7 @@ const Dashboard = () => {
               <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,6.5em),1fr))] gap-3 sm:gap-4 cols2:gap-3 short:gap-3">
                 <div className="flex flex-col justify-between gap-0.5">
                   <dt className="text-sm font-semibold text-hero-muted short:text-xs">{t("dashboard.income")}</dt>
-                  <dd className="amount whitespace-nowrap text-lg sm:text-xl cols2:text-base short:text-base">{formatSignedAmount(stats.totalIncome, "income")}</dd>
+                  <dd className="amount whitespace-nowrap text-lg sm:text-xl cols2:text-base short:text-base"><AnimatedNumber value={stats.totalIncome} format={formatIncome} /></dd>
                 </div>
                 <div className="flex flex-col justify-between gap-0.5">
                   <dt className="text-sm font-semibold text-hero-muted short:text-xs">
@@ -293,7 +306,7 @@ const Dashboard = () => {
                       ? t("dashboard.expensesWithShare", { percent: Math.round(expenseShare) })
                       : t("dashboard.expenses")}
                   </dt>
-                  <dd className="amount whitespace-nowrap text-lg sm:text-xl cols2:text-base short:text-base">{formatSignedAmount(stats.totalExpense, "expense")}</dd>
+                  <dd className="amount whitespace-nowrap text-lg sm:text-xl cols2:text-base short:text-base"><AnimatedNumber value={stats.totalExpense} format={formatExpense} /></dd>
                 </div>
               </dl>
               {projection && (
@@ -337,6 +350,7 @@ const Dashboard = () => {
             onAddFirst={canAdd ? openAddTransaction : undefined}
             emptyLabel={t("dashboard.noTransactionsInMonth", { month: monthName })}
             limit={3}
+            resetKey={monthKey}
           />
         </section>
 

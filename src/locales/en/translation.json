@@ -1035,5 +1035,10 @@
     "readySummary": "{{ready}} ready · {{duplicates}} existing · {{skipped}} skipped",
     "importAction": "Import {{count}} transactions",
     "importing": "Importing… {{progress}}%"
+  },
+  "syncStatus": {
+    "syncing": "Syncing…",
+    "done": "Up to date",
+    "failed": "Sync failed"
   }
 }

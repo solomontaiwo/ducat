@@ -7,6 +7,7 @@ import { usePrivacy } from "../../context/PrivacyProvider.jsx";
 import { AddTransactionContext } from "../../context/AddTransactionContext.jsx";
 import { BOTTOM_NAV_HEIGHT_PX } from "../../router/tabs.js";
 import OfflineNotice from "./OfflineNotice.jsx";
+import SyncStatusBar from "./SyncStatusBar.jsx";
 import { currentVault } from "../../services/vaultSession.js";
 import { useOnlineStatus } from "../../hooks/useOnlineStatus.js";
 import { useAnyDialogOpen } from "../ui/dialogStack.js";
@@ -177,6 +178,7 @@ const AppLayout = ({ children }) => {
         style={{ "--mobile-nav-height": `${showWebBottomNav ? BOTTOM_NAV_HEIGHT_PX : 0}px` }}
       >
         {showNavigation && <div className="top-scroll-fade" aria-hidden="true" />}
+        {hasAccount && showNavigation && !locked && <SyncStatusBar />}
         {showNavigation && !isMobile && (
           <Suspense fallback={null}>
             <Sidebar onAdd={openAddTransaction} addDisabled={addDisabled} />

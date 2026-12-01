@@ -185,7 +185,7 @@ export const TransactionService = {
         const offlineRows = readOffline(cacheId);
         if (Array.isArray(offlineRows)) {
           delivered = true;
-          onUpdate(normalizeRows(offlineRows, onInvalid), []);
+          onUpdate(normalizeRows(offlineRows, onInvalid), [], { fresh: false });
           return;
         }
       }
@@ -204,7 +204,7 @@ export const TransactionService = {
         }
         if (rows) {
           delivered = true;
-          onUpdate(rows, []);
+          onUpdate(rows, [], { fresh: false });
         }
       }
       try {
@@ -218,14 +218,14 @@ export const TransactionService = {
         invalidateCache();
         if (!vault) writeOffline(cacheId, rows);
         delivered = true;
-        onUpdate(normalizeRows(rows, onInvalid), []);
+        onUpdate(normalizeRows(rows, onInvalid), [], { fresh: true });
       } catch (error) {
         if (!active || currentRequest !== request) return;
         // Offline: show the last copy instead of an empty dashboard.
         const cached = !vault && readOffline(cacheId);
         if (Array.isArray(cached)) {
           delivered = true;
-          onUpdate(normalizeRows(cached, onInvalid), []);
+          onUpdate(normalizeRows(cached, onInvalid), [], { fresh: false, failed: true });
           return;
         }
         onError?.(error);
