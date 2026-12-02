@@ -40,7 +40,12 @@ manualmente il caricamento, usa **Actions → iOS build → Run workflow** su
 
 Il workflow compila per il simulatore e, quando è previsto l'upload, firma
 l'archivio con il certificato Apple Distribution e il profilo App Store
-configurati nei segreti di CI. Il numero di build è il conteggio dei commit del branch, che cresce a ogni release.
+configurati nei segreti di CI. Per ogni upload iOS, la CI legge le build e gli
+upload presenti su App Store Connect e usa il numero intero più alto aumentato
+di uno, con 617 come minimo storico. I job iOS sono serializzati su GitHub;
+gli upload avviati al di fuori della pipeline non sono inclusi in questo blocco.
+Se la lettura delle API fallisce, l'upload si interrompe. Le build senza upload
+mantengono il numero presente nel progetto Xcode.
 Per TestFlight usa gli archivi generati in CI. Gli archivi locali incorporano
 le impostazioni di `.env.mobile.local`, incluso il backend di sviluppo.
 

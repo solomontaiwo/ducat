@@ -27,6 +27,9 @@ jobs:
   ios:
     name: Build iOS app
     runs-on: xcode-27
+    concurrency:
+      group: ios-testflight-upload
+      queue: max
     env:
       VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
       VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
@@ -40,15 +43,6 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.VITE_APP_VERSION }}
-          # Full history: the build number is the commit count (see below).
-          fetch-depth: 0
-
-      # App Store Connect wants an ever-increasing build number. The run number
-      # is a per-workflow counter (it restarts when a workflow is renamed or
-      # started from another one), so use the commit count, which only grows.
-      - name: Set the build number
-        run: echo "IOS_BUILD_NUMBER=$(git rev-list --count HEAD)" >> "$GITHUB_ENV"
-
       - name: Select Xcode
         # Xcode 27 (iOS 27 SDK) is required: apps built with an older SDK run in
         # compatibility mode on the iPhone Duo (letterboxed on both screens),
@@ -69,6 +63,14 @@ jobs:
         with:
           node-version: 24
           cache: npm
+
+      - name: Set the TestFlight build number
+        if: ${{ env.UPLOAD_TO_TESTFLIGHT == 'true' }}
+        env:
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
+        run: node scripts/next-ios-build-number.mjs >> "$GITHUB_ENV"
 
       - name: Verify public configuration
         shell: bash
