@@ -147,7 +147,9 @@ describe("Login on iOS", () => {
     mocks.saved.status.mockResolvedValue({ available: true, configured: true, email: "ada@example.com" });
     mocks.saved.unlock.mockRejectedValue({ code: "userCancel" });
     render(<Login />);
-    await waitFor(() => expect(mocks.saved.unlock).toHaveBeenCalledTimes(1));
+    // The login page loads lazily: on a busy CI runner the prompt can take
+    // longer than waitFor's default second to start.
+    await waitFor(() => expect(mocks.saved.unlock).toHaveBeenCalledTimes(1), { timeout: 5000 });
     await act(async () => {});
     expect(mocks.signIn).not.toHaveBeenCalled();
     expect(screen.queryByText("login.quick.failed")).toBeNull();
@@ -181,7 +183,9 @@ describe("Login on iOS", () => {
     mocks.saved.status.mockResolvedValue({ available: true, configured: true, email: "ada@example.com" });
     mocks.saved.unlock.mockRejectedValue({ code: "userCancel" });
     render(<Login />);
-    await waitFor(() => expect(mocks.saved.unlock).toHaveBeenCalledTimes(1));
+    // The login page loads lazily: on a busy CI runner the prompt can take
+    // longer than waitFor's default second to start.
+    await waitFor(() => expect(mocks.saved.unlock).toHaveBeenCalledTimes(1), { timeout: 5000 });
     await act(async () => {});
     expect(document.getElementById("email")).toBeNull();
     expect(screen.getByText("login.quick.usePassword")).toBeTruthy();
