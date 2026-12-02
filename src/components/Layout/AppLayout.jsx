@@ -1,4 +1,4 @@
-import { Suspense, useState, useCallback, useEffect, useMemo } from "react";
+import { Suspense, useState, useCallback, useEffect, useLayoutEffect, useMemo } from "react";
 import lazyWithRetry from "../../utils/lazyWithRetry.js";
 import { useLocation, useNavigate } from "../../router/RouterProvider";
 import { useAuth } from "../../context/AuthProvider";
@@ -13,6 +13,9 @@ import { currentVault } from "../../services/vaultSession.js";
 import { useOnlineStatus } from "../../hooks/useOnlineStatus.js";
 import { useAnyDialogOpen } from "../ui/dialogStack.js";
 import { isDesktop as isDesktopApp, isMobile as isMobileApp } from "../../platform/index.js";
+import { prefersReducedMotion } from "../../platform/motion.js";
+import { isAppEntranceRunning } from "../../utils/appEntrance.js";
+import { whenAppActive } from "../../platform/appActivity.js";
 import { useMediaQuery } from "react-responsive";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
@@ -33,6 +36,11 @@ const NativeNavigationBridge = lazyWithRetry(() => import("./NativeNavigationBri
 const QuickLoginOfferHost = lazyWithRetry(() => import("./QuickLoginOfferHost"));
 
 const PUBLIC_ROUTES = ["/", "/landing", "/welcome", "/login", "/register", "/forgot-password", "/verify-email", "/privacy", "/terms"];
+// Whether the app shell (navigation and pages) was on screen the last time a
+// layout rendered. Kept outside the component: between signing in and the app
+// AppRouter may show a full-page loader, which unmounts the layout.
+let shellWasVisible = null;
+
 const isEditableTarget = (el) => Boolean(el && (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName)));
 
 const AppLayout = ({ children }) => {
@@ -66,6 +74,49 @@ const AppLayout = ({ children }) => {
 
   const isPublicRoute = PUBLIC_ROUTES.includes(location.pathname);
   const showNavigation = !isPublicRoute && (currentUser || isDemo);
+
+  // Entering the app from a public page (sign-in, sign-up, landing) or from
+  // the biometric lock: the shell settles into place instead of appearing in
+  // a single frame. "enter" and "unlock" pick the keyframes in main.css.
+  const [reveal, setReveal] = useState(null);
+  useLayoutEffect(() => {
+    const visible = Boolean(showNavigation);
+    // The cross-fade from the sign-in page already animates this entrance.
+    if (visible && shellWasVisible === false && !prefersReducedMotion() && !isAppEntranceRunning()) setReveal("enter");
+    shellWasVisible = visible;
+  }, [showNavigation]);
+  // Once unlocked, the lock screen stays mounted until it has played its
+  // exit. Face ID answers while its system prompt is still on screen and the
+  // app is inactive (WebKit throttles rendering then), so the exit waits for
+  // the app to be active again.
+  const [lockOpened, setLockOpened] = useState(false);
+  const [lockLeaving, setLockLeaving] = useState(false);
+  const [wasLocked, setWasLocked] = useState(locked);
+  if (wasLocked !== locked) {
+    setWasLocked(locked);
+    setLockOpened(wasLocked && !locked && !prefersReducedMotion());
+    setLockLeaving(false);
+  }
+  useEffect(() => {
+    if (!lockOpened) return undefined;
+    return whenAppActive(() => {
+      setLockLeaving(true);
+      setReveal("unlock");
+    });
+  }, [lockOpened]);
+  const finishLockExit = useCallback(() => {
+    setLockOpened(false);
+    setLockLeaving(false);
+  }, []);
+  const endReveal = useCallback((event) => {
+    if (event.target.classList?.contains("app-main")) setReveal(null);
+  }, []);
+  useEffect(() => {
+    if (!reveal) return undefined;
+    // In case `animationend` never arrives (page hidden mid-animation).
+    const timer = window.setTimeout(() => setReveal(null), 1000);
+    return () => window.clearTimeout(timer);
+  }, [reveal]);
   useEffect(() => {
     if (showNavigation) loadTransactionModal().catch(() => {});
   }, [showNavigation]);
@@ -186,7 +237,9 @@ const AppLayout = ({ children }) => {
   return (
     <AddTransactionContext.Provider value={addContext}>
       <div
-        className="flex min-h-screen flex-col text-foreground"
+        className={`flex min-h-screen flex-col text-foreground${reveal ? " app-shell-reveal" : ""}`}
+        data-reveal={reveal ?? undefined}
+        onAnimationEnd={reveal ? endReveal : undefined}
         data-native-profile-navigation={showNavigation && isMobile && nativeProfileNavigation ? "true" : undefined}
         style={{ "--mobile-nav-height": `${showWebBottomNav ? BOTTOM_NAV_HEIGHT_PX : 0}px` }}
       >
@@ -289,9 +342,9 @@ const AppLayout = ({ children }) => {
             <ShortcutsDialog open={showShortcuts} onClose={() => setShowShortcuts(false)} />
           </Suspense>
         )}
-        {showNavigation && hasAccount && locked && (
+        {showNavigation && hasAccount && (locked || lockOpened) && (
           <Suspense fallback={null}>
-            <AppLockOverlay />
+            <AppLockOverlay held={lockOpened} leaving={lockLeaving} onExited={finishLockExit} />
           </Suspense>
         )}
         {showNavigation && hasAccount && isMobileApp() && (

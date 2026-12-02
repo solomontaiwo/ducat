@@ -520,6 +520,7 @@
     "backToHome": "Terug naar start",
     "quick": {
       "button": "Inloggen met {{method}}",
+      "signingIn": "Bezig met inloggen…",
       "or": "of",
       "usePassword": "Inloggen met je wachtwoord",
       "account": "Opgeslagen account: {{email}}",

@@ -249,6 +249,14 @@ describe("app layout with the native tab bar", () => {
     expect(container.querySelector("main")).not.toHaveClass("app-content-safe-bottom");
   });
 
+  it("hides the native bar when the layout goes away (archive gate, sign-out)", async () => {
+    const { unmount } = await renderLayout();
+    act(() => mocks.native.subscribe.onAvailability(true));
+    expect(mocks.native.update).toHaveBeenLastCalledWith(expect.objectContaining({ visible: true }));
+    unmount();
+    expect(mocks.native.update).toHaveBeenLastCalledWith(expect.objectContaining({ visible: false, path: "/dashboard" }));
+  });
+
   it("hides the native bar on public pages", async () => {
     mocks.pathname = "/login";
     await renderLayout();

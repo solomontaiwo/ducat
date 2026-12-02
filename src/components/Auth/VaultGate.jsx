@@ -21,6 +21,7 @@ import { Label } from "../ui/label.jsx";
 import { Input } from "../ui/input.jsx";
 import Sheet from "../ui/sheet.jsx";
 import { intlLocale } from "../../utils/language.js";
+import { signalPageReady } from "../../utils/appEntrance.js";
 
 const RequestDeviceSheet = lazyWithRetry(() => import("./RequestDeviceSheet.jsx"));
 const ResetVaultSheet = lazyWithRetry(() => import("./ResetVaultSheet.jsx"));
@@ -456,6 +457,7 @@ const VaultAccess = ({ uid, email, logout, children }) => {
   // over to the app, the app announces itself once its first page is on display.
   useEffect(() => {
     if (!showsApp && !showSilentLoading) {
+      signalPageReady();
       window.__ducatReady = true;
       window.dispatchEvent(new Event("ducat:ready"));
     }

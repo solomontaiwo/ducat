@@ -521,6 +521,7 @@
     "backToHome": "Voltar ao início",
     "quick": {
       "button": "Iniciar sessão com {{method}}",
+      "signingIn": "A iniciar sessão…",
       "or": "ou",
       "usePassword": "Iniciar sessão com a palavra-passe",
       "account": "Conta guardada: {{email}}",

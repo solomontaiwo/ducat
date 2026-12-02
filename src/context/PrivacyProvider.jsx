@@ -38,6 +38,9 @@ export const PrivacyProvider = ({ children }) => {
   const [unlocking, setUnlocking] = useState(false);
   const backgroundAtRef = useRef(null);
   const unlockingRef = useRef(false);
+  // True while the system biometric prompt is on screen: the app turns
+  // inactive under it, which must not count as time spent in the background.
+  const promptingRef = useRef(false);
 
   useEffect(() => {
     if (typeof document === "undefined") return;
@@ -84,6 +87,7 @@ export const PrivacyProvider = ({ children }) => {
     }
 
     const onHidden = () => {
+      if (promptingRef.current) return;
       if (backgroundAtRef.current === null) backgroundAtRef.current = Date.now();
     };
     const onVisible = () => {
@@ -108,6 +112,15 @@ export const PrivacyProvider = ({ children }) => {
     };
   }, [biometricEnabled]);
 
+  const promptBiometric = useCallback(async (mod, reason) => {
+    promptingRef.current = true;
+    try {
+      return await mod.authenticateBiometric(reason);
+    } finally {
+      promptingRef.current = false;
+    }
+  }, []);
+
   const unlock = useCallback(async (reason) => {
     if (unlockingRef.current) return false;
     unlockingRef.current = true;
@@ -115,25 +128,25 @@ export const PrivacyProvider = ({ children }) => {
     try {
       const mod = await loadBiometrics();
       if (!mod) return false;
-      const { authenticated } = await mod.authenticateBiometric(reason);
+      const { authenticated } = await promptBiometric(mod, reason);
       if (authenticated) setLocked(false);
       return authenticated;
     } finally {
       unlockingRef.current = false;
       setUnlocking(false);
     }
-  }, []);
+  }, [promptBiometric]);
 
   const setBiometricLock = useCallback(async (enabled, reason) => {
     const mod = await loadBiometrics();
     if (!mod) return false;
-    const { authenticated } = await mod.authenticateBiometric(reason);
+    const { authenticated } = await promptBiometric(mod, reason);
     if (!authenticated) return false;
     mod.setBiometricLockEnabled(enabled);
     setBiometricEnabled(enabled);
     setLocked(false);
     return true;
-  }, []);
+  }, [promptBiometric]);
 
   const enableBiometricLock = useCallback((reason) => setBiometricLock(true, reason), [setBiometricLock]);
   const disableBiometricLock = useCallback((reason) => setBiometricLock(false, reason), [setBiometricLock]);

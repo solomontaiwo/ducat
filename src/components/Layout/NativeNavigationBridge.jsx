@@ -35,10 +35,18 @@ const NativeNavigationBridge = ({ onAvailabilityChange, visible, layout, path, a
     },
   }), []);
 
+  // The last state sent, to hide the bar when this bridge unmounts (signing
+  // out, or the archive gate taking over the screen): left alone, the bar
+  // would stay over a screen that has no navigation.
+  const lastStateRef = useRef(null);
+  useEffect(() => () => {
+    if (lastStateRef.current?.visible) updateNativeNavigation({ ...lastStateRef.current, visible: false });
+  }, []);
+
   // Always sent, also before the native bar exists: on the iPhone Duo the
   // layout decides whether iOS shows the vertical bar at all.
   useEffect(() => {
-    updateNativeNavigation({
+    const state = {
       visible,
       layout,
       path,
@@ -51,7 +59,9 @@ const NativeNavigationBridge = ({ onAvailabilityChange, visible, layout, path, a
         profile: t(profilePath === "/profile" ? "navbar.profileAndSettings" : profilePath === "/verify-email" ? "demo.confirmEmail" : "navbar.register"),
         add: t("navbar.add"),
       },
-    });
+    };
+    lastStateRef.current = state;
+    updateNativeNavigation(state);
   }, [visible, layout, path, addEnabled, profilePath, t]);
 
   return null;

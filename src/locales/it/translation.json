@@ -520,6 +520,7 @@
     "backToHome": "Torna alla Home",
     "quick": {
       "button": "Accedi con {{method}}",
+      "signingIn": "Accesso in corso…",
       "or": "oppure",
       "usePassword": "Accedi con la password",
       "account": "Account salvato: {{email}}",

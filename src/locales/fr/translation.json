@@ -521,6 +521,7 @@
     "backToHome": "Retour à l’accueil",
     "quick": {
       "button": "Se connecter avec {{method}}",
+      "signingIn": "Connexion en cours…",
       "or": "ou",
       "usePassword": "Se connecter avec le mot de passe",
       "account": "Compte enregistré : {{email}}",

@@ -520,6 +520,7 @@
     "backToHome": "Volver al inicio",
     "quick": {
       "button": "Iniciar sesión con {{method}}",
+      "signingIn": "Iniciando sesión…",
       "or": "o",
       "usePassword": "Iniciar sesión con la contraseña",
       "account": "Cuenta guardada: {{email}}",

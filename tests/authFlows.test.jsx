@@ -41,6 +41,7 @@ vi.mock("../src/context/AuthProvider", () => ({
     refreshCurrentUser: mocks.refreshCurrentUser,
     logout: mocks.logout,
     markPendingVerification: mocks.markPendingVerification,
+    adoptSession: mocks.adoptSession,
   }),
 }));
 
@@ -79,6 +80,19 @@ describe("Login", () => {
     submit();
     await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith("/dashboard", { replace: true }));
     expect(mocks.signIn).toHaveBeenCalledWith("Ada@Example.COM", "secret-pass");
+  });
+
+  it("applies the new session before leaving the sign-in page", async () => {
+    const user = { uid: "u1", emailVerified: true };
+    mocks.signIn.mockResolvedValue(user);
+    mocks.adoptSession = vi.fn(() => expect(mocks.navigate).not.toHaveBeenCalled());
+    render(<Login />);
+    fireEvent.change(screen.getByLabelText("login.usernameOrEmail"), { target: { value: "ada@example.com" } });
+    fireEvent.change(screen.getByLabelText("login.password"), { target: { value: "secret-pass" } });
+    submit();
+    await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith("/dashboard", { replace: true }));
+    expect(mocks.adoptSession).toHaveBeenCalledWith(user);
+    mocks.adoptSession = undefined;
   });
 
   it("sends accounts waiting for the email confirmation to the verification page", async () => {
