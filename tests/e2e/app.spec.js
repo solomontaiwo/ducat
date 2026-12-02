@@ -1226,7 +1226,8 @@ test("main tabs stay as they were left and switch without skeletons", async ({ p
   await tabBar.getByRole("button", { name: /^(movimenti|transactions)/i }).click();
   await expect(page).toHaveURL(/\/transactions$/);
   await page.getByRole("button", { name: /^(uscite|expenses)$/i }).click();
-  const target = await page.evaluate(() => Math.min(300, document.documentElement.scrollHeight - window.innerHeight));
+  // Stay clear of the bottom: the list settles a few pixels shorter after it loads.
+  const target = await page.evaluate(() => Math.max(0, Math.min(300, document.documentElement.scrollHeight - window.innerHeight - 40)));
   await page.evaluate((y) => window.scrollTo(0, y), target);
   await page.waitForFunction((y) => Math.abs(window.scrollY - y) < 2, target);
   const scrolled = await page.evaluate(() => window.scrollY);
@@ -1322,8 +1323,8 @@ test("budgets appear on the overview only once set", async ({ page, isMobile }) 
     const webBottom = await actions.evaluate((element) => element.getBoundingClientRect().bottom);
     await expect(actions).toHaveCSS("bottom", "88px");
     await actions.evaluate((element) => element.closest("main").parentElement.style.setProperty("--mobile-nav-height", "0px"));
-    const nativeBottom = await actions.evaluate((element) => element.getBoundingClientRect().bottom);
     await expect(actions).toHaveCSS("bottom", "12px");
+    const nativeBottom = await actions.evaluate((element) => element.getBoundingClientRect().bottom);
     if (Math.abs(page.viewportSize().height - webBottom - 88) < 1) {
       expect(nativeBottom - webBottom).toBeCloseTo(76, 0);
       expect(page.viewportSize().height - nativeBottom).toBeCloseTo(12, 0);

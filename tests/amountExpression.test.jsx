@@ -120,6 +120,30 @@ describe("TransactionForm inline calculator", () => {
   });
 });
 
+describe("TransactionForm finishing the amount", () => {
+  it("finishes an expression when the field loses focus", () => {
+    render(<TransactionForm onSubmit={vi.fn()} />);
+    const amountInput = screen.getByLabelText("transactionModal.amount");
+    fireEvent.change(amountInput, { target: { value: "12,50+4,80" } });
+    fireEvent.blur(amountInput);
+    expect(amountInput).toHaveValue("17.30");
+  });
+
+  it("waits for a tap to end before reshaping the form under the finger", async () => {
+    render(<TransactionForm onSubmit={vi.fn()} />);
+    const amountInput = screen.getByLabelText("transactionModal.amount");
+    fireEvent.change(amountInput, { target: { value: "12,50+4,80" } });
+    // A tap elsewhere: pointer down moves the focus, the click comes after pointer up.
+    fireEvent.pointerDown(window);
+    fireEvent.blur(amountInput);
+    expect(amountInput).toHaveValue("12,50+4,80");
+    expect(screen.getByTestId("amount-calc-result")).toBeInTheDocument();
+    fireEvent.pointerUp(window);
+    await waitFor(() => expect(amountInput).toHaveValue("17.30"));
+    expect(screen.queryByTestId("amount-calc-result")).toBeNull();
+  });
+});
+
 describe("QuickAddForm inline calculator", () => {
   it("evaluates arithmetic expressions before submitting", async () => {
     mocks.addTransaction.mockResolvedValue(true);

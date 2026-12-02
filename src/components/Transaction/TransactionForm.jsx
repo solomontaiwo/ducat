@@ -186,6 +186,58 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
     }
   };
 
+  // Finishing the amount resizes its field and removes the "= total" chip. A
+  // tap elsewhere blurs the field on pointer down, so finishing it there moves
+  // the layout under the finger and the tap lands on something else (without
+  // the closing animation, nothing hides the jump). Wait until the tap is over.
+  const pointerDown = useRef(false);
+  useEffect(() => {
+    const down = () => { pointerDown.current = true; };
+    const up = () => { pointerDown.current = false; };
+    window.addEventListener("pointerdown", down, true);
+    window.addEventListener("pointerup", up, true);
+    window.addEventListener("pointercancel", up, true);
+    return () => {
+      window.removeEventListener("pointerdown", down, true);
+      window.removeEventListener("pointerup", up, true);
+      window.removeEventListener("pointercancel", up, true);
+    };
+  }, []);
+
+  const finishAmount = (value) => {
+    if (hasAmountExpression(value)) {
+      const computed = evaluateAmountExpression(value);
+      if (computed !== null) setField("amount", formatEvaluatedAmount(computed));
+    } else if (value && value.includes(",")) {
+      setField("amount", value.replace(",", "."));
+    }
+  };
+
+  const handleAmountBlur = (event) => {
+    const { value } = event.target;
+    if (!pointerDown.current) {
+      finishAmount(value);
+      return;
+    }
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      window.removeEventListener("click", finish);
+      finishAmount(value);
+    };
+    const afterTap = () => {
+      window.removeEventListener("pointerup", afterTap, true);
+      window.removeEventListener("pointercancel", afterTap, true);
+      // Right after the tap's click has reached its target (window, bubbling);
+      // a timer covers the taps that end without a click.
+      window.addEventListener("click", finish);
+      setTimeout(finish, 0);
+    };
+    window.addEventListener("pointerup", afterTap, true);
+    window.addEventListener("pointercancel", afterTap, true);
+  };
+
   const applyEvaluatedAmount = () => {
     if (evaluatedAmount === null) return;
     setField("amount", formatEvaluatedAmount(evaluatedAmount));
@@ -405,15 +457,7 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
               placeholder={t("transactionModal.amountPlaceholder")}
               value={formData.amount}
               onChange={(event) => setField("amount", sanitizeAmountInput(event.target.value))}
-              onBlur={(event) => {
-                const value = event.target.value;
-                if (hasAmountExpression(value)) {
-                  const computed = evaluateAmountExpression(value);
-                  if (computed !== null) setField("amount", formatEvaluatedAmount(computed));
-                } else if (value && value.includes(",")) {
-                  setField("amount", value.replace(",", "."));
-                }
-              }}
+              onBlur={handleAmountBlur}
               required
               aria-label={t("transactionModal.amount")}
               className={cn(
