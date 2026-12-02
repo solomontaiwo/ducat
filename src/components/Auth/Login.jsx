@@ -10,7 +10,7 @@ import AuthShell from "./AuthShell.jsx";
 import PasswordField from "./PasswordField.jsx";
 import { APP_NAME } from "../../utils/brand.js";
 import { blockQuickLoginAutoStart, isQuickLoginAutoStartBlocked, setPendingQuickLogin } from "../../utils/quickLoginOffer.js";
-import { armAppEntrance, disarmAppEntrance } from "../../utils/appEntrance.js";
+import { armAppEntrance, disarmAppEntrance, isAppEntranceRunning } from "../../utils/appEntrance.js";
 
 // I moduli nativi si caricano solo nell'app iOS: sul web restano fuori dal bundle iniziale.
 const isMobileShell = () => import.meta.env.MODE === "mobile";
@@ -32,7 +32,7 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const navigate = useNavigate();
-  const { markPendingVerification } = useAuth();
+  const { markPendingVerification, adoptSession } = useAuth();
   const { t } = useTranslation();
 
   const handleQuickLoginRef = useRef(() => {});
@@ -76,7 +76,7 @@ const Login = () => {
    * attivarlo al layout dell'app (una sola volta, se l'utente rifiuta): questa
    * pagina viene lasciata appena l'accesso riesce.
    */
-  const continueAfterSignIn = async (emailValue, passwordValue, source) => {
+  const continueAfterSignIn = async (user, emailValue, passwordValue, source) => {
     if (isMobileShell() && source !== "quick") {
       try {
         const saved = await loadSavedLogin();
@@ -94,7 +94,11 @@ const Login = () => {
         // L'accesso rapido è un extra: non deve mai bloccare l'accesso.
       }
     }
-    goToDashboard();
+    // La sessione si applica prima di cambiare pagina: navigando senza, l'app
+    // si aprirebbe un istante con i dati della demo. Durante la dissolvenza
+    // verso l'app ci pensa il reindirizzamento di questa pagina pubblica.
+    adoptSession?.(user);
+    if (!isAppEntranceRunning()) goToDashboard();
   };
 
   const signInWith = async (emailValue, passwordValue, source = "form") => {
@@ -112,7 +116,7 @@ const Login = () => {
         return;
       }
       blockQuickLoginAutoStart(false);
-      await continueAfterSignIn(emailValue, passwordValue, source);
+      await continueAfterSignIn(user, emailValue, passwordValue, source);
     } catch (err) {
       disarmAppEntrance();
       if (err.code === "auth/email-not-verified") {

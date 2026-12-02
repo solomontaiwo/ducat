@@ -100,6 +100,15 @@ export const AuthProvider = ({ children }) => {
     return user;
   }, []);
 
+  /**
+   * Applies the session the sign-in page just obtained, without waiting for
+   * the auth client's event (which follows, and changes nothing then). The
+   * app is entered with the account, never through a moment of demo data.
+   */
+  const adoptSession = useCallback((user) => {
+    if (user?.uid) applySessionUser(user);
+  }, [applySessionUser]);
+
   const markPendingVerification = useCallback((email, password = null) => {
     const normalized = String(email || "").trim().toLowerCase();
     if (!normalized) return;
@@ -315,9 +324,9 @@ export const AuthProvider = ({ children }) => {
 
   const value = useMemo(
     () => ({
-      currentUser, loading, authStalled, logout, profileName, profileNameLoading, refreshProfileName, refreshCurrentUser, markPendingVerification,
+      currentUser, loading, authStalled, logout, profileName, profileNameLoading, refreshProfileName, refreshCurrentUser, markPendingVerification, adoptSession,
     }),
-    [currentUser, loading, authStalled, logout, profileName, profileNameLoading, refreshProfileName, refreshCurrentUser, markPendingVerification]
+    [currentUser, loading, authStalled, logout, profileName, profileNameLoading, refreshProfileName, refreshCurrentUser, markPendingVerification, adoptSession]
   );
 
   return (
