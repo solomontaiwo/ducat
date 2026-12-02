@@ -15,6 +15,7 @@ import { useAnyDialogOpen } from "../ui/dialogStack.js";
 import { isDesktop as isDesktopApp, isMobile as isMobileApp } from "../../platform/index.js";
 import { prefersReducedMotion } from "../../platform/motion.js";
 import { isAppEntranceRunning } from "../../utils/appEntrance.js";
+import { whenAppActive } from "../../platform/appActivity.js";
 import { useMediaQuery } from "react-responsive";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
@@ -84,16 +85,29 @@ const AppLayout = ({ children }) => {
     if (visible && shellWasVisible === false && !prefersReducedMotion() && !isAppEntranceRunning()) setReveal("enter");
     shellWasVisible = visible;
   }, [showNavigation]);
-  // The lock screen stays mounted while it plays its exit.
+  // Once unlocked, the lock screen stays mounted until it has played its
+  // exit. Face ID answers while its system prompt is still on screen and the
+  // app is inactive (WebKit throttles rendering then), so the exit waits for
+  // the app to be active again.
+  const [lockOpened, setLockOpened] = useState(false);
   const [lockLeaving, setLockLeaving] = useState(false);
   const [wasLocked, setWasLocked] = useState(locked);
   if (wasLocked !== locked) {
     setWasLocked(locked);
-    const opened = wasLocked && !locked && !prefersReducedMotion();
-    setLockLeaving(opened);
-    if (opened) setReveal("unlock");
+    setLockOpened(wasLocked && !locked && !prefersReducedMotion());
+    setLockLeaving(false);
   }
-  const finishLockExit = useCallback(() => setLockLeaving(false), []);
+  useEffect(() => {
+    if (!lockOpened) return undefined;
+    return whenAppActive(() => {
+      setLockLeaving(true);
+      setReveal("unlock");
+    });
+  }, [lockOpened]);
+  const finishLockExit = useCallback(() => {
+    setLockOpened(false);
+    setLockLeaving(false);
+  }, []);
   const endReveal = useCallback((event) => {
     if (event.target.classList?.contains("app-main")) setReveal(null);
   }, []);
@@ -328,9 +342,9 @@ const AppLayout = ({ children }) => {
             <ShortcutsDialog open={showShortcuts} onClose={() => setShowShortcuts(false)} />
           </Suspense>
         )}
-        {showNavigation && hasAccount && (locked || lockLeaving) && (
+        {showNavigation && hasAccount && (locked || lockOpened) && (
           <Suspense fallback={null}>
-            <AppLockOverlay leaving={lockLeaving} onExited={finishLockExit} />
+            <AppLockOverlay held={lockOpened} leaving={lockLeaving} onExited={finishLockExit} />
           </Suspense>
         )}
         {showNavigation && hasAccount && isMobileApp() && (

@@ -19,10 +19,11 @@ const EXIT_FALLBACK_MS = 900;
  *
  * It appears at once (the app must be covered before iOS takes its snapshot),
  * and once Face ID / Touch ID succeeds it stays mounted for one more moment:
- * `leaving` plays the exit while the app settles in behind it (see
- * `.app-lock` and `.app-shell-reveal` in main.css), then `onExited` removes it.
+ * `held` keeps it on screen until the app is active again, `leaving` plays the
+ * exit while the app settles in behind it (see `.app-lock` and
+ * `.app-shell-reveal` in main.css), then `onExited` removes it.
  */
-const AppLockOverlay = ({ leaving = false, onExited }) => {
+const AppLockOverlay = ({ held = false, leaving = false, onExited }) => {
   const { locked, unlocking, unlock, biometricType } = usePrivacy();
   const { t } = useTranslation();
   const autoPromptedRef = useRef(false);
@@ -67,7 +68,9 @@ const AppLockOverlay = ({ leaving = false, onExited }) => {
     return () => window.clearTimeout(timer);
   }, [leaving, finishExit]);
 
-  if (!locked && !leaving) return null;
+  if (!locked && !held && !leaving) return null;
+  // Unlocked: the icon opens at once, the exit plays once `leaving` is set.
+  const unlockedIcon = !locked;
   const opened = leaving && !locked;
 
   return (
@@ -94,10 +97,10 @@ const AppLockOverlay = ({ leaving = false, onExited }) => {
         <Button
           size="lg"
           className="w-full gap-2 rounded-2xl"
-          disabled={unlocking || opened}
+          disabled={unlocking || unlockedIcon}
           onClick={() => unlock(reason)}
         >
-          {opened ? (
+          {unlockedIcon ? (
             <span key="open" className="app-lock-icon"><FiUnlock className="h-4 w-4" aria-hidden="true" /></span>
           ) : (
             <FiLock className="h-4 w-4" aria-hidden="true" />
@@ -112,6 +115,7 @@ const AppLockOverlay = ({ leaving = false, onExited }) => {
 };
 
 AppLockOverlay.propTypes = {
+  held: PropTypes.bool,
   leaving: PropTypes.bool,
   onExited: PropTypes.func,
 };

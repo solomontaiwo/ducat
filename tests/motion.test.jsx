@@ -92,3 +92,55 @@ describe("AppLockOverlay exit", () => {
     expect(onExited).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("app activity", () => {
+  it("runs at once when active, and waits for the app to be active otherwise", async () => {
+    const { whenAppActive, resetAppActivityForTests } = await import("../src/platform/appActivity.js");
+    vi.useFakeTimers();
+    const now = vi.fn();
+    whenAppActive(now);
+    expect(now).toHaveBeenCalledTimes(1);
+
+    window.dispatchEvent(new Event("ducat:app-inactive"));
+    const later = vi.fn();
+    whenAppActive(later);
+    expect(later).not.toHaveBeenCalled();
+    window.dispatchEvent(new Event("ducat:app-active"));
+    act(() => { vi.advanceTimersByTime(1); });
+    expect(later).toHaveBeenCalledTimes(1);
+
+    window.dispatchEvent(new Event("ducat:app-inactive"));
+    const fallback = vi.fn();
+    whenAppActive(fallback, 500);
+    act(() => { vi.advanceTimersByTime(500); });
+    expect(fallback).toHaveBeenCalledTimes(1);
+    resetAppActivityForTests();
+  });
+});
+
+describe("biometric prompt and the lock grace period", () => {
+  it("does not lock again because of the time spent in the Face ID prompt", async () => {
+    pluginMocks.authenticate.mockClear();
+    vi.stubEnv("MODE", "mobile");
+    setBiometricLockEnabled(true);
+    let resolveAuth;
+    pluginMocks.authenticate.mockReturnValueOnce(new Promise((done) => { resolveAuth = done; }));
+    render(
+      <PrivacyProvider>
+        <AppLockOverlay />
+      </PrivacyProvider>
+    );
+    await waitFor(() => expect(pluginMocks.authenticate).toHaveBeenCalledTimes(1));
+
+    // The prompt makes the app inactive for longer than the grace period.
+    const nowSpy = vi.spyOn(Date, "now");
+    nowSpy.mockReturnValue(1_000);
+    act(() => { window.dispatchEvent(new Event("ducat:app-inactive")); });
+    nowSpy.mockReturnValue(60_000);
+    await act(async () => { resolveAuth({ authenticated: true }); });
+    act(() => { window.dispatchEvent(new Event("ducat:app-active")); });
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(pluginMocks.authenticate).toHaveBeenCalledTimes(1);
+    nowSpy.mockRestore();
+  });
+});
