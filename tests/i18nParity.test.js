@@ -3,7 +3,7 @@ import { SUPPORTED_LANGUAGES } from "../src/utils/language.js";
 import { MoneyError, parseMoneyToMinor } from "../src/utils/money.js";
 import { bundledLegal, loadLegal } from "../src/content/legal.js";
 
-const NAMESPACES = ["translation", "pairing", "recovery", "ios"];
+const NAMESPACES = ["translation", "pairing", "recovery", "ios", "onboarding"];
 const files = import.meta.glob("../src/locales/*/*.json", { eager: true, import: "default" });
 const resource = (language, namespace) => files[`../src/locales/${language}/${namespace}.json`];
 

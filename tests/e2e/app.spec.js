@@ -54,6 +54,92 @@ test("landing supports demo navigation without serious accessibility violations"
   await expect(page.getByRole("heading", { level: 1, name: /transactions|movimenti/i })).toBeVisible();
 });
 
+test("the onboarding from the landing page sets up the demo with the person's choices", async ({ page }) => {
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  await page.goto(".");
+  await page.getByRole("button", { name: "Inizia in un minuto" }).first().click();
+  await expect(page).toHaveURL(/\/welcome$/);
+  await expect(page.getByRole("heading", { level: 1, name: "I tuoi soldi, finalmente chiari." })).toBeVisible();
+
+  // Contrast is measured on the settled step, not halfway through its entrance.
+  const serious = async () => {
+    await page.evaluate(() => Promise.all(document.getAnimations()
+      .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity)
+      .map((animation) => animation.finished)));
+    return (await new AxeBuilder({ page }).analyze()).violations
+      .filter((violation) => ["critical", "serious"].includes(violation.impact)).map((violation) => violation.id);
+  };
+
+  expect(await serious()).toEqual([]);
+  await page.getByRole("button", { name: "Iniziamo" }).click();
+  await page.getByRole("textbox", { name: "Cosa hai pagato?" }).fill("Esselunga");
+  await page.getByRole("textbox", { name: "Importo" }).fill("42,30");
+  await expect(page.getByRole("combobox", { name: "Categoria" })).toHaveValue("supermercato");
+  await page.getByRole("button", { name: "Salva" }).click();
+  await expect(page.getByRole("status")).toContainText("Salvata in");
+  await page.getByRole("button", { name: "Continua" }).click();
+
+  await expect(page.getByRole("heading", { level: 1, name: "Il mese parte dallo stipendio" })).toBeVisible();
+  await page.getByRole("radio", { name: "il 1° (mese solare)" }).click();
+  expect(await serious()).toEqual([]);
+  await page.getByRole("button", { name: "Continua" }).click();
+
+  await page.getByRole("button", { name: "Affitto" }).click();
+  await expect(page.getByRole("button", { name: /Affitto/ })).toHaveAttribute("aria-pressed", "true");
+  expect(await serious()).toEqual([]);
+  await page.getByRole("button", { name: "Continua" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Leggibili solo da te" })).toBeVisible();
+  await page.getByRole("button", { name: "Tieni premuto per cifrare" }).press("Enter");
+  await expect(page.getByText("Archivio cifrato", { exact: true })).toBeVisible();
+  expect(await serious()).toEqual([]);
+  await page.getByRole("button", { name: "Continua" }).click();
+
+  await expect(page.getByRole("heading", { level: 1, name: "Il tuo Ducat è pronto" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  expect(await serious()).toEqual([]);
+  await page.getByRole("button", { name: "Continua senza account" }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await page.goto("transactions");
+  await expect(page.getByText("Esselunga").first()).toBeVisible();
+  // The rent falls later in the cycle: it is a rule waiting for its date, not a movement yet.
+  const stored = await page.evaluate(() => ({
+    rules: JSON.parse(localStorage.getItem("ducat-demo-recurring")).map((rule) => rule.description),
+    startDay: JSON.parse(localStorage.getItem("ducat-demo-preferences")).monthStartDay,
+  }));
+  expect(stored).toEqual({ rules: ["Stipendio", "Affitto"], startDay: 1 });
+  expect(pageErrors).toEqual([]);
+});
+
+test("the landing page lets visitors log a first expense and carry it into the onboarding", async ({ page }) => {
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  await page.goto(".");
+  const section = page.getByRole("region", { name: "Registra la tua prima spesa" });
+  await section.scrollIntoViewIfNeeded();
+  await expect(section.getByText("Il tuo primo movimento apparirà qui")).toBeVisible();
+  await section.getByRole("button", { name: "Pizzeria" }).click();
+  await expect(section.getByRole("textbox", { name: "Cosa hai pagato?" })).toHaveValue("Pizzeria");
+  await expect(section.getByRole("textbox", { name: "Importo" })).toHaveValue("12,50");
+  await expect(section.getByRole("combobox", { name: "Categoria" })).toHaveValue("alimentazione");
+  await section.getByRole("button", { name: "Salva" }).click();
+  await expect(section.getByRole("button", { name: "Salvata" })).toBeDisabled();
+  await expect(section.getByText("2.487,50 €")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  const results = await new AxeBuilder({ page }).include("#try").analyze();
+  expect(results.violations.filter((violation) => ["critical", "serious"].includes(violation.impact))).toEqual([]);
+
+  await section.getByRole("button", { name: "Continua da qui" }).click();
+  await expect(page).toHaveURL(/\/welcome$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Il mese parte dallo stipendio" })).toBeVisible();
+  await page.getByRole("button", { name: "Indietro" }).click();
+  await expect(page.getByRole("button", { name: "Salvata" })).toBeDisabled();
+  await expect(page.getByRole("textbox", { name: "Cosa hai pagato?" })).toHaveValue("Pizzeria");
+  // Nothing reaches the demo until the person chooses to continue without an account.
+  expect(await page.evaluate(() => localStorage.getItem("ducat-demo-transactions"))).toBeNull();
+  expect(pageErrors).toEqual([]);
+});
+
 test("unsafe deep links fall back to home", async ({ page }) => {
   await page.goto("does-not-exist");
   await expect(page).toHaveURL(/\/$/);
@@ -1169,7 +1255,8 @@ test("main tabs stay as they were left and switch without skeletons", async ({ p
   await tabBar.getByRole("button", { name: /^(movimenti|transactions)/i }).click();
   await expect(page).toHaveURL(/\/transactions$/);
   await page.getByRole("button", { name: /^(uscite|expenses)$/i }).click();
-  const target = await page.evaluate(() => Math.min(300, document.documentElement.scrollHeight - window.innerHeight));
+  // Stay clear of the bottom: the list settles a few pixels shorter after it loads.
+  const target = await page.evaluate(() => Math.max(0, Math.min(300, document.documentElement.scrollHeight - window.innerHeight - 40)));
   await page.evaluate((y) => window.scrollTo(0, y), target);
   await page.waitForFunction((y) => Math.abs(window.scrollY - y) < 2, target);
   const scrolled = await page.evaluate(() => window.scrollY);
@@ -1265,8 +1352,8 @@ test("budgets appear on the overview only once set", async ({ page, isMobile }) 
     const webBottom = await actions.evaluate((element) => element.getBoundingClientRect().bottom);
     await expect(actions).toHaveCSS("bottom", "88px");
     await actions.evaluate((element) => element.closest("main").parentElement.style.setProperty("--mobile-nav-height", "0px"));
-    const nativeBottom = await actions.evaluate((element) => element.getBoundingClientRect().bottom);
     await expect(actions).toHaveCSS("bottom", "12px");
+    const nativeBottom = await actions.evaluate((element) => element.getBoundingClientRect().bottom);
     if (Math.abs(page.viewportSize().height - webBottom - 88) < 1) {
       expect(nativeBottom - webBottom).toBeCloseTo(76, 0);
       expect(page.viewportSize().height - nativeBottom).toBeCloseTo(12, 0);

@@ -1,4 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import lazyWithRetry from "../../utils/lazyWithRetry.js";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { differenceInCalendarDays, differenceInCalendarMonths, format } from "date-fns";
@@ -84,10 +85,10 @@ const CurrencyGlyph = ({ className }) => {
 };
 
 CurrencyGlyph.propTypes = { className: PropTypes.string };
-const ApproveDeviceSheet = lazy(() => import("./ApproveDeviceSheet.jsx"));
-const VaultRecoverySheet = lazy(() => import("./VaultRecoverySheets.jsx"));
-const RestoreBackupSheet = lazy(() => import("./RestoreBackupSheet.jsx"));
-const ImportCsvSheet = lazy(() => import("./ImportCsvSheet.jsx"));
+const ApproveDeviceSheet = lazyWithRetry(() => import("./ApproveDeviceSheet.jsx"));
+const VaultRecoverySheet = lazyWithRetry(() => import("./VaultRecoverySheets.jsx"));
+const RestoreBackupSheet = lazyWithRetry(() => import("./RestoreBackupSheet.jsx"));
+const ImportCsvSheet = lazyWithRetry(() => import("./ImportCsvSheet.jsx"));
 const BACKUP_REMINDER_DAYS = 30;
 
 /** Movements, months tracked and average monthly saving across the whole history. */

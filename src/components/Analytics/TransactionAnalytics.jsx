@@ -31,7 +31,7 @@ import { writeLocalValue } from "../../utils/storage.js";
 import { cn } from "../../lib/utils.js";
 import { handleRadioKeyDown } from "../../utils/radioGroup.js";
 import TransactionRow from "../Transaction/TransactionRow.jsx";
-import { Link, useOptionalLocation, useOptionalNavigate } from "../../router/RouterProvider";
+import { Link, useOptionalLocation, useOptionalNavigate, useRouteActive } from "../../router/RouterProvider";
 import { usePlanning } from "../../context/PlanningProvider.jsx";
 import HeaderProfileButton from "../Layout/HeaderProfileButton.jsx";
 import PullToRefresh from "../ui/PullToRefresh.jsx";
@@ -99,6 +99,9 @@ const shouldAnimateChart = () => !chartAlreadyAnimated
 const TransactionAnalytics = () => {
   const [animateChart] = useState(shouldAnimateChart);
   useEffect(() => { chartAlreadyAnimated = true; }, []);
+  // A tab kept alive in the background is `hidden` and measures 0×0: the chart
+  // is only drawn while the page is on screen.
+  const routeActive = useRouteActive();
   const { isDemo, transactions: recentTransactions, maxTransactions, loading: contextLoading } = useUnifiedTransactions();
   const { currentUser } = useAuth();
   const { expenseCategories, incomeCategories } = useCategories();
@@ -476,7 +479,7 @@ const TransactionAnalytics = () => {
           </div>
           {hasTrend ? (
             <div className="h-72 w-full min-w-0 sm:h-80 lg:h-96 short:h-60" data-swipe-ignore="true">
-              <ResponsiveContainer width="100%" height="100%">
+              {routeActive && <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={trend} margin={{ top: 8, right: 4, left: 0, bottom: 0 }} barGap={4} barCategoryGap="22%">
                   <CartesianGrid vertical={false} stroke={chart.grid} />
                   <XAxis dataKey="label" tick={{ fill: chart.axis, fontSize: 12, fontWeight: 600 }} axisLine={false} tickLine={false} />
@@ -491,7 +494,7 @@ const TransactionAnalytics = () => {
                   <Bar dataKey="income" name={t("dashboard.income")} fill={chart.income} radius={[6, 6, 0, 0]} isAnimationActive={animateChart} />
                   <Bar dataKey="expense" name={t("dashboard.expenses")} fill={chart.expense} radius={[6, 6, 0, 0]} isAnimationActive={animateChart} />
                 </BarChart>
-              </ResponsiveContainer>
+              </ResponsiveContainer>}
             </div>
           ) : (
             <p className="py-10 text-center text-sm text-muted-foreground">{t("analytics.insufficientData")}</p>

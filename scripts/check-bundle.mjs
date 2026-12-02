@@ -29,12 +29,15 @@ for (const filename of initialFiles) {
 // Raised by 2 kB for the account currency (ISO 4217 list, synced preference),
 // then by 3 kB to leave headroom for upcoming features, then by 4 kB for the
 // ten-language loader (the import map of every locale file, date locales and
-// the language registry; the translations themselves load on demand).
-const INITIAL_BUDGET = 164_000;
+// the language registry; the translations themselves load on demand), then by
+// 6 kB with the main bundle once the onboarding left it at 1 kB from its cap.
+const INITIAL_BUDGET = 170_000;
 console.log(`initial (${initialFiles.length} files): ${initialBytes} / ${INITIAL_BUDGET} gzip bytes`);
 
 const budgets = [
-  { label: "main", filename: entryMatch[1], maxGzipBytes: 103_000 },
+  // Raised from 103 kB: about 102 kB in use after the onboarding, which leaves
+  // the room for the next features without loosening the other caps.
+  { label: "main", filename: entryMatch[1], maxGzipBytes: 108_000 },
   { label: "analytics", pattern: /^TransactionAnalytics-[^.]+\.js$/, maxGzipBytes: 150_000 },
   // Every language except Italian (which ships in the main bundle) is a chunk
   // loaded on demand: one `translation-*.js` file per language, all checked

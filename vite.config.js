@@ -25,6 +25,18 @@ export default defineConfig(({ mode }) => {
           .replace('; upgrade-insecure-requests', '')
       },
     },
+    {
+      // Lists the versioned files for the service worker (public/sw.js), so it
+      // can cache the chunks of pages the user has not opened yet.
+      name: 'service-worker-asset-list',
+      apply: 'build',
+      generateBundle(_, bundle) {
+        const files = Object.keys(bundle)
+          .filter((file) => file.startsWith('assets/') && /\.(js|css|woff2)$/.test(file))
+          .sort()
+        this.emitFile({ type: 'asset', fileName: 'sw-assets.json', source: JSON.stringify(files) })
+      },
+    },
     ANALYZE === 'true' && visualizer({
       filename: 'dist/bundle-report.html',
       template: 'treemap',

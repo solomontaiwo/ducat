@@ -1,14 +1,21 @@
-import { lazy, Suspense, useEffect } from "react";
+import { Suspense, useEffect } from "react";
+import PropTypes from "prop-types";
 import { useNavigate } from "../../router/RouterProvider";
 import { useAuth } from "../../context/AuthProvider.jsx";
 import { useUnifiedTransactions } from "../../context/UnifiedTransactionProvider.jsx";
-import { isMobile } from "../../platform/index.js";
+import { isWeb } from "../../platform/index.js";
+import lazyWithRetry from "../../utils/lazyWithRetry.js";
 import LandingPage from "./LandingPage";
 import LoadingWrapper from "../../utils/loadingWrapper";
 
-const MobileWelcome = lazy(() => import("./MobileWelcome"));
+const Onboarding = lazyWithRetry(() => import("../Onboarding/Onboarding"));
 
-const Home = () => {
+/**
+ * Entry page for visitors. The apps (iOS, desktop) open on the interactive
+ * onboarding; the website keeps its landing page and offers the onboarding at
+ * /welcome (`onboarding`).
+ */
+const Home = ({ onboarding = false }) => {
   const navigate = useNavigate();
   const { currentUser, loading: authLoading } = useAuth();
   const { isDemo, loading: transactionsLoading } = useUnifiedTransactions();
@@ -25,19 +32,20 @@ const Home = () => {
     return <LoadingWrapper loading={true}>{null}</LoadingWrapper>;
   }
 
-  // Mostra l'onboarding mobile nativo su iOS, la landing web altrove
-  if (!currentUser && !isDemo) {
-    if (isMobile()) {
-      return (
-        <Suspense fallback={<LoadingWrapper loading={true}>{null}</LoadingWrapper>}>
-          <MobileWelcome />
-        </Suspense>
-      );
-    }
-    return <LandingPage />;
-  }
+  if (currentUser || isDemo) return null;
 
-  return null;
+  if (onboarding || !isWeb()) {
+    return (
+      <Suspense fallback={<LoadingWrapper loading={true}>{null}</LoadingWrapper>}>
+        <Onboarding />
+      </Suspense>
+    );
+  }
+  return <LandingPage />;
+};
+
+Home.propTypes = {
+  onboarding: PropTypes.bool,
 };
 
 export default Home;

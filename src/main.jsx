@@ -16,8 +16,15 @@ import './utils/installPrompt';
 import ErrorBoundary from "./components/ErrorBoundary";
 import { installGlobalErrorReporting } from "./utils/errorReporting";
 import { isWeb } from "./platform/index.js";
+import { reloadOnceForChunkError } from "./utils/lazyWithRetry.js";
 
 installGlobalErrorReporting();
+
+// Vite raises this when a chunk's preloaded dependencies cannot be fetched
+// (dropped connection, or a tab left open across a deployment).
+window.addEventListener("vite:preloadError", (event) => {
+  if (reloadOnceForChunkError()) event.preventDefault();
+});
 
 if (import.meta.env.MODE === "desktop" && navigator.platform.startsWith("Mac")) {
   document.documentElement.dataset.host = "macos";

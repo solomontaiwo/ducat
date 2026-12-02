@@ -8,7 +8,9 @@ export default defineConfig({
   use: {
     baseURL: "http://127.0.0.1:4173/",
     trace: "on-first-retry",
-    reducedMotion: "reduce",
+    // `reducedMotion` is a context option, not a test fixture: set at the top
+    // level of `use` it was silently ignored and every test ran with motion.
+    contextOptions: { reducedMotion: "reduce" },
     // The suite asserts the Italian copy and formatting: pin the browser locale
     // instead of depending on the runner's system language.
     locale: "it-IT",

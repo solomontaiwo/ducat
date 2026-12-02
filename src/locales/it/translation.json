@@ -170,6 +170,7 @@
     "headlineEnd": "sotto controllo.",
     "lead": "Registri una spesa in 3 secondi. Ducat ti dice quanto ti resta, dove vanno i soldi e cosa sta per arrivare.",
     "register": "Crea il tuo account",
+    "start": "Inizia in un minuto",
     "tryDemo": "Prova la demo",
     "login": "Accedi",
     "demoNote": "La demo non chiede email: i dati restano sul tuo dispositivo.",
@@ -539,7 +540,8 @@
     "confirmPassword": "Conferma Password",
     "registerButton": "Crea Account",
     "haveAccount": "Hai già un account?",
-    "loginNow": "Accedi ora"
+    "loginNow": "Accedi ora",
+    "setupNote": "Le scelte fatte all’inizio verranno salvate nel tuo nuovo account."
   },
   "errors": {
     "loginError": "Errore durante l'accesso",
@@ -979,25 +981,6 @@
       "title": "Usa {{method}}",
       "summary": "Sblocca l’app e accedi senza password",
       "summarySystem": "Accedi senza password. Per bloccare l’app all’apertura, tieni premuta l’icona di {{app}} e scegli «Richiedi {{method}}»."
-    }
-  },
-  "mobileWelcome": {
-    "highlights": "Funzionalità principali",
-    "next": "Avanti",
-    "tryDemo": "Prova la demo senza account",
-    "slides": {
-      "fast": {
-        "title": "Registra in 3 secondi",
-        "body": "Importo e descrizione: Ducat suggerisce la categoria imparando dalle tue abitudini."
-      },
-      "plan": {
-        "title": "Budget e ricorrenti",
-        "body": "Mese da stipendio, spese fisse automatiche e limiti chiari prima di sforare."
-      },
-      "private": {
-        "title": "Privata e sempre con te",
-        "body": "Nessuna pubblicità, Face ID, modalità privacy e aggiunta movimenti anche offline."
-      }
     }
   },
   "reminders": {

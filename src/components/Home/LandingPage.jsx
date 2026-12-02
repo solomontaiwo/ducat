@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { FiAward, FiCalendar, FiCheck, FiChevronDown, FiDownload, FiExternalLink, FiFileText, FiMinus, FiMonitor, FiMoon, FiSearch, FiShield, FiSmartphone } from "react-icons/fi";
@@ -10,6 +10,10 @@ import { useAppDownloads } from "../../utils/appDownloads.js";
 import { useInstallPrompt } from "../../utils/installPrompt.js";
 import { cn } from "../../lib/utils.js";
 import { normalizeLanguage, supportAnchor } from "../../utils/language.js";
+import lazyWithRetry from "../../utils/lazyWithRetry.js";
+
+// The interactive first expense: its own chunk, with the onboarding texts.
+const LandingTry = lazyWithRetry(() => import("./LandingTry.jsx"));
 
 const logo = `${import.meta.env.BASE_URL}icon-192.png`;
 
@@ -126,8 +130,8 @@ const LandingPage = () => {
             </h1>
             <p className="max-w-xl text-lg leading-relaxed text-muted-foreground sm:text-xl">{t("landing.lead")}</p>
             <div className="flex flex-col gap-3 sm:flex-row">
-              <Button size="lg" onClick={() => navigate("/register")} className="h-14 rounded-full px-7 text-base">
-                {t("landing.register")}
+              <Button size="lg" onClick={() => navigate("/welcome")} className="h-14 rounded-full px-7 text-base">
+                {t("landing.start")}
               </Button>
               <Button size="lg" variant="outline" onClick={handleStartDemo} disabled={startingDemo} className="h-14 rounded-full bg-card/70 px-7 text-base">
                 {t("landing.tryDemo")}
@@ -172,6 +176,10 @@ const LandingPage = () => {
             <ProductPreview />
           </div>
         </section>
+
+        <Suspense fallback={<div className="min-h-[38rem] lg:min-h-[30rem]" aria-hidden="true" />}>
+          <LandingTry />
+        </Suspense>
 
         <section id="how" className="scroll-mt-24 space-y-6" aria-labelledby="how-title">
           <h2 id="how-title" className="text-3xl font-extrabold sm:text-4xl">{t("landing.how.title")}</h2>
@@ -269,8 +277,8 @@ const LandingPage = () => {
           <div className={cn("flex flex-col justify-center gap-5 rounded-[28px] bg-hero p-7 text-hero-foreground sm:p-9", "shadow-[0_16px_36px_rgb(29_78_216/0.3)] dark:shadow-none")}>
             <h2 className="text-3xl font-extrabold leading-tight sm:text-4xl">{t("landing.final.title")}</h2>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Button size="lg" onClick={() => navigate("/register")} className="h-14 rounded-full bg-white px-7 text-base !text-[#1d4ed8] hover:bg-white/90">
-                {t("landing.register")}
+              <Button size="lg" onClick={() => navigate("/welcome")} className="h-14 rounded-full bg-white px-7 text-base !text-[#1d4ed8] hover:bg-white/90">
+                {t("landing.start")}
               </Button>
               <button type="button" onClick={handleStartDemo} disabled={startingDemo} className="px-2 py-2 text-left font-bold underline-offset-4 hover:underline">
                 {t("landing.final.demo")}

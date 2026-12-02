@@ -1,4 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import lazyWithRetry from "../../utils/lazyWithRetry.js";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import "../../utils/recoveryTranslations.js";
@@ -21,8 +22,8 @@ import { Input } from "../ui/input.jsx";
 import Sheet from "../ui/sheet.jsx";
 import { intlLocale } from "../../utils/language.js";
 
-const RequestDeviceSheet = lazy(() => import("./RequestDeviceSheet.jsx"));
-const ResetVaultSheet = lazy(() => import("./ResetVaultSheet.jsx"));
+const RequestDeviceSheet = lazyWithRetry(() => import("./RequestDeviceSheet.jsx"));
+const ResetVaultSheet = lazyWithRetry(() => import("./ResetVaultSheet.jsx"));
 const setupEnabled = import.meta.env.VITE_ENABLE_ENCRYPTED_VAULT === "true";
 const VERIFY_DELAY = 400;
 

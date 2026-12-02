@@ -1,4 +1,5 @@
-import { createContext, lazy, Suspense, useContext } from "react";
+import { createContext, Suspense, useContext } from "react";
+import lazyWithRetry from "../utils/lazyWithRetry.js";
 import PropTypes from "prop-types";
 
 const NOOP_ASYNC = async () => {};
@@ -28,7 +29,7 @@ export const UpdaterContext = createContext(INERT_UPDATER);
 export const useUpdaterContext = () => useContext(UpdaterContext);
 
 const DesktopUpdaterProvider = import.meta.env.MODE === "desktop"
-  ? lazy(() => import("./DesktopUpdaterProvider"))
+  ? lazyWithRetry(() => import("./DesktopUpdaterProvider"))
   : null;
 
 /**
