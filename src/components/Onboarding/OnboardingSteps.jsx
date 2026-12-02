@@ -291,7 +291,7 @@ export const FixedStep = ({ ctx }) => {
       copy={(
         <>
           <StepHeading ctx={ctx}>{t("fixed.title")}</StepHeading>
-          <p>{summary.freeMinor < 0 ? t("fixed.overBudget") : t("fixed.body")}</p>
+          <p className="ob-fixed-body" data-replaced={state.fixed.length > 0 && summary.freeMinor >= 0}>{summary.freeMinor < 0 ? t("fixed.overBudget") : t("fixed.body")}</p>
           <div className="ob-tiles">
             {FIXED_PRESETS.map((preset) => tile(state.fixed.find((item) => item.preset === preset.key), {
               key: preset.key,

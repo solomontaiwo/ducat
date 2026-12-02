@@ -130,18 +130,26 @@ const Onboarding = () => {
     return () => window.removeEventListener("keydown", onKey);
   }, [goTo, state.step]);
 
-  // No rubber-band bounce on iOS while the screen fits; scrolling stays when it doesn't.
-  // Sliders and the payday strip keep their drag: on a screen where everything
-  // fits (the iPhone Duo's inner one), blocking it froze them.
+  // The onboarding is one screen: the page never scrolls or bounces on touch.
+  // Sliders and the payday strip keep their drag (blocking it froze them on
+  // the iPhone Duo), and so does a step taller than a small phone, which
+  // scrolls inside its own stage rather than moving the page.
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return undefined;
-    const preventBounce = (event) => {
-      if (event.touches.length !== 1 || event.target.closest?.(OWN_DRAG)) return;
-      if (root.scrollHeight <= window.innerHeight + 1) event.preventDefault();
+    const scrollsItself = (element) => {
+      for (let node = element; node && node !== root; node = node.parentElement) {
+        const { overflowY } = getComputedStyle(node);
+        if ((overflowY === "auto" || overflowY === "scroll") && node.scrollHeight > node.clientHeight + 1) return true;
+      }
+      return false;
     };
-    root.addEventListener("touchmove", preventBounce, { passive: false });
-    return () => root.removeEventListener("touchmove", preventBounce);
+    const preventScroll = (event) => {
+      if (event.touches.length !== 1 || event.target.closest?.(OWN_DRAG)) return;
+      if (!scrollsItself(event.target)) event.preventDefault();
+    };
+    root.addEventListener("touchmove", preventScroll, { passive: false });
+    return () => root.removeEventListener("touchmove", preventScroll);
   }, []);
 
   const onSwipeStart = (event) => {

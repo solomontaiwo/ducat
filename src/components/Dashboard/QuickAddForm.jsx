@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { useUnifiedTransactions } from "../../context/UnifiedTransactionProvider.jsx";
 import { useNotification } from "../../utils/notificationUtils.jsx";
@@ -16,7 +17,7 @@ import { hapticSuccess } from "../../platform/haptics.js";
  * Quick entry for desktop: type, amount, description, category, date, Enter.
  * It shares its draft logic with the full form (`useTransactionDraft`).
  */
-const QuickAddForm = () => {
+const QuickAddForm = ({ visible = false }) => {
   const { t, i18n } = useTranslation();
   const currency = useAccountCurrency();
   const { addTransaction, isDemo, canAddMoreTransactions } = useUnifiedTransactions();
@@ -54,7 +55,7 @@ const QuickAddForm = () => {
   };
 
   return (
-    <form onSubmit={handleSubmit} aria-label={t("dashboard.quickAdd")} className="quick-add hidden items-center gap-2 rounded-2xl bg-muted/70 p-2.5 lg:grid">
+    <form onSubmit={handleSubmit} aria-label={t("dashboard.quickAdd")} className={`quick-add items-center gap-2 rounded-2xl bg-muted/70 p-2.5 ${visible ? "grid" : "hidden lg:grid"}`}>
       <label className="min-w-0">
         <span className="sr-only">{t("transactionModal.type")}</span>
         <Select value={type} onChange={(event) => setField("type", event.target.value)} disabled={disabled}>
@@ -98,5 +99,7 @@ const QuickAddForm = () => {
     </form>
   );
 };
+
+QuickAddForm.propTypes = { visible: PropTypes.bool };
 
 export default QuickAddForm;

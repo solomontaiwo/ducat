@@ -91,6 +91,9 @@ class MainViewController: CAPBridgeViewController {
             initialWebViewBottomConstraint.isActive = false
             self.initialWebViewBottomConstraint = nil
             container.keyboardLayoutGuide.usesBottomSafeArea = false
+            // The iPhone Duo's inner screen shows the keyboard as an undocked
+            // panel; without this the guide ignores it and sheets end up under it.
+            container.keyboardLayoutGuide.followsUndockedKeyboard = true
             webView.bottomAnchor.constraint(equalTo: container.keyboardLayoutGuide.topAnchor).isActive = true
         }
         if ProcessInfo.processInfo.isiOSAppOnMac {

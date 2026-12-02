@@ -1029,5 +1029,24 @@
     "syncing": "Synchroniseren…",
     "done": "Up-to-date",
     "failed": "Synchroniseren mislukt"
+  },
+  "plan": {
+    "title": "Deze cyclus",
+    "nothingDue": "Niets meer te betalen",
+    "nothingDueUntil": "Geen terugkerende betalingen tot {{date}}",
+    "margin": "Vrij te besteden",
+    "perDay": "{{amount}} per dag",
+    "marginHint_one": "voor {{count}} dag, na wat nog moet",
+    "marginHint_other": "voor {{count}} dagen, na wat nog moet",
+    "noMargin": "Wat nog moet is meer dan wat over is",
+    "overspent": "Niets meer te besteden deze cyclus",
+    "day": "Dag {{day}} van {{total}}",
+    "addRecurring": "Voeg huur, salaris of een abonnement toe",
+    "dailyChart": "Uitgaven per dag in deze cyclus"
+  },
+  "glance": {
+    "title": "Deze maand tot nu",
+    "perDay": "Per dag",
+    "count": "Transacties"
   }
 }

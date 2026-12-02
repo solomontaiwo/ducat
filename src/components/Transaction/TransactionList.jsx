@@ -32,6 +32,9 @@ import HeaderProfileButton from "../Layout/HeaderProfileButton.jsx";
 import PullToRefresh from "../ui/PullToRefresh.jsx";
 import { useOptionalLocation } from "../../router/RouterProvider";
 import { dismissKeyboardOnEnter } from "../../platform/native.js";
+import { useAddTransaction } from "../../context/AddTransactionContext.jsx";
+import QuickAddForm from "../Dashboard/QuickAddForm.jsx";
+import FitRoom from "../ui/FitRoom.jsx";
 
 const EMPTY_ROWS = [];
 const TYPE_FILTERS = ["all", "expense", "income"];
@@ -55,6 +58,7 @@ const parseInitialFilters = (search) => {
 
 const TransactionList = () => {
   const { t, i18n } = useTranslation();
+  const { canAdd } = useAddTransaction();
   // Rows format amounts in the account currency: render again when it changes.
   const currency = useAccountCurrency();
   const currencyLabel = currencySymbol(currency, moneyLocale(i18n.language));
@@ -933,6 +937,14 @@ const TransactionList = () => {
                 {hasFilters ? t("transactions.empty.tryFilters") : t("transactions.empty.addFirst")}
               </p>
             </div>
+          )}
+
+          {canAdd && resultsReady && !hasMore && (
+            <FitRoom>
+              <section className="surface p-2" aria-label={t("dashboard.quickAdd")}>
+                <QuickAddForm visible />
+              </section>
+            </FitRoom>
           )}
 
           {!hasSearch && hasMore && !isDemo && allLoadedTransactions.length > 0 && (
