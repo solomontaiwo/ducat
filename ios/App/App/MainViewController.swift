@@ -20,6 +20,7 @@ class MainViewController: CAPBridgeViewController {
 
     private var pageBackgroundObservation: NSKeyValueObservation?
     private var webViewLoadingObservation: NSKeyValueObservation?
+    private var initialWebViewBottomConstraint: NSLayoutConstraint?
     private var lastAppliedMetrics: TopCornerBarMetrics?
     private var topBarRegionObserver: UIView?
 
@@ -84,6 +85,14 @@ class MainViewController: CAPBridgeViewController {
 
     override open func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        if #available(iOS 17.0, *), let webView, let container = webView.superview,
+           let initialWebViewBottomConstraint {
+            // The keyboard guide needs a window before it can report its position.
+            initialWebViewBottomConstraint.isActive = false
+            self.initialWebViewBottomConstraint = nil
+            container.keyboardLayoutGuide.usesBottomSafeArea = false
+            webView.bottomAnchor.constraint(equalTo: container.keyboardLayoutGuide.topAnchor).isActive = true
+        }
         if ProcessInfo.processInfo.isiOSAppOnMac {
             disableKeyboardResizeOnMac()
         }
@@ -154,15 +163,15 @@ class MainViewController: CAPBridgeViewController {
         // UIKit tracks keyboard changes in the container's own coordinates.
         let container = UIView(frame: webView.frame)
         view = container
-        let keyboard = container.keyboardLayoutGuide
-        keyboard.usesBottomSafeArea = false
         webView.translatesAutoresizingMaskIntoConstraints = false
         container.addSubview(webView)
+        let bottom = webView.bottomAnchor.constraint(equalTo: container.bottomAnchor)
+        initialWebViewBottomConstraint = bottom
         NSLayoutConstraint.activate([
             webView.topAnchor.constraint(equalTo: container.topAnchor),
             webView.leadingAnchor.constraint(equalTo: container.leadingAnchor),
             webView.trailingAnchor.constraint(equalTo: container.trailingAnchor),
-            webView.bottomAnchor.constraint(equalTo: keyboard.topAnchor),
+            bottom,
         ])
     }
 
