@@ -653,6 +653,12 @@
       max-height: calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2rem);
       max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2rem);
     }
+
+    /* Keep the header in place as the iPhone keyboard changes viewport height. */
+    :root[data-ios-phone="true"] .transaction-dialog.dialog-place-sheet {
+      top: calc(env(safe-area-inset-top) + 1rem);
+      translate: none;
+    }
   }
 }
 
