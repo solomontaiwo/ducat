@@ -89,6 +89,7 @@ npm run ios:sync     # build the web bundle, copy it into the Xcode project, ali
 npm run ios:open     # open ios/App/App.xcodeproj in Xcode
 ```
 
+The app requires iOS or iPadOS 16.4 or later.
 Xcode 27 (the iOS 27 SDK, needed for the iPhone Duo screens) and an Apple
 Developer team are required to run it on a device. TestFlight builds are made
 by CI (see below). The simulator build needs no signing:

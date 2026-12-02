@@ -4,7 +4,7 @@ import Capacitor
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
     private var privacyBlurView: UIVisualEffectView?
-    /// A `UITraitChangeRegistration` (iOS 17+), kept untyped for iOS 15 builds.
+    /// A `UITraitChangeRegistration` (iOS 17+), kept untyped for iOS 16.4 builds.
     private var verticalBarRegistration: Any?
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {

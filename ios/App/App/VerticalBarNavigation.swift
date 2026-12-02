@@ -109,13 +109,12 @@ final class VerticalBarTabController: UITabBarController, UITabBarControllerDele
     var hasVerticalBar: Bool { traitCollection.verticalBarEdge != .unspecified || Self.debugForced }
 
     /// Applies the state sent by the web app: whether its navigation is showing
-    /// (signed in or demo, no modal open), the current page, the demo badge,
+    /// (signed in or demo, no modal open), the current page,
     /// whether a movement can be added, and the translated labels.
-    func apply(visible: Bool, path: String?, badge: String?, addEnabled: Bool, sidebar: Bool, profileMode: String, labels: [String: String]) {
+    func apply(visible: Bool, path: String?, addEnabled: Bool, sidebar: Bool, profileMode: String, labels: [String: String]) {
         for tab in tabs {
             if let label = labels[tab.identifier], !label.isEmpty, tab.title != label { tab.title = label }
         }
-        tabs.first { $0.identifier == "transactions" }?.badgeValue = badge
         tabs.first { $0.identifier == Self.addIdentifier }?.isEnabled = addEnabled
         let profileSymbol: String
         switch profileMode {
@@ -237,14 +236,13 @@ public class NativeNavigationPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func update(_ call: CAPPluginCall) {
         let visible = call.getBool("visible") ?? false
         let path = call.getString("path")
-        let badge = call.getString("badge")
         let addEnabled = call.getBool("addEnabled") ?? true
         let sidebar = call.getString("layout") == "sidebar"
         let profileMode = call.getString("profileMode") ?? "account"
         let labels = (call.getObject("labels") ?? [:]).compactMapValues { $0 as? String }
         DispatchQueue.main.async {
             if #available(iOS 27.1, *), let controller = Self.controller as? VerticalBarTabController {
-                controller.apply(visible: visible, path: path, badge: badge, addEnabled: addEnabled, sidebar: sidebar, profileMode: profileMode, labels: labels)
+                controller.apply(visible: visible, path: path, addEnabled: addEnabled, sidebar: sidebar, profileMode: profileMode, labels: labels)
             }
             call.resolve()
         }

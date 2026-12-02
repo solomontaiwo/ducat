@@ -156,7 +156,7 @@ const BudgetsPage = () => {
         })}
       </ul>
 
-      <div className="sticky bottom-[calc(var(--mobile-nav-height,76px)+env(safe-area-inset-bottom)+0.75rem)] z-20 rounded-2xl bg-background/95 p-2 shadow-lg md:static md:bg-transparent md:p-0 md:shadow-none">
+      <div data-testid="budget-actions" className="sticky bottom-[calc(var(--mobile-nav-height,76px)+env(safe-area-inset-bottom)+0.75rem)] z-20 rounded-2xl bg-background/95 p-2 shadow-lg md:static md:bg-transparent md:p-0 md:shadow-none">
         <div className="grid grid-cols-1 gap-2 sm:ml-auto sm:w-fit sm:grid-flow-col sm:auto-cols-fr sm:grid-cols-none">
           {hasSuggestions && (
             <Button size="lg" variant="outline" className="order-2 sm:order-none" onClick={applySuggestions} disabled={!ready || saving}>{t("budgets.useSuggestions")}</Button>

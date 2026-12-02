@@ -35,7 +35,7 @@ const AppLayout = ({ children }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const { currentUser } = useAuth();
-  const { isDemo, canAddMoreTransactions, pendingOfflineCount = 0, transactions = [], maxTransactions } = useUnifiedTransactions();
+  const { isDemo, canAddMoreTransactions, pendingOfflineCount = 0 } = useUnifiedTransactions();
   const { error: planningError, retry: retryPlanning } = usePlanning();
   const { locked, toggleHideAmounts } = usePrivacy();
   const online = useOnlineStatus();
@@ -253,7 +253,6 @@ const AppLayout = ({ children }) => {
               visible={Boolean(showNavigation && isMobile && !showAddModal && !anyDialogOpen && !(hasAccount && locked))}
               layout={isMobile ? "phone" : "sidebar"}
               path={location.pathname}
-              badge={isDemo ? `${transactions.filter((item) => !item.isSample).length}/${maxTransactions}` : null}
               addEnabled={!addDisabled}
               profilePath={hasAccount ? "/profile" : pendingTrial ? "/verify-email" : "/register"}
               onNavigate={navigate}

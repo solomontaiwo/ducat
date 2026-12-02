@@ -1261,7 +1261,7 @@ test("budgets appear on the overview only once set", async ({ page, isMobile }) 
   await expect(spending.getByTestId("budget-row")).toHaveCount(0);
   await goTo(page, "budgets");
   if (isMobile) {
-    const actions = page.getByRole("button", { name: /salva budget/i }).locator("..");
+    const actions = page.getByTestId("budget-actions");
     const webBottom = await actions.evaluate((element) => element.getBoundingClientRect().bottom);
     await expect(actions).toHaveCSS("bottom", "88px");
     await actions.evaluate((element) => element.closest("main").parentElement.style.setProperty("--mobile-nav-height", "0px"));

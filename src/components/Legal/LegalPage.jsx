@@ -7,7 +7,8 @@ import { APP_NAME } from "../../utils/brand.js";
 import { intlLocale, normalizeLanguage } from "../../utils/language.js";
 import {
   LEGAL_ENTITY,
-  LEGAL_UPDATED_ISO,
+  PRIVACY_UPDATED_ISO,
+  TERMS_UPDATED_ISO,
   bundledLegal,
   loadLegal,
 } from "../../content/legal.js";
@@ -41,13 +42,13 @@ Sections.propTypes = {
 };
 
 /** The revision date, written the way the reader's language writes dates. */
-const formatUpdated = (language) =>
+const formatUpdated = (language, date) =>
   new Intl.DateTimeFormat(intlLocale(language), {
     day: "numeric",
     month: "long",
     year: "numeric",
     timeZone: "UTC",
-  }).format(new Date(`${LEGAL_UPDATED_ISO}T00:00:00Z`));
+  }).format(new Date(`${date}T00:00:00Z`));
 
 const LegalPage = () => {
   const { pathname } = useLocation();
@@ -77,7 +78,7 @@ const LegalPage = () => {
         <CardHeader className="space-y-1">
           <CardTitle>{t(isPrivacy ? "legal.privacyTitle" : "legal.termsTitle")}</CardTitle>
           <p className="text-sm text-muted-foreground">
-            {t("legal.updated", { date: formatUpdated(language) })}
+            {t("legal.updated", { date: formatUpdated(language, isPrivacy ? PRIVACY_UPDATED_ISO : TERMS_UPDATED_ISO) })}
           </p>
         </CardHeader>
         <CardContent className="space-y-6 text-sm leading-6 text-muted-foreground">

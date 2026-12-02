@@ -1,5 +1,4 @@
 import { useLocation, useNavigate } from "../../router/RouterProvider";
-import { useUnifiedTransactions } from "../../context/UnifiedTransactionProvider";
 import { FiBarChart2, FiHome, FiList, FiPlus } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
@@ -16,13 +15,11 @@ export { BOTTOM_NAV_HEIGHT_PX };
 const BottomNavigation = ({ onAdd, addDisabled = false }) => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { isDemo, transactions, maxTransactions } = useUnifiedTransactions();
   const { t } = useTranslation();
 
-  const demoCount = isDemo ? transactions.filter((item) => !item.isSample).length : 0;
   const items = [
     { icon: FiHome, label: t("navbar.dashboard"), path: "/dashboard" },
-    { icon: FiList, label: t("navbar.transactions"), path: "/transactions", badge: isDemo ? `${demoCount}/${maxTransactions}` : null },
+    { icon: FiList, label: t("navbar.transactions"), path: "/transactions" },
     { icon: FiBarChart2, label: t("navbar.analytics"), path: "/analytics" },
   ];
   const barHeight = BOTTOM_NAV_HEIGHT_PX - 12;
@@ -68,11 +65,6 @@ const BottomNavigation = ({ onAdd, addDisabled = false }) => {
               >
                 <Icon className="h-[22px] w-[22px]" strokeWidth={isActive ? 2.4 : 2} aria-hidden="true" />
                 <span className="max-w-full truncate px-0.5">{item.label}</span>
-                {item.badge && (
-                  <span className="absolute right-1 top-1 rounded-full bg-foreground px-1.5 py-0.5 text-[10px] font-bold text-background tabular-nums">
-                    {item.badge}
-                  </span>
-                )}
               </button>
             );
           })}

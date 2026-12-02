@@ -13,7 +13,8 @@
  * The controller data is the only part that changes from person to person:
  * check it before submitting the app, together with the Supabase region.
  */
-export const LEGAL_UPDATED_ISO = "2026-11-27";
+export const PRIVACY_UPDATED_ISO = "2026-12-02";
+export const TERMS_UPDATED_ISO = "2026-11-27";
 
 export const LEGAL_ENTITY = {
   name: "Solomon Taiwo",
@@ -34,7 +35,8 @@ export const PRIVACY_SECTIONS = {
       title: "Dati trattati",
       paragraphs: [
         "{{app}} tratta solo i dati necessari a far funzionare l’app: indirizzo email, nome visualizzato (facoltativo) e i movimenti che inserisci (tipo, importo, valuta, categoria, descrizione e data), insieme ai budget e alle spese ricorrenti che imposti.",
-        "Tema, lingua, preferenze di inserimento rapido, modalità privacy, dati della modalità demo ed eventuali movimenti salvati offline in attesa di sincronizzazione restano sul dispositivo (e vengono eliminati quando cancelli l’account). Su iOS lo sblocco con Face ID o Touch ID è gestito interamente dal sistema operativo: {{app}} non legge né trasmette dati biometrici. L’app non legge la tua rubrica, le foto, la posizione o i contatti, non accede ai conti bancari e non raccoglie dati pubblicitari.",
+        "Tema, lingua, preferenze di inserimento rapido, modalità privacy, dati della modalità demo ed eventuali movimenti salvati offline in attesa di sincronizzazione restano sul dispositivo (e vengono eliminati quando cancelli l’account). Su iOS lo sblocco con Face ID o Touch ID è gestito interamente dal sistema operativo: {{app}} non legge né trasmette dati biometrici. L’app non legge la tua rubrica, la posizione o i contatti, non accede ai conti bancari e non raccoglie dati pubblicitari.",
+        "Se usi la scansione degli scontrini su iOS, l’app analizza sul dispositivo la foto che selezioni o acquisisci per proporti importo, descrizione e data. L’app non salva né invia l’immagine. I dati che confermi vengono trattati come quelli di qualsiasi altro movimento.",
       ],
     },
     {
@@ -101,7 +103,8 @@ export const PRIVACY_SECTIONS = {
       title: "What we process",
       paragraphs: [
         "{{app}} processes only what the app needs to work: your email address, an optional display name and the transactions you enter (type, amount, currency, category, description and date), together with the budgets and recurring expenses you set.",
-        "Theme, language, quick-add preferences, privacy mode, demo-mode data and any movements queued offline while waiting to sync stay on the device (and are cleared when you delete your account). On iOS, Face ID and Touch ID unlock are handled entirely by the operating system: {{app}} never reads or transmits biometric data. The app does not read your contacts, photos, location or address book, does not connect to bank accounts and does not collect advertising data.",
+        "Theme, language, quick-add preferences, privacy mode, demo-mode data and any movements queued offline while waiting to sync stay on the device (and are cleared when you delete your account). On iOS, Face ID and Touch ID unlock are handled entirely by the operating system: {{app}} never reads or transmits biometric data. The app does not read your contacts, location or address book, does not connect to bank accounts and does not collect advertising data.",
+        "If you use receipt scanning on iOS, the app processes the photo you select or capture locally on your device to suggest an amount, description and date. The app does not save or transmit the image. Any details you confirm are handled like any other transaction data.",
       ],
     },
     {
