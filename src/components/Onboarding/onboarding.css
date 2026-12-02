@@ -97,6 +97,17 @@
   padding: 1.25rem var(--ob-right) 0.5rem var(--ob-left);
   touch-action: pan-y;
 }
+/*
+ * Touch screens: the onboarding is exactly one screen and the page never
+ * scrolls. A step taller than a small phone scrolls inside its stage, so
+ * nothing is ever out of reach, and the footer stays pinned below it.
+ */
+@media (pointer: coarse) {
+  .ob { height: 100dvh; min-height: 0; overflow: hidden; }
+  .ob-stage { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .ob-stage::-webkit-scrollbar { display: none; }
+  .ob-stage > .ob-vis { min-height: auto; }
+}
 .ob-vis {
   position: relative;
   display: flex;
@@ -326,6 +337,8 @@
 .ob-marker[data-past="true"] { opacity: 0.5; }
 .ob-ribbon-labels { display: flex; justify-content: space-between; gap: 0.5rem; margin-top: 0.5rem; font-size: 0.75rem; font-weight: 600; color: hsl(var(--hero-muted)); }
 .ob-ribbon[data-markers="true"] .ob-ribbon-labels { margin-top: 2.125rem; }
+/* Room below the bar only when a marker sits there. */
+.ob-ribbon[data-low="false"] .ob-ribbon-labels { margin-top: 0.75rem; }
 .ob-control { border: 1px solid hsl(var(--border)); border-radius: 1.125rem; background: hsl(var(--card)); padding: 0.75rem 0.875rem; }
 .ob-control-head { display: flex; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.375rem; font-size: 0.875rem; font-weight: 600; color: hsl(var(--muted-foreground)); }
 .ob-control-head b { font-size: 1rem; color: hsl(var(--foreground)); font-variant-numeric: tabular-nums; }
@@ -582,6 +595,7 @@
   .ob-hero-split .ob-ribbon { grid-column: 1 / -1; margin-top: 0.875rem; }
   .ob-hero-split .ob-ribbon[data-markers="true"] { margin-top: 2.5rem; }
   .ob-hero-split .ob-ribbon[data-markers="true"] .ob-ribbon-labels { margin-top: 1.875rem; }
+  .ob-hero-split .ob-ribbon[data-low="false"] .ob-ribbon-labels { margin-top: 0.75rem; }
   .ob-hero-split .ob-big { font-size: 1.875rem; }
   .ob-hero-split .ob-per-day { grid-column: 2; grid-row: 1 / 3; text-align: right; }
   .ob-hero-split .ob-per-day b { display: block; }
@@ -593,6 +607,11 @@
   .ob-days .ob-chip { height: 2.25rem; min-width: 2.375rem; }
   .ob-primary { height: 3.125rem; }
   .ob-foot { padding-top: 0.5rem; }
+  /* The last step: a smaller coin and a tighter recap leave room for its note. */
+  .ob-coin-wrap { height: 4.5rem; }
+  .ob-coin { height: 4.25rem; width: 4.25rem; }
+  .ob-recap > div { padding: 0.5rem 0; }
+  .ob-recap .ob-recap-key b { font-size: 1.25rem; }
   /* Today's list waits on one line until the first movement drops in. */
   .ob-today[data-empty="true"] { display: flex; align-items: center; gap: 0.625rem; padding-block: 0.625rem; }
   .ob-today[data-empty="true"] > div:first-child { display: contents; }
@@ -607,6 +626,21 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+}
+
+/* Narrow and short (the iPhone Duo's outer screen, iPhone SE): a little tighter still. */
+@media (max-width: 499px) and (max-height: 760px) {
+  .ob-stage { gap: 0.5rem; padding-top: 0.5rem; }
+  .ob-copy { gap: 0.5rem; }
+  .ob-hero { padding: 0.875rem 1rem; }
+  .ob-tile { min-height: 3.5rem; }
+  .ob-hint { font-size: 0.75rem; line-height: 1.35; }
+  /* Once a cost is chosen, the hint below the tiles stands in for the intro. */
+  .ob-fixed-body[data-replaced="true"] { display: none; }
+  .ob-copy h1 { font-size: 1.5rem; }
+  .ob-hero-split .ob-ribbon[data-markers="true"] { margin-top: 2.125rem; }
+  .ob-hero-split .ob-next { margin-top: 0.375rem; padding-top: 0.375rem; }
+  .ob-foot { padding-top: 0.375rem; }
 }
 
 /* iPhone Duo inner screen in portrait: the status cluster owns the top-right corner. */

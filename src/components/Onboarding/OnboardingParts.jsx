@@ -18,7 +18,7 @@ export const Ribbon = ({ cycle, markers = [], todayLabel, shortDate }) => {
   const percent = (value) => `${Math.min(96, Math.max(4, value * 100))}%`;
   const elapsed = cycle.elapsedDays / cycle.totalDays;
   return (
-    <div className="ob-ribbon" data-markers={markers.length > 0}>
+    <div className="ob-ribbon" data-markers={markers.length > 0} data-low={markers.length > 1}>
       <div className="ob-ribbon-track" aria-hidden="true">
         <span className="ob-ribbon-fill" style={{ width: `${elapsed * 100}%` }} />
         {markers.map((marker, index) => {
