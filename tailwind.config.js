@@ -81,6 +81,19 @@ export default {
       },
     },
   },
-  plugins: [tailwindcssAnimate],
+  plugins: [
+    tailwindcssAnimate,
+    ({ addVariant }) => {
+      // `split:` styles the form inside the transaction dialog only, so the
+      // narrow detail panel beside the movement list keeps one column.
+      addVariant("split", `@media ${SPLIT_FORM} { .transaction-dialog & }`);
+      addVariant("split-dialog", `@media ${SPLIT_FORM} { &.transaction-dialog }`);
+    },
+  ],
 };
 import tailwindcssAnimate from "tailwindcss-animate";
+
+// Where the transaction dialog lays its form out in two columns instead of
+// scrolling: wide but short screens (iPhone Duo inner screen, short windows)
+// and every desktop-wide window.
+const SPLIT_FORM = "(min-width: 768px) and (max-height: 740px), (min-width: 1024px)";

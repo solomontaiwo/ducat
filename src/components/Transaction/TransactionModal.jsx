@@ -11,7 +11,7 @@ import { useMediaQuery } from "react-responsive";
 
 /**
  * Full-screen sheet on phones, centred dialog from `sm` up, wider with the
- * form in two columns on wide but short screens.
+ * form in two columns on desktop-wide and on wide but short screens.
  */
 const TransactionModal = ({ show, onClose, onSubmit, onDelete, transaction, initialDraft }) => {
   // Keep the last open payload while closing so the form does not flash or reset during the exit animation.
@@ -93,7 +93,7 @@ const TransactionModal = ({ show, onClose, onSubmit, onDelete, transaction, init
         ref={contentRef}
         variant="sheet"
         onOpenAutoFocus={focusDialog}
-        className="transaction-dialog flex h-full flex-col overflow-hidden p-0 sm:h-fit wideshort:max-w-3xl"
+        className="transaction-dialog flex h-full flex-col overflow-hidden p-0 sm:h-fit split-dialog:max-w-4xl"
       >
         <DialogHeader className="shrink-0 px-5 pb-4 pt-5 text-left short:pb-2 short:pt-3">
           <DialogTitle className="pr-10 text-xl">

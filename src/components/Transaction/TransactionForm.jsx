@@ -289,7 +289,7 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
     : format(dateKeyToDate(formData.date), "PP", { locale: dateLocale(i18n.language) });
 
   const amountShortcuts = (
-    <div className="flex max-w-full gap-2 overflow-x-auto scrollbar-none wideshort:flex-wrap wideshort:justify-center wideshort:overflow-visible" data-swipe-ignore="true">
+    <div className="flex max-w-full gap-2 overflow-x-auto scrollbar-none split:flex-wrap split:justify-center split:overflow-visible" data-swipe-ignore="true">
       {(preferences?.quickAmounts || [5, 10, 20, 50, 100]).map((value) => (
         <button key={value} type="button" data-keep-keyboard className="chip h-9 px-3.5 text-[13px]" onClick={() => setField("amount", String(value))}>
           {formatCompactCurrency(value, i18n.language)}
@@ -318,7 +318,7 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
     </div>
   );
   const otherFields = (
-    <div className={cn("space-y-6 short:space-y-4 wideshort:col-start-1 wideshort:row-start-2", quickEntry && "space-y-4 pb-3")}>
+    <div className={cn("space-y-6 short:space-y-4 split:col-start-1 split:row-start-2", quickEntry && "space-y-4 pb-3")}>
       {quickEntry && amountShortcuts}
       <fieldset className="space-y-3">
         <legend className="mb-3 text-sm font-bold short:mb-2">{t("transactionModal.date")}</legend>
@@ -412,11 +412,12 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
 
   return (
     <form onSubmit={handleSubmit} onKeyDown={handleKeyDown} className={cn("flex min-h-0 flex-1 flex-col", className)} noValidate>
-      {/* One column; two on wide but short screens, so nothing needs
-          scrolling there: how much and when on the left (type, amount, date,
-          repeat), what on the right (description, category). */}
-      <div ref={fieldsRef} onMouseDown={handleFieldsMouseDown} className={cn("flex-1 overflow-y-auto px-5 pb-6 pt-1 short:pb-4 wideshort:grid wideshort:grid-cols-2 wideshort:grid-rows-[auto_1fr] wideshort:items-start wideshort:gap-x-8 wideshort:gap-y-4 wideshort:space-y-0", quickEntry ? "space-y-3" : "space-y-6 short:space-y-4")}>
-        <div className={cn("wideshort:col-start-1 wideshort:row-start-1", quickEntry ? "space-y-3" : "space-y-6 short:space-y-4")}>
+      {/* One column; two in the dialog on wide screens (and wide but short
+          ones), so nothing needs scrolling there: how much and when on the
+          left (type, amount, date, repeat), what on the right (description,
+          category). */}
+      <div ref={fieldsRef} onMouseDown={handleFieldsMouseDown} className={cn("flex-1 overflow-y-auto px-5 pb-6 pt-1 short:pb-4 split:grid split:grid-cols-2 split:grid-rows-[auto_1fr] split:items-start split:gap-x-8 split:gap-y-4 split:space-y-0", quickEntry ? "space-y-3" : "space-y-6 short:space-y-4")}>
+        <div className={cn("split:col-start-1 split:row-start-1", quickEntry ? "space-y-3" : "space-y-6 short:space-y-4")}>
         {!quickEntry && receiptAction && <div className="flex justify-end">{receiptAction}</div>}
         <div className={quickEntry ? "flex flex-wrap items-center gap-2" : undefined}>
         <div
@@ -502,7 +503,7 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
         </div>
         </div>
 
-        <div className={cn("wideshort:col-start-2 wideshort:row-span-2 wideshort:row-start-1", quickEntry ? "space-y-3" : "space-y-6 short:space-y-4")}>
+        <div className={cn("split:col-start-2 split:row-span-2 split:row-start-1", quickEntry ? "space-y-3" : "space-y-6 short:space-y-4")}>
         {!quickEntry && descriptionField}
 
         <fieldset className="space-y-3">
@@ -530,7 +531,7 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
         </div>
 
         {quickEntry ? (
-          <details className="rounded-2xl border border-border px-3 wideshort:col-start-1 wideshort:row-start-2">
+          <details className="rounded-2xl border border-border px-3 split:col-start-1 split:row-start-2">
             <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">
               {t("ios:transactionModal.moreDetails")} · {quickDateLabel}
             </summary>

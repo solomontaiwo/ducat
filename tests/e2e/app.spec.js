@@ -1208,6 +1208,52 @@ test("iPhone Duo inner screen: the new transaction form fits in two columns", as
   await context.close();
 });
 
+// Desktop windows, short or tall: the new transaction form uses the width of a
+// wider dialog instead of scrolling. The detail panel beside the list keeps
+// one column.
+for (const viewport of [{ width: 1440, height: 900 }, { width: 1280, height: 1100 }]) {
+  test(`desktop ${viewport.width}x${viewport.height}: the new transaction form fits in two columns`, async ({ browser }, testInfo) => {
+    test.skip(testInfo.project.name !== "chromium", "Sets its own viewport: one project is enough");
+    const context = await browser.newContext({ viewport, locale: "it-IT" });
+    const page = await context.newPage();
+    await page.goto(".");
+    await page.evaluate(() => {
+      localStorage.setItem("ducat-demo-enabled", "true");
+      localStorage.setItem("ducat-demo-transactions", JSON.stringify([{
+        id: "desk-lunch", type: "expense", amountMinor: 1250, currency: "EUR", description: "Pranzo",
+        category: "alimentazione", dateKey: new Date().toLocaleDateString("sv-SE"), isSample: false,
+      }]));
+    });
+    await page.goto("dashboard");
+    await page.getByRole("button", { name: "Nuovo movimento" }).first().click();
+    const dialog = page.getByRole("dialog", { name: "Nuovo movimento" });
+    await expect(dialog).toBeVisible();
+    await dialog.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+    const [amount, description, repeat] = await Promise.all([
+      dialog.getByRole("textbox", { name: /importo/i }).boundingBox(),
+      dialog.getByRole("textbox", { name: "Descrizione" }).boundingBox(),
+      dialog.getByText("Si ripete").boundingBox(),
+    ]);
+    expect(description.x).toBeGreaterThan(amount.x + amount.width);
+    const scroll = await dialog.locator("form > div").first().evaluate((el) => el.scrollHeight - el.clientHeight);
+    expect(scroll).toBeLessThanOrEqual(0);
+    expect(repeat.y + repeat.height).toBeLessThanOrEqual(viewport.height);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+
+    await page.goto("transactions");
+    await page.getByRole("button", { name: /Pranzo/ }).click();
+    const panel = page.locator(".transaction-inspector");
+    await expect(panel).toBeVisible();
+    const [panelAmount, panelDescription] = await Promise.all([
+      panel.getByRole("textbox", { name: /importo/i }).boundingBox(),
+      panel.getByRole("textbox", { name: "Descrizione" }).boundingBox(),
+    ]);
+    expect(panelDescription.y).toBeGreaterThan(panelAmount.y + panelAmount.height);
+    await context.close();
+  });
+}
+
 test("iPhone Duo outer screen: one Export button offers both formats", async ({ browser }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium", "Sets its own viewport: one project is enough");
   const { context, page } = await openDuoDemo(browser, { width: 466, height: 678 }, duoSpending);
