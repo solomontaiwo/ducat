@@ -1,4 +1,5 @@
-import { lazy, Suspense, useState, useCallback, useEffect, useMemo } from "react";
+import { Suspense, useState, useCallback, useEffect, useMemo } from "react";
+import lazyWithRetry from "../../utils/lazyWithRetry.js";
 import { useLocation, useNavigate } from "../../router/RouterProvider";
 import { useAuth } from "../../context/AuthProvider";
 import { useUnifiedTransactions } from "../../context/UnifiedTransactionProvider";
@@ -16,17 +17,17 @@ import { useMediaQuery } from "react-responsive";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 
-const PendingDeviceApproval = lazy(() => import("../Profile/ApproveDeviceSheet.jsx")
+const PendingDeviceApproval = lazyWithRetry(() => import("../Profile/ApproveDeviceSheet.jsx")
   .then(({ PendingDeviceApproval }) => ({ default: PendingDeviceApproval })));
-const BottomNavigation = lazy(() => import("./BottomNavigation"));
-const Sidebar = lazy(() => import("./Sidebar"));
+const BottomNavigation = lazyWithRetry(() => import("./BottomNavigation"));
+const Sidebar = lazyWithRetry(() => import("./Sidebar"));
 const loadTransactionModal = () => import("../Transaction/TransactionModal");
-const TransactionModal = lazy(loadTransactionModal);
-const AppLockOverlay = lazy(() => import("./AppLockOverlay"));
-const ShortcutsDialog = lazy(() => import("./ShortcutsDialog"));
-const DemoImportPrompt = lazy(() => import("./DemoImportPrompt"));
-const NativeNavigationBridge = lazy(() => import("./NativeNavigationBridge"));
-const QuickLoginOfferHost = lazy(() => import("./QuickLoginOfferHost"));
+const TransactionModal = lazyWithRetry(loadTransactionModal);
+const AppLockOverlay = lazyWithRetry(() => import("./AppLockOverlay"));
+const ShortcutsDialog = lazyWithRetry(() => import("./ShortcutsDialog"));
+const DemoImportPrompt = lazyWithRetry(() => import("./DemoImportPrompt"));
+const NativeNavigationBridge = lazyWithRetry(() => import("./NativeNavigationBridge"));
+const QuickLoginOfferHost = lazyWithRetry(() => import("./QuickLoginOfferHost"));
 
 const PUBLIC_ROUTES = ["/", "/landing", "/login", "/register", "/forgot-password", "/verify-email", "/privacy", "/terms"];
 const isEditableTarget = (el) => Boolean(el && (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName)));

@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect } from "react";
+import { Suspense, useEffect } from "react";
+import lazyWithRetry from "../../utils/lazyWithRetry.js";
 import { useNavigate } from "../../router/RouterProvider";
 import { useAuth } from "../../context/AuthProvider.jsx";
 import { useUnifiedTransactions } from "../../context/UnifiedTransactionProvider.jsx";
@@ -6,7 +7,7 @@ import { isMobile } from "../../platform/index.js";
 import LandingPage from "./LandingPage";
 import LoadingWrapper from "../../utils/loadingWrapper";
 
-const MobileWelcome = lazy(() => import("./MobileWelcome"));
+const MobileWelcome = lazyWithRetry(() => import("./MobileWelcome"));
 
 const Home = () => {
   const navigate = useNavigate();

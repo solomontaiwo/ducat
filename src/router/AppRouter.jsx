@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useLayoutEffect, useMemo, useState } from "react";
+import lazyWithRetry from "../utils/lazyWithRetry.js";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../context/AuthProvider";
 import { useUnifiedTransactions } from "../context/UnifiedTransactionProvider";
@@ -27,7 +28,7 @@ const loaders = {
 };
 
 const pages = Object.fromEntries(
-  Object.entries(loaders).map(([key, loader]) => [key, lazy(loader)])
+  Object.entries(loaders).map(([key, loader]) => [key, lazyWithRetry(loader)])
 );
 
 const PageLoader = () => {
@@ -126,9 +127,10 @@ const AppRouter = () => {
         ? loaders.verifyEmail
         : loaders.landing;
     const preload = () => {
-      likelyLoader();
+      // Prefetching is best effort: a failure here is retried when the page opens.
+      likelyLoader().catch(() => {});
       if (currentUser?.emailVerified) {
-        [loaders.transactions, loaders.analytics, loaders.profile].forEach((loader) => loader());
+        [loaders.transactions, loaders.analytics, loaders.profile].forEach((loader) => loader().catch(() => {}));
       }
     };
 
