@@ -574,11 +574,21 @@
    * growing past a short screen. Placement uses inset and margin only, which
    * leaves `transform` free for the open and close animations.
    */
+  /*
+   * Centred without `height: fit-content` against four insets: older iOS
+   * WebKit (iPhone XR and similar) ignores it and stretches the box to the
+   * full height. `translate` composes with the `transform` animations.
+   */
   .dialog-place-center {
     position: fixed;
-    inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-    margin: auto;
-    height: fit-content;
+    top: calc(50% + (env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 2);
+    bottom: auto;
+    left: env(safe-area-inset-left);
+    right: env(safe-area-inset-right);
+    margin: 0 auto;
+    height: auto;
+    translate: 0 -50%;
+    align-content: start;
     width: calc(92vw - env(safe-area-inset-left) - env(safe-area-inset-right));
     max-height: calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2rem);
     max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2rem);
@@ -600,9 +610,13 @@
   @media (min-width: 640px) {
     .dialog-place-sheet,
     .dialog-place-bottom {
-      inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-      margin: auto;
-      height: fit-content;
+      top: calc(50% + (env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 2);
+      bottom: auto;
+      left: env(safe-area-inset-left);
+      right: env(safe-area-inset-right);
+      margin: 0 auto;
+      height: auto;
+      translate: 0 -50%;
       width: calc(92vw - env(safe-area-inset-left) - env(safe-area-inset-right));
       max-height: calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2rem);
       max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2rem);
@@ -786,7 +800,16 @@ body::-webkit-scrollbar-thumb {
   input[type="datetime-local"] {
     position: relative;
     display: block;
+    min-width: 0;
+    max-width: 100%;
     padding-right: 2.75rem;
+  }
+
+  /* iOS WebKit centers the value and keeps an intrinsic width; keep it contained */
+  input[type="date"]::-webkit-date-and-time-value,
+  input[type="datetime-local"]::-webkit-date-and-time-value {
+    min-width: 0;
+    text-align: left;
   }
 
   input[type="date"]::-webkit-calendar-picker-indicator,

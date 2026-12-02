@@ -21,6 +21,11 @@ jobs:
     uses: ./.github/workflows/quality.yml
     secrets: inherit
 
+  ios-simulator:
+    name: iOS simulator
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/ios.yml
+
   deploy-dev:
     name: Deploy dev to Cloudflare
     if: github.ref == 'refs/heads/dev' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')

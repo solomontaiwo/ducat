@@ -879,7 +879,7 @@ const TransactionList = () => {
         <div className="space-y-5 pb-6">
           {/* One view everywhere: grouped cards, with their badges and swipe actions. */}
           {filteredTransactions.length > 0 && isAmountSorted ? (
-            <section aria-label={t("transactions.sort.label")} className="surface divide-y divide-border overflow-hidden px-2">
+            <section aria-label={t("transactions.sort.label")} className="surface overflow-hidden px-2 [&>:first-child>.swipe-divider]:hidden">
               {filteredTransactions.map((transaction) => (
                 <SwipeableTransactionCard
                   key={transaction.id}
@@ -900,7 +900,7 @@ const TransactionList = () => {
                     <h2 className="font-sans text-sm font-bold uppercase tracking-wide">{group.displayDate}</h2>
                     <span data-amount="true" className={cn("tabular-nums", net > 0 && "text-income")}>{formatSignedAmount(net, net >= 0 ? "income" : "expense")}</span>
                   </div>
-                  <div className="surface divide-y divide-border overflow-hidden px-2">
+                  <div className="surface overflow-hidden px-2 [&>:first-child>.swipe-divider]:hidden">
                     {group.transactions.map((transaction) => (
                       <SwipeableTransactionCard
                         key={transaction.id}
