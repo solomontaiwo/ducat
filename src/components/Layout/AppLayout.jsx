@@ -56,7 +56,7 @@ const AppLayout = ({ children }) => {
   const [addDraft, setAddDraft] = useState(null);
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [isSendingVerification, setIsSendingVerification] = useState(false);
-  // True when iOS shows the native tab bar in the vertical bar instead of ours.
+  // True when iOS shows its native tab bar (bottom bar or Duo vertical bar) instead of ours.
   const [nativeNavigation, setNativeNavigation] = useState(false);
   const [nativeProfileNavigation, setNativeProfileNavigation] = useState(false);
   const handleNativeAvailability = useCallback((available, profileNavigation) => {

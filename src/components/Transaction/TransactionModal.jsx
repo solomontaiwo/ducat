@@ -93,7 +93,7 @@ const TransactionModal = ({ show, onClose, onSubmit, onDelete, transaction, init
         ref={contentRef}
         variant="sheet"
         onOpenAutoFocus={focusDialog}
-        className="flex h-full flex-col overflow-hidden p-0 sm:h-fit wideshort:max-w-3xl"
+        className="transaction-dialog flex h-full flex-col overflow-hidden p-0 sm:h-fit wideshort:max-w-3xl"
       >
         <DialogHeader className="shrink-0 px-5 pb-4 pt-5 text-left short:pb-2 short:pt-3">
           <DialogTitle className="pr-10 text-xl">

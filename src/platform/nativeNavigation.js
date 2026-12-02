@@ -1,11 +1,12 @@
 /**
- * Native tab bar in the iPhone Duo "vertical bar" (`VerticalBarNavigation.swift`).
+ * Native tab bar of the iOS app (`NativeTabBarNavigation.swift`).
  *
- * On iOS 27.1+, when the system offers a vertical bar next to the status bar,
- * the app shows a native tab bar there and the web app hides its own bottom
- * navigation. Everywhere else — other iPhones, the Duo inner screen, web and
- * desktop, or an older app build without the plugin — `available` stays
- * false and nothing changes.
+ * On iPhone with iOS 27+, a native Liquid Glass tab bar replaces the web
+ * bottom navigation; on the iPhone Duo outer screen (iOS 27.1+) it sits in the
+ * vertical bar beside the status bar, with Profile as a tab
+ * (`profileNavigation`). Everywhere else — older iOS, iPad, web and desktop,
+ * or an older app build without the plugin — `available` stays false and the
+ * web navigation stays.
  */
 
 import { MOBILE, runtime } from "./index.js";

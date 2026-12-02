@@ -225,12 +225,14 @@ describe("iOS submission requirements", () => {
     expect(urlScheme?.toLowerCase()).toBe("ducat");
   });
 
-  it("builds the native vertical-bar navigation and registers its plugin", () => {
-    expect(existsSync(join(root, "ios/App/App/VerticalBarNavigation.swift"))).toBe(true);
-    expect(pbxproj).toContain("VerticalBarNavigation.swift in Sources");
+  it("builds the native tab bar navigation and registers its plugin", () => {
+    expect(existsSync(join(root, "ios/App/App/NativeTabBarNavigation.swift"))).toBe(true);
+    expect(pbxproj).toContain("NativeTabBarNavigation.swift in Sources");
     expect(read("ios/App/App/MainViewController.swift")).toContain("registerPluginInstance(NativeNavigationPlugin())");
     const scene = read("ios/App/App/SceneDelegate.swift");
-    // Only installed when the system reports a vertical bar (iOS 27.1+).
+    // Installed at launch on iPhone with iOS 27+ (bottom tab bar)...
+    expect(scene).toContain("#available(iOS 27.0, *), NativeTabBarController.supportsBottomBar");
+    // ...elsewhere only once the system reports a vertical bar (iOS 27.1+).
     expect(scene).toContain("#available(iOS 27.1, *)");
     expect(scene).toContain("verticalBarEdge != .unspecified");
   });

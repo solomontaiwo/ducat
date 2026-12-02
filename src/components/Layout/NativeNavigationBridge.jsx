@@ -5,8 +5,9 @@ import { subscribeNativeNavigation, updateNativeNavigation } from "../../platfor
 import { isTabPath } from "../../router/tabs.js";
 
 /**
- * Keeps the native tab bar in the iPhone Duo vertical bar in sync with the web
- * app. Loaded only in the iOS build; renders nothing.
+ * Keeps the native iOS tab bar (bottom bar on iPhone, vertical bar on the
+ * iPhone Duo) in sync with the web app. Loaded only in the iOS build; renders
+ * nothing.
  */
 const NativeNavigationBridge = ({ onAvailabilityChange, visible, layout, path, addEnabled, profilePath, onNavigate, onAdd }) => {
   const { t } = useTranslation();

@@ -22,6 +22,7 @@ import { Input } from "../ui/input";
 import Switch from "../ui/switch";
 import { hapticSuccess } from "../../platform/haptics.js";
 import { dismissKeyboardOnEnter } from "../../platform/native.js";
+import { isMobile } from "../../platform/index.js";
 import TransactionCategoryPicker from "./TransactionCategoryPicker.jsx";
 
 // A new recurring rule starts automatic; "ask me first" is chosen in Recurring.
@@ -266,6 +267,23 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
     }
   };
 
+  const handleFieldsMouseDown = (event) => {
+    if (!isMobile() || document.documentElement.dataset.host === "macos" || event.button !== 0) return;
+    const focused = document.activeElement;
+    if (!(focused instanceof HTMLInputElement) || focused.type !== "text" || !event.currentTarget.contains(focused)) return;
+    const target = event.target;
+    if (!(target instanceof Element) || !event.currentTarget.contains(target)) return;
+    if (target instanceof HTMLInputElement && target.type === "text" && target !== focused) {
+      // The form already reveals focused fields after resizing. Avoid a second,
+      // page-level scroll when WebKit switches keyboard layouts.
+      target.focus({ preventScroll: true });
+      return;
+    }
+    const control = target.closest("button[role='radio'], button[role='switch'], button[aria-pressed], button[data-keep-keyboard], summary");
+    // Keep editing across inline actions. Controls in portalled dialogs manage their own focus.
+    if (control) event.preventDefault();
+  };
+
   const quickDateLabel = !isDateKey(formData.date) || formData.date === today
     ? t("transactions.today")
     : format(dateKeyToDate(formData.date), "PP", { locale: dateLocale(i18n.language) });
@@ -273,7 +291,7 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
   const amountShortcuts = (
     <div className="flex max-w-full gap-2 overflow-x-auto scrollbar-none wideshort:flex-wrap wideshort:justify-center wideshort:overflow-visible" data-swipe-ignore="true">
       {(preferences?.quickAmounts || [5, 10, 20, 50, 100]).map((value) => (
-        <button key={value} type="button" className="chip h-9 px-3.5 text-[13px]" onClick={() => setField("amount", String(value))}>
+        <button key={value} type="button" data-keep-keyboard className="chip h-9 px-3.5 text-[13px]" onClick={() => setField("amount", String(value))}>
           {formatCompactCurrency(value, i18n.language)}
         </button>
       ))}
@@ -397,7 +415,7 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
       {/* One column; two on wide but short screens, so nothing needs
           scrolling there: how much and when on the left (type, amount, date,
           repeat), what on the right (description, category). */}
-      <div ref={fieldsRef} className={cn("flex-1 overflow-y-auto px-5 pb-6 pt-1 short:pb-4 wideshort:grid wideshort:grid-cols-2 wideshort:grid-rows-[auto_1fr] wideshort:items-start wideshort:gap-x-8 wideshort:gap-y-4 wideshort:space-y-0", quickEntry ? "space-y-3" : "space-y-6 short:space-y-4")}>
+      <div ref={fieldsRef} onMouseDown={handleFieldsMouseDown} className={cn("flex-1 overflow-y-auto px-5 pb-6 pt-1 short:pb-4 wideshort:grid wideshort:grid-cols-2 wideshort:grid-rows-[auto_1fr] wideshort:items-start wideshort:gap-x-8 wideshort:gap-y-4 wideshort:space-y-0", quickEntry ? "space-y-3" : "space-y-6 short:space-y-4")}>
         <div className={cn("wideshort:col-start-1 wideshort:row-start-1", quickEntry ? "space-y-3" : "space-y-6 short:space-y-4")}>
         {!quickEntry && receiptAction && <div className="flex justify-end">{receiptAction}</div>}
         <div className={quickEntry ? "flex flex-wrap items-center gap-2" : undefined}>
@@ -472,6 +490,7 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
           {isExpression && evaluatedAmount !== null && (
             <button
               type="button"
+              data-keep-keyboard
               data-testid="amount-calc-result"
               onClick={applyEvaluatedAmount}
               className="rounded-full bg-primary/10 px-3 py-1 text-sm font-bold text-primary transition hover:bg-primary/20"

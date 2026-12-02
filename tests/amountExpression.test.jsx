@@ -56,6 +56,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllEnvs();
 });
 
 describe("amountExpression", () => {
@@ -121,6 +122,25 @@ describe("TransactionForm inline calculator", () => {
 });
 
 describe("TransactionForm finishing the amount", () => {
+  it("keeps the active iOS field focused when an inline control is tapped", () => {
+    vi.stubEnv("MODE", "mobile");
+    render(<TransactionForm onSubmit={vi.fn()} quickEntry />);
+    const description = screen.getByLabelText("transactionModal.description");
+    const yesterday = screen.getByRole("radio", { name: "transactions.yesterday" });
+    description.focus();
+
+    expect(fireEvent.mouseDown(yesterday, { button: 0 })).toBe(false);
+    fireEvent.click(yesterday);
+    expect(yesterday).toHaveAttribute("aria-checked", "true");
+    expect(description).toHaveFocus();
+
+    const amount = screen.getByLabelText("transactionModal.amount");
+    const focusAmount = vi.spyOn(amount, "focus");
+    expect(fireEvent.mouseDown(amount, { button: 0 })).toBe(true);
+    expect(focusAmount).toHaveBeenCalledWith({ preventScroll: true });
+    expect(amount).toHaveFocus();
+  });
+
   it("finishes an expression when the field loses focus", () => {
     render(<TransactionForm onSubmit={vi.fn()} />);
     const amountInput = screen.getByLabelText("transactionModal.amount");
