@@ -1040,5 +1040,24 @@
     "syncing": "A sincronizar…",
     "done": "Atualizado",
     "failed": "A sincronização falhou"
+  },
+  "plan": {
+    "title": "Este ciclo",
+    "nothingDue": "Nada por pagar",
+    "nothingDueUntil": "Sem pagamentos recorrentes até {{date}}",
+    "margin": "Margem livre",
+    "perDay": "{{amount}} por dia",
+    "marginHint_one": "durante {{count}} dia, depois do que falta pagar",
+    "marginHint_other": "durante {{count}} dias, depois do que falta pagar",
+    "noMargin": "O que falta pagar é mais do que o que resta",
+    "overspent": "Não sobra nada para gastar neste ciclo",
+    "day": "Dia {{day}} de {{total}}",
+    "addRecurring": "Adicione renda, salário ou uma subscrição",
+    "dailyChart": "Gastos de cada dia do ciclo"
+  },
+  "glance": {
+    "title": "Este mês até agora",
+    "perDay": "Por dia",
+    "count": "Movimentos"
   }
 }

@@ -1029,5 +1029,24 @@
     "syncing": "Synkar…",
     "done": "Uppdaterad",
     "failed": "Synkroniseringen misslyckades"
+  },
+  "plan": {
+    "title": "Den här perioden",
+    "nothingDue": "Inget kvar att betala",
+    "nothingDueUntil": "Inga återkommande betalningar till {{date}}",
+    "margin": "Fritt att spendera",
+    "perDay": "{{amount}} per dag",
+    "marginHint_one": "i {{count}} dag, efter det som återstår",
+    "marginHint_other": "i {{count}} dagar, efter det som återstår",
+    "noMargin": "Det som återstår är mer än det som finns kvar",
+    "overspent": "Inget kvar att spendera den här perioden",
+    "day": "Dag {{day}} av {{total}}",
+    "addRecurring": "Lägg till hyra, lön eller en prenumeration",
+    "dailyChart": "Utgifter per dag den här perioden"
+  },
+  "glance": {
+    "title": "Månaden hittills",
+    "perDay": "Per dag",
+    "count": "Transaktioner"
   }
 }

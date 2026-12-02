@@ -1040,5 +1040,25 @@
     "syncing": "Se sincronizează…",
     "done": "La zi",
     "failed": "Sincronizarea nu a reușit"
+  },
+  "plan": {
+    "title": "Acest ciclu",
+    "nothingDue": "Nimic de plătit",
+    "nothingDueUntil": "Nicio plată recurentă până pe {{date}}",
+    "margin": "Disponibil de cheltuit",
+    "perDay": "{{amount}} pe zi",
+    "marginHint_one": "pentru {{count}} zi, după plățile rămase",
+    "marginHint_few": "pentru {{count}} zile, după plățile rămase",
+    "marginHint_other": "pentru {{count}} de zile, după plățile rămase",
+    "noMargin": "Plățile rămase depășesc ce a mai rămas",
+    "overspent": "Nu mai rămâne nimic de cheltuit în acest ciclu",
+    "day": "Ziua {{day}} din {{total}}",
+    "addRecurring": "Adaugă chiria, salariul sau un abonament",
+    "dailyChart": "Cheltuieli pe zi în acest ciclu"
+  },
+  "glance": {
+    "title": "Luna aceasta până acum",
+    "perDay": "Pe zi",
+    "count": "Tranzacții"
   }
 }

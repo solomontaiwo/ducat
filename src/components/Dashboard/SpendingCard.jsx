@@ -21,7 +21,7 @@ const BAR_TONE = { ok: "bg-primary", near: "bg-warning", over: "bg-warning-stron
  * share, and every category with a limit shown against it. One card instead
  * of a spending card and a budget card about the same categories.
  */
-const SpendingCard = ({ breakdown, totalExpense, loading, isCurrentMonth, startDate, endDate, monthParam }) => {
+const SpendingCard = ({ breakdown, totalExpense, loading, isCurrentMonth, startDate, endDate, monthParam, maxVisible = MAX_VISIBLE_CATEGORIES }) => {
   const { t, i18n } = useTranslation();
   const { budgets } = usePlanning();
 
@@ -31,7 +31,7 @@ const SpendingCard = ({ breakdown, totalExpense, loading, isCurrentMonth, startD
     const ranked = Object.entries(breakdown).filter(([, amount]) => amount > 0).sort(([, first], [, second]) => second - first);
     // Every budgeted category stays visible; the others fill up to four rows.
     const others = ranked.filter(([category]) => !budgetByCategory.has(category));
-    const freeSlots = Math.max(0, MAX_VISIBLE_CATEGORIES - limits.length);
+    const freeSlots = Math.max(0, maxVisible - limits.length);
     const shown = new Set([...budgetByCategory.keys(), ...others.slice(0, freeSlots).map(([category]) => category)]);
     const list = [...shown]
       .map((category) => ({ category, amount: breakdown[category] || 0, budget: budgetByCategory.get(category) || null }))
@@ -44,7 +44,7 @@ const SpendingCard = ({ breakdown, totalExpense, loading, isCurrentMonth, startD
       color: CATEGORY_COLORS[index % CATEGORY_COLORS.length],
       percentage: totalExpense ? (item.amount / totalExpense) * 100 : 0,
     }));
-  }, [budgets, breakdown, totalExpense, t]);
+  }, [budgets, breakdown, totalExpense, t, maxVisible]);
 
   const hasBudgets = rows.some((row) => row.budget);
   const hasSpending = rows.some((row) => row.amount > 0);
@@ -157,6 +157,7 @@ SpendingCard.propTypes = {
   startDate: PropTypes.instanceOf(Date),
   endDate: PropTypes.instanceOf(Date),
   monthParam: PropTypes.string.isRequired,
+  maxVisible: PropTypes.number,
 };
 
 export default SpendingCard;

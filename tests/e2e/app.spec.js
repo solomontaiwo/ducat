@@ -997,6 +997,69 @@ for (const [name, viewport, columns] of [
   });
 }
 
+// iPhone Duo inner screen: the overview fills the screen exactly, the rest of
+// the cycle included, whether or not anything recurring is due.
+for (const [name, viewport] of [
+  ["landscape", { width: 951, height: 669 }],
+  ["portrait", { width: 669, height: 951 }],
+]) {
+  for (const withRecurring of [false, true]) {
+    test(`iPhone Duo inner screen in ${name}: the overview fits ${withRecurring ? "with" : "without"} payments due`, async ({ browser }, testInfo) => {
+      test.skip(testInfo.project.name !== "chromium", "Sets its own viewport: one project is enough");
+      const { context, page } = await openDuoDemo(browser, viewport, duoSpending);
+      const due = new Date();
+      due.setDate(due.getDate() + 1);
+      await page.evaluate((rules) => localStorage.setItem("ducat-demo-recurring", JSON.stringify(rules)), withRecurring ? [{
+        id: "duo-rent", type: "expense", amountMinor: 65000, currency: "EUR", description: "Affitto", category: "casa",
+        frequency: "monthly", anchorDateKey: due.toLocaleDateString("sv-SE"), nextIndex: 0, mode: "auto", paused: false,
+      }] : []);
+      await page.goto("dashboard");
+      const plan = page.locator("section[aria-labelledby='plan-title']");
+      await expect(plan).toBeVisible();
+      await expect(page.getByTestId("plan-margin")).toBeVisible();
+      if (!withRecurring) await expect(plan.getByText("Nessuna spesa in arrivo")).toBeVisible();
+      const recent = page.locator("section[aria-labelledby='recent-transactions']");
+      const [planBox, recentBox] = await Promise.all([plan.boundingBox(), recent.boundingBox()]);
+      // Both columns run to the same bottom edge, and the page does not scroll.
+      expect(Math.abs(planBox.y + planBox.height - (recentBox.y + recentBox.height))).toBeLessThan(2);
+      const scroll = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+      expect(scroll).toBeLessThanOrEqual(1);
+      await context.close();
+    });
+  }
+}
+
+// iPhone Duo inner screen: every onboarding step is one screen, with nothing
+// to scroll (the outer screen has its own test below).
+for (const [name, viewport] of [
+  ["inner screen in landscape", { width: 951, height: 669 }],
+  ["inner screen in portrait", { width: 669, height: 951 }],
+]) {
+  test(`iPhone Duo ${name}: onboarding steps fit without scrolling`, async ({ browser }, testInfo) => {
+    test.skip(testInfo.project.name !== "chromium", "Sets its own viewport: one project is enough");
+    const context = await browser.newContext({ viewport, isMobile: true, hasTouch: true, locale: "it-IT" });
+    const page = await context.newPage();
+    await page.goto("welcome");
+    for (let step = 0; step < 6; step += 1) {
+      const primary = page.locator(".ob-primary");
+      await expect(primary).toBeVisible();
+      const overflow = await page.evaluate(() => {
+        const stage = document.querySelector(".ob-stage");
+        return {
+          page: document.documentElement.scrollHeight - window.innerHeight,
+          stage: stage.scrollHeight - stage.clientHeight,
+        };
+      });
+      expect(overflow.page, `step ${step}`).toBeLessThanOrEqual(0);
+      expect(overflow.stage, `step ${step}`).toBeLessThanOrEqual(1);
+      const box = await primary.boundingBox();
+      expect(box.y + box.height, `step ${step}`).toBeLessThanOrEqual(viewport.height);
+      if (step < 5) await primary.click();
+    }
+    await context.close();
+  });
+}
+
 // iPhone Duo: sign-in, sign-up and password recovery fit the screen without scrolling.
 for (const [name, viewport, split] of [
   ["outer screen", { width: 466, height: 678 }, false],
@@ -1329,10 +1392,12 @@ test("numbers align horizontally and vertically across Overview and Insights", a
   const heroBottoms = await heroValues.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().bottom));
   expect(Math.abs(heroBottoms[0] - heroBottoms[1])).toBeLessThan(2);
 
-  // All 5 category amounts in "Where your money goes" (including "Altre categorie"
-  // which has no chevron) right-align vertically in the same column.
+  // The category amounts in "Where your money goes" (including "Altre categorie",
+  // which has no chevron) right-align vertically in the same column. On the
+  // Duo's inner screen in landscape the card shows three categories and
+  // "Altre categorie", so the overview fits the screen.
   const spendingAmounts = page.locator(".spending-card .spending-figures [data-amount='true']");
-  await expect(spendingAmounts).toHaveCount(5);
+  await expect(spendingAmounts).toHaveCount(4);
   const spendingRights = await spendingAmounts.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().right));
   expect(Math.max(...spendingRights) - Math.min(...spendingRights)).toBeLessThan(2);
 

@@ -4,6 +4,7 @@ import { format } from "date-fns";
 import { FiChevronRight, FiEye, FiEyeOff } from "react-icons/fi";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
+import { useMediaQuery } from "react-responsive";
 import { useAuth } from "../../context/AuthProvider.jsx";
 import { useUnifiedTransactions } from "../../context/UnifiedTransactionProvider.jsx";
 import { useAddTransaction } from "../../context/AddTransactionContext.jsx";
@@ -19,6 +20,9 @@ import { calculateStats } from "../../utils/statsUtils.jsx";
 import { formatCycleRange, formatMonthLabel } from "../../utils/monthLabel";
 import { useMonthRange } from "../../hooks/useMonthRange.js";
 import UpcomingCard from "../Planning/UpcomingCard.jsx";
+import PlanCard from "./PlanCard.jsx";
+import MonthGlance from "./MonthGlance.jsx";
+import { useFitRows, useFitScreen } from "../../hooks/useFitRows.js";
 import { usePlanning } from "../../context/PlanningProvider.jsx";
 import { usePrivacy } from "../../context/PrivacyProvider.jsx";
 import { hapticTap } from "../../platform/haptics.js";
@@ -36,6 +40,13 @@ const getGreetingKey = (hour) => {
   if (hour < 18) return "greetingAfternoon";
   return "greetingEvening";
 };
+
+// Height of a recent-transaction row, divider included, and of the month's
+// figures that fill what a short list leaves free.
+const RECENT_ROW = 67;
+const GLANCE_HEIGHT = 124;
+const QUICK_ADD_HEIGHT = 172;
+const EMPTY_LIST_HEIGHT = 140;
 
 const formatBalance = (value) => (value < 0 ? formatSignedAmount(value, "expense") : formatCurrency(value));
 const formatIncome = (value) => formatSignedAmount(value, "income");
@@ -105,6 +116,20 @@ const Dashboard = () => {
   }, [stats]);
 
   const isLoading = transactionsLoading || monthLoading || !stats;
+  // On a screen the overview fits, the list runs to the bottom edge and shows
+  // as many movements as fit; what a short list leaves free shows the month's
+  // figures, and the rest of the cycle sits beside it.
+  const fitScreen = useFitScreen();
+  const recentFit = useFitRows({ enabled: fitScreen && !isLoading, rowHeight: RECENT_ROW, minRows: 3 });
+  const recentLimit = fitScreen && recentFit.rows ? recentFit.rows : 3;
+  const recentShown = Math.min(recentLimit, monthTransactions.length);
+  // What a short list leaves free: first the quick entry, then the figures.
+  const recentSpare = recentFit.available - (recentShown ? recentShown * RECENT_ROW : EMPTY_LIST_HEIGHT);
+  const showQuickAdd = fitScreen && !isLoading && canAdd && recentSpare >= QUICK_ADD_HEIGHT;
+  const showGlance = fitScreen && !isLoading && stats.transactionCount > 0
+    && recentSpare - (showQuickAdd ? QUICK_ADD_HEIGHT : 0) >= GLANCE_HEIGHT;
+  const landscape = useMediaQuery({ query: "(orientation: landscape)" });
+  const showPlan = fitScreen && isCurrentMonth && !isLoading;
   const showUpcoming = isCurrentMonth && upcomingOccurrences(recurring, todayDateKey()).length > 0;
   const monthName = formatMonthLabel(month, i18n.language);
   const balance = stats?.balance || 0;
@@ -112,6 +137,108 @@ const Dashboard = () => {
   const balanceLabel = balance < 0
     ? t("dashboard.overspent")
     : isCurrentMonth ? t("dashboard.leftThisMonth") : t("dashboard.monthBalance", { month: monthName });
+
+  const balanceCard = (
+    <section
+      aria-label={t("dashboard.summary")}
+      className="dashboard-balance flex flex-col gap-5 rounded-3xl bg-hero p-6 text-hero-foreground shadow-[0_12px_32px_rgb(29_78_216/0.25)] dark:border dark:border-white/10 dark:shadow-none sm:p-7 cols2:p-6 short:gap-4 short:p-5"
+    >
+      {isLoading ? (
+        <Skeleton height={150} baseColor="rgba(255,255,255,0.14)" highlightColor="rgba(255,255,255,0.26)" borderRadius={16} />
+      ) : (
+        <>
+          {/* In a narrow card (cols2, short) the privacy button moves under
+              the figure only when the figure itself does not fit beside
+              it; a long label wraps instead. */}
+          <div className="flex flex-wrap items-start justify-between gap-3 cols2:gap-2 short:gap-2">
+            <div className="min-w-0 space-y-1.5 cols2:flex-1 cols2:basis-0 short:flex-1 short:basis-0">
+              <p className="text-sm font-semibold text-hero-muted">{balanceLabel}</p>
+              <p className="amount [overflow-wrap:anywhere] text-[2.75rem] leading-none sm:text-5xl lg:text-[3.5rem] cols2:whitespace-nowrap cols2:text-[2.25rem] short:whitespace-nowrap short:text-[2rem]">
+                <AnimatedNumber value={balance} format={formatBalance} />
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                hapticTap();
+                toggleHideAmounts();
+              }}
+              aria-pressed={hideAmounts}
+              aria-label={hideAmounts ? t("privacy.showAmounts") : t("privacy.hideAmounts")}
+              title={hideAmounts ? t("privacy.showAmounts") : t("privacy.hideAmounts")}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 text-hero-foreground transition hover:bg-white/25"
+            >
+              {hideAmounts ? <FiEyeOff className="h-[18px] w-[18px]" aria-hidden="true" /> : <FiEye className="h-[18px] w-[18px]" aria-hidden="true" />}
+            </button>
+          </div>
+          <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,6.5em),1fr))] gap-3 sm:gap-4 cols2:gap-3 short:gap-3">
+            <div className="flex flex-col justify-between gap-0.5">
+              <dt className="text-sm font-semibold text-hero-muted short:text-xs">{t("dashboard.income")}</dt>
+              <dd className="amount whitespace-nowrap text-lg sm:text-xl cols2:text-base short:text-base"><AnimatedNumber value={stats.totalIncome} format={formatIncome} /></dd>
+            </div>
+            <div className="flex flex-col justify-between gap-0.5">
+              <dt className="text-sm font-semibold text-hero-muted short:text-xs">
+                {expenseShare !== null
+                  ? t("dashboard.expensesWithShare", { percent: Math.round(expenseShare) })
+                  : t("dashboard.expenses")}
+              </dt>
+              <dd className="amount whitespace-nowrap text-lg sm:text-xl cols2:text-base short:text-base"><AnimatedNumber value={stats.totalExpense} format={formatExpense} /></dd>
+            </div>
+          </dl>
+          {balanceLine && (
+            <svg className="dashboard-balance-line h-16 w-full text-hero-muted" viewBox="0 0 200 58" preserveAspectRatio="none" data-amount="true" aria-hidden="true">
+              <polyline points={balanceLine} fill="none" stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+            </svg>
+          )}
+          {projection && (
+            <Link
+              to="/analytics?period=month"
+              data-testid="month-projection"
+              className="-mx-2 -mb-2 flex items-center gap-2 rounded-xl border-t border-white/15 px-2 pb-2 pt-3 text-sm font-semibold text-hero-muted transition-colors hover:bg-white/10"
+            >
+              <span className="flex-1">{t("dashboard.projectionLabel")}</span>
+              <span data-amount="true" className="tabular-nums text-hero-foreground">{formatCurrency(projection.projectedBalance)}</span>
+              <FiChevronRight aria-hidden="true" />
+            </Link>
+          )}
+        </>
+      )}
+    </section>
+  );
+  const recentCard = (
+    <section className="recent-card surface space-y-3 p-4 sm:p-6" aria-labelledby="recent-transactions">
+      <div className="flex items-baseline justify-between gap-3 px-1">
+        <h2 id="recent-transactions" className="text-lg font-bold short:text-base">{t("recentTransactions.title")}</h2>
+        <Link to="/transactions" className="text-sm font-semibold text-primary hover:underline">{t("recentTransactions.viewAll")}</Link>
+      </div>
+      {!fitScreen && <QuickAddForm />}
+      <div ref={recentFit.ref} className="flex flex-col" style={recentFit.available ? { height: recentFit.available } : undefined}>
+        <RecentTransactions
+          transactions={monthTransactions}
+          loading={isLoading}
+          onSelect={setEditing}
+          onAddFirst={canAdd ? openAddTransaction : undefined}
+          emptyLabel={t("dashboard.noTransactionsInMonth", { month: monthName })}
+          limit={recentLimit}
+          resetKey={monthParam}
+        />
+        {showQuickAdd && <div className="pt-3"><QuickAddForm visible /></div>}
+        {showGlance && <MonthGlance stats={stats} className="mt-auto flex flex-col gap-2 pt-3" />}
+      </div>
+    </section>
+  );
+  const spendingCard = (
+    <SpendingCard
+      breakdown={stats?.categoryBreakdown || {}}
+      totalExpense={stats?.totalExpense || 0}
+      loading={isLoading}
+      isCurrentMonth={isCurrentMonth}
+      startDate={startDate}
+      endDate={endDate}
+      monthParam={monthParam}
+      maxVisible={fitScreen && landscape ? 3 : undefined}
+    />
+  );
 
   const confirmDelete = useCallback(async () => {
     if (!editing || deletingRef.current) return;
@@ -162,100 +289,25 @@ const Dashboard = () => {
         </div>
       )}
 
-      <div className="dashboard-summary grid gap-4 lg:gap-5">
-        <section
-          aria-label={t("dashboard.summary")}
-          className="dashboard-balance flex flex-col gap-5 rounded-3xl bg-hero p-6 text-hero-foreground shadow-[0_12px_32px_rgb(29_78_216/0.25)] dark:border dark:border-white/10 dark:shadow-none sm:p-7 cols2:p-6 short:gap-4 short:p-5"
-        >
-          {isLoading ? (
-            <Skeleton height={150} baseColor="rgba(255,255,255,0.14)" highlightColor="rgba(255,255,255,0.26)" borderRadius={16} />
-          ) : (
-            <>
-              {/* In a narrow card (cols2, short) the privacy button moves under
-                  the figure only when the figure itself does not fit beside
-                  it; a long label wraps instead. */}
-              <div className="flex flex-wrap items-start justify-between gap-3 cols2:gap-2 short:gap-2">
-                <div className="min-w-0 space-y-1.5 cols2:flex-1 cols2:basis-0 short:flex-1 short:basis-0">
-                  <p className="text-sm font-semibold text-hero-muted">{balanceLabel}</p>
-                  <p className="amount [overflow-wrap:anywhere] text-[2.75rem] leading-none sm:text-5xl lg:text-[3.5rem] cols2:whitespace-nowrap cols2:text-[2.25rem] short:whitespace-nowrap short:text-[2rem]">
-                    <AnimatedNumber value={balance} format={formatBalance} />
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    hapticTap();
-                    toggleHideAmounts();
-                  }}
-                  aria-pressed={hideAmounts}
-                  aria-label={hideAmounts ? t("privacy.showAmounts") : t("privacy.hideAmounts")}
-                  title={hideAmounts ? t("privacy.showAmounts") : t("privacy.hideAmounts")}
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 text-hero-foreground transition hover:bg-white/25"
-                >
-                  {hideAmounts ? <FiEyeOff className="h-[18px] w-[18px]" aria-hidden="true" /> : <FiEye className="h-[18px] w-[18px]" aria-hidden="true" />}
-                </button>
-              </div>
-              <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,6.5em),1fr))] gap-3 sm:gap-4 cols2:gap-3 short:gap-3">
-                <div className="flex flex-col justify-between gap-0.5">
-                  <dt className="text-sm font-semibold text-hero-muted short:text-xs">{t("dashboard.income")}</dt>
-                  <dd className="amount whitespace-nowrap text-lg sm:text-xl cols2:text-base short:text-base"><AnimatedNumber value={stats.totalIncome} format={formatIncome} /></dd>
-                </div>
-                <div className="flex flex-col justify-between gap-0.5">
-                  <dt className="text-sm font-semibold text-hero-muted short:text-xs">
-                    {expenseShare !== null
-                      ? t("dashboard.expensesWithShare", { percent: Math.round(expenseShare) })
-                      : t("dashboard.expenses")}
-                  </dt>
-                  <dd className="amount whitespace-nowrap text-lg sm:text-xl cols2:text-base short:text-base"><AnimatedNumber value={stats.totalExpense} format={formatExpense} /></dd>
-                </div>
-              </dl>
-              {balanceLine && (
-                <svg className="dashboard-balance-line h-16 w-full text-hero-muted" viewBox="0 0 200 58" preserveAspectRatio="none" data-amount="true" aria-hidden="true">
-                  <polyline points={balanceLine} fill="none" stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
-                </svg>
+      <div className={fitScreen ? "dashboard-summary dashboard-fit grid gap-4" : "dashboard-summary grid gap-4 lg:gap-5"}>
+        {fitScreen ? (
+          <>
+            <div className="dashboard-col">{balanceCard}{recentCard}</div>
+            <div className="dashboard-col">
+              {spendingCard}
+              {showPlan && (
+                <PlanCard balance={balance} startDate={startDate} endDate={endDate} projection={projection} expenseTrend={stats.expenseTrend} />
               )}
-              {projection && (
-                <Link
-                  to="/analytics?period=month"
-                  data-testid="month-projection"
-                  className="-mx-2 -mb-2 flex items-center gap-2 rounded-xl border-t border-white/15 px-2 pb-2 pt-3 text-sm font-semibold text-hero-muted transition-colors hover:bg-white/10"
-                >
-                  <span className="flex-1">{t("dashboard.projectionLabel")}</span>
-                  <span data-amount="true" className="tabular-nums text-hero-foreground">{formatCurrency(projection.projectedBalance)}</span>
-                  <FiChevronRight aria-hidden="true" />
-                </Link>
-              )}
-            </>
-          )}
-        </section>
-
-        <section className="recent-card surface space-y-3 p-4 sm:p-6" aria-labelledby="recent-transactions">
-          <div className="flex items-baseline justify-between gap-3 px-1">
-            <h2 id="recent-transactions" className="text-lg font-bold short:text-base">{t("recentTransactions.title")}</h2>
-            <Link to="/transactions" className="text-sm font-semibold text-primary hover:underline">{t("recentTransactions.viewAll")}</Link>
-          </div>
-          <QuickAddForm />
-          <RecentTransactions
-            transactions={monthTransactions}
-            loading={isLoading}
-            onSelect={setEditing}
-            onAddFirst={canAdd ? openAddTransaction : undefined}
-            emptyLabel={t("dashboard.noTransactionsInMonth", { month: monthName })}
-            limit={3}
-            resetKey={monthParam}
-          />
-        </section>
-
-        <SpendingCard
-          breakdown={stats?.categoryBreakdown || {}}
-          totalExpense={stats?.totalExpense || 0}
-          loading={isLoading}
-          isCurrentMonth={isCurrentMonth}
-          startDate={startDate}
-          endDate={endDate}
-          monthParam={monthParam}
-        />
-        {showUpcoming && !isLoading && <UpcomingCard />}
+            </div>
+          </>
+        ) : (
+          <>
+            {balanceCard}
+            {recentCard}
+            {spendingCard}
+            {showUpcoming && !isLoading && <UpcomingCard />}
+          </>
+        )}
       </div>
 
       <TransactionModal

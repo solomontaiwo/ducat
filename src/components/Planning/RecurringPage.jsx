@@ -26,9 +26,17 @@ import { readReminderOccurrence } from "../../platform/reminders.js";
 import { useOptionalLocation, useOptionalNavigate } from "../../router/RouterProvider";
 import { cn } from "../../lib/utils.js";
 import UpcomingList from "./UpcomingList.jsx";
+import { useFitRows, useFitScreen } from "../../hooks/useFitRows.js";
 import BackButton from "./BackButton.jsx";
 import { shortDate } from "./planningFormat.js";
 import { normalizeLanguage } from "../../utils/language.js";
+
+// What the empty page shows can repeat, as examples rather than data.
+const EXAMPLES = [
+  { category: "casa", type: "expense" },
+  { category: "stipendio", type: "income" },
+  { category: "abbonamenti", type: "expense" },
+];
 
 const toAmountInput = (minor, language) => {
   const raw = String(minorToMajor(minor));
@@ -50,6 +58,9 @@ const RecurringPage = () => {
   const [editForm, setEditForm] = useState({ description: "", amount: "", category: "", frequency: "monthly", mode: "auto" });
   const [confirmDelete, setConfirmDelete] = useState(null);
   const [busy, setBusy] = useState(false);
+  const fitScreen = useFitScreen();
+  const isEmpty = ready && recurring.length === 0;
+  const emptyFit = useFitRows({ enabled: fitScreen && isEmpty, rowHeight: 1, minRows: 0 });
 
   const editCategories = useMemo(() => {
     if (!editing) return [];
@@ -219,12 +230,27 @@ const RecurringPage = () => {
         </section>
       )}
 
-      {ready && recurring.length === 0 ? (
-        <section className="surface flex flex-col items-center gap-3 px-6 py-12 text-center">
-          <h2 className="text-lg font-bold">{t("recurring.empty")}</h2>
-          <p className="max-w-sm text-sm text-muted-foreground">{t("recurring.emptyHint")}</p>
-          {canAdd && <Button onClick={openAddTransaction}>{t("recurring.addFirst")}</Button>}
-        </section>
+      {isEmpty ? (
+        <div ref={emptyFit.ref} className="flex flex-col" style={emptyFit.available ? { minHeight: emptyFit.available } : undefined}>
+          <section className="surface flex flex-1 flex-col items-center justify-center gap-3 px-6 py-12 text-center">
+            {fitScreen && (
+              <ul className="recurring-examples mb-3 w-full max-w-sm divide-y divide-border rounded-2xl bg-muted/50 px-3 text-left" aria-hidden="true">
+                {EXAMPLES.map(({ category, type }) => (
+                  <li key={category} className="flex items-center gap-3 py-2.5">
+                    <CategoryBadge category={category} type={type} />
+                    <span className="flex min-w-0 flex-col">
+                      <span className="truncate text-[15px] font-semibold">{t(`categories.${category}`)}</span>
+                      <span className="truncate text-[13px] font-medium text-muted-foreground">{t("recurring.every.monthly")}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <h2 className="text-lg font-bold">{t("recurring.empty")}</h2>
+            <p className="max-w-sm text-sm text-muted-foreground">{t("recurring.emptyHint")}</p>
+            {canAdd && <Button onClick={openAddTransaction}>{t("recurring.addFirst")}</Button>}
+          </section>
+        </div>
       ) : (
         <section className="space-y-2" aria-labelledby="recurring-all">
           <h2 id="recurring-all" className="px-1 font-sans text-[13px] font-bold uppercase tracking-wide text-muted-foreground">{t("recurring.all")}</h2>

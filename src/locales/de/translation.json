@@ -1029,5 +1029,24 @@
     "syncing": "Wird synchronisiert…",
     "done": "Auf dem neuesten Stand",
     "failed": "Synchronisierung fehlgeschlagen"
+  },
+  "plan": {
+    "title": "Dieser Zyklus",
+    "nothingDue": "Nichts mehr zu zahlen",
+    "nothingDueUntil": "Keine wiederkehrenden Zahlungen bis {{date}}",
+    "margin": "Frei verfügbar",
+    "perDay": "{{amount}} pro Tag",
+    "marginHint_one": "für {{count}} Tag, nach den offenen Zahlungen",
+    "marginHint_other": "für {{count}} Tage, nach den offenen Zahlungen",
+    "noMargin": "Die offenen Zahlungen übersteigen den Rest",
+    "overspent": "Für diesen Zyklus ist nichts mehr übrig",
+    "day": "Tag {{day}} von {{total}}",
+    "addRecurring": "Miete, Gehalt oder ein Abo hinzufügen",
+    "dailyChart": "Ausgaben pro Tag in diesem Zyklus"
+  },
+  "glance": {
+    "title": "Dieser Monat bisher",
+    "perDay": "Pro Tag",
+    "count": "Buchungen"
   }
 }

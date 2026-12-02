@@ -1029,5 +1029,24 @@
     "syncing": "Syncing…",
     "done": "Up to date",
     "failed": "Sync failed"
+  },
+  "plan": {
+    "title": "This cycle",
+    "nothingDue": "Nothing left to pay",
+    "nothingDueUntil": "No recurring payments until {{date}}",
+    "margin": "Free to spend",
+    "perDay": "{{amount}} a day",
+    "marginHint_one": "for {{count}} day, after what's still due",
+    "marginHint_other": "for {{count}} days, after what's still due",
+    "noMargin": "What's still due is more than what's left",
+    "overspent": "Nothing left to spend this cycle",
+    "day": "Day {{day}} of {{total}}",
+    "addRecurring": "Add rent, salary or a subscription",
+    "dailyChart": "Spending per day this cycle"
+  },
+  "glance": {
+    "title": "This month so far",
+    "perDay": "Per day",
+    "count": "Transactions"
   }
 }

@@ -1040,5 +1040,24 @@
     "syncing": "Synchronisation…",
     "done": "À jour",
     "failed": "Échec de la synchronisation"
+  },
+  "plan": {
+    "title": "Ce cycle",
+    "nothingDue": "Plus rien à payer",
+    "nothingDueUntil": "Aucun paiement récurrent jusqu’au {{date}}",
+    "margin": "Reste à dépenser",
+    "perDay": "{{amount}} par jour",
+    "marginHint_one": "pendant {{count}} jour, après les paiements prévus",
+    "marginHint_other": "pendant {{count}} jours, après les paiements prévus",
+    "noMargin": "Les paiements prévus dépassent ce qui reste",
+    "overspent": "Plus rien à dépenser sur ce cycle",
+    "day": "Jour {{day}} sur {{total}}",
+    "addRecurring": "Ajoutez loyer, salaire ou abonnement",
+    "dailyChart": "Dépenses par jour sur ce cycle"
+  },
+  "glance": {
+    "title": "Ce mois-ci jusqu’ici",
+    "perDay": "Par jour",
+    "count": "Transactions"
   }
 }

@@ -1051,5 +1051,26 @@
     "syncing": "Synchronizowanie…",
     "done": "Aktualne",
     "failed": "Synchronizacja nie powiodła się"
+  },
+  "plan": {
+    "title": "Ten cykl",
+    "nothingDue": "Nic więcej do zapłaty",
+    "nothingDueUntil": "Brak płatności cyklicznych do {{date}}",
+    "margin": "Do wydania",
+    "perDay": "{{amount}} dziennie",
+    "marginHint_one": "przez {{count}} dzień, po zaplanowanych płatnościach",
+    "marginHint_few": "przez {{count}} dni, po zaplanowanych płatnościach",
+    "marginHint_many": "przez {{count}} dni, po zaplanowanych płatnościach",
+    "marginHint_other": "przez {{count}} dni, po zaplanowanych płatnościach",
+    "noMargin": "Zaplanowane płatności przekraczają to, co zostało",
+    "overspent": "W tym cyklu nie zostało nic do wydania",
+    "day": "Dzień {{day}} z {{total}}",
+    "addRecurring": "Dodaj czynsz, pensję lub subskrypcję",
+    "dailyChart": "Wydatki dzienne w tym cyklu"
+  },
+  "glance": {
+    "title": "Ten miesiąc do tej pory",
+    "perDay": "Dziennie",
+    "count": "Transakcje"
   }
 }
