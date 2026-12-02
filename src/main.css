@@ -402,7 +402,7 @@
   }
   /* Scoped to the card so these win over the rows' utility classes. */
   @container (max-width: 17.5rem) {
-    .spending-card .spending-row {
+    .spending-card .spending-line {
       gap: 0.5rem;
     }
     .spending-card .spending-figures {

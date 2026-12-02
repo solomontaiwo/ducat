@@ -6,6 +6,7 @@ vi.mock('../src/context/UnifiedTransactionProvider.jsx',()=>({useUnifiedTransact
 vi.mock('../src/utils/categories.jsx',()=>({useCategories:()=>({visibleExpenseCategories:mocks.categories,visibleIncomeCategories:mocks.categories})}));
 vi.mock('../src/utils/notificationUtils.jsx',()=>({useNotification:()=>mocks.notification}));
 vi.mock('react-i18next',()=>({useTranslation:()=>({t:mocks.t})}));
+vi.mock('../src/context/PlanningProvider.jsx',()=>({usePlanning:()=>({preferences:{defaultType:'last',quickAmounts:[]}})}));
 afterEach(cleanup);
 it('reuses the request ID after failure and rotates it after success',async()=>{
  mocks.add.mockResolvedValueOnce(false).mockResolvedValueOnce(true);

@@ -1,23 +1,26 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import { endOfYear, format, startOfYear } from "date-fns";
 import { enUS, it } from "date-fns/locale";
 import { useUnifiedTransactions } from "../../context/UnifiedTransactionProvider.jsx";
 import { useAuth } from "../../context/AuthProvider.jsx";
-import formatCurrency, { formatCompactCurrency } from "../../utils/formatCurrency.jsx";
+import formatCurrency, { formatCompactCurrency, formatSignedAmount } from "../../utils/formatCurrency.jsx";
 import { useCategories } from "../../utils/categories.jsx";
 import Skeleton, { SkeletonTheme } from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
-import { useDateRange } from "../../hooks/useDateRange.jsx";
-import { useAnalyticsData } from "../../hooks/useAnalyticsData.js";
+import { useMonthRange } from "../../hooks/useMonthRange.js";
+import { useTransactionRange } from "../../hooks/useTransactionRange.js";
 import { SeriesTooltip } from "./ChartTooltips.jsx";
 import {
   CATEGORY_CHART_COLORS, PERIOD_PREFERENCE_KEY, buildAnnualSummary, buildExtendedStats, categoryDeltas, compareValues,
-  describeComparisonRange, getComparisonRange, getEffectiveEnd, readPeriodPreference, withChartColors,
+  describeComparisonRange, getAnalyticsQueryRange, getComparisonRange, getEffectiveEnd, readPeriodPreference, withChartColors,
 } from "../../utils/analyticsModel";
+import { getPeriodRange } from "../../utils/statsUtils.jsx";
+import { computeMonthProjection } from "../../utils/projection.js";
+import MonthSwitcher from "../ui/MonthSwitcher.jsx";
 import { exportAnalyticsCsv, exportAnalyticsPdf } from "../../utils/analyticsExport";
 import { calculateStats } from "../../utils/statsUtils.jsx";
 import { formatRowDate } from "../../utils/transactionGrouping.js";
@@ -28,14 +31,15 @@ import { writeLocalValue } from "../../utils/storage.js";
 import { cn } from "../../lib/utils.js";
 import { handleRadioKeyDown } from "../../utils/radioGroup.js";
 import TransactionRow from "../Transaction/TransactionRow.jsx";
-import { Link, useOptionalNavigate } from "../../router/RouterProvider";
+import { Link, useOptionalLocation, useOptionalNavigate } from "../../router/RouterProvider";
 import { usePlanning } from "../../context/PlanningProvider.jsx";
 import HeaderProfileButton from "../Layout/HeaderProfileButton.jsx";
 import PullToRefresh from "../ui/PullToRefresh.jsx";
 import Sheet from "../ui/sheet";
 import { FiChevronLeft, FiChevronRight, FiDownload, FiFileText, FiGrid } from "react-icons/fi";
 
-const PERIODS = ["month", "lastMonth", "last3Months", "year", "custom"];
+// "Last month" is one tap back on the month switcher, so it needs no chip of its own.
+const PERIODS = ["month", "year", "custom"];
 
 // Concrete colours for SVG attributes (CSS variables do not resolve there).
 const CHART_THEME = {
@@ -95,53 +99,58 @@ const shouldAnimateChart = () => !chartAlreadyAnimated
 const TransactionAnalytics = () => {
   const [animateChart] = useState(shouldAnimateChart);
   useEffect(() => { chartAlreadyAnimated = true; }, []);
-  const { isDemo, transactions: recentTransactions, maxTransactions, loading: contextLoading, fetchAllTransactions, syncOfflineQueue } = useUnifiedTransactions();
+  const { isDemo, transactions: recentTransactions, maxTransactions, loading: contextLoading } = useUnifiedTransactions();
   const { currentUser } = useAuth();
   const { expenseCategories, incomeCategories } = useCategories();
   const { t, i18n } = useTranslation();
   const notification = useNotification();
   const navigate = useOptionalNavigate();
+  const location = useOptionalLocation();
   const { isDarkMode } = useTheme();
   const [categoryType, setCategoryType] = useState("expense");
   const currentYear = new Date().getFullYear();
   const [selectedYear, setSelectedYear] = useState(currentYear);
-  const [refreshKey, setRefreshKey] = useState(0);
   const [exportSheetOpen, setExportSheetOpen] = useState(false);
-  const { budgets, ready: planningReady, preferences } = usePlanning();
+  const { budgets, recurring, ready: planningReady, preferences } = usePlanning();
   const startDay = preferences?.monthStartDay || 1;
   const showBudgetInvite = planningReady && categoryType === "expense" && Object.keys(budgets).length === 0;
 
   const initialPreference = useMemo(readPeriodPreference, []);
-  const { period, setPeriod, customRange, setCustomRange, startDate: rawStartDate, endDate: rawEndDate } = useDateRange(
-    initialPreference.period,
-    initialPreference.customRange,
-    startDay
-  );
+  const [period, setPeriod] = useState(initialPreference.period);
+  const [customRange, setCustomRange] = useState(initialPreference.customRange || { from: "", to: "" });
+  // The month is the one chosen on the overview, and the other way round.
+  const monthRange = useMonthRange(null, { shared: true });
+  const { setMonth } = monthRange;
+
+  // "?period=month" (the overview's month-end forecast) opens the current month.
+  const requestedPeriod = new URLSearchParams(location?.search || "").get("period");
+  useEffect(() => {
+    if (!PERIODS.includes(requestedPeriod)) return;
+    setPeriod(requestedPeriod);
+    if (requestedPeriod === "month") setMonth(null);
+  }, [requestedPeriod, location?.search, setMonth]);
 
   const { startDate, endDate } = useMemo(() => {
-    if (period !== "year" || selectedYear === currentYear) {
-      return { startDate: rawStartDate, endDate: rawEndDate };
+    if (period === "month") return { startDate: monthRange.startDate, endDate: monthRange.endDate };
+    if (period === "year") {
+      const anchor = new Date(selectedYear, 0, 1);
+      return { startDate: startOfYear(anchor), endDate: endOfYear(anchor) };
     }
-    const anchor = new Date(selectedYear, 0, 1);
-    return { startDate: startOfYear(anchor), endDate: endOfYear(anchor) };
-  }, [period, selectedYear, currentYear, rawStartDate, rawEndDate]);
+    const range = getPeriodRange("custom", customRange, startDay);
+    return { startDate: range.start, endDate: range.end };
+  }, [period, monthRange.startDate, monthRange.endDate, selectedYear, customRange, startDay]);
 
   const effectiveEnd = useMemo(() => getEffectiveEnd(endDate), [endDate]);
   const comparison = useMemo(() => getComparisonRange(period, startDate, endDate), [period, startDate, endDate]);
 
-  const { analyticsData, isLoadingAnalyticsData, analyticsError } = useAnalyticsData({
-    isDemo, recentTransactions, currentUser, fetchAllTransactions, startDate, endDate, compareStart: comparison.startDate, startDay, refreshKey,
-  });
-
-  const handleRefresh = useCallback(async () => {
-    if (isDemo || !currentUser) return;
-    if (typeof navigator === "undefined" || navigator.onLine !== false) {
-      await syncOfflineQueue?.();
-      const { TransactionService } = await import("../../services/transactionService.jsx");
-      TransactionService.invalidateCache();
-    }
-    setRefreshKey((value) => value + 1);
-  }, [isDemo, currentUser, syncOfflineQueue]);
+  // One bounded range: the period, its comparison and the six-month trend.
+  const queryRange = useMemo(
+    () => getAnalyticsQueryRange(startDate, endDate, new Date(), comparison.startDate, startDay),
+    [startDate, endDate, comparison.startDate, startDay]
+  );
+  const {
+    data: analyticsData, loading: isLoadingAnalyticsData, error: analyticsError, refresh: handleRefresh,
+  } = useTransactionRange(queryRange);
 
   useEffect(() => {
     writeLocalValue(PERIOD_PREFERENCE_KEY, JSON.stringify({ period, customRange }));
@@ -200,6 +209,12 @@ const TransactionAnalytics = () => {
     label: format(month.monthStart, "MMM", { locale }).replace(".", ""),
   })), [extendedStats.monthlyTrend, locale]);
   const hasTrend = trend.some((month) => month.income > 0 || month.expense > 0);
+  // The forecast lives here in full; the overview shows only its total.
+  const projection = useMemo(() => {
+    if (period !== "month" || !monthRange.isCurrentMonth) return null;
+    const monthTransactions = analyticsData.filter((item) => item.date && item.date >= startDate && item.date <= endDate);
+    return computeMonthProjection({ stats, monthTransactions, recurring, startDate, endDate });
+  }, [period, monthRange.isCurrentMonth, analyticsData, stats, recurring, startDate, endDate]);
   const annualSummary = useMemo(
     () => (period === "year" ? buildAnnualSummary(analyticsData, selectedYear, { expenseCategories, t, locale }) : null),
     [period, analyticsData, selectedYear, expenseCategories, t, locale]
@@ -208,7 +223,9 @@ const TransactionAnalytics = () => {
   // Runs an export and offers a retry action when it fails.
   const periodLabel = period === "custom"
     ? `${t("analytics.custom")} (${customRange.from} - ${customRange.to})`
-    : t(`analytics.periods.${period}`);
+    : period === "month"
+      ? format(monthRange.month, "LLLL yyyy", { locale })
+      : String(selectedYear);
   const csvHeaders = [t("pdf.date"), t("pdf.type"), t("pdf.description"), t("pdf.category"), t("pdf.amount")];
   const csvTypeLabels = { income: t("pdf.income"), expense: t("pdf.expense") };
   const runExport = (thunk) => thunk().catch(() => {
@@ -226,19 +243,8 @@ const TransactionAnalytics = () => {
   }));
   const canExport = !!extendedStats?.filteredTransactions?.length;
 
-  if (contextLoading || isLoadingAnalyticsData) {
-    return (
-      <SkeletonTheme baseColor={isDarkMode ? "#1a1e27" : "#e6e8ec"} highlightColor={isDarkMode ? "#232834" : "#f3f4f6"}>
-        <div className="page-shell">
-          <Skeleton height={44} width={200} borderRadius={12} />
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {[...Array(4)].map((_, i) => <Skeleton key={i} height={104} borderRadius={18} />)}
-          </div>
-          <Skeleton height={280} borderRadius={18} />
-        </div>
-      </SkeletonTheme>
-    );
-  }
+  // While a period loads, the header and the period controls stay: only the figures wait.
+  const showSkeleton = contextLoading || isLoadingAnalyticsData;
 
   const savingsRate = stats.totalIncome > 0 ? extendedStats.savingsRate ?? 0 : null;
   const demoCount = recentTransactions.filter((item) => !item.isSample).length;
@@ -256,7 +262,7 @@ const TransactionAnalytics = () => {
         <h1 className="pl-1 text-[1.75rem] font-extrabold leading-tight md:pl-0 md:text-3xl">{t("analytics.title")}</h1>
         <div className="flex items-center gap-2">
           {/* Narrow screens and Duo portrait top bar: one button opening a choice of formats. */}
-          <Button variant="outline" size="sm" onClick={() => setExportSheetOpen(true)} disabled={!canExport} className="top-bar-compact-export sm:hidden">
+          <Button variant="outline" size="sm" onClick={() => setExportSheetOpen(true)} disabled={!canExport || showSkeleton} className="top-bar-compact-export sm:hidden">
             <FiDownload aria-hidden="true" />
             {t("analytics.export")}
           </Button>
@@ -300,6 +306,16 @@ const TransactionAnalytics = () => {
             </button>
           ))}
         </div>
+        {period === "month" && (
+          <MonthSwitcher
+            month={monthRange.month}
+            onPrevious={monthRange.goToPrevious}
+            onNext={monthRange.goToNext}
+            canGoNext={monthRange.canGoNext}
+            size="sm"
+            className="-ml-2 w-fit"
+          />
+        )}
         {period === "year" && (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-1 py-0.5">
@@ -343,6 +359,16 @@ const TransactionAnalytics = () => {
         )}
       </div>
 
+      {showSkeleton ? (
+        <SkeletonTheme baseColor={isDarkMode ? "#1a1e27" : "#e6e8ec"} highlightColor={isDarkMode ? "#232834" : "#f3f4f6"}>
+          <div className="space-y-5 md:space-y-6" data-testid="analytics-loading">
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              {[...Array(4)].map((_, i) => <Skeleton key={i} height={104} borderRadius={18} />)}
+            </div>
+            <Skeleton height={280} borderRadius={18} />
+          </div>
+        </SkeletonTheme>
+      ) : (<>
       <section className="analytics-summary grid grid-cols-2 gap-3 cols2:grid-cols-4 lg:grid-cols-4 lg:gap-4" aria-label={t("analytics.summary")}>
         <KpiTile
           label={t("dashboard.income")}
@@ -371,6 +397,30 @@ const TransactionAnalytics = () => {
           delta={describeDelta(stats.dailyAverageExpense, previousStats.dailyAverageExpense, false)}
         />
       </section>
+
+      {projection && (
+        <section className="surface space-y-3 p-5 sm:p-6" aria-labelledby="projection-title" data-testid="month-projection-detail">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <h2 id="projection-title" className="text-lg font-bold">{t("dashboard.projectionLabel")}</h2>
+            <strong data-amount="true" className="font-display text-xl font-extrabold tabular-nums">{formatCurrency(projection.projectedBalance)}</strong>
+          </div>
+          <dl className="space-y-2 text-sm">
+            {[
+              ["current", formatCurrency(stats.balance)],
+              ["income", formatSignedAmount(projection.remainingRecurringIncome, "income")],
+              ["expense", formatSignedAmount(projection.remainingRecurringExpense, "expense")],
+              ["scheduledIncome", formatSignedAmount(projection.scheduledIncome, "income")],
+              ["scheduledExpense", formatSignedAmount(projection.scheduledExpense, "expense")],
+              ["variable", formatSignedAmount(projection.remainingVariableExpense, "expense")],
+            ].map(([key, value]) => (
+              <div key={key} className="flex items-baseline justify-between gap-x-3 text-muted-foreground">
+                <dt className="min-w-0">{t(`dashboard.forecast.${key}`, { days: projection.remainingDays })}</dt>
+                <dd data-amount="true" className="shrink-0 tabular-nums text-foreground">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
 
       {annualSummary && (
         <section className="surface space-y-3 p-5 sm:p-6" aria-labelledby="annual-recap-title" data-testid="annual-summary">
@@ -469,7 +519,7 @@ const TransactionAnalytics = () => {
             <ul className="space-y-1.5">
               {categoryList.map((category) => {
                 const drillParams = new URLSearchParams({ category: category.category, type: categoryType });
-                if (period === "month" || period === "lastMonth") {
+                if (period === "month") {
                   drillParams.set("month", format(endDate, "yyyy-MM"));
                 } else {
                   drillParams.set("allTime", "1");
@@ -537,6 +587,7 @@ const TransactionAnalytics = () => {
           )}
         </section>
       </div>
+      </>)}
 
     </div>
     </PullToRefresh>

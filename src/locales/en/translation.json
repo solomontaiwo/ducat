@@ -138,7 +138,6 @@
     "leftThisMonth": "Left this month",
     "monthBalance": "Balance for {{month}}",
     "overspent": "You spent more than you earned",
-    "expenseShare": "Expenses are {{percent}}% of income",
     "income": "Income",
     "expenses": "Expenses",
     "expensesWithShare": "Expenses · {{percent}}% of income",
@@ -314,10 +313,8 @@
     "avgDailyExpense": "Average daily spending",
     "period": "Period",
     "periods": {
-      "month": "This month",
-      "lastMonth": "Last month",
-      "last3Months": "Last 3 months",
-      "year": "This year",
+      "month": "Month",
+      "year": "Year",
       "custom": "Custom"
     },
     "summary": "Period indicators",
@@ -365,15 +362,9 @@
     "optional": "(optional)",
     "otherDate": "Other date",
     "saveWithAmount": "Save {{type}} of {{amount}}",
-    "suggested": "Suggested",
-    "suggestedFromHistory_one": "like a similar movement",
-    "suggestedFromHistory_other": "like {{count}} similar movements",
-    "suggestedFromDescription": "based on the description",
-    "calcGroup": "Quick calculator",
-    "calcOp": "Operator {{op}}"
+    "suggested": "Suggested"
   },
   "transactions": {
-    "tableView": "Table view",
     "title": "Transactions",
     "accessRequired": "Access required",
     "loginRequired": "Please login to view your transactions",
@@ -713,8 +704,6 @@
   },
   "budgets": {
     "title": "Monthly budgets",
-    "cardTitle": "Monthly budget",
-    "edit": "Edit",
     "intro": "Set a limit only where you need one. The suggestion is your average spending over the last 3 months.",
     "average": "Last 3 months average: {{amount}}",
     "noAverage": "No spending in the last 3 months",
@@ -730,7 +719,8 @@
     "invite": "Want a spending limit per category?",
     "inviteAction": "Set a budget",
     "limitFor": "Monthly budget for {{category}}",
-    "planning": "Planning"
+    "planning": "Planning",
+    "editLimits": "Edit limits"
   },
   "profilePage": {
     "title": "Profile and settings",
@@ -817,8 +807,8 @@
       "dragHint": "Drag to change the order in the form"
     },
     "export": {
-      "title": "Export movements",
-      "summary": "CSV or PDF · one year or everything",
+      "title": "Export and backup",
+      "summary": "CSV, PDF or full backup",
       "period": "Period",
       "all": "All",
       "format": "Format",
@@ -829,15 +819,16 @@
       "count_other": "{{count}} movements",
       "download": "Download {{format}}",
       "error": "Export failed",
-      "loadError": "Unable to load the movements to export."
+      "loadError": "Unable to load the movements to export.",
+      "backupHint": "All account data, to restore in Ducat",
+      "downloadBackup": "Download backup"
     },
     "backup": {
       "title": "Full backup",
       "never": "Never done",
       "today": "Last one today",
       "daysAgo_one": "Last one yesterday",
-      "daysAgo_other": "Last one {{count}} days ago",
-      "remind": "make one"
+      "daysAgo_other": "Last one {{count}} days ago"
     },
     "install": {
       "title": "Install the app",
@@ -863,6 +854,15 @@
       "summary": "Report a bug or suggest an idea",
       "subject": "Feedback",
       "bodyPrompt": "Tell us what happened or share your idea:"
+    },
+    "import": {
+      "title": "Import",
+      "summary": "Bank CSV or Ducat backup"
+    },
+    "advanced": "Advanced",
+    "archive": {
+      "title": "Encrypted archive",
+      "summary": "Recovery code, passkeys and devices"
     }
   },
   "preferences": {
@@ -948,8 +948,6 @@
     "pendingBadge": "Queued"
   },
   "privacy": {
-    "modeTitle": "Hide amounts",
-    "modeSummary": "Blur balances and numbers in public",
     "hideAmounts": "Hide amounts",
     "showAmounts": "Show amounts",
     "biometric": {
@@ -974,6 +972,11 @@
       "enabled": "Quick sign-in turned on.",
       "disabled": "Quick sign-in turned off.",
       "error": "Couldn’t turn on quick sign-in."
+    },
+    "faceId": {
+      "title": "Use {{method}}",
+      "summary": "Unlock the app and sign in without a password",
+      "summarySystem": "Sign in without a password. To lock the app when it opens, touch and hold the {{app}} icon and choose “Require {{method}}”."
     }
   },
   "mobileWelcome": {

@@ -27,10 +27,6 @@ export const getPeriodRange = (period, customRange, startDay = 1) => {
     case "year":
     case "thisYear":
       return { start: startOfYear(today), end: endOfYear(today) };
-    case "lastMonth":
-      return cycle(-1);
-    case "last3Months":
-      return { start: cycle(-2).start, end: cycle(0).end };
     case "all":
       return { start: new Date(0), end: endOfDay(new Date()) };
     case "custom":

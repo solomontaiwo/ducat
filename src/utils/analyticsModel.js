@@ -7,7 +7,9 @@ import { cycleMonthFor, cycleRange } from "./monthCycle.js";
 export const CATEGORY_CHART_COLORS = [1, 2, 3, 4, 5].map((index) => `hsl(var(--cat-${index}))`);
 
 export const PERIOD_PREFERENCE_KEY = "analytics-period";
-const ALLOWED_PERIODS = ["month", "lastMonth", "last3Months", "year", "custom"];
+const ALLOWED_PERIODS = ["month", "year", "custom"];
+// Periods offered by older versions, now one tap away on the month switcher.
+const LEGACY_PERIODS = { lastMonth: "month", last3Months: "month" };
 const TREND_MONTHS = 6;
 
 /** Reads the saved period, falling back (and clearing the key) on corrupt data. */
@@ -15,7 +17,7 @@ export const readPeriodPreference = () => {
   try {
     const parsed = JSON.parse(readLocalValue(PERIOD_PREFERENCE_KEY, "null"));
     return {
-      period: ALLOWED_PERIODS.includes(parsed?.period) ? parsed.period : "month",
+      period: ALLOWED_PERIODS.includes(parsed?.period) ? parsed.period : LEGACY_PERIODS[parsed?.period] || "month",
       customRange: parsed?.customRange && typeof parsed.customRange === "object" ? parsed.customRange : null,
     };
   } catch {
@@ -38,7 +40,7 @@ export const getAnalyticsQueryRange = (startDate, endDate, now = new Date(), com
   };
 };
 
-const PERIOD_MONTH_SHIFT = { month: 1, lastMonth: 1, last3Months: 3, year: 12 };
+const PERIOD_MONTH_SHIFT = { month: 1, year: 12 };
 
 /** The end of the period that has actually happened: never later than today. */
 export const getEffectiveEnd = (endDate, now = new Date()) => (endDate > now ? endOfDay(now) : endDate);
@@ -52,7 +54,7 @@ export const getComparisonRange = (period, startDate, endDate, now = new Date())
   const months = PERIOD_MONTH_SHIFT[period];
   if (months) {
     return {
-      kind: period === "year" ? "year" : period === "last3Months" ? "previousPeriod" : "month",
+      kind: period === "year" ? "year" : "month",
       startDate: startOfDay(subMonths(startDate, months)),
       endDate: endOfDay(subMonths(effectiveEnd, months)),
     };

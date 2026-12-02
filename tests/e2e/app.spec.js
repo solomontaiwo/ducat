@@ -511,7 +511,15 @@ test("replaces the recovery code, lists devices, recovers with a passkey and res
       transaction.onabort = () => reject(transaction.error);
     };
   }), { userId: uid, keys: names });
+  // The recovery options live in the "Encrypted archive" sheet of the profile.
+  const openArchive = async () => {
+    await page.getByTestId("row-archive").click();
+    return page.getByRole("dialog", { name: "Archivio cifrato" });
+  };
   const openRow = async (testId) => {
+    // Wait for any closing sheet to leave before opening the archive again.
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await openArchive();
     await page.getByTestId(testId).click();
     return page.getByRole("dialog");
   };
@@ -528,7 +536,8 @@ test("replaces the recovery code, lists devices, recovers with a passkey and res
     await page.reload();
     await ready();
     await page.goto("profile");
-    await expect(page.getByTestId("row-recovery-devices")).toBeVisible();
+    // The advice to add a passkey shows on the archive row itself.
+    await expect(page.getByTestId("row-archive")).toContainText("Aggiungi una passkey di recupero");
     let sheet = await openRow("row-recovery-devices");
     await expect(sheet.getByTestId("vault-device")).toHaveCount(1);
     await expect(sheet.getByTestId("vault-device")).toContainText("Questo dispositivo");
@@ -536,7 +545,9 @@ test("replaces the recovery code, lists devices, recovers with a passkey and res
     expect(JSON.stringify([...fixture.devices.values()])).not.toMatch(/chrome|mac|linux|web/i);
     await page.keyboard.press("Escape");
     await expect(sheet).toBeHidden();
+    await openArchive();
     await expect(page.getByTestId("row-recovery-passkeys")).toContainText("Consigliata");
+    await page.keyboard.press("Escape");
 
     // A new recovery code, with the printable kit.
     sheet = await openRow("row-recovery-code");
@@ -557,7 +568,10 @@ test("replaces the recovery code, lists devices, recovers with a passkey and res
     expect(rotated).toEqual({ v: 2, recovery: expect.stringMatching(/^[A-Za-z0-9+/]{80}$/), id: keys.recovery });
     expect(await unwrapVaultKey(uid, rotated, replacement, true)).toEqual(secret);
     await expect(unwrapVaultKey(uid, rotated, code, true)).rejects.toBeDefined();
+    await page.keyboard.press("Escape");
+    await openArchive();
     await expect(page.getByTestId("row-recovery-code")).toContainText("Sostituito il");
+    await page.keyboard.press("Escape");
 
     // A recovery passkey on a virtual authenticator with PRF support.
     const cdp = await context.newCDPSession(page);
@@ -573,7 +587,9 @@ test("replaces the recovery code, lists devices, recovers with a passkey and res
     expect([...fixture.passkeys.values()][0]).toMatchObject({ rp_id: "localhost" });
     expect(JSON.stringify([...fixture.passkeys.values()])).not.toContain(Buffer.from(secret).toString("base64"));
     await page.keyboard.press("Escape");
+    await openArchive();
     await expect(page.getByTestId("row-recovery-passkeys")).toContainText("1 passkey configurata");
+    await page.keyboard.press("Escape");
 
     // A device without its PIN recovers with the passkey and sets a new one.
     await forgetLocal(["pin", "device-unlock"]);
@@ -1196,7 +1212,8 @@ test("suggests the category and turns a movement into a recurring one", async ({
   const dialog = page.getByRole("dialog");
   await dialog.locator("#transaction-amount").fill("13,99");
   await dialog.locator("#transaction-description").fill("Netflix");
-  await expect(dialog.getByTestId("category-suggestion")).toBeVisible();
+  // The suggested category is simply selected, with no separate hint.
+  await expect(dialog.getByTestId("category-suggestion")).toHaveCount(0);
   const categoryTrigger = dialog.getByRole("button", { name: CATEGORY_BUTTON });
   if (await categoryTrigger.isVisible()) {
     await expect(categoryTrigger).toHaveAccessibleName("Categoria: Abbonamenti");
@@ -1209,24 +1226,22 @@ test("suggests the category and turns a movement into a recurring one", async ({
   await dialog.locator("#transaction-date").fill(iso(weekAgo));
   await dialog.getByRole("switch").click();
   await dialog.getByRole("radio", { name: /^settimana$/i }).click();
-  await dialog.getByRole("radio", { name: /chiedimi prima/i }).click();
+  // A new rule registers itself: "ask me first" is chosen later, in Recurring.
+  await expect(dialog.getByRole("radio", { name: /chiedimi prima/i })).toHaveCount(0);
   await dialog.getByRole("button", { name: /13,99/ }).click();
   await expect(dialog).toBeHidden();
 
-  await goTo(page, "dashboard");
-  const upcoming = page.getByRole("region", { name: /in arrivo/i });
-  await expect(upcoming.getByText("Netflix")).toBeVisible();
-  await upcoming.getByRole("button", { name: /registra/i }).click();
-  // The next weekly occurrence is still within the 7-day window, but no longer waits for confirmation.
-  await expect(upcoming.getByRole("button", { name: /registra/i })).toHaveCount(0);
-
   await goTo(page, "transactions");
   await page.getByRole("searchbox").fill("netf");
-  await expect(page.getByRole("button", { name: /Netflix/ })).toHaveCount(2);
+  await expect(page.getByRole("button", { name: /Netflix/ }).first()).toBeVisible();
 
   await goTo(page, "recurring");
   await expect(page.getByRole("heading", { level: 1, name: /ricorrenti/i })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Netflix.*ogni settimana/i })).toBeVisible();
+  await page.getByRole("button", { name: /Netflix.*ogni settimana/i }).click();
+  const rule = page.getByRole("dialog");
+  await rule.getByRole("button", { name: /chiedimi prima di registrarlo/i }).click();
+  await page.getByRole("button", { name: /Netflix.*ogni settimana/i }).click();
+  await expect(page.getByRole("dialog").getByRole("button", { name: /^registra da solo$/i })).toBeVisible();
 });
 
 test("budgets appear on the overview only once set", async ({ page, isMobile }) => {
@@ -1235,7 +1250,9 @@ test("budgets appear on the overview only once set", async ({ page, isMobile }) 
   await expect(page).toHaveURL(/\/transactions$/);
   await goTo(page, "dashboard");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.getByRole("region", { name: /budget del mese/i })).toHaveCount(0);
+  const spending = page.getByRole("region", { name: /dove vanno i soldi/i });
+  await expect(spending).toBeVisible();
+  await expect(spending.getByTestId("budget-row")).toHaveCount(0);
   await goTo(page, "budgets");
   if (isMobile) {
     const actions = page.getByRole("button", { name: /salva budget/i }).locator("..");
@@ -1253,8 +1270,10 @@ test("budgets appear on the overview only once set", async ({ page, isMobile }) 
   await page.getByLabel(/budget mensile per spesa$/i).fill("40");
   await page.getByRole("button", { name: /salva budget/i }).click();
   await expect(page).toHaveURL(/dashboard$/);
-  const card = page.getByRole("region", { name: /budget del mese/i });
+  // Budgets live in the spending card, against their category.
+  const card = page.getByRole("region", { name: /dove vanno i soldi/i });
   await expect(card.getByTestId("budget-row")).toHaveAttribute("data-status", "over");
+  await expect(card.getByRole("link", { name: /modifica limiti/i })).toBeVisible();
 });
 
 test("mobile header keeps the profile shortcut clear of other controls", async ({ page, isMobile }) => {
@@ -1368,7 +1387,7 @@ test("quick-add deep link, sorting, bulk recategorization, annual recap and shor
 
   // 3. Annual recap in Analytics
   await goTo(page, "analytics");
-  await page.getByRole("radio", { name: /quest'anno|this year/i }).click();
+  await page.getByRole("radio", { name: /^(anno|year)$/i }).click();
   await expect(page.getByTestId("annual-summary")).toBeVisible();
 
   // 4. Desktop keyboard shortcuts (`?` opens shortcuts dialog, `P` toggles privacy)
@@ -1384,30 +1403,23 @@ test("quick-add deep link, sorting, bulk recategorization, annual recap and shor
   }
 });
 
-test("table preference survives the detail panel and falls back to cards on a phone", async ({ page }, testInfo) => {
+test("the movement list has one view at every width, with the detail panel beside it", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium", "Controls its own window size");
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto(".");
   await page.getByRole("button", { name: /prova (la )?demo/i }).first().click();
-  await page.getByRole("button", { name: /vista tabella/i }).click();
-  const table = page.getByRole("table");
-  await expect(table.getByRole("columnheader")).toHaveCount(4);
-  await table.getByRole("button").first().click();
+  await expect(page).toHaveURL(/\/transactions$/);
+  // No view switch and no table: the grouped cards, with their amounts.
+  await expect(page.getByRole("button", { name: /vista tabella/i })).toHaveCount(0);
+  await expect(page.getByRole("table")).toHaveCount(0);
+  const firstRow = page.getByRole("main").getByRole("button", { name: /€/ }).first();
+  await firstRow.click();
   const editor = page.getByRole("complementary", { name: /modifica movimento/i });
   await expect(editor).toBeVisible();
-  await expect(table).toBeHidden();
   await editor.getByRole("button", { name: /chiudi/i }).click();
-  await expect(table).toBeVisible();
-  await page.getByTestId("toggle-bulk-select").click();
-  const first = table.getByRole("button").first();
-  await first.focus();
-  await first.press("Space");
-  await expect(first).toHaveAttribute("aria-pressed", "true");
+  await expect(editor).toBeHidden();
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(table).toBeHidden();
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.reload();
-  await expect(table).toBeVisible();
+  await expect(page.getByRole("table")).toHaveCount(0);
 });
 
 test("transaction modal opens centered on desktop and animates open and close", async ({ page }) => {
@@ -1532,7 +1544,11 @@ test("a future expense is included in the forecast but not the current balance",
   await expect(dialog).toBeHidden();
   await goTo(page, "dashboard");
   await expect(summary).toContainText("2.425,00");
-  await summary.getByText(/proiezione fine mese/i).click();
-  await expect(summary).toContainText("Uscite programmate");
-  await expect(summary).toContainText("−89,00");
+  // The overview shows the forecast total; its detail opens in Analytics, on this month.
+  await summary.getByRole("link", { name: /proiezione fine mese/i }).click();
+  await expect(page).toHaveURL(/\/analytics\?period=month$/);
+  const forecast = page.getByTestId("month-projection-detail");
+  await expect(forecast).toContainText("Uscite programmate");
+  await expect(forecast).toContainText("−89,00");
+  await expect(page.getByRole("radio", { name: /^mese$/i })).toHaveAttribute("aria-checked", "true");
 });

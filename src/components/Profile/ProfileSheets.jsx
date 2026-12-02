@@ -407,7 +407,7 @@ export const QuickAddSheet = ({ open, onClose }) => {
 QuickAddSheet.propTypes = { open: PropTypes.bool.isRequired, onClose: PropTypes.func.isRequired };
 
 /* ── Export ────────────────────────────────────────────────────────────── */
-export const ExportSheet = ({ open, onClose, firstDate }) => {
+export const ExportSheet = ({ open, onClose, firstDate, onBackup, backupStatus, initialFormat = "csv" }) => {
   const { t, i18n } = useTranslation();
   const { currentUser } = useAuth();
   const { isDemo, transactions, fetchAllTransactions } = useUnifiedTransactions();
@@ -418,8 +418,11 @@ export const ExportSheet = ({ open, onClose, firstDate }) => {
   const years = [];
   for (let year = firstYear; year <= thisYear; year += 1) years.push(String(year));
   const [period, setPeriod] = useState(String(thisYear));
-  const [format, setFormat] = useState("csv");
+  const [format, setFormat] = useState(initialFormat);
   const [busy, setBusy] = useState(false);
+  const isBackup = format === "backup";
+  // Opening the sheet starts from the suggested format (the backup when one is due).
+  useEffect(() => { if (open) setFormat(initialFormat); }, [open, initialFormat]);
   const [preview, setPreview] = useState(null);
   const [previewError, setPreviewError] = useState("");
   const [previewRevision, setPreviewRevision] = useState(0);
@@ -433,7 +436,7 @@ export const ExportSheet = ({ open, onClose, firstDate }) => {
 
   const previewKey = `${open}:${period}`;
   useEffect(() => {
-    if (!open) return undefined;
+    if (!open || isBackup) return undefined;
     // Reset the count only when the sheet opens or the period changes: a realtime
     // refresh must not flash "…" or lose the current preview.
     if (previewKeyRef.current !== previewKey) {
@@ -457,10 +460,19 @@ export const ExportSheet = ({ open, onClose, firstDate }) => {
     };
     load();
     return () => { cancelled = true; };
-  }, [open, period, previewKey, range, isDemo, transactions, fetchAllTransactions, previewRevision, t]);
+  }, [open, isBackup, period, previewKey, range, isDemo, transactions, fetchAllTransactions, previewRevision, t]);
 
   const label = period === "all" ? t("profilePage.export.all") : period;
   const download = async () => {
+    if (isBackup) {
+      setBusy(true);
+      try {
+        if (await onBackup?.()) onClose();
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     if (!preview?.length) return;
     setBusy(true);
     try {
@@ -496,27 +508,17 @@ export const ExportSheet = ({ open, onClose, firstDate }) => {
       onOpenChange={(next) => !next && onClose()}
       title={t("profilePage.export.title")}
       footer={(
-        <Button size="lg" className="w-full" onClick={download} disabled={busy || !preview?.length}>
-          {busy ? t("profile.exporting") : t("profilePage.export.download", { format: format.toUpperCase() })}
+        <Button size="lg" className="w-full" onClick={download} disabled={busy || (!isBackup && !preview?.length)}>
+          {busy
+            ? t("profile.exporting")
+            : isBackup ? t("profilePage.export.downloadBackup") : t("profilePage.export.download", { format: format.toUpperCase() })}
         </Button>
       )}
     >
       <div className="space-y-2">
-        <Label htmlFor="export-period">{t("profilePage.export.period")}</Label>
-        <select
-          id="export-period"
-          value={period}
-          onChange={(event) => setPeriod(event.target.value)}
-          className="h-12 w-full rounded-xl border border-input bg-card px-3 text-base md:text-sm"
-        >
-          {years.map((year) => <option key={year} value={year}>{year}</option>)}
-          <option value="all">{t("profilePage.export.all")}</option>
-        </select>
-      </div>
-      <div className="space-y-2">
         <p className="text-sm font-bold">{t("profilePage.export.format")}</p>
-        <div role="radiogroup" aria-label={t("profilePage.export.format")} className="grid grid-cols-2 gap-2">
-          {["csv", "pdf"].map((value) => (
+        <div role="radiogroup" aria-label={t("profilePage.export.format")} className="grid gap-2">
+          {[...(onBackup ? ["csv", "pdf", "backup"] : ["csv", "pdf"])].map((value) => (
             <button
               key={value}
               type="button"
@@ -524,23 +526,43 @@ export const ExportSheet = ({ open, onClose, firstDate }) => {
               aria-checked={format === value}
               onClick={() => setFormat(value)}
               className={cn(
-                "flex flex-col gap-1 rounded-2xl border bg-card p-3.5 text-left transition-colors",
+                "flex flex-col gap-0.5 rounded-2xl border bg-card px-3.5 py-3 text-left transition-colors",
                 format === value ? "border-primary ring-1 ring-primary" : "border-border hover:bg-muted/50"
               )}
             >
-              <span className="font-bold">{value.toUpperCase()}</span>
+              <span className="font-bold">{value === "backup" ? t("profilePage.backup.title") : value.toUpperCase()}</span>
               <span className="text-[13px] text-muted-foreground">{t(`profilePage.export.${value}Hint`)}</span>
             </button>
           ))}
         </div>
       </div>
-      <div className="flex items-center justify-between gap-3 rounded-2xl bg-card px-4 py-3 text-sm">
-        <span className="text-muted-foreground">{t("profilePage.export.contents")}</span>
-        <strong className="tabular-nums" data-testid="export-count">
-          {preview === null ? "…" : t("profilePage.export.count", { count: preview.length })}
-        </strong>
-      </div>
-      {previewError && (
+      {isBackup ? (
+        <p className={cn("rounded-2xl bg-card px-4 py-3 text-sm", backupStatus?.stale ? "font-semibold text-warning-strong" : "text-muted-foreground")} data-testid="backup-status">
+          {backupStatus?.label}
+        </p>
+      ) : (
+        <>
+          <div className="space-y-2">
+            <Label htmlFor="export-period">{t("profilePage.export.period")}</Label>
+            <select
+              id="export-period"
+              value={period}
+              onChange={(event) => setPeriod(event.target.value)}
+              className="h-12 w-full rounded-xl border border-input bg-card px-3 text-base md:text-sm"
+            >
+              {years.map((year) => <option key={year} value={year}>{year}</option>)}
+              <option value="all">{t("profilePage.export.all")}</option>
+            </select>
+          </div>
+          <div className="flex items-center justify-between gap-3 rounded-2xl bg-card px-4 py-3 text-sm">
+            <span className="text-muted-foreground">{t("profilePage.export.contents")}</span>
+            <strong className="tabular-nums" data-testid="export-count">
+              {preview === null ? "…" : t("profilePage.export.count", { count: preview.length })}
+            </strong>
+          </div>
+        </>
+      )}
+      {previewError && !isBackup && (
         <p role="alert" className="flex flex-wrap items-center gap-2 text-sm text-destructive">
           {previewError}
           <button type="button" className="font-semibold underline" onClick={() => setPreviewRevision((value) => value + 1)}>
@@ -552,7 +574,15 @@ export const ExportSheet = ({ open, onClose, firstDate }) => {
   );
 };
 
-ExportSheet.propTypes = { open: PropTypes.bool.isRequired, onClose: PropTypes.func.isRequired, firstDate: PropTypes.instanceOf(Date) };
+ExportSheet.propTypes = {
+  open: PropTypes.bool.isRequired,
+  onClose: PropTypes.func.isRequired,
+  firstDate: PropTypes.instanceOf(Date),
+  /** Downloads the full backup; resolves to true once saved. Without it the backup is not offered. */
+  onBackup: PropTypes.func,
+  backupStatus: PropTypes.shape({ label: PropTypes.string, stale: PropTypes.bool }),
+  initialFormat: PropTypes.oneOf(["csv", "pdf", "backup"]),
+};
 
 /* ── Install on iOS ────────────────────────────────────────────────────── */
 export const InstallSheet = ({ open, onClose }) => {

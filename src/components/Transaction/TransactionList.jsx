@@ -7,7 +7,6 @@ import TransactionForm from "./TransactionForm.jsx";
 import SwipeableTransactionCard from "./SwipeableTransactionCard.jsx";
 import TransactionActionsDialog from "./TransactionActionsDialog.jsx";
 import DeleteTransactionDialog from "./DeleteTransactionDialog.jsx";
-import { readLocalValue, writeLocalValue } from "../../utils/storage.js";
 import { transactionComparator } from "../../utils/transactionOrder.js";
 import { formatGroupDate as formatGroupDateLabel, formatRowDate, groupNetAmount, groupTransactionsByDate } from "../../utils/transactionGrouping.js";
 import { groupTransactionsByMonth } from "../../utils/transactionSearch.js";
@@ -89,18 +88,6 @@ const TransactionList = () => {
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
-  const hasSidebar = useMediaQuery({ minWidth: 768 });
-  const [preferTable, setPreferTable] = useState(() => readLocalValue("ducat-transaction-view") === "table");
-  const [tableFits, setTableFits] = useState(false);
-  const measureList = useCallback((node) => {
-    if (!node || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(([entry]) => {
-      const fontSize = parseFloat(getComputedStyle(node).fontSize);
-      setTableFits(entry.contentRect.width >= 40 * fontSize);
-    });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
   const [bulkBusy, setBulkBusy] = useState(false);
 
   const [allLoadedTransactions, setAllLoadedTransactions] = useState([]);
@@ -641,7 +628,7 @@ const TransactionList = () => {
   return (
     <PullToRefresh onRefresh={handleRefresh} disabled={loading} className="workspace-width">
     <div className="flex w-full gap-6">
-      <div ref={measureList} className="min-w-0 flex-1 space-y-4">
+      <div className="min-w-0 flex-1 space-y-4">
         {loadError && (
           <div role="alert" className="flex items-center justify-between gap-3 rounded-2xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
             <span>{loadError}</span>
@@ -754,12 +741,6 @@ const TransactionList = () => {
               <FiCheckSquare className="h-3.5 w-3.5" aria-hidden="true" />
               {t("transactions.bulk.select")}
             </button>
-            {tableFits && (
-              <button type="button" className="chip hidden md:inline-flex" aria-pressed={preferTable} onClick={() => {
-                setPreferTable(!preferTable);
-                writeLocalValue("ducat-transaction-view", preferTable ? "list" : "table");
-              }}>{t("transactions.tableView")}</button>
-            )}
             {hasFilters && (
               <button
                 type="button"
@@ -896,33 +877,8 @@ const TransactionList = () => {
         )}
 
         <div className="space-y-5 pb-6">
-          {hasSidebar && tableFits && preferTable && filteredTransactions.length > 0 ? (
-            <div className="surface overflow-hidden">
-              <table className="w-full text-left text-sm">
-                <caption className="sr-only">{t("transactions.title")}</caption>
-                <thead className="bg-muted text-muted-foreground"><tr>
-                  {["date", "description", "category", "amount"].map(key => (
-                    <th key={key} scope="col" className={cn("px-3 py-2", key === "amount" && "text-right")}>{t(`transactionModal.${key}`)}</th>
-                  ))}
-                </tr></thead>
-                <tbody className="divide-y divide-border">
-                  {filteredTransactions.map(item => {
-                    const selected = selectionMode ? selectedIds.has(item.id) : selectedTransaction?.id === item.id;
-                    return (
-                      <tr key={item.id} className={cn("cursor-pointer hover:bg-muted/60", selected && "bg-accent")} onClick={() => handleSelect(item)}>
-                        <td className="whitespace-nowrap px-3 py-2">{item.date.toLocaleDateString(i18n.language)}</td>
-                        <td className="px-3 py-2"><button type="button" className="text-left font-semibold [overflow-wrap:anywhere]" aria-pressed={Boolean(selected)}>{item.description}</button>
-                          {item.pendingSync && <span className="block text-xs text-warning-strong">{t("offline.pendingBadge")}</span>}
-                        </td>
-                        <td className="px-3 py-2">{getCategoryLabel(item.category)}</td>
-                        <td className={cn("amount whitespace-nowrap px-3 py-2 text-right", item.type === "income" && "text-income")}>{formatSignedAmount(item.amount, item.type)}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          ) : filteredTransactions.length > 0 && isAmountSorted ? (
+          {/* One view everywhere: grouped cards, with their badges and swipe actions. */}
+          {filteredTransactions.length > 0 && isAmountSorted ? (
             <section aria-label={t("transactions.sort.label")} className="surface divide-y divide-border overflow-hidden px-2">
               {filteredTransactions.map((transaction) => (
                 <SwipeableTransactionCard

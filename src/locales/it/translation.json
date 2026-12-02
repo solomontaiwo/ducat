@@ -138,7 +138,6 @@
     "leftThisMonth": "Ti restano questo mese",
     "monthBalance": "Saldo di {{month}}",
     "overspent": "Hai speso più di quanto è entrato",
-    "expenseShare": "Le uscite sono il {{percent}}% delle entrate",
     "income": "Entrate",
     "expenses": "Uscite",
     "expensesWithShare": "Uscite · {{percent}}% delle entrate",
@@ -314,10 +313,8 @@
     "avgDailyExpense": "Spesa media al giorno",
     "period": "Periodo",
     "periods": {
-      "month": "Questo mese",
-      "lastMonth": "Mese scorso",
-      "last3Months": "Ultimi 3 mesi",
-      "year": "Quest'anno",
+      "month": "Mese",
+      "year": "Anno",
       "custom": "Personalizzato"
     },
     "summary": "Indicatori del periodo",
@@ -365,15 +362,9 @@
     "optional": "(facoltativa)",
     "otherDate": "Altra data",
     "saveWithAmount": "Salva {{type}} di {{amount}}",
-    "suggested": "Suggerita",
-    "suggestedFromHistory_one": "come un movimento simile",
-    "suggestedFromHistory_other": "come altri {{count}} movimenti simili",
-    "suggestedFromDescription": "in base alla descrizione",
-    "calcGroup": "Calcolatrice rapida",
-    "calcOp": "Operatore {{op}}"
+    "suggested": "Suggerita"
   },
   "transactions": {
-    "tableView": "Vista tabella",
     "title": "Movimenti",
     "accessRequired": "Accesso richiesto",
     "loginRequired": "Effettua il login per visualizzare i tuoi movimenti",
@@ -713,8 +704,6 @@
   },
   "budgets": {
     "title": "Budget mensili",
-    "cardTitle": "Budget del mese",
-    "edit": "Modifica",
     "intro": "Imposta un limite solo dove ti serve. Il suggerimento è la tua spesa media degli ultimi 3 mesi.",
     "average": "Media ultimi 3 mesi: {{amount}}",
     "noAverage": "Nessuna spesa negli ultimi 3 mesi",
@@ -730,7 +719,8 @@
     "invite": "Vuoi un limite di spesa per categoria?",
     "inviteAction": "Imposta un budget",
     "limitFor": "Budget mensile per {{category}}",
-    "planning": "Pianificazione"
+    "planning": "Pianificazione",
+    "editLimits": "Modifica limiti"
   },
   "profilePage": {
     "title": "Profilo e impostazioni",
@@ -817,8 +807,8 @@
       "dragHint": "Trascina per cambiare l'ordine nel form"
     },
     "export": {
-      "title": "Esporta movimenti",
-      "summary": "CSV o PDF · un anno o tutto lo storico",
+      "title": "Esporta e backup",
+      "summary": "CSV, PDF o backup completo",
       "period": "Periodo",
       "all": "Tutto",
       "format": "Formato",
@@ -829,15 +819,16 @@
       "count_other": "{{count}} movimenti",
       "download": "Scarica {{format}}",
       "error": "Esportazione non riuscita",
-      "loadError": "Impossibile caricare i movimenti da esportare."
+      "loadError": "Impossibile caricare i movimenti da esportare.",
+      "backupHint": "Tutti i dati dell’account, da ripristinare in Ducat",
+      "downloadBackup": "Scarica backup"
     },
     "backup": {
       "title": "Backup completo",
       "never": "Mai fatto",
       "today": "Ultimo oggi",
       "daysAgo_one": "Ultimo ieri",
-      "daysAgo_other": "Ultimo {{count}} giorni fa",
-      "remind": "fanne uno"
+      "daysAgo_other": "Ultimo {{count}} giorni fa"
     },
     "install": {
       "title": "Installa l'app",
@@ -863,6 +854,15 @@
       "summary": "Segnala un problema o proponi un’idea",
       "subject": "Feedback",
       "bodyPrompt": "Descrivi cosa stavi facendo o il tuo suggerimento:"
+    },
+    "import": {
+      "title": "Importa",
+      "summary": "CSV della banca o backup di Ducat"
+    },
+    "advanced": "Avanzate",
+    "archive": {
+      "title": "Archivio cifrato",
+      "summary": "Codice di recupero, passkey e dispositivi"
     }
   },
   "preferences": {
@@ -948,8 +948,6 @@
     "pendingBadge": "In coda"
   },
   "privacy": {
-    "modeTitle": "Nascondi importi",
-    "modeSummary": "Sfoca saldi e cifre quando sei in pubblico",
     "hideAmounts": "Nascondi importi",
     "showAmounts": "Mostra importi",
     "biometric": {
@@ -974,6 +972,11 @@
       "enabled": "Accesso rapido attivato.",
       "disabled": "Accesso rapido disattivato.",
       "error": "Non è stato possibile attivare l’accesso rapido."
+    },
+    "faceId": {
+      "title": "Usa {{method}}",
+      "summary": "Sblocca l’app e accedi senza password",
+      "summarySystem": "Accedi senza password. Per bloccare l’app all’apertura, tieni premuta l’icona di {{app}} e scegli «Richiedi {{method}}»."
     }
   },
   "mobileWelcome": {

@@ -2,19 +2,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { format, subDays } from "date-fns";
-import { useCategories } from "../../utils/categories.jsx";
 import { useNotification } from "../../utils/notificationUtils.jsx";
-import { minorToMajor, parseMoneyToMinor } from "../../utils/money";
 import { evaluateAmountExpression, formatEvaluatedAmount, hasAmountExpression, sanitizeAmountInput } from "../../utils/amountExpression.js";
-import { coerceDateKey, dateKeyToDate, DATE_KEY_FORMAT, isDateKey, todayDateKey } from "../../utils/dateUtils";
+import { dateKeyToDate, DATE_KEY_FORMAT, isDateKey, todayDateKey } from "../../utils/dateUtils";
 import formatCurrency, { formatCompactCurrency, moneyLocale } from "../../utils/formatCurrency.jsx";
 import { currencySymbol } from "../../utils/currency.js";
 import { useAccountCurrency } from "../../hooks/useAccountCurrency.js";
-import { readLocalValue, writeLocalValue } from "../../utils/storage.js";
+import { useTransactionDraft } from "../../hooks/useTransactionDraft.js";
 import { cn } from "../../lib/utils.js";
 import { handleRadioKeyDown } from "../../utils/radioGroup.js";
-import { useUnifiedTransactions } from "../../context/UnifiedTransactionProvider.jsx";
-import { suggestCategory } from "../../utils/categorySuggest.js";
 import { compareTransactions } from "../../utils/transactionOrder.js";
 import { usePlanning } from "../../context/PlanningProvider.jsx";
 import { FREQUENCIES, occurrenceDateKey } from "../../utils/recurrence.js";
@@ -28,64 +24,10 @@ import { hapticSuccess } from "../../platform/haptics.js";
 import { dismissKeyboardOnEnter } from "../../platform/native.js";
 import TransactionCategoryPicker from "./TransactionCategoryPicker.jsx";
 
-const QUICK_ADD_PREF_KEY = "ducat-quick-add-preferences";
-const CALC_OPERATORS = ["+", "−", "×", "÷"];
-const TRAILING_OP_RE = /[+\-−*×/÷]\s*$/;
-
-const DEFAULT_REPEAT = Object.freeze({ enabled: false, frequency: "monthly", mode: "auto" });
+// A new recurring rule starts automatic; "ask me first" is chosen in Recurring.
+const DEFAULT_REPEAT = Object.freeze({ enabled: false, frequency: "monthly" });
 
 const yesterdayDateKey = () => format(subDays(new Date(), 1), DATE_KEY_FORMAT);
-
-const initialState = (transaction, expenseCategories, incomeCategories, preferences, initialDraft) => {
-  if (transaction) {
-    return {
-      type: transaction.type,
-      amount: transaction.amount?.toString() || "",
-      description: transaction.description || "",
-      date: transaction.dateKey || coerceDateKey(transaction.date),
-      category: transaction.category || "",
-    };
-  }
-  const applyDraft = (base) => {
-    if (!initialDraft) return base;
-    const type = initialDraft.type === "income" || initialDraft.type === "expense" ? initialDraft.type : base.type;
-    const list = type === "income" ? incomeCategories : expenseCategories;
-    const category = initialDraft.category && list.some((item) => item.value === initialDraft.category)
-      ? initialDraft.category
-      : list.some((item) => item.value === base.category)
-        ? base.category
-        : list[0]?.value || "";
-    return {
-      ...base,
-      type,
-      category,
-      amount: initialDraft.amount ?? base.amount,
-      description: initialDraft.description ?? base.description,
-      date: isDateKey(initialDraft.date) ? initialDraft.date : base.date,
-    };
-  };
-  if (preferences && preferences.defaultType !== "last") {
-    const type = preferences.defaultType;
-    const list = type === "income" ? incomeCategories : expenseCategories;
-    const category = list.some((item) => item.value === preferences.defaultCategory)
-      ? preferences.defaultCategory
-      : list[0]?.value || "";
-    return applyDraft({ type, amount: "", description: "", date: todayDateKey(), category });
-  }
-  let type = "expense";
-  let category = expenseCategories[0]?.value || "";
-  try {
-    const raw = readLocalValue(QUICK_ADD_PREF_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      type = parsed.type === "income" ? "income" : "expense";
-      category = parsed.category || category;
-    }
-  } catch {
-    // ignore malformed local preference
-  }
-  return applyDraft({ type, amount: "", description: "", date: todayDateKey(), category });
-};
 
 /**
  * The transaction editor shared by the mobile sheet, the desktop modal and the
@@ -94,7 +36,6 @@ const initialState = (transaction, expenseCategories, incomeCategories, preferen
  */
 const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPrefix = "transaction", autoFocusAmount = false, quickEntry = false, allowReceiptScan = false, className }) => {
   const isEdit = !!transaction;
-  const { visibleExpenseCategories: expenseCategories, visibleIncomeCategories: incomeCategories, expenseCategories: allExpense, incomeCategories: allIncome } = useCategories();
   const { preferences, ready: planningReady } = usePlanning();
   const notification = useNotification();
   const compactAmount = useMediaQuery({ maxWidth: 767, maxHeight: 740 });
@@ -104,14 +45,13 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
   const [receiptSources, setReceiptSources] = useState(null);
   const [receiptSourcesOpen, setReceiptSourcesOpen] = useState(false);
   const [scanning, setScanning] = useState(false);
-  const requestIdRef = useRef(crypto.randomUUID());
   const amountInputRef = useRef(null);
   const fieldsRef = useRef(null);
-  const [formData, setFormData] = useState(() => initialState(transaction, expenseCategories, incomeCategories, preferences, initialDraft));
+  const {
+    draft: formData, setDraft: setFormData, setField, chooseCategory, categories, history,
+    isExpression, evaluatedAmount, parsedAmount, buildPayload, markSaved, reset,
+  } = useTransactionDraft({ transaction, initialDraft });
   const [showDatePicker, setShowDatePicker] = useState(false);
-  // Once the user picks a category by hand, suggestions stop overriding it.
-  const [categoryTouched, setCategoryTouched] = useState(() => Boolean(initialDraft?.category));
-  const { transactions: history } = useUnifiedTransactions();
   const [repeat, setRepeat] = useState(DEFAULT_REPEAT);
 
   useEffect(() => {
@@ -154,30 +94,15 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
 
   // Reset whenever another transaction is opened in the same form instance.
   const transactionKey = transaction?.id || (initialDraft ? `draft:${JSON.stringify(initialDraft)}` : "new");
+  const firstKeyRef = useRef(transactionKey);
   useEffect(() => {
-    setFormData(initialState(transaction, expenseCategories, incomeCategories, preferences, initialDraft));
+    if (firstKeyRef.current === transactionKey) return;
+    firstKeyRef.current = transactionKey;
+    reset();
     setShowDatePicker(false);
-    setCategoryTouched(Boolean(initialDraft?.category));
     setRepeat(DEFAULT_REPEAT);
-    requestIdRef.current = crypto.randomUUID();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [transactionKey]);
-
-  // Hidden categories stay out of the picker, except the one a movement already uses.
-  const categories = useMemo(() => {
-    const visible = formData.type === "expense" ? expenseCategories : incomeCategories;
-    if (!transaction?.category || visible.some((item) => item.value === transaction.category)) return visible;
-    const all = formData.type === "expense" ? allExpense : allIncome;
-    const current = all.find((item) => item.value === transaction.category);
-    return current ? [current, ...visible] : visible;
-  }, [formData.type, expenseCategories, incomeCategories, allExpense, allIncome, transaction?.category]);
-
-  // Keep the category valid for the selected type.
-  useEffect(() => {
-    if (!categories.some((category) => category.value === formData.category)) {
-      setFormData((previous) => ({ ...previous, category: categories[0]?.value || "" }));
-    }
-  }, [categories, formData.category]);
 
   const recentCategories = useMemo(() => {
     if (!quickEntry) return [];
@@ -193,56 +118,17 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
     return recent.size ? [...recent.values()] : categories.slice(0, 3);
   }, [quickEntry, categories, history, formData.type]);
 
-  const suggestion = useMemo(() => {
-    if (isEdit) return null;
-    return suggestCategory(formData.description, {
-      type: formData.type,
-      history,
-      categories: categories.map((category) => category.value),
-    });
-  }, [isEdit, formData.description, formData.type, history, categories]);
-
-  useEffect(() => {
-    if (suggestion && !categoryTouched && formData.category !== suggestion.category) {
-      setFormData((previous) => ({ ...previous, category: suggestion.category }));
-    }
-  }, [suggestion, categoryTouched, formData.category]);
-
-  const showSuggestionHint = Boolean(suggestion && formData.category === suggestion.category);
-
   const today = todayDateKey();
   const yesterday = yesterdayDateKey();
   const dateChoice = showDatePicker || (formData.date !== today && formData.date !== yesterday) ? "other" : formData.date === today ? "today" : "yesterday";
 
-  const isExpression = hasAmountExpression(formData.amount);
-  const evaluatedAmount = useMemo(
-    () => (isExpression ? evaluateAmountExpression(formData.amount) : null),
-    [formData.amount, isExpression]
-  );
-
-  const parsedAmount = useMemo(() => {
-    if (isExpression) return evaluatedAmount;
-    try {
-      return minorToMajor(parseMoneyToMinor(formData.amount));
-    } catch {
-      return null;
-    }
-  }, [formData.amount, isExpression, evaluatedAmount]);
-
   const typeLabel = formData.type === "expense" ? t("transactionModal.expense") : t("transactionModal.income");
-  const categoryLabel = categories.find((category) => category.value === formData.category)?.label || "";
 
   const handleSubmit = useCallback(async (event) => {
     event?.preventDefault();
-    let amountMinor;
+    let payload;
     try {
-      if (hasAmountExpression(formData.amount)) {
-        const computed = evaluateAmountExpression(formData.amount);
-        if (computed === null) throw new Error("Invalid expression");
-        amountMinor = parseMoneyToMinor(formatEvaluatedAmount(computed));
-      } else {
-        amountMinor = parseMoneyToMinor(formData.amount);
-      }
+      payload = buildPayload();
     } catch (error) {
       notification.error(error.i18nKey ? t(error.i18nKey) : t("transaction.invalidAmount"));
       return;
@@ -253,20 +139,9 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
       return;
     }
     setSubmitting(true);
-
-    const payload = {
-      type: formData.type,
-      amountMinor,
-      amount: minorToMajor(amountMinor),
-      description: formData.description.trim() || categoryLabel || formData.category,
-      dateKey: formData.date,
-      date: dateKeyToDate(formData.date),
-      category: formData.category,
-      clientRequestId: requestIdRef.current,
-      ...(repeat.enabled && !isEdit ? {
-        recurring: { id: requestIdRef.current, frequency: repeat.frequency, mode: repeat.mode },
-      } : {}),
-    };
+    if (repeat.enabled && !isEdit) {
+      payload.recurring = { id: payload.clientRequestId, frequency: repeat.frequency, mode: "auto" };
+    }
 
     let success = false;
     try {
@@ -275,11 +150,9 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
       setSubmitting(false);
     }
     if (!success) return;
-    if (!isEdit) {
-      writeLocalValue(QUICK_ADD_PREF_KEY, JSON.stringify({ type: formData.type, category: formData.category }));
-    }
+    markSaved(payload);
     hapticSuccess();
-  }, [categoryLabel, formData, isEdit, notification, onSubmit, planningReady, repeat, scanning, submitting, t]);
+  }, [buildPayload, isEdit, markSaved, notification, onSubmit, planningReady, repeat, scanning, submitting, t]);
 
   const nextRepeatLabel = useMemo(() => {
     if (!repeat.enabled) return "";
@@ -290,12 +163,6 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
       return "";
     }
   }, [repeat.enabled, repeat.frequency, formData.date, i18n.language]);
-
-  const setField = (field, value) => setFormData((previous) => ({ ...previous, [field]: value }));
-  const chooseCategory = (value) => {
-    setCategoryTouched(true);
-    setField("category", value);
-  };
 
   const handleScanReceipt = async (source) => {
     if (scanning) return;
@@ -318,18 +185,6 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
     } finally {
       setScanning(false);
     }
-  };
-
-  const insertOperator = (op) => {
-    setFormData((previous) => {
-      const trimmed = previous.amount.trim();
-      if (!trimmed) return previous;
-      const next = TRAILING_OP_RE.test(trimmed)
-        ? trimmed.replace(TRAILING_OP_RE, op)
-        : `${trimmed}${op}`;
-      return { ...previous, amount: next };
-    });
-    amountInputRef.current?.focus();
   };
 
   const applyEvaluatedAmount = () => {
@@ -365,28 +220,12 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
     : format(dateKeyToDate(formData.date), "PP", { locale: String(i18n.language).startsWith("it") ? itLocale : enUS });
 
   const amountShortcuts = (
-    <div className="flex max-w-full flex-wrap items-center justify-center gap-2">
-      <div className="flex max-w-full gap-2 overflow-x-auto scrollbar-none wideshort:flex-wrap wideshort:justify-center wideshort:overflow-visible" data-swipe-ignore="true">
-        {(preferences?.quickAmounts || [5, 10, 20, 50, 100]).map((value) => (
-          <button key={value} type="button" className="chip h-9 px-3.5 text-[13px]" onClick={() => setField("amount", String(value))}>
-            {formatCompactCurrency(value, i18n.language)}
-          </button>
-        ))}
-      </div>
-      <div className="flex items-center gap-1.5" role="group" aria-label={t("transactionModal.calcGroup")}>
-        {CALC_OPERATORS.map((op) => (
-          <button
-            key={op}
-            type="button"
-            onClick={() => insertOperator(op)}
-            disabled={!formData.amount.trim()}
-            aria-label={t("transactionModal.calcOp", { op })}
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-card text-sm font-bold text-foreground transition hover:bg-muted disabled:opacity-40"
-          >
-            {op}
-          </button>
-        ))}
-      </div>
+    <div className="flex max-w-full gap-2 overflow-x-auto scrollbar-none wideshort:flex-wrap wideshort:justify-center wideshort:overflow-visible" data-swipe-ignore="true">
+      {(preferences?.quickAmounts || [5, 10, 20, 50, 100]).map((value) => (
+        <button key={value} type="button" className="chip h-9 px-3.5 text-[13px]" onClick={() => setField("amount", String(value))}>
+          {formatCompactCurrency(value, i18n.language)}
+        </button>
+      ))}
     </div>
   );
   const descriptionField = (
@@ -474,24 +313,6 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
                     onClick={() => setRepeat((current) => ({ ...current, frequency }))}
                   >
                     {t(`recurring.frequency.${frequency}`)}
-                  </button>
-                ))}
-              </div>
-              <div
-                role="radiogroup"
-                aria-label={t("recurring.modeLabel")}
-                className="segmented grid-cols-2"
-                onKeyDown={(event) => handleRadioKeyDown(event, ["auto", "confirm"], repeat.mode, (mode) => setRepeat((current) => ({ ...current, mode })))}
-              >
-                {["auto", "confirm"].map((mode) => (
-                  <button
-                    key={mode}
-                    type="button"
-                    role="radio"
-                    aria-checked={repeat.mode === mode}
-                    onClick={() => setRepeat((current) => ({ ...current, mode }))}
-                  >
-                    {t(`recurring.mode.${mode}`)}
                   </button>
                 ))}
               </div>
@@ -642,16 +463,6 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
             onChange={chooseCategory}
             sheetOnly={quickEntry}
           />
-          {showSuggestionHint && (
-            <p className="flex items-center gap-2 rounded-xl bg-accent px-3 py-2 text-[13px] text-accent-foreground" data-testid="category-suggestion">
-              <span className="font-bold">{t("transactionModal.suggested")}</span>
-              <span className="text-foreground/80">
-                {suggestion.source === "history"
-                  ? t("transactionModal.suggestedFromHistory", { count: suggestion.count })
-                  : t("transactionModal.suggestedFromDescription")}
-              </span>
-            </p>
-          )}
         </fieldset>
         {quickEntry && descriptionField}
         </div>

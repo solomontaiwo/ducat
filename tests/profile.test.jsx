@@ -27,6 +27,12 @@ const mocks = vi.hoisted(() => {
     changeLanguage: vi.fn(),
     openExternal: vi.fn(async () => {}),
     toggleHideAmounts: vi.fn(),
+    enableBiometricLock: vi.fn(async () => true),
+    disableBiometricLock: vi.fn(async () => true),
+    mobile: false,
+    quickLogin: { available: false, configured: false },
+    quickLoginStatus: vi.fn(),
+    disableQuickLogin: vi.fn(async () => {}),
     biometric: { biometricAvailable: false, biometricType: "none", biometricEnabled: false, systemAppLock: false },
     recoveryStatus: { passkeys: null, devices: null, recoveryUpdatedAt: null },
     recoveryStatusArgs: [],
@@ -88,9 +94,17 @@ vi.mock("../src/context/PrivacyProvider.jsx", () => ({
     hideAmounts: false,
     toggleHideAmounts: mocks.toggleHideAmounts,
     ...mocks.biometric,
-    enableBiometricLock: vi.fn(async () => true),
-    disableBiometricLock: vi.fn(async () => true),
+    enableBiometricLock: mocks.enableBiometricLock,
+    disableBiometricLock: mocks.disableBiometricLock,
   }),
+}));
+vi.mock("../src/platform/index.js", async (importOriginal) => ({ ...(await importOriginal()), isMobile: () => mocks.mobile }));
+vi.mock("../src/platform/savedLogin.js", () => ({
+  quickLoginStatus: (...args) => mocks.quickLoginStatus(...args),
+  disableQuickLogin: (...args) => mocks.disableQuickLogin(...args),
+  enableQuickLogin: vi.fn(async () => true),
+  saveToSystemPasswords: vi.fn(async () => true),
+  setQuickLoginDeclined: vi.fn(),
 }));
 
 import ImportCsvSheet from "../src/components/Profile/ImportCsvSheet.jsx";
@@ -101,6 +115,11 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.savePreferences.mockResolvedValue(true);
   mocks.biometric = { biometricAvailable: false, biometricType: "none", biometricEnabled: false, systemAppLock: false };
+  mocks.mobile = false;
+  mocks.quickLogin = { available: false, configured: false };
+  mocks.quickLoginStatus.mockImplementation(async () => mocks.quickLogin);
+  mocks.enableBiometricLock.mockResolvedValue(true);
+  mocks.disableBiometricLock.mockResolvedValue(true);
 });
 afterEach(() => {
   cleanup();
@@ -118,13 +137,18 @@ describe("Profile", () => {
     expect(screen.getByText(/profilePage.backup.never/)).toBeInTheDocument();
   });
 
-  it("shows archive access guidance only when the PIN archive is available", () => {
+  it("groups the encrypted archive in one row, shown only when the PIN archive is available", async () => {
     const { rerender } = render(<Profile />);
-    expect(screen.queryByText("profilePage.archiveAccess.description")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("row-archive")).toBeNull();
 
     setCurrentVault({ uid: "u1", canPair: () => true, close: vi.fn() });
     rerender(<Profile />);
-    expect(screen.getByText("profilePage.archiveAccess.description")).toBeInTheDocument();
+    expect(screen.queryByTestId("row-recovery-code")).toBeNull();
+    expect(screen.getByTestId("row-archive")).toHaveTextContent("profilePage.archive.summary");
+    fireEvent.click(screen.getByTestId("row-archive"));
+    const sheet = await screen.findByRole("dialog", { name: "profilePage.archive.title" });
+    expect(within(sheet).getByText("profilePage.archiveAccess.description")).toBeInTheDocument();
+    expect(within(sheet).getByTestId("row-approve-device")).toBeInTheDocument();
   });
 
   it("shows the recovery options of an unlocked PIN archive and opens their sheets", async () => {
@@ -137,18 +161,24 @@ describe("Profile", () => {
     mocks.recoveryStatus = { passkeys: 0, devices: 1, recoveryUpdatedAt: null };
     render(<Profile />);
     expect(mocks.recoveryStatusArgs.at(-1)).toEqual(["u1", true]);
-    expect(screen.getByTestId("row-recovery-code")).toHaveTextContent("recovery:profile.codeCreated");
+    // The advice to add a passkey is not hidden behind the archive row.
+    expect(screen.getByTestId("row-archive")).toHaveTextContent("recovery:profile.passkeysAdviceShort");
+    fireEvent.click(screen.getByTestId("row-archive"));
+    expect(await screen.findByTestId("row-recovery-code")).toHaveTextContent("recovery:profile.codeCreated");
     expect(screen.getByTestId("row-recovery-passkeys")).toHaveTextContent("recovery:profile.passkeysAdvice");
     expect(screen.getByTestId("row-recovery-devices")).toHaveTextContent('recovery:profile.devicesCount:{"count":1}');
     for (const [row, kind] of [["row-recovery-code", "code"], ["row-recovery-passkeys", "passkeys"], ["row-recovery-devices", "devices"]]) {
-      fireEvent.click(screen.getByTestId(row));
+      if (!screen.queryByTestId(row)) fireEvent.click(screen.getByTestId("row-archive"));
+      fireEvent.click(await screen.findByTestId(row));
       expect(await screen.findByRole("dialog", { name: "recovery sheet" })).toHaveTextContent(kind);
     }
     cleanup();
 
     mocks.recoveryStatus = { passkeys: 2, devices: 3, recoveryUpdatedAt: "2026-11-20T10:00:00Z" };
     render(<Profile />);
-    expect(screen.getByTestId("row-recovery-code")).toHaveTextContent(/recovery:profile.codeUpdated.*20 novembre 2026/);
+    expect(screen.getByTestId("row-archive")).toHaveTextContent("profilePage.archive.summary");
+    fireEvent.click(screen.getByTestId("row-archive"));
+    expect(await screen.findByTestId("row-recovery-code")).toHaveTextContent(/recovery:profile.codeUpdated.*20 novembre 2026/);
     expect(screen.getByTestId("row-recovery-passkeys")).toHaveTextContent('recovery:profile.passkeysCount:{"count":2}');
     mocks.recoveryStatus = { passkeys: null, devices: null, recoveryUpdatedAt: null };
   });
@@ -248,12 +278,30 @@ describe("Profile", () => {
     await waitFor(() => expect(mocks.savePreferences).toHaveBeenCalledWith(expect.objectContaining({ hiddenCategories: ["alimentazione"] })));
   });
 
-  it("counts what an export will contain", async () => {
+  it("offers the overdue backup first, and counts what a CSV export will contain", async () => {
     render(<Profile />);
-    fireEvent.click(screen.getByRole("button", { name: /profilePage.export.title/ }));
+    // Never backed up: the export row says so, and the sheet starts on the backup.
+    expect(screen.getByTestId("row-export")).toHaveTextContent("profilePage.backup.title · profilePage.backup.never");
+    fireEvent.click(screen.getByTestId("row-export"));
     const sheet = await screen.findByRole("dialog");
+    expect(within(sheet).getByRole("radio", { name: /profilePage.backup.title/ })).toHaveAttribute("aria-checked", "true");
+    expect(within(sheet).getByTestId("backup-status")).toHaveTextContent("profilePage.backup.never");
+    expect(within(sheet).getByRole("button", { name: "profilePage.export.downloadBackup" })).toBeEnabled();
+    expect(within(sheet).queryByLabelText("profilePage.export.period")).toBeNull();
+
+    fireEvent.click(within(sheet).getByRole("radio", { name: /CSV/ }));
     fireEvent.change(within(sheet).getByLabelText("profilePage.export.period"), { target: { value: "all" } });
     await waitFor(() => expect(within(sheet).getByTestId("export-count")).toHaveTextContent('"count":4'));
+  });
+
+  it("imports a bank CSV or a backup from one Import row", async () => {
+    render(<Profile />);
+    expect(screen.queryByTestId("row-import-csv")).toBeNull();
+    fireEvent.click(screen.getByTestId("row-import"));
+    const sheet = await screen.findByRole("dialog", { name: "profilePage.import.title" });
+    expect(within(sheet).getByTestId("row-restore")).toHaveTextContent("backupRestore.title");
+    fireEvent.click(within(sheet).getByTestId("row-import-csv"));
+    expect(await screen.findByLabelText("csvImport.file")).toBeInTheDocument();
   });
 
   it("renames the user from a sheet", async () => {
@@ -280,10 +328,9 @@ describe("Profile", () => {
     await waitFor(() => expect(mocks.notification.error).toHaveBeenCalledWith("profile.usernamePermissionError"));
   });
 
-  it("toggles privacy mode and opens a feedback email", async () => {
+  it("leaves hiding amounts to the overview's eye button and opens a feedback email", async () => {
     render(<Profile />);
-    fireEvent.click(screen.getByRole("switch", { name: "privacy.modeTitle" }));
-    expect(mocks.toggleHideAmounts).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("switch", { name: /privacy/ })).toBeNull();
 
     fireEvent.click(screen.getByTestId("row-feedback"));
     await waitFor(() => expect(mocks.openExternal).toHaveBeenCalledWith(expect.stringMatching(/^mailto:/)));
@@ -292,21 +339,67 @@ describe("Profile", () => {
   it("offers the in-app lock where iOS cannot lock apps itself", () => {
     mocks.biometric = { biometricAvailable: true, biometricType: "touchID", biometricEnabled: false, systemAppLock: false };
     render(<Profile />);
-    expect(screen.getByRole("switch", { name: /privacy.biometric.title/ })).toHaveAttribute("aria-checked", "false");
+    expect(screen.getByRole("switch", { name: /privacy.faceId.title/ })).toHaveAttribute("aria-checked", "false");
+    expect(screen.getByTestId("row-face-id")).toHaveTextContent("privacy.biometric.summary");
     expect(screen.queryByTestId("row-system-app-lock")).toBeNull();
   });
 
   it("points to the iOS app lock instead of a second lock on iOS 18 and later", () => {
     mocks.biometric = { biometricAvailable: true, biometricType: "touchID", biometricEnabled: false, systemAppLock: true };
     render(<Profile />);
-    expect(screen.queryByRole("switch", { name: /privacy.biometric.title/ })).toBeNull();
+    expect(screen.queryByRole("switch")).toBeNull();
     expect(screen.getByTestId("row-system-app-lock")).toHaveTextContent(/privacy.biometric.systemHint.*Touch ID|privacy.biometric.systemHint.*touchId/);
   });
 
   it("keeps the switch for anyone who already turned the in-app lock on", () => {
     mocks.biometric = { biometricAvailable: true, biometricType: "faceID", biometricEnabled: true, systemAppLock: true };
     render(<Profile />);
-    expect(screen.getByRole("switch", { name: /privacy.biometric.title/ })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("switch", { name: /privacy.faceId.title/ })).toHaveAttribute("aria-checked", "true");
+    expect(screen.queryByTestId("row-system-app-lock")).toBeNull();
+  });
+
+  it("turns on the saved sign-in and the app lock with one Face ID switch", async () => {
+    mocks.mobile = true;
+    mocks.quickLogin = { available: true, configured: false };
+    mocks.biometric = { biometricAvailable: true, biometricType: "faceID", biometricEnabled: false, systemAppLock: false };
+    render(<Profile />);
+    const toggle = await screen.findByRole("switch", { name: /privacy.faceId.title/ });
+    expect(screen.queryAllByRole("switch", { name: /^privacy\.(quickLogin|biometric)\.title/ })).toHaveLength(0);
+    expect(screen.getByTestId("row-face-id")).toHaveTextContent("privacy.faceId.summary");
+    expect(toggle).toHaveAttribute("aria-checked", "false");
+    fireEvent.click(toggle);
+    // The saved sign-in needs the password once; the lock is turned on after it.
+    expect(await screen.findByRole("dialog", { name: /privacy.quickLogin.title/ })).toBeInTheDocument();
+    expect(mocks.enableBiometricLock).not.toHaveBeenCalled();
+  });
+
+  it("turns both off from the same switch, keeping them if Face ID is cancelled", async () => {
+    mocks.mobile = true;
+    mocks.quickLogin = { available: true, configured: true };
+    mocks.biometric = { biometricAvailable: true, biometricType: "faceID", biometricEnabled: true, systemAppLock: false };
+    render(<Profile />);
+    const toggle = await screen.findByRole("switch", { name: /privacy.faceId.title/ });
+    await waitFor(() => expect(toggle).toHaveAttribute("aria-checked", "true"));
+
+    mocks.disableBiometricLock.mockResolvedValueOnce(false);
+    fireEvent.click(toggle);
+    await waitFor(() => expect(mocks.disableBiometricLock).toHaveBeenCalledTimes(1));
+    expect(mocks.disableQuickLogin).not.toHaveBeenCalled();
+
+    await waitFor(() => expect(toggle).not.toBeDisabled());
+    fireEvent.click(toggle);
+    await waitFor(() => expect(mocks.disableQuickLogin).toHaveBeenCalledTimes(1));
+    expect(mocks.disableBiometricLock).toHaveBeenCalledTimes(2);
+    expect(mocks.notification.success).toHaveBeenCalledWith("privacy.quickLogin.disabled");
+  });
+
+  it("keeps a sign-in-only switch on iOS 18, where the system locks the app", async () => {
+    mocks.mobile = true;
+    mocks.quickLogin = { available: true, configured: false };
+    mocks.biometric = { biometricAvailable: true, biometricType: "faceID", biometricEnabled: false, systemAppLock: true };
+    render(<Profile />);
+    await screen.findByRole("switch", { name: /privacy.faceId.title/ });
+    expect(screen.getByTestId("row-face-id")).toHaveTextContent(/privacy.faceId.summarySystem/);
     expect(screen.queryByTestId("row-system-app-lock")).toBeNull();
   });
 });

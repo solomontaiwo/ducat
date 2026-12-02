@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   user: { uid: "owner", emailVerified: true },
@@ -51,12 +51,14 @@ vi.mock("../src/components/Transaction/TransactionModal.jsx", () => ({
 import { RouterProvider } from "../src/router/RouterProvider.jsx";
 import { PrivacyProvider } from "../src/context/PrivacyProvider.jsx";
 import Dashboard from "../src/components/Dashboard/Dashboard.jsx";
+import { resetSharedMonthForTests } from "../src/hooks/useMonthRange.js";
 import TransactionList from "../src/components/Transaction/TransactionList.jsx";
 
 beforeEach(() => {
   // The fixtures are dated November 2026: keep "this month" on them whatever the real date.
   vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 10, 20, 12) });
   mocks.isDemo = true;
+  resetSharedMonthForTests();
   mocks.fetchAll.mockReset().mockResolvedValue(mocks.transactions);
   mocks.deleteTransaction.mockReset();
   localStorage.clear();
@@ -133,7 +135,13 @@ describe("Category drill-down & Dashboard privacy toggle", () => {
   });
 
   it("confirms deletion from recent transactions and keeps the editor on failure", async () => {
-    mocks.deleteTransaction.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+    const originalTransactions = mocks.transactions;
+    // Like the demo provider: a deleted movement leaves the local list.
+    mocks.deleteTransaction.mockResolvedValueOnce(false).mockImplementationOnce(async (id) => {
+      mocks.transactions = mocks.transactions.filter((item) => item.id !== id);
+      return true;
+    });
+    onTestFinished(() => { mocks.transactions = originalTransactions; });
     window.history.replaceState({}, "", "/dashboard");
     render(<RouterProvider><PrivacyProvider><Dashboard /></PrivacyProvider></RouterProvider>);
     fireEvent.click(await screen.findByRole("button", { name: /Esselunga/ }));
@@ -165,11 +173,15 @@ describe("Category drill-down & Dashboard privacy toggle", () => {
       </RouterProvider>
     );
 
+    // One card for spending and budgets: the budgeted category appears once, against its limit.
     const categoryLinks = await screen.findAllByRole("link", { name: /supermercato/ });
-    expect(categoryLinks.length).toBeGreaterThanOrEqual(2); // "Where money goes" + BudgetCard
-    for (const link of categoryLinks) {
-      expect(link.getAttribute("href")).toMatch(/^\/transactions\?category=supermercato&type=expense&month=\d{4}-\d{2}$/);
-    }
+    expect(categoryLinks).toHaveLength(1);
+    expect(categoryLinks[0].getAttribute("href")).toMatch(/^\/transactions\?category=supermercato&type=expense&month=\d{4}-\d{2}$/);
+    expect(categoryLinks[0].closest("[data-testid='budget-row']")).toHaveAttribute("data-status", "ok");
+    expect(within(categoryLinks[0]).getByRole("progressbar")).toHaveAttribute("aria-valuenow", "42");
+    const trainLink = screen.getByRole("link", { name: /trasporti/ });
+    expect(trainLink.closest("[data-testid='budget-row']")).toBeNull();
+    expect(trainLink).toHaveTextContent("26%");
 
     const privacyToggle = screen.getByRole("button", { name: "privacy.hideAmounts" });
     fireEvent.click(privacyToggle);

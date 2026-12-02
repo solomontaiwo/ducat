@@ -86,15 +86,13 @@ describe("amountExpression", () => {
 });
 
 describe("TransactionForm inline calculator", () => {
-  it("lets users combine amounts with operator chips, previews the result and submits the exact minor amount", async () => {
+  it("lets users type an expression, previews the result and submits the exact minor amount", async () => {
     const onSubmit = vi.fn().mockResolvedValue(true);
     render(<TransactionForm onSubmit={onSubmit} />);
 
     const amountInput = screen.getByLabelText("transactionModal.amount");
-    fireEvent.change(amountInput, { target: { value: "12,50" } });
-    fireEvent.click(screen.getByRole("button", { name: 'transactionModal.calcOp:{"op":"+"}' }));
-    expect(amountInput).toHaveValue("12,50+");
-
+    // Operators are typed in the field: there is no row of operator buttons.
+    expect(screen.queryByRole("group", { name: "transactionModal.calcGroup" })).toBeNull();
     fireEvent.change(amountInput, { target: { value: "12,50+4,80" } });
     expect(screen.getByTestId("amount-calc-result")).toBeInTheDocument();
 

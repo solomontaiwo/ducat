@@ -100,6 +100,9 @@ const AccountTransactionWrapper = ({ children, stopDemo }) => {
   }, []);
   const notification = useNotification();
   const { t } = useTranslation();
+  // Movements of the date ranges already shown (see useTransactionRange). It
+  // lives as long as this provider: signing out or locking the archive drops it.
+  const [rangeCache] = useState(() => new Map());
 
   useEffect(() => {
     setOfflineSyncFailed(false);
@@ -482,6 +485,7 @@ const AccountTransactionWrapper = ({ children, stopDemo }) => {
     getTransactionTotals,
     getFirstTransactionDate,
     recentRevision,
+    rangeCache,
     canAddMoreTransactions: true,
     maxTransactions: Infinity,
     isAuthenticated: true,
@@ -495,7 +499,7 @@ const AccountTransactionWrapper = ({ children, stopDemo }) => {
   }), [
     transactions, loading, isProcessing, addTransaction, addTransactionsBatch, updateTransaction, deleteTransaction,
     fetchAllTransactions, readCachedTransactions, fetchTransactionPage, getTotalTransactionCount, getTransactionTotals,
-    getFirstTransactionDate, recentRevision, stopDemo, pendingTransactions.length, pendingMutations.length, syncingOfflineQueue, offlineSyncFailed, lastOfflineSync, syncOfflineQueue,
+    getFirstTransactionDate, recentRevision, rangeCache, stopDemo, pendingTransactions.length, pendingMutations.length, syncingOfflineQueue, offlineSyncFailed, lastOfflineSync, syncOfflineQueue,
   ]);
 
   return (

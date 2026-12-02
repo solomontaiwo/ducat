@@ -10,6 +10,7 @@ import { useAddTransaction } from "../../context/AddTransactionContext.jsx";
 import { Link } from "../../router/RouterProvider";
 import RecentTransactions from "./RecentTransactions";
 import QuickAddForm from "./QuickAddForm.jsx";
+import SpendingCard from "./SpendingCard.jsx";
 import TransactionModal from "../Transaction/TransactionModal.jsx";
 import DeleteTransactionDialog from "../Transaction/DeleteTransactionDialog.jsx";
 import MonthSwitcher from "../ui/MonthSwitcher.jsx";
@@ -18,7 +19,6 @@ import { calculateStats } from "../../utils/statsUtils.jsx";
 import { formatCycleRange, formatMonthLabel } from "../../utils/monthLabel";
 import { useMonthRange } from "../../hooks/useMonthRange.js";
 import UpcomingCard from "../Planning/UpcomingCard.jsx";
-import BudgetCard from "../Planning/BudgetCard.jsx";
 import { usePlanning } from "../../context/PlanningProvider.jsx";
 import { usePrivacy } from "../../context/PrivacyProvider.jsx";
 import { hapticTap } from "../../platform/haptics.js";
@@ -26,14 +26,10 @@ import HeaderProfileButton from "../Layout/HeaderProfileButton.jsx";
 import PullToRefresh from "../ui/PullToRefresh.jsx";
 import { todayDateKey } from "../../utils/dateUtils.js";
 import AnimatedNumber from "../ui/AnimatedNumber.jsx";
-import { beginSync, endSync, failSync } from "../../utils/syncActivity.js";
+import { useTransactionRange } from "../../hooks/useTransactionRange.js";
 import { upcomingOccurrences } from "../../utils/recurrence.js";
 import { computeMonthProjection } from "../../utils/projection.js";
 import { formatGroupDate } from "../../utils/transactionGrouping.js";
-
-const CATEGORY_COLORS = ["hsl(var(--cat-1))", "hsl(var(--cat-2))", "hsl(var(--cat-3))", "hsl(var(--cat-4))", "hsl(var(--cat-5))"];
-const MAX_VISIBLE_CATEGORIES = 4;
-const EMPTY_TRANSACTIONS = [];
 
 const getGreetingKey = (hour) => {
   if (hour < 12) return "greetingMorning";
@@ -41,84 +37,29 @@ const getGreetingKey = (hour) => {
   return "greetingEvening";
 };
 
-// Months already seen in this session, shown at once when the user comes back
-// to them and refreshed in the background.
-const monthCache = new Map();
-const MONTH_CACHE_LIMIT = 12;
-const settledMonths = new Set();
 const formatBalance = (value) => (value < 0 ? formatSignedAmount(value, "expense") : formatCurrency(value));
 const formatIncome = (value) => formatSignedAmount(value, "income");
 const formatExpense = (value) => formatSignedAmount(value, "expense");
-const rememberMonth = (key, data) => {
-  monthCache.delete(key);
-  monthCache.set(key, data);
-  if (monthCache.size > MONTH_CACHE_LIMIT) monthCache.delete(monthCache.keys().next().value);
-};
 
 const Dashboard = () => {
-  const { currentUser, profileName, profileNameLoading } = useAuth();
-  const { transactions, isDemo, loading: transactionsLoading, fetchAllTransactions, readCachedTransactions, syncOfflineQueue, deleteTransaction } = useUnifiedTransactions();
+  const { profileName, profileNameLoading } = useAuth();
+  const { loading: transactionsLoading, deleteTransaction } = useUnifiedTransactions();
   const { openAddTransaction, canAdd } = useAddTransaction();
-  const { recurring, budgets, preferences } = usePlanning();
+  const { recurring } = usePlanning();
   const { hideAmounts, toggleHideAmounts } = usePrivacy();
   const { t, i18n } = useTranslation();
-  const { month, startDate, endDate, startDay, isCurrentMonth, canGoNext, goToPrevious, goToNext } = useMonthRange();
-  const [monthResult, setMonthResult] = useState({ key: null, data: EMPTY_TRANSACTIONS });
-  const [loadError, setLoadError] = useState("");
+  // The same month as in analytics: moving to March here shows March there.
+  const { month, startDate, endDate, startDay, isCurrentMonth, canGoNext, goToPrevious, goToNext } = useMonthRange(null, { shared: true });
+  const {
+    data: monthData, loading: monthLoading, error: loadError, refresh: handleRefresh, removeLocally,
+  } = useTransactionRange({ startDate, endDate, remember: isCurrentMonth, headStart: isCurrentMonth, trackSync: true });
   const [editing, setEditing] = useState(null);
   const [deleteConfirm, setDeleteConfirm] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const deletingRef = useRef(false);
-  const requestIdRef = useRef(0);
   const [localHour, setLocalHour] = useState(() => new Date().getHours());
   const [todayKey, setTodayKey] = useState(todayDateKey);
-  const monthKey = JSON.stringify([isDemo ? "demo" : currentUser?.uid ?? null, startDate, endDate]);
-  const monthData = monthResult.key === monthKey ? monthResult.data : EMPTY_TRANSACTIONS;
-
-  useEffect(() => {
-    const load = async () => {
-      const requestId = ++requestIdRef.current;
-      if (isDemo) {
-        setMonthResult({ key: monthKey, data: transactions });
-        setLoadError("");
-      } else if (currentUser) {
-        setLoadError("");
-        const cached = monthCache.get(monthKey);
-        if (cached) {
-          setMonthResult((previous) => (previous.key === monthKey ? previous : { key: monthKey, data: cached }));
-        } else if (isCurrentMonth) {
-          // First look of this launch: the month saved by the last one is shown
-          // while the network answers, and never over a real answer.
-          readCachedTransactions?.({ startDate, endDate }).then((saved) => {
-            if (!saved || requestId !== requestIdRef.current) return;
-            setMonthResult((previous) => (previous.key === monthKey ? previous : { key: monthKey, data: saved }));
-          }).catch(() => {});
-        }
-        // Only the first look at a month is a visible refresh; later reloads
-        // (live updates) happen silently behind the screen.
-        const firstLook = !settledMonths.has(monthKey);
-        const syncToken = firstLook ? beginSync() : null;
-        try {
-          const data = await fetchAllTransactions({ startDate, endDate, remember: isCurrentMonth });
-          rememberMonth(monthKey, data);
-          settledMonths.add(monthKey);
-          if (syncToken !== null) endSync(syncToken);
-          if (requestId === requestIdRef.current) setMonthResult({ key: monthKey, data });
-        } catch (error) {
-          if (syncToken !== null) (typeof navigator !== "undefined" && navigator.onLine === false ? endSync : failSync)(syncToken);
-          if (requestId === requestIdRef.current) {
-            setLoadError(error.code === "permission-denied" ? t("security.emailVerificationRequired") : t("error"));
-            setMonthResult((previous) => previous.key === monthKey ? previous : { key: monthKey, data: EMPTY_TRANSACTIONS });
-          }
-        }
-      } else {
-        setMonthResult({ key: monthKey, data: EMPTY_TRANSACTIONS });
-        setLoadError("");
-      }
-    };
-    load();
-    return () => { requestIdRef.current += 1; };
-  }, [isDemo, transactions, currentUser, fetchAllTransactions, readCachedTransactions, isCurrentMonth, startDate, endDate, monthKey, t]);
+  const monthParam = format(month, "yyyy-MM");
 
   useEffect(() => {
     const intervalId = window.setInterval(() => {
@@ -146,53 +87,14 @@ const Dashboard = () => {
     [isCurrentMonth, stats, monthTransactions, recurring, startDate, endDate]
   );
 
-  const spendingCategories = useMemo(() => {
-    const entries = Object.entries(stats?.categoryBreakdown || {}).sort(([, first], [, second]) => second - first);
-    const visible = entries.slice(0, MAX_VISIBLE_CATEGORIES).map(([category, amount]) => ({
-      category,
-      label: t(`categories.${category}`, { defaultValue: category }),
-      amount,
-    }));
-    const remaining = entries.slice(MAX_VISIBLE_CATEGORIES).reduce((sum, [, amount]) => sum + amount, 0);
-    if (remaining > 0) visible.push({ category: "remaining", label: t("dashboard.remainingCategories"), amount: remaining });
-    return visible.map((item, index) => ({
-      ...item,
-      color: CATEGORY_COLORS[index % CATEGORY_COLORS.length],
-      percentage: stats?.totalExpense ? (item.amount / stats.totalExpense) * 100 : 0,
-    }));
-  }, [stats, t]);
-
-  const isLoading = transactionsLoading || monthResult.key !== monthKey || !stats;
+  const isLoading = transactionsLoading || monthLoading || !stats;
   const showUpcoming = isCurrentMonth && upcomingOccurrences(recurring, todayDateKey()).length > 0;
-  const hasBudgets = Object.values(budgets).some((limit) => limit > 0);
   const monthName = formatMonthLabel(month, i18n.language);
-  const monthParam = format(month, "yyyy-MM");
   const balance = stats?.balance || 0;
   const expenseShare = stats?.totalIncome > 0 ? (stats.totalExpense / stats.totalIncome) * 100 : null;
   const balanceLabel = balance < 0
     ? t("dashboard.overspent")
     : isCurrentMonth ? t("dashboard.leftThisMonth") : t("dashboard.monthBalance", { month: monthName });
-
-  const handleRefresh = useCallback(async () => {
-    if (isDemo || !currentUser) return;
-    const requestId = ++requestIdRef.current;
-    try {
-      if (typeof navigator === "undefined" || navigator.onLine !== false) {
-        await syncOfflineQueue?.();
-        const { TransactionService } = await import("../../services/transactionService.jsx");
-        TransactionService.invalidateCache();
-      }
-      const data = await fetchAllTransactions({ startDate, endDate, forceRefresh: true, remember: isCurrentMonth });
-      if (requestId === requestIdRef.current) {
-        setMonthResult({ key: monthKey, data });
-        setLoadError("");
-      }
-    } catch (error) {
-      if (requestId === requestIdRef.current) {
-        setLoadError(error.code === "permission-denied" ? t("security.emailVerificationRequired") : t("error"));
-      }
-    }
-  }, [isDemo, currentUser, syncOfflineQueue, fetchAllTransactions, isCurrentMonth, startDate, endDate, monthKey, t]);
 
   const confirmDelete = useCallback(async () => {
     if (!editing || deletingRef.current) return;
@@ -200,25 +102,15 @@ const Dashboard = () => {
     setDeleting(true);
     try {
       if (await deleteTransaction(editing.id)) {
-        const requestId = ++requestIdRef.current;
-        setMonthResult((previous) => ({ ...previous, data: previous.data.filter((item) => item.id !== editing.id) }));
+        removeLocally(editing.id);
         setDeleteConfirm(false);
         setEditing(null);
-        if (!isDemo) {
-          fetchAllTransactions({ startDate, endDate, forceRefresh: true, remember: isCurrentMonth }).then((data) => {
-            if (requestId === requestIdRef.current) setMonthResult({ key: monthKey, data });
-          }).catch((error) => {
-            if (requestId === requestIdRef.current) {
-              setLoadError(error.code === "permission-denied" ? t("security.emailVerificationRequired") : t("error"));
-            }
-          });
-        }
       }
     } finally {
       deletingRef.current = false;
       setDeleting(false);
     }
-  }, [deleteTransaction, editing, isDemo, fetchAllTransactions, isCurrentMonth, startDate, endDate, monthKey, t]);
+  }, [deleteTransaction, editing, removeLocally]);
 
   return (
     <PullToRefresh onRefresh={handleRefresh} disabled={isLoading}>
@@ -286,15 +178,6 @@ const Dashboard = () => {
                   {hideAmounts ? <FiEyeOff className="h-[18px] w-[18px]" aria-hidden="true" /> : <FiEye className="h-[18px] w-[18px]" aria-hidden="true" />}
                 </button>
               </div>
-              {expenseShare !== null && (
-                <div
-                  className="h-2.5 overflow-hidden rounded-full bg-white/20"
-                  role="img"
-                  aria-label={t("dashboard.expenseShare", { percent: Math.round(expenseShare) })}
-                >
-                  <div className="h-full rounded-full bg-warning" style={{ width: `${Math.max(2, Math.min(100, expenseShare))}%` }} />
-                </div>
-              )}
               <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,6.5em),1fr))] gap-3 sm:gap-4 cols2:gap-3 short:gap-3">
                 <div className="flex flex-col justify-between gap-0.5">
                   <dt className="text-sm font-semibold text-hero-muted short:text-xs">{t("dashboard.income")}</dt>
@@ -310,28 +193,15 @@ const Dashboard = () => {
                 </div>
               </dl>
               {projection && (
-                <details data-testid="month-projection" className="group border-t border-white/15 pt-3 text-sm text-hero-muted">
-                  <summary className="flex cursor-pointer list-none items-center gap-2 rounded font-semibold">
-                    <span className="flex-1">{t("dashboard.projectionLabel")}</span>
-                    <span data-amount="true" className="tabular-nums text-hero-foreground">{formatCurrency(projection.projectedBalance)}</span>
-                    <FiChevronRight aria-hidden="true" className="group-open:rotate-90" />
-                  </summary>
-                  <dl className="mt-3 space-y-2">
-                    {[
-                      ["current", formatCurrency(balance)],
-                      ["income", formatSignedAmount(projection.remainingRecurringIncome, "income")],
-                      ["expense", formatSignedAmount(projection.remainingRecurringExpense, "expense")],
-                      ["scheduledIncome", formatSignedAmount(projection.scheduledIncome, "income")],
-                      ["scheduledExpense", formatSignedAmount(projection.scheduledExpense, "expense")],
-                      ["variable", formatSignedAmount(projection.remainingVariableExpense, "expense")],
-                    ].map(([key, value]) => (
-                      <div key={key} className="flex flex-wrap justify-between gap-x-2">
-                        <dt>{t(`dashboard.forecast.${key}`, { days: projection.remainingDays })}</dt>
-                        <dd data-amount="true" className="tabular-nums">{value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </details>
+                <Link
+                  to="/analytics?period=month"
+                  data-testid="month-projection"
+                  className="-mx-2 -mb-2 flex items-center gap-2 rounded-xl border-t border-white/15 px-2 pb-2 pt-3 text-sm font-semibold text-hero-muted transition-colors hover:bg-white/10"
+                >
+                  <span className="flex-1">{t("dashboard.projectionLabel")}</span>
+                  <span data-amount="true" className="tabular-nums text-hero-foreground">{formatCurrency(projection.projectedBalance)}</span>
+                  <FiChevronRight aria-hidden="true" />
+                </Link>
               )}
             </>
           )}
@@ -342,7 +212,7 @@ const Dashboard = () => {
             <h2 id="recent-transactions" className="text-lg font-bold short:text-base">{t("recentTransactions.title")}</h2>
             <Link to="/transactions" className="text-sm font-semibold text-primary hover:underline">{t("recentTransactions.viewAll")}</Link>
           </div>
-          <QuickAddForm preferences={preferences} />
+          <QuickAddForm />
           <RecentTransactions
             transactions={monthTransactions}
             loading={isLoading}
@@ -350,84 +220,22 @@ const Dashboard = () => {
             onAddFirst={canAdd ? openAddTransaction : undefined}
             emptyLabel={t("dashboard.noTransactionsInMonth", { month: monthName })}
             limit={3}
-            resetKey={monthKey}
+            resetKey={monthParam}
           />
         </section>
 
-        <section className="spending-card surface flex flex-col gap-4 p-5 sm:p-6" aria-labelledby="where-money-goes">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 id="where-money-goes" className="text-lg font-bold cols2:text-base short:text-base">{t("dashboard.whereMoneyGoes")}</h2>
-            <Link to="/analytics" className="text-sm font-semibold text-primary hover:underline">{t("navbar.analytics")}</Link>
-          </div>
-          {isLoading ? (
-            <Skeleton height={120} borderRadius={12} />
-          ) : spendingCategories.length ? (
-            <>
-              <div className="flex h-3 gap-[3px] overflow-hidden rounded-full" aria-hidden="true">
-                {spendingCategories.map((item) => (
-                  <span key={item.category} style={{ flexGrow: Math.max(item.percentage, 1), background: item.color }} />
-                ))}
-              </div>
-              <ul className="space-y-1">
-                {spendingCategories.map((item) => {
-                  const rowBody = (
-                    <>
-                      <span className="h-2.5 w-2.5 shrink-0 rounded-[4px]" style={{ background: item.color }} aria-hidden="true" />
-                      <span className="spending-name min-w-0 flex-1 truncate font-semibold">{item.label}</span>
-                      <span className="spending-figures flex shrink-0 items-center gap-3">
-                        <span className="font-semibold tabular-nums" data-amount="true">{formatCurrency(item.amount)}</span>
-                        <span className="w-10 text-right tabular-nums text-muted-foreground">{Math.round(item.percentage)}%</span>
-                      </span>
-                      {item.category !== "remaining" ? (
-                        <FiChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" aria-hidden="true" />
-                      ) : (
-                        <span className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      )}
-                    </>
-                  );
-                  if (item.category === "remaining") {
-                    return (
-                      <li key={item.category} className="spending-row flex items-center gap-3 rounded-xl px-1.5 py-1.5 text-sm">
-                        {rowBody}
-                      </li>
-                    );
-                  }
-                  const query = new URLSearchParams({ category: item.category, type: "expense", month: monthParam }).toString();
-                  return (
-                    <li key={item.category}>
-                      <Link
-                        to={`/transactions?${query}`}
-                        className="spending-row flex items-center gap-3 rounded-xl px-1.5 py-1.5 text-sm transition-colors hover:bg-muted/60"
-                      >
-                        {rowBody}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </>
-          ) : (
-            <p className="py-6 text-center text-sm text-muted-foreground">{t("dashboard.noExpenses")}</p>
-          )}
-        </section>
+        <SpendingCard
+          breakdown={stats?.categoryBreakdown || {}}
+          totalExpense={stats?.totalExpense || 0}
+          loading={isLoading}
+          isCurrentMonth={isCurrentMonth}
+          startDate={startDate}
+          endDate={endDate}
+          monthParam={monthParam}
+        />
       </div>
 
-      {(showUpcoming || hasBudgets) && !isLoading && (
-        <div className={showUpcoming && hasBudgets ? "grid grid-cols-1 gap-4 cols2:grid-cols-2 lg:grid-cols-2 lg:gap-5" : "grid grid-cols-1 gap-4"}>
-          {showUpcoming && <UpcomingCard />}
-          {hasBudgets && <BudgetCard breakdown={stats?.categoryBreakdown || {}} isCurrentMonth={isCurrentMonth} startDate={startDate} endDate={endDate} monthParam={monthParam} />}
-        </div>
-      )}
-
-      {(!hasBudgets || !showUpcoming) && !isLoading && (
-        <section className="surface space-y-3 p-4 md:hidden" aria-label={t("budgets.planning")}>
-          <h2 className="font-bold">{t("budgets.planning")}</h2>
-          <div className="flex flex-wrap gap-2">
-            {!hasBudgets && <Link to="/budgets" className="chip">{t("budgets.title")}</Link>}
-            {!showUpcoming && <Link to="/recurring" className="chip">{t("recurring.title")}</Link>}
-          </div>
-        </section>
-      )}
+      {showUpcoming && !isLoading && <UpcomingCard />}
 
       <TransactionModal
         show={Boolean(editing)}

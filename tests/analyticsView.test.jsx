@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import { act, cleanup, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -8,6 +8,8 @@ const mocks = vi.hoisted(() => ({
   t: (key, options) => options?.defaultValue ?? key,
   i18n: { language: "it" },
   state: { isDemo: false, user: { uid: "owner" } },
+  search: "",
+  planning: { recurring: [], budgets: {}, preferences: { monthStartDay: 1 }, ready: true },
   exportCsv: vi.fn(async () => {}),
   exportPdf: vi.fn(async () => {}),
 }));
@@ -34,6 +36,12 @@ vi.mock("../src/context/UnifiedTransactionProvider.jsx", () => ({
   }),
 }));
 vi.mock("../src/context/AuthProvider.jsx", () => ({ useAuth: () => ({ currentUser: mocks.state.user }) }));
+vi.mock("../src/context/PlanningProvider.jsx", () => ({ usePlanning: () => mocks.planning }));
+vi.mock("../src/router/RouterProvider", async (importOriginal) => ({
+  ...(await importOriginal()),
+  Link: ({ to, children, ...props }) => <a href={to} {...props}>{children}</a>,
+  useOptionalLocation: () => ({ pathname: "/analytics", search: mocks.search }),
+}));
 vi.mock("../src/utils/categories.jsx", () => ({
   useCategories: () => ({
     expenseCategories: [{ value: "cibo", label: "🍕 Cibo" }],
@@ -51,7 +59,7 @@ vi.mock("../src/utils/downloadUtils.jsx", () => ({
 }));
 
 import TransactionAnalytics from "../src/components/Analytics/TransactionAnalytics.jsx";
-import { useAnalyticsData } from "../src/hooks/useAnalyticsData.js";
+import { resetSharedMonthForTests } from "../src/hooks/useMonthRange.js";
 
 const now = new Date();
 const tx = (id, type, category, amountMinor, day) => ({
@@ -65,6 +73,9 @@ beforeEach(() => {
   mocks.state.isDemo = false;
   mocks.state.user = { uid: "owner" };
   mocks.fetchAll.mockReset();
+  mocks.search = "";
+  mocks.planning = { recurring: [], budgets: {}, preferences: { monthStartDay: 1 }, ready: true };
+  resetSharedMonthForTests();
 });
 afterEach(cleanup);
 
@@ -145,46 +156,53 @@ describe("TransactionAnalytics", () => {
   });
 });
 
-describe("analytics range cache", () => {
-  const recent = [];
-  const startDate = new Date(2026, 0, 1);
-  const endDate = new Date(2026, 0, 31);
-  const user = { uid: "cache-owner" };
-
-  it("does not cache a superseded response for the same range", async () => {
-    let resolveOld;
-    const fetchAllTransactions = vi.fn()
-      .mockImplementationOnce(() => new Promise((resolve) => { resolveOld = resolve; }))
-      .mockResolvedValueOnce([{ id: "new" }])
-      .mockImplementation(() => new Promise(() => {}));
-    const props = { isDemo: false, recentTransactions: recent, currentUser: user, fetchAllTransactions, startDate, endDate, refreshKey: 0 };
-    const { result, rerender } = renderHook((input) => useAnalyticsData(input), { initialProps: props });
-    rerender({ ...props, refreshKey: 1 });
-    await waitFor(() => expect(result.current.analyticsData).toEqual([{ id: "new" }]));
-    await act(async () => { resolveOld([{ id: "old" }]); });
-    rerender({ ...props, refreshKey: 2 });
-    await waitFor(() => expect(fetchAllTransactions).toHaveBeenCalledTimes(3));
-    expect(result.current.analyticsData).toEqual([{ id: "new" }]);
+describe("analytics periods", () => {
+  it("offers month, year and custom, and steps through months with the switcher", async () => {
+    mocks.fetchAll.mockResolvedValue([tx("a", "expense", "cibo", 100, 1)]);
+    render(<TransactionAnalytics />);
+    const periods = await screen.findByRole("radiogroup", { name: "analytics.period" });
+    expect(within(periods).getAllByRole("radio").map((radio) => radio.textContent))
+      .toEqual(["analytics.periods.month", "analytics.periods.year", "analytics.periods.custom"]);
+    expect(await screen.findByText("desc-a")).toBeInTheDocument();
+    // Last month is already in the loaded range (it is part of the trend): no new request.
+    const calls = mocks.fetchAll.mock.calls.length;
+    fireEvent.click(screen.getByRole("button", { name: "monthSwitcher.previous" }));
+    await waitFor(() => expect(screen.queryByText("desc-a")).toBeNull());
+    expect(mocks.fetchAll.mock.calls.length).toBe(calls);
+    fireEvent.click(screen.getByRole("button", { name: "monthSwitcher.next" }));
+    expect(await screen.findByText("desc-a")).toBeInTheDocument();
+    // Further back than the trend, the range grows and is loaded.
+    for (let step = 0; step < 7; step += 1) fireEvent.click(screen.getByRole("button", { name: "monthSwitcher.previous" }));
+    await waitFor(() => expect(mocks.fetchAll.mock.calls.length).toBeGreaterThan(calls));
   });
 
-  it("discards cached data when the view is unmounted", async () => {
-    const fetchAllTransactions = vi.fn().mockResolvedValueOnce([{ id: "private" }]).mockImplementation(() => new Promise(() => {}));
-    const props = { isDemo: false, recentTransactions: recent, currentUser: user, fetchAllTransactions, startDate, endDate };
-    const first = renderHook(() => useAnalyticsData(props));
-    await waitFor(() => expect(first.result.current.analyticsData).toEqual([{ id: "private" }]));
-    first.unmount();
-    const second = renderHook(() => useAnalyticsData(props));
-    expect(second.result.current.analyticsData).toEqual([]);
-    expect(second.result.current.isLoadingAnalyticsData).toBe(true);
+  it("opens an older saved 'last month' preference on the month view", async () => {
+    localStorage.setItem("analytics-period", JSON.stringify({ period: "lastMonth" }));
+    mocks.fetchAll.mockResolvedValue([]);
+    render(<TransactionAnalytics />);
+    expect(await screen.findByRole("radio", { name: "analytics.periods.month" })).toHaveAttribute("aria-checked", "true");
   });
 
-  it("clears the previous owner's data when the account changes", async () => {
-    const fetchAllTransactions = vi.fn().mockResolvedValueOnce([{ id: "private" }]).mockImplementation(() => new Promise(() => {}));
-    const props = { isDemo: false, recentTransactions: recent, currentUser: user, fetchAllTransactions, startDate, endDate };
-    const { result, rerender } = renderHook((input) => useAnalyticsData(input), { initialProps: props });
-    await waitFor(() => expect(result.current.analyticsData).toEqual([{ id: "private" }]));
-    rerender({ ...props, currentUser: { uid: "other-owner" } });
-    expect(result.current.analyticsData).toEqual([]);
-    expect(result.current.isLoadingAnalyticsData).toBe(true);
+  it("shows the month-end forecast in full for the current month, opened from ?period=month", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 10, 15, 12) });
+    try {
+      localStorage.setItem("analytics-period", JSON.stringify({ period: "year" }));
+      mocks.search = "?period=month";
+      mocks.fetchAll.mockResolvedValue([
+        { id: "s", type: "income", category: "stipendio", amountMinor: 200000, amount: 2000, description: "Stipendio", dateKey: "2026-11-01", date: new Date(2026, 10, 1, 12) },
+        { id: "c", type: "expense", category: "cibo", amountMinor: 14000, amount: 140, description: "Spesa", dateKey: "2026-11-10", date: new Date(2026, 10, 10, 12) },
+      ]);
+      render(<TransactionAnalytics />);
+      expect(await screen.findByRole("radio", { name: "analytics.periods.month" })).toHaveAttribute("aria-checked", "true");
+      const forecast = await screen.findByTestId("month-projection-detail");
+      expect(within(forecast).getByText("dashboard.projectionLabel")).toBeInTheDocument();
+      expect(within(forecast).getByText("dashboard.forecast.current")).toBeInTheDocument();
+      // 140 € over 15 days: 140 € more for the 15 days left.
+      expect(within(forecast).getByText("dashboard.forecast.variable").nextSibling).toHaveTextContent(/140,00/);
+      fireEvent.click(screen.getByRole("radio", { name: "analytics.periods.year" }));
+      expect(screen.queryByTestId("month-projection-detail")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

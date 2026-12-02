@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { differenceInCalendarDays, differenceInCalendarMonths, format } from "date-fns";
 import { enUS, it } from "date-fns/locale";
 import {
-  FiBell, FiCalendar, FiDatabase, FiDownload, FiEdit2, FiEyeOff, FiGlobe, FiGrid, FiKey, FiLock, FiMail, FiMessageSquare, FiMoon, FiPlusCircle,
+  FiBell, FiCalendar, FiDatabase, FiDownload, FiEdit2, FiEyeOff, FiFileText, FiGlobe, FiGrid, FiKey, FiLock, FiMail, FiMessageSquare, FiMoon, FiPlusCircle,
   FiRepeat, FiShield, FiSmartphone, FiTarget, FiTrash2, FiUpload,
 } from "react-icons/fi";
 import { useAuth } from "../../context/AuthProvider.jsx";
@@ -39,6 +39,7 @@ import { useAppDownloads } from "../../utils/appDownloads.js";
 import { useInstallPrompt } from "../../utils/installPrompt.js";
 import { useCategories } from "../../utils/categories.jsx";
 import { calculateStats } from "../../utils/statsUtils.jsx";
+import { useTransactionRange } from "../../hooks/useTransactionRange.js";
 import { budgetRows } from "../../utils/budgets.js";
 import { monthlyEquivalentMinor } from "../../utils/recurrence.js";
 import { cycleMonthFor, cycleRange } from "../../utils/monthCycle.js";
@@ -125,32 +126,18 @@ const useAccountSummary = () => {
   return summary;
 };
 
-/** "2 su 4 sotto controllo" for the current cycle. */
+/** "2 su 4 sotto controllo" for the current cycle (the overview's month, already loaded). */
 const useBudgetStatus = () => {
-  const { isDemo, transactions, fetchAllTransactions } = useUnifiedTransactions();
   const { budgets, preferences } = usePlanning();
-  const [rows, setRows] = useState([]);
   const hasBudgets = Object.values(budgets).some((value) => value > 0);
-
-  useEffect(() => {
-    if (!hasBudgets) { setRows([]); return undefined; }
-    let cancelled = false;
-    const startDay = preferences.monthStartDay || 1;
-    const { startDate, endDate } = cycleRange(cycleMonthFor(new Date(), startDay), startDay);
-    const load = async () => {
-      try {
-        const data = isDemo ? transactions : await fetchAllTransactions({ startDate, endDate });
-        const stats = calculateStats(data, startDate, endDate);
-        if (!cancelled) setRows(budgetRows(budgets, stats.categoryBreakdown));
-      } catch {
-        if (!cancelled) setRows([]);
-      }
-    };
-    load();
-    return () => { cancelled = true; };
-  }, [hasBudgets, budgets, preferences.monthStartDay, isDemo, transactions, fetchAllTransactions]);
-
-  return rows;
+  const startDay = preferences.monthStartDay || 1;
+  const { startDate, endDate } = cycleRange(cycleMonthFor(new Date(), startDay), startDay);
+  const { data } = useTransactionRange({ startDate, endDate, enabled: hasBudgets });
+  return useMemo(
+    () => (hasBudgets ? budgetRows(budgets, calculateStats(data, startDate, endDate).categoryBreakdown) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [hasBudgets, budgets, data, startDate.getTime(), endDate.getTime()]
+  );
 };
 
 const Profile = () => {
@@ -158,8 +145,6 @@ const Profile = () => {
   const { loading: transactionsLoading } = useUnifiedTransactions();
   const { recurring, budgets, preferences, savePreferences } = usePlanning();
   const {
-    hideAmounts,
-    toggleHideAmounts,
     biometricAvailable,
     biometricType,
     biometricEnabled,
@@ -225,6 +210,7 @@ const Profile = () => {
     ? t("profilePage.backup.never")
     : backupAge === 0 ? t("profilePage.backup.today") : t("profilePage.backup.daysAgo", { count: backupAge });
   const backupStale = backupAge === null || backupAge > BACKUP_REMINDER_DAYS;
+  const passkeyAdvised = recoveryStatus.passkeys === 0 && recoveryStatus.devices !== null && recoveryStatus.devices <= 1;
 
   const saveName = async (name) => {
     try {
@@ -245,13 +231,15 @@ const Profile = () => {
       const { BackupService } = await import("../../services/backupService.js");
       const payload = await BackupService.fetch(currentUser, displayName);
       const saved = await downloadJson(payload, `ducat-backup-${new Date().toISOString().slice(0, 10)}.json`);
-      if (!saved) return;
+      if (!saved) return false;
       await savePreferences({ lastBackupAt: Date.now() });
+      return true;
     } catch (error) {
       console.error("Unable to export account data", error);
       notification.error(t("profile.exportError"), {
         action: { label: t("notifications.retry"), onClick: backup },
       });
+      return false;
     } finally {
       setBackingUp(false);
     }
@@ -334,17 +322,6 @@ const Profile = () => {
     return () => { cancelled = true; };
   }, []);
 
-  const handleToggleQuickLogin = async () => {
-    hapticTap();
-    if (!quickLogin.configured) {
-      setSheet("quickLogin");
-      return;
-    }
-    await disableQuickLogin();
-    setQuickLogin((current) => ({ ...current, configured: false }));
-    notification.success(t("privacy.quickLogin.disabled"));
-  };
-
   const biometricLabel = t(
     biometricType === "touchID"
       ? "privacy.biometric.touchId"
@@ -353,14 +330,45 @@ const Profile = () => {
         : "privacy.biometric.device"
   );
 
-  const handleToggleBiometric = async () => {
-    if (togglingBiometric) return;
-    hapticTap();
+  // One switch for Face ID: it locks the app when it opens and signs in without
+  // the password. On iOS 18+ the system locks apps itself, so the in-app lock is
+  // offered only to whoever already had it on.
+  const lockAvailable = biometricAvailable && (!systemAppLock || biometricEnabled);
+  const faceIdAvailable = lockAvailable || quickLogin.available;
+  const faceIdOn = (lockAvailable && biometricEnabled) || (quickLogin.available && quickLogin.configured);
+  const faceIdSubtitle = !lockAvailable && systemAppLock
+    ? t("privacy.faceId.summarySystem", { app: APP_NAME, method: biometricLabel })
+    : lockAvailable && quickLogin.available
+      ? t("privacy.faceId.summary")
+      : lockAvailable ? t("privacy.biometric.summary") : t("privacy.quickLogin.summary");
+
+  const enableAppLock = async () => {
+    if (!lockAvailable || biometricEnabled) return;
     setTogglingBiometric(true);
     try {
-      const reason = t("privacy.biometric.promptReason", { app: APP_NAME });
-      if (biometricEnabled) await disableBiometricLock(reason);
-      else await enableBiometricLock(reason);
+      await enableBiometricLock(t("privacy.biometric.promptReason", { app: APP_NAME }));
+    } finally {
+      setTogglingBiometric(false);
+    }
+  };
+
+  const handleToggleFaceId = async () => {
+    if (togglingBiometric) return;
+    hapticTap();
+    if (!faceIdOn) {
+      // The saved sign-in needs the password once; the lock follows it.
+      if (quickLogin.available && !quickLogin.configured) setSheet("quickLogin");
+      else await enableAppLock();
+      return;
+    }
+    setTogglingBiometric(true);
+    try {
+      if (biometricEnabled && !(await disableBiometricLock(t("privacy.biometric.promptReason", { app: APP_NAME })))) return;
+      if (quickLogin.configured) {
+        await disableQuickLogin();
+        setQuickLogin((current) => ({ ...current, configured: false }));
+        notification.success(t("privacy.quickLogin.disabled"));
+      }
     } finally {
       setTogglingBiometric(false);
     }
@@ -523,37 +531,6 @@ const Profile = () => {
               onClick={() => setSheet("currency")}
               testId="row-currency"
             />
-            <SettingsRow
-              icon={FiCalendar}
-              tone="blue"
-              title={t("profilePage.monthStart.title")}
-              subtitle={startDay > 1 ? t("profilePage.monthStart.summaryPayday", { day: startDay }) : t("profilePage.monthStart.summaryCalendar")}
-              onClick={() => setSheet("monthStart")}
-              testId="row-month-start"
-            />
-            <SettingsRow icon={FiPlusCircle} title={t("profilePage.quickAdd.title")} subtitle={quickAddSummary} onClick={() => setSheet("quickAdd")} />
-            <SettingsRow
-              icon={FiGrid}
-              title={t("profilePage.categories.title")}
-              subtitle={t("profilePage.categories.summary", { visible: visibleCount, hidden: hiddenCount })}
-              onClick={() => setSheet("categories")}
-            />
-            <SettingsRow
-              icon={FiEyeOff}
-              title={t("privacy.modeTitle")}
-              subtitle={t("privacy.modeSummary")}
-              testId="row-privacy-mode"
-              trailing={(
-                <Switch
-                  checked={hideAmounts}
-                  aria-label={t("privacy.modeTitle")}
-                  onCheckedChange={() => {
-                    hapticTap();
-                    toggleHideAmounts();
-                  }}
-                />
-              )}
-            />
             {showRemindersToggle && (
               <SettingsRow
                 icon={FiBell}
@@ -578,18 +555,35 @@ const Profile = () => {
             )}
           </SettingsGroup>
 
-          <SettingsGroup title={t("profilePage.data")}>
-            <SettingsRow icon={FiDownload} tone="green" title={t("profilePage.export.title")} subtitle={t("profilePage.export.summary")} onClick={() => setSheet("export")} />
-            <SettingsRow icon={FiUpload} tone="green" title={t("csvImport.title")} subtitle={t("csvImport.summary")} onClick={() => setSheet("importCsv")} testId="row-import-csv" />
+          <SettingsGroup title={t("profilePage.advanced")}>
             <SettingsRow
-              icon={FiDatabase}
-              tone="amber"
-              title={backingUp ? t("profile.exporting") : t("profilePage.backup.title")}
-              subtitle={backupStale ? `${backupSubtitle} · ${t("profilePage.backup.remind")}` : backupSubtitle}
-              subtitleTone={backupStale ? "warning" : undefined}
-              onClick={backingUp ? undefined : backup}
+              icon={FiCalendar}
+              tone="blue"
+              title={t("profilePage.monthStart.title")}
+              subtitle={startDay > 1 ? t("profilePage.monthStart.summaryPayday", { day: startDay }) : t("profilePage.monthStart.summaryCalendar")}
+              onClick={() => setSheet("monthStart")}
+              testId="row-month-start"
             />
-            <SettingsRow icon={FiUpload} tone="blue" title={t("backupRestore.title")} subtitle={t("backupRestore.rowSummary")} onClick={() => setSheet("restore")} />
+            <SettingsRow icon={FiPlusCircle} title={t("profilePage.quickAdd.title")} subtitle={quickAddSummary} onClick={() => setSheet("quickAdd")} />
+            <SettingsRow
+              icon={FiGrid}
+              title={t("profilePage.categories.title")}
+              subtitle={t("profilePage.categories.summary", { visible: visibleCount, hidden: hiddenCount })}
+              onClick={() => setSheet("categories")}
+            />
+          </SettingsGroup>
+
+          <SettingsGroup title={t("profilePage.data")}>
+            <SettingsRow
+              icon={FiDownload}
+              tone="green"
+              title={backingUp ? t("profile.exporting") : t("profilePage.export.title")}
+              subtitle={backupStale ? `${t("profilePage.backup.title")} · ${backupSubtitle}` : t("profilePage.export.summary")}
+              subtitleTone={backupStale ? "warning" : undefined}
+              onClick={() => setSheet("export")}
+              testId="row-export"
+            />
+            <SettingsRow icon={FiUpload} tone="blue" title={t("profilePage.import.title")} subtitle={t("profilePage.import.summary")} onClick={() => setSheet("import")} testId="row-import" />
             <UpdateChecker />
             {downloads.available && (
               <SettingsRow
@@ -619,37 +613,18 @@ const Profile = () => {
 
           <SettingsGroup title={t("profilePage.security")}>
             {archiveManaged && (
-              <>
-                <SettingsRow icon={FiLock} title={t("profilePage.archiveAccess.title")} subtitle={t("profilePage.archiveAccess.description")} subtitleWrap />
-                <SettingsRow icon={FiSmartphone} title={t("pairing.approve")} onClick={() => setSheet("approveDevice")} />
-                {showRemindersToggle && (
-                  <SettingsRow icon={FiBell} title={t("ios:reminders.deviceApproval")} subtitle={t("ios:reminders.deviceApprovalHint")} subtitleWrap
-                    trailing={<Switch checked={deviceAlertsEnabled} disabled={togglingDeviceAlerts}
-                      aria-label={t("ios:reminders.deviceApproval")} onCheckedChange={handleDeviceAlerts} />} />
-                )}
-                <SettingsRow icon={FiKey} tone="amber" title={t("recovery:profile.codeTitle")} testId="row-recovery-code"
-                  subtitle={recoveryStatus.recoveryUpdatedAt
-                    ? t("recovery:profile.codeUpdated", { date: format(new Date(recoveryStatus.recoveryUpdatedAt), "d MMMM yyyy", { locale }) })
-                    : t("recovery:profile.codeCreated")}
-                  onClick={() => setSheet("recoveryCode")} />
-                <SettingsRow icon={FiShield} tone="amber" title={t("recovery:profile.passkeysTitle")} testId="row-recovery-passkeys"
-                  subtitle={recoveryStatus.passkeys
-                    ? t("recovery:profile.passkeysCount", { count: recoveryStatus.passkeys })
-                    : t(recoveryStatus.passkeys === 0 && recoveryStatus.devices !== null && recoveryStatus.devices <= 1
-                      ? "recovery:profile.passkeysAdvice" : "recovery:profile.passkeysNone")}
-                  subtitleTone={recoveryStatus.passkeys === 0 && recoveryStatus.devices !== null && recoveryStatus.devices <= 1 ? "warning" : undefined}
-                  subtitleWrap
-                  onClick={() => setSheet("recoveryPasskeys")} />
-                <SettingsRow icon={FiSmartphone} tone="amber" title={t("recovery:profile.devicesTitle")} testId="row-recovery-devices"
-                  subtitle={recoveryStatus.devices
-                    ? t("recovery:profile.devicesCount", { count: recoveryStatus.devices })
-                    : t("recovery:profile.devicesUnknown")}
-                  onClick={() => setSheet("recoveryDevices")} />
-              </>
+              <SettingsRow
+                icon={FiLock}
+                tone="amber"
+                title={t("profilePage.archive.title")}
+                subtitle={passkeyAdvised ? t("recovery:profile.passkeysAdviceShort") : t("profilePage.archive.summary")}
+                subtitleTone={passkeyAdvised ? "warning" : undefined}
+                onClick={() => setSheet("archive")}
+                testId="row-archive"
+              />
             )}
-            {/* iOS 18+ locks apps itself: point there instead of a second lock.
-                Anyone who already turned the in-app lock on keeps its switch. */}
-            {biometricAvailable && systemAppLock && !biometricEnabled && (
+            {/* iOS 18+ locks apps itself: without a saved sign-in there is nothing to switch here. */}
+            {biometricAvailable && systemAppLock && !biometricEnabled && !quickLogin.available && (
               <SettingsRow
                 icon={FiShield}
                 tone="blue"
@@ -659,35 +634,20 @@ const Profile = () => {
                 testId="row-system-app-lock"
               />
             )}
-            {biometricAvailable && (!systemAppLock || biometricEnabled) && (
+            {faceIdAvailable && (
               <SettingsRow
                 icon={FiShield}
                 tone="blue"
-                title={t("privacy.biometric.title", { method: biometricLabel })}
-                subtitle={t("privacy.biometric.summary")}
-                testId="row-biometric-lock"
+                title={t("privacy.faceId.title", { method: biometricLabel })}
+                subtitle={faceIdSubtitle}
+                subtitleWrap
+                testId="row-face-id"
                 trailing={(
                   <Switch
-                    checked={biometricEnabled}
+                    checked={faceIdOn}
                     disabled={togglingBiometric}
-                    aria-label={t("privacy.biometric.title", { method: biometricLabel })}
-                    onCheckedChange={handleToggleBiometric}
-                  />
-                )}
-              />
-            )}
-            {quickLogin.available && (
-              <SettingsRow
-                icon={FiKey}
-                tone="blue"
-                title={t("privacy.quickLogin.title", { method: biometricLabel })}
-                subtitle={t("privacy.quickLogin.summary")}
-                testId="row-quick-login"
-                trailing={(
-                  <Switch
-                    checked={quickLogin.configured}
-                    aria-label={t("privacy.quickLogin.title", { method: biometricLabel })}
-                    onCheckedChange={handleToggleQuickLogin}
+                    aria-label={t("privacy.faceId.title", { method: biometricLabel })}
+                    onCheckedChange={handleToggleFaceId}
                   />
                 )}
               />
@@ -723,13 +683,63 @@ const Profile = () => {
         open={sheet === "quickLogin"}
         onClose={close}
         method={biometricLabel}
-        onEnabled={() => setQuickLogin((current) => ({ ...current, configured: true }))}
+        onEnabled={() => {
+          setQuickLogin((current) => ({ ...current, configured: true }));
+          enableAppLock();
+        }}
       />
       <MonthStartSheet open={sheet === "monthStart"} onClose={close} />
       <CurrencySheet open={sheet === "currency"} onClose={close} />
       <QuickAddSheet open={sheet === "quickAdd"} onClose={close} />
       <CategoriesSheet open={sheet === "categories"} onClose={close} />
-      <ExportSheet open={sheet === "export"} onClose={close} firstDate={summary?.firstDate || undefined} />
+      <ExportSheet
+        open={sheet === "export"}
+        onClose={close}
+        firstDate={summary?.firstDate || undefined}
+        onBackup={backup}
+        backupStatus={{ label: `${t("profilePage.backup.title")} · ${backupSubtitle}`, stale: backupStale }}
+        initialFormat={backupStale ? "backup" : "csv"}
+      />
+      <Sheet open={sheet === "import"} onOpenChange={(next) => !next && close()} title={t("profilePage.import.title")}>
+        <SettingsGroup>
+          <SettingsRow icon={FiFileText} tone="green" title={t("csvImport.title")} subtitle={t("csvImport.summary")} onClick={() => setSheet("importCsv")} testId="row-import-csv" />
+          <SettingsRow icon={FiDatabase} tone="amber" title={t("backupRestore.title")} subtitle={t("backupRestore.rowSummary")} onClick={() => setSheet("restore")} testId="row-restore" />
+        </SettingsGroup>
+      </Sheet>
+      {archiveManaged && (
+        <Sheet
+          open={sheet === "archive"}
+          onOpenChange={(next) => !next && close()}
+          title={t("profilePage.archive.title")}
+          description={t("profilePage.archiveAccess.description")}
+        >
+          <SettingsGroup>
+            <SettingsRow icon={FiSmartphone} title={t("pairing.approve")} onClick={() => setSheet("approveDevice")} testId="row-approve-device" />
+            {showRemindersToggle && (
+              <SettingsRow icon={FiBell} title={t("ios:reminders.deviceApproval")} subtitle={t("ios:reminders.deviceApprovalHint")} subtitleWrap
+                trailing={<Switch checked={deviceAlertsEnabled} disabled={togglingDeviceAlerts}
+                  aria-label={t("ios:reminders.deviceApproval")} onCheckedChange={handleDeviceAlerts} />} />
+            )}
+            <SettingsRow icon={FiKey} tone="amber" title={t("recovery:profile.codeTitle")} testId="row-recovery-code"
+              subtitle={recoveryStatus.recoveryUpdatedAt
+                ? t("recovery:profile.codeUpdated", { date: format(new Date(recoveryStatus.recoveryUpdatedAt), "d MMMM yyyy", { locale }) })
+                : t("recovery:profile.codeCreated")}
+              onClick={() => setSheet("recoveryCode")} />
+            <SettingsRow icon={FiShield} tone="amber" title={t("recovery:profile.passkeysTitle")} testId="row-recovery-passkeys"
+              subtitle={recoveryStatus.passkeys
+                ? t("recovery:profile.passkeysCount", { count: recoveryStatus.passkeys })
+                : t(passkeyAdvised ? "recovery:profile.passkeysAdvice" : "recovery:profile.passkeysNone")}
+              subtitleTone={passkeyAdvised ? "warning" : undefined}
+              subtitleWrap
+              onClick={() => setSheet("recoveryPasskeys")} />
+            <SettingsRow icon={FiSmartphone} tone="amber" title={t("recovery:profile.devicesTitle")} testId="row-recovery-devices"
+              subtitle={recoveryStatus.devices
+                ? t("recovery:profile.devicesCount", { count: recoveryStatus.devices })
+                : t("recovery:profile.devicesUnknown")}
+              onClick={() => setSheet("recoveryDevices")} />
+          </SettingsGroup>
+        </Sheet>
+      )}
       <InstallSheet open={sheet === "install"} onClose={close} />
       {downloads.available && (
         <DownloadAppSheet open={sheet === "downloadApp"} onClose={close} downloads={downloads} />
