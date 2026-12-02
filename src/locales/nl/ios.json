@@ -1,0 +1,30 @@
+{
+  "transactionModal": {
+    "recentCategories": "Recente categorieën",
+    "otherCategories": "Meer categorieën",
+    "moreDetails": "Meer details",
+    "scanReceipt": "Bonnetje scannen",
+    "receipt": "Bonnetje",
+    "chooseReceiptPhoto": "Kies uit Foto’s",
+    "receiptScanning": "Bonnetje lezen…",
+    "receiptReview": "Controleer de gegevens van het bonnetje voordat je opslaat.",
+    "receiptIncomplete": "Sommige gegevens van het bonnetje zijn onzeker. Controleer het bedrag, de omschrijving en de datum.",
+    "receiptPermission": "Sta toegang tot de camera toe in de iOS-instellingen om een bonnetje te scannen.",
+    "receiptError": "Het bonnetje kon niet worden gelezen. Probeer het opnieuw of voer de gegevens handmatig in."
+  },
+  "reminders": {
+    "showDetails": "Details tonen in meldingen",
+    "showDetailsHint": "Neem de omschrijving en het bedrag op in meldingen over vervaldata.",
+    "privateTitle": "Vervaldatum om te bevestigen",
+    "privateTomorrow": "Er vervalt morgen iets. Open Ducat voor de details.",
+    "privateToday": "Er vervalt vandaag iets. Open Ducat voor de details.",
+    "occurrenceTitle": "Terugkerende vervaldatum",
+    "occurrenceUnavailable": "Deze vervaldatum is gewijzigd of is al afgehandeld.",
+    "occurrenceFuture": "Je kunt de transactie vastleggen vanaf de dag van de vervaldatum.",
+    "occurrenceSkip": "Deze vervaldatum overslaan",
+    "deviceApproval": "Meldingen voor goedkeuring van apparaten",
+    "deviceApprovalHint": "Ontvang een melding bij verzoeken die Ducat opmerkt terwijl je de app gebruikt.",
+    "deviceApprovalTitle": "Verzoek om goedkeuring van een apparaat",
+    "deviceApprovalBody": "Een apparaat wacht op goedkeuring. Open Ducat om het verzoek te bekijken."
+  }
+}

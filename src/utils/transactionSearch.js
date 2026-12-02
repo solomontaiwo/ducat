@@ -1,11 +1,13 @@
 import { format, startOfMonth } from "date-fns";
-import { enUS, it } from "date-fns/locale";
+import { dateLocale } from "./dateLocale.js";
 import { compareTransactions } from "./transactionOrder.js";
 
 const fold = (text = "") => String(text)
   .toLowerCase()
   .normalize("NFD")
-  .replace(/[̀-ͯ]/g, "");
+  .replace(/[̀-ͯ]/g, "")
+  // Letters that do not decompose into a base letter plus an accent.
+  .replace(/ł/g, "l");
 
 /** Minimum length before a search runs across the whole history. */
 export const MIN_SEARCH_LENGTH = 2;
@@ -38,7 +40,7 @@ export const mergeTransactions = (base = [], fresh = [], removedIds = new Set())
 
 /** Groups by calendar month, newest first, with the net amount of each month. */
 export const groupTransactionsByMonth = (transactions, language = "it") => {
-  const locale = language === "en" ? enUS : it;
+  const locale = dateLocale(language);
   const groups = new Map();
   transactions.forEach((transaction) => {
     const monthStart = startOfMonth(transaction.date);

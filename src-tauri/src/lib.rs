@@ -162,25 +162,32 @@ fn build_app_menu(app: &tauri::App) -> tauri::Result<tauri::menu::Menu<tauri::Wr
 #[tauri::command]
 fn set_menu_language(app: tauri::AppHandle, language: String) -> Result<(), String> {
     use tauri::menu::MenuItemKind;
-    let italian = language.starts_with("it");
-    let labels = [
-        ("menu-file", "File", "File"), ("menu-edit", "Modifica", "Edit"),
-        ("menu-view", "Vista", "View"), ("menu-window", "Finestra", "Window"),
-        ("open-profile", "Impostazioni…", "Settings…"),
-        ("new-transaction", "Nuovo movimento", "New Transaction"),
-        ("focus-search", "Cerca", "Search"),
-        ("toggle-privacy", "Nascondi / Mostra importi", "Hide / Show Amounts"),
-        ("nav-dashboard", "Panoramica", "Overview"),
-        ("nav-transactions", "Movimenti", "Transactions"),
-        ("nav-analytics", "Analisi", "Insights"),
-        ("nav-recurring", "Ricorrenti", "Recurring"),
-        ("nav-budgets", "Budget mensili", "Budgets"),
+    // Order of the columns: it, en, es, fr, de, pt, nl, pl, sv, ro.
+    const LANGUAGES: [&str; 10] = ["it", "en", "es", "fr", "de", "pt", "nl", "pl", "sv", "ro"];
+    let column = LANGUAGES
+        .iter()
+        .position(|code| language.to_lowercase().starts_with(code))
+        .unwrap_or(0);
+    let labels: [(&str, [&str; 10]); 13] = [
+        ("menu-file", ["File", "File", "Archivo", "Fichier", "Ablage", "Ficheiro", "Bestand", "Plik", "Arkiv", "Fișier"]),
+        ("menu-edit", ["Modifica", "Edit", "Edición", "Édition", "Bearbeiten", "Editar", "Wijzig", "Edycja", "Redigera", "Editare"]),
+        ("menu-view", ["Vista", "View", "Visualización", "Affichage", "Darstellung", "Ver", "Weergave", "Widok", "Visa", "Vizualizare"]),
+        ("menu-window", ["Finestra", "Window", "Ventana", "Fenêtre", "Fenster", "Janela", "Venster", "Okno", "Fönster", "Fereastră"]),
+        ("open-profile", ["Impostazioni…", "Settings…", "Ajustes…", "Réglages…", "Einstellungen…", "Definições…", "Instellingen…", "Ustawienia…", "Inställningar…", "Setări…"]),
+        ("new-transaction", ["Nuovo movimento", "New Transaction", "Nuevo movimiento", "Nouvelle opération", "Neue Buchung", "Novo movimento", "Nieuwe transactie", "Nowa transakcja", "Ny transaktion", "Tranzacție nouă"]),
+        ("focus-search", ["Cerca", "Search", "Buscar", "Rechercher", "Suchen", "Pesquisar", "Zoeken", "Szukaj", "Sök", "Caută"]),
+        ("toggle-privacy", ["Nascondi / Mostra importi", "Hide / Show Amounts", "Ocultar / Mostrar importes", "Masquer / Afficher les montants", "Beträge ausblenden / einblenden", "Ocultar / Mostrar valores", "Bedragen verbergen / tonen", "Ukryj / Pokaż kwoty", "Dölj / Visa belopp", "Ascunde / Arată sumele"]),
+        ("nav-dashboard", ["Panoramica", "Overview", "Resumen", "Aperçu", "Übersicht", "Resumo", "Overzicht", "Przegląd", "Översikt", "Prezentare generală"]),
+        ("nav-transactions", ["Movimenti", "Transactions", "Movimientos", "Opérations", "Buchungen", "Movimentos", "Transacties", "Transakcje", "Transaktioner", "Tranzacții"]),
+        ("nav-analytics", ["Analisi", "Insights", "Análisis", "Analyses", "Auswertungen", "Análises", "Inzichten", "Analizy", "Analys", "Analize"]),
+        ("nav-recurring", ["Ricorrenti", "Recurring", "Recurrentes", "Récurrentes", "Wiederkehrend", "Recorrentes", "Terugkerend", "Cykliczne", "Återkommande", "Recurente"]),
+        ("nav-budgets", ["Budget mensili", "Budgets", "Presupuestos", "Budgets", "Budgets", "Orçamentos", "Budgetten", "Budżety", "Budgetar", "Bugete"]),
     ];
     let menu = app.menu().ok_or("Menu unavailable")?;
     for item in menu.items().map_err(|error| error.to_string())? {
         if let MenuItemKind::Submenu(submenu) = item {
-            for (id, it, en) in labels {
-                let label = if italian { it } else { en };
+            for (id, names) in labels {
+                let label = names[column];
                 if submenu.id().as_ref() == id {
                     submenu.set_text(label).map_err(|error| error.to_string())?;
                 }

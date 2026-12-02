@@ -1,0 +1,30 @@
+{
+  "transactionModal": {
+    "recentCategories": "Catégories récentes",
+    "otherCategories": "Plus de catégories",
+    "moreDetails": "Plus de détails",
+    "scanReceipt": "Scanner un ticket",
+    "receipt": "Ticket",
+    "chooseReceiptPhoto": "Choisir dans Photos",
+    "receiptScanning": "Lecture du ticket…",
+    "receiptReview": "Vérifiez les données du ticket avant d’enregistrer.",
+    "receiptIncomplete": "Certaines données du ticket sont incertaines. Vérifiez le montant, la description et la date.",
+    "receiptPermission": "Pour scanner un ticket, autorisez l’accès à l’appareil photo dans les Réglages d’iOS.",
+    "receiptError": "Impossible de lire le ticket. Réessayez ou saisissez les données à la main."
+  },
+  "reminders": {
+    "showDetails": "Afficher les détails dans les notifications",
+    "showDetailsHint": "Inclut la description et le montant dans les notifications d’échéance.",
+    "privateTitle": "Échéance à confirmer",
+    "privateTomorrow": "Une échéance arrive demain. Ouvrez Ducat pour voir les détails.",
+    "privateToday": "Vous avez une échéance aujourd’hui. Ouvrez Ducat pour voir les détails.",
+    "occurrenceTitle": "Échéance récurrente",
+    "occurrenceUnavailable": "Cette échéance a été modifiée ou a déjà été traitée.",
+    "occurrenceFuture": "Vous pourrez enregistrer l’opération à partir du jour de l’échéance.",
+    "occurrenceSkip": "Passer cette échéance",
+    "deviceApproval": "Notifications d’approbation d’appareil",
+    "deviceApprovalHint": "Recevez une alerte pour les demandes que Ducat détecte pendant que vous utilisez l’app.",
+    "deviceApprovalTitle": "Demande d’approbation d’appareil",
+    "deviceApprovalBody": "Un appareil attend votre approbation. Ouvrez Ducat pour examiner la demande."
+  }
+}

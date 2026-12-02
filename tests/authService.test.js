@@ -97,11 +97,13 @@ describe("authService", () => {
     expect((await reloadUser()).emailVerified).toBe(true);
   });
 
-  it("stores the email language, Italian unless English", async () => {
+  it("stores the email language, Italian unless the app has the language", async () => {
     supabase.auth.updateUser.mockResolvedValue({ data: { user: supabaseUser({ user_metadata: { lang: "en" } }) }, error: null });
     expect((await updateLanguage("en-US")).language).toBe("en");
     expect(supabase.auth.updateUser).toHaveBeenCalledWith({ data: { lang: "en" } });
-    await updateLanguage("fr");
+    await updateLanguage("de-AT");
+    expect(supabase.auth.updateUser).toHaveBeenLastCalledWith({ data: { lang: "de" } });
+    await updateLanguage("ja");
     expect(supabase.auth.updateUser).toHaveBeenLastCalledWith({ data: { lang: "it" } });
   });
 

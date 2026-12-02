@@ -358,10 +358,12 @@
     "saving": "Saving...",
     "adding": "Adding...",
     "saveChanges": "Save changes",
-    "addButton": "Add {{type}}",
+    "addExpense": "Add expense",
+    "addIncome": "Add income",
     "optional": "(optional)",
     "otherDate": "Other date",
-    "saveWithAmount": "Save {{type}} of {{amount}}",
+    "saveExpenseWithAmount": "Save expense of {{amount}}",
+    "saveIncomeWithAmount": "Save income of {{amount}}",
     "suggested": "Suggested"
   },
   "transactions": {

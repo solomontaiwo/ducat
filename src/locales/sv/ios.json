@@ -1,0 +1,30 @@
+{
+  "transactionModal": {
+    "recentCategories": "Senaste kategorier",
+    "otherCategories": "Fler kategorier",
+    "moreDetails": "Fler detaljer",
+    "scanReceipt": "Skanna kvitto",
+    "receipt": "Kvitto",
+    "chooseReceiptPhoto": "Välj från Bilder",
+    "receiptScanning": "Läser kvittot…",
+    "receiptReview": "Kontrollera kvittots uppgifter innan du sparar.",
+    "receiptIncomplete": "Vissa uppgifter på kvittot är osäkra. Kontrollera belopp, beskrivning och datum.",
+    "receiptPermission": "Tillåt åtkomst till kameran i iOS-inställningarna för att skanna ett kvitto.",
+    "receiptError": "Det gick inte att läsa kvittot. Försök igen eller ange uppgifterna manuellt."
+  },
+  "reminders": {
+    "showDetails": "Visa detaljer i aviseringar",
+    "showDetailsHint": "Ta med beskrivning och belopp i aviseringar om förfallodatum.",
+    "privateTitle": "Förfallodatum att bekräfta",
+    "privateTomorrow": "Något förfaller imorgon. Öppna Ducat för detaljer.",
+    "privateToday": "Något förfaller idag. Öppna Ducat för detaljer.",
+    "occurrenceTitle": "Återkommande förfallodatum",
+    "occurrenceUnavailable": "Det här förfallodatumet har ändrats eller är redan hanterat.",
+    "occurrenceFuture": "Du kan registrera transaktionen från och med förfallodagen.",
+    "occurrenceSkip": "Hoppa över det här förfallodatumet",
+    "deviceApproval": "Aviseringar om godkännande av enheter",
+    "deviceApprovalHint": "Få en avisering om begäranden som Ducat upptäcker medan du använder appen.",
+    "deviceApprovalTitle": "Begäran om godkännande av enhet",
+    "deviceApprovalBody": "En enhet väntar på godkännande. Öppna Ducat för att granska begäran."
+  }
+}

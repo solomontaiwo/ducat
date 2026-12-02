@@ -1,0 +1,30 @@
+{
+  "transactionModal": {
+    "recentCategories": "Zuletzt verwendete Kategorien",
+    "otherCategories": "Weitere Kategorien",
+    "moreDetails": "Weitere Details",
+    "scanReceipt": "Beleg scannen",
+    "receipt": "Beleg",
+    "chooseReceiptPhoto": "Aus Fotos wählen",
+    "receiptScanning": "Beleg wird gelesen…",
+    "receiptReview": "Prüfe die Belegdaten, bevor du speicherst.",
+    "receiptIncomplete": "Einige Belegdaten sind unsicher. Prüfe Betrag, Beschreibung und Datum.",
+    "receiptPermission": "Um einen Beleg zu scannen, erlaube den Kamerazugriff in den iOS-Einstellungen.",
+    "receiptError": "Der Beleg konnte nicht gelesen werden. Versuche es erneut oder gib die Daten manuell ein."
+  },
+  "reminders": {
+    "showDetails": "Details in Mitteilungen anzeigen",
+    "showDetailsHint": "Beschreibung und Betrag in die Mitteilungen zu Fälligkeiten aufnehmen.",
+    "privateTitle": "Fälligkeit zu bestätigen",
+    "privateTomorrow": "Morgen ist etwas fällig. Öffne Ducat für die Details.",
+    "privateToday": "Heute ist etwas fällig. Öffne Ducat für die Details.",
+    "occurrenceTitle": "Wiederkehrende Fälligkeit",
+    "occurrenceUnavailable": "Diese Fälligkeit wurde geändert oder bereits erledigt.",
+    "occurrenceFuture": "Du kannst die Buchung ab dem Fälligkeitstag erfassen.",
+    "occurrenceSkip": "Diese Fälligkeit überspringen",
+    "deviceApproval": "Mitteilungen zur Gerätefreigabe",
+    "deviceApprovalHint": "Erhalte einen Hinweis auf Anfragen, die Ducat während der Nutzung erkennt.",
+    "deviceApprovalTitle": "Anfrage zur Gerätefreigabe",
+    "deviceApprovalBody": "Ein Gerät wartet auf Freigabe. Öffne Ducat, um die Anfrage zu prüfen."
+  }
+}

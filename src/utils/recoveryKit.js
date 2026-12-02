@@ -4,14 +4,9 @@
  */
 import { APP_NAME } from "./brand.js";
 import { saveFile } from "./saveFile.js";
+import { toPdfText } from "./pdfText.js";
 
-// jsPDF's built-in Helvetica encodes Latin-1 only.
-const pdfText = (value) => String(value ?? "")
-  .replace(/[‘’]/g, "'")
-  .replace(/[“”]/g, '"')
-  .replace(/[–—]/g, "-")
-  .replace(/…/g, "...")
-  .replace(/[^\x20-\x7E\xA0-\xFF]/g, "");
+const pdfText = toPdfText;
 
 export const recoveryKitFilename = (date = new Date()) => `${APP_NAME.toLowerCase()}-recovery-kit-${date.toISOString().slice(0, 10)}.pdf`;
 

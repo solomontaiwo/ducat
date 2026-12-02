@@ -3,49 +3,46 @@ import { initReactI18next } from 'react-i18next';
 
 import translationIT from '../locales/it/translation.json';
 import { setMoneyLanguage } from './formatCurrency.jsx';
-import { detectLanguage, persistLanguage } from './language.js';
-import { loadEnglish } from './loadEnglish.js';
+import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES, detectLanguage, normalizeLanguage, persistLanguage } from './language.js';
+import { ensureNamespace, loadLanguage } from './loadLanguage.js';
 
 // Italian is bundled with the app: it is the fallback and the most common
-// choice. English is a separate chunk, fetched only when it is needed, which
-// keeps the initial bundle well under the CI budget.
+// choice. Every other language is a separate chunk, fetched only when it is
+// needed, which keeps the initial bundle well under the CI budget.
 const resources = {
   it: { translation: translationIT },
 };
 
 i18n.use(initReactI18next).init({
   resources,
-  lng: 'it',
-  fallbackLng: 'it',
-  supportedLngs: ['it', 'en'],
+  lng: DEFAULT_LANGUAGE,
+  fallbackLng: DEFAULT_LANGUAGE,
+  supportedLngs: SUPPORTED_LANGUAGES,
   interpolation: {
     escapeValue: false, // React already escapes by default
   },
 });
 
 const syncLanguage = (language) => {
-  document.documentElement.lang = language?.startsWith('it') ? 'it' : 'en';
+  document.documentElement.lang = normalizeLanguage(language);
   setMoneyLanguage(language);
 };
 
 /**
  * Applies the stored/browser language before the first render. Resolves even
- * if the English chunk cannot be loaded (the app then starts in Italian).
+ * if the language chunk cannot be loaded (the app then starts in Italian).
  */
 export const ensureLanguage = async () => {
   const language = detectLanguage();
   if (import.meta.env.MODE === 'mobile') {
     try {
-      const { default: iosTranslations } = await import('../locales/ios.json');
-      for (const [locale, resource] of Object.entries(iosTranslations)) {
-        i18n.addResourceBundle(locale, 'ios', resource);
-      }
+      await ensureNamespace(i18n, 'ios');
     } catch {
       // The native bundle can still start with its base translations.
     }
   }
   try {
-    if (language === 'en') await loadEnglish(i18n);
+    await loadLanguage(i18n, language);
     if (i18n.resolvedLanguage !== language) await i18n.changeLanguage(language);
   } catch {
     // Offline or failed chunk: keep Italian and let the user switch later.

@@ -1,0 +1,30 @@
+{
+  "transactionModal": {
+    "recentCategories": "Categorias recentes",
+    "otherCategories": "Mais categorias",
+    "moreDetails": "Mais detalhes",
+    "scanReceipt": "Digitalizar talão",
+    "receipt": "Talão",
+    "chooseReceiptPhoto": "Escolher de Fotografias",
+    "receiptScanning": "A ler o talão…",
+    "receiptReview": "Verifica os dados do talão antes de guardar.",
+    "receiptIncomplete": "Alguns dados do talão são incertos. Verifica o montante, a descrição e a data.",
+    "receiptPermission": "Para digitalizar um talão, permite o acesso à câmara nas Definições do iOS.",
+    "receiptError": "Não foi possível ler o talão. Tenta novamente ou introduz os dados à mão."
+  },
+  "reminders": {
+    "showDetails": "Mostrar detalhes nas notificações",
+    "showDetailsHint": "Inclui a descrição e o montante nas notificações de vencimentos.",
+    "privateTitle": "Vencimento por confirmar",
+    "privateTomorrow": "Um vencimento chega amanhã. Abre o Ducat para veres os detalhes.",
+    "privateToday": "Tens um vencimento hoje. Abre o Ducat para veres os detalhes.",
+    "occurrenceTitle": "Vencimento recorrente",
+    "occurrenceUnavailable": "Este vencimento foi alterado ou já foi tratado.",
+    "occurrenceFuture": "Podes registar o movimento a partir do dia do vencimento.",
+    "occurrenceSkip": "Saltar este vencimento",
+    "deviceApproval": "Notificações de aprovação de dispositivos",
+    "deviceApprovalHint": "Recebe um aviso dos pedidos que o Ducat deteta enquanto usas a app.",
+    "deviceApprovalTitle": "Pedido de aprovação de dispositivo",
+    "deviceApprovalBody": "Um dispositivo aguarda aprovação. Abre o Ducat para rever o pedido."
+  }
+}

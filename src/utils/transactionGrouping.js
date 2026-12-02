@@ -1,16 +1,13 @@
 import { format, isToday, isYesterday } from "date-fns";
-import { enUS, it } from "date-fns/locale";
+import { dateLocale, datePattern } from "./dateLocale.js";
 import { compareTransactions } from "./transactionOrder.js";
-
-const localeFor = (language) => (language === "it" ? it : enUS);
 
 /** "Today", "Yesterday" or a long date in the active language. */
 export const formatGroupDate = (date, language, t) => {
   const lang = language || "it";
   if (isToday(date)) return t("transactions.today");
   if (isYesterday(date)) return t("transactions.yesterday");
-  // 'd MMMM yyyy' is standard for Italian, 'MMMM d, yyyy' for English.
-  return format(date, lang === "it" ? "d MMMM yyyy" : "MMMM d, yyyy", { locale: localeFor(lang) });
+  return format(date, datePattern(lang, "fullDate"), { locale: dateLocale(lang) });
 };
 
 /** Groups by calendar day, newest day first, with a stable order inside each day. */
@@ -31,7 +28,7 @@ export const groupTransactionsByDate = (transactions, formatDate) => {
 export const formatRowDate = (date, language, t) => {
   if (isToday(date)) return t("transactions.today");
   if (isYesterday(date)) return t("transactions.yesterday");
-  return format(date, language === "en" ? "MMM d" : "d MMM", { locale: localeFor(language || "it") });
+  return format(date, datePattern(language, "shortDay"), { locale: dateLocale(language) });
 };
 
 /** Net movement of a day: income minus expenses, in major units. */

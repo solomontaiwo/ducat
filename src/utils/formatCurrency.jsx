@@ -1,4 +1,5 @@
 import { currencyFractionDigits, getAccountCurrency } from "./currency.js";
+import { intlLocale } from "./language.js";
 
 /**
  * Formats an amount in the active account currency. Extra arguments that are
@@ -17,10 +18,8 @@ export const setMoneyLanguage = (language) => {
   currentLanguage = language || "it";
 };
 
-/** "it" → it-IT, "en" → en-GB (symbol before the amount, dot decimals). */
-export const moneyLocale = (language = currentLanguage) => (
-  String(language || "").toLowerCase().startsWith("en") ? "en-GB" : "it-IT"
-);
+/** "it" → it-IT, "en" → en-GB, "de" → de-DE… the locale numbers and currencies are written in. */
+export const moneyLocale = (language = currentLanguage) => intlLocale(language);
 
 const toNumber = (value) => {
   const number = Number(value || 0);

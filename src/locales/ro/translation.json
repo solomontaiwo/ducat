@@ -1,0 +1,1060 @@
+{
+  "vault": {
+    "title": "Arhivă criptată",
+    "setup": "Protejează-ți arhiva",
+    "setupDescription": "Odată activată, Ducat îți criptează tranzacțiile pe dispozitiv înainte de a fi sincronizate. Ducat și administratorii Supabase văd doar copia criptată a arhivei tale. Pentru a-ți citi tranzacțiile, trebuie să o deblochezi.",
+    "unlockDescription": "Introdu fraza de acces sau codul de recuperare pentru a-ți deschide tranzacțiile pe acest dispozitiv.",
+    "migrationDescription": "Deblochează-ți arhiva pentru a finaliza criptarea datelor salvate.",
+    "passphrase": "Fraza de acces a arhivei",
+    "recovery": "Cod de recuperare",
+    "recoveryHelp": "Ai nevoie de el dacă uiți PIN-ul sau pierzi accesul la dispozitive. Păstrează-l într-un loc sigur. Dacă pierzi atât codul, cât și accesul la toate dispozitivele aprobate, Ducat nu îți mai poate redeschide arhiva.",
+    "savedRecovery": "Am salvat codul de recuperare",
+    "deviceDescription": "Deblochează cu Face ID sau Touch ID. Dacă e nevoie, sistemul îți cere codul sau parola dispozitivului.",
+    "unlockWithDevice": "Deblochează cu acest dispozitiv",
+    "deviceReason": "Deblochează arhiva Ducat",
+    "deviceUnavailable": "Deblocarea cu dispozitivul nu a reușit. Încearcă din nou sau folosește datele arhivei.",
+    "deviceSaveError": "Nu am putut activa deblocarea cu dispozitivul. Arhiva a fost deschisă și poți încerca din nou data viitoare.",
+    "remember": "Reține deblocarea pe acest dispozitiv (fără PIN)",
+    "activate": "Activează criptarea",
+    "unlock": "Deblochează",
+    "opening": "Se deschide arhiva…",
+    "usePassphrase": "Folosește fraza de acces",
+    "useRecovery": "Folosește codul de recuperare",
+    "invalid": "Fraza de acces sau codul de recuperare este incorect.",
+    "unavailable": "Arhiva nu a putut fi deschisă. Verifică conexiunea și încearcă din nou.",
+    "migrationError": "Configurarea arhivei a fost întreruptă. Încearcă din nou pentru a continua.",
+    "alreadySetUp": "Criptarea este deja activată. Folosește datele arhivei pentru a o debloca.",
+    "loginPassword": "Parola de autentificare",
+    "deleteDescription": "Ștergerea contului elimină definitiv tranzacțiile și datele arhivei. Confirmă cu parola de autentificare.",
+    "deleteError": "Contul nu a putut fi șters. Verifică parola și încearcă din nou.",
+    "pin": "PIN-ul dispozitivului",
+    "newPin": "Alege un PIN de recuperare din 6 cifre",
+    "confirmPin": "Confirmă PIN-ul",
+    "pinHelp": "Acest PIN îți redeschide arhiva pe acest dispozitiv atunci când deblocarea nu este reținută, de exemplu dacă dezactivezi opțiunea de mai jos, ștergi datele site-ului sau reinstalezi aplicația. Cât timp deblocarea este reținută, nu ți se cere de fiecare dată. Pentru a adăuga alt dispozitiv, îl aprobi sau folosești codul de recuperare.",
+    "pinDescription": "Introdu PIN-ul pe care l-ai ales pentru acest dispozitiv.",
+    "unlockHelp": "După deconectare, autentifică-te în cont și folosește PIN-ul acestui dispozitiv, dacă l-ai setat. Pe un dispozitiv nou, cere aprobarea sau folosește codul de recuperare.",
+    "recoverDeviceDescription": "Aprobă de pe un dispozitiv deblocat sau introdu codul de recuperare.",
+    "usePin": "Folosește PIN-ul dispozitivului",
+    "invalidPin": "Introdu exact 6 cifre.",
+    "pinMismatch": "PIN-urile trebuie să coincidă.",
+    "incorrectPin": "PIN-ul dispozitivului este incorect.",
+    "pinLocked": "Ai epuizat încercările. Folosește codul de recuperare pentru a seta un PIN nou.",
+    "saveRecoveryError": "Salvează codul de recuperare pentru a continua.",
+    "pinSaveError": "PIN-ul nu a putut fi salvat. La următoarea deblocare, folosește codul de recuperare.",
+    "rememberSession": "Reține deblocarea pe acest dispozitiv (fără PIN)",
+    "sessionSaveError": "Ducat nu a putut reține deblocarea.",
+    "invalidRecovery": "Codul de recuperare este incorect.",
+    "pairedDescription": "Dispozitiv aprobat. Alege un PIN de recuperare pentru acest dispozitiv."
+  },
+  "pairing": {
+    "approve": "Aprobă un dispozitiv",
+    "request": "Aprobă de pe alt dispozitiv"
+  },
+  "appName": "Ducat",
+  "recentTransactions": {
+    "title": "Tranzacții recente",
+    "viewAll": "Vezi toate",
+    "emptyDescription": "Nu există încă tranzacții. Adaugă una ca să vezi aici rezumatul.",
+    "addFirst": "Adaugă prima tranzacție"
+  },
+  "income": "Venit",
+  "expense": "Cheltuială",
+  "profile": {
+    "theme": "Aspect",
+    "themeLight": "Luminos",
+    "themeDark": "Întunecat",
+    "themeSystem": "Sistem",
+    "language": "Limbă",
+    "username": "Nume de utilizator",
+    "user": "Utilizator",
+    "updating": "Se actualizează...",
+    "usernameError": "Eroare la actualizarea numelui de utilizator",
+    "usernamePermissionError": "Permisiuni insuficiente pentru a actualiza numele de utilizator",
+    "exporting": "Se pregătește…",
+    "sending": "Se trimite…",
+    "newEmail": "Adresă de e-mail nouă",
+    "currentPassword": "Parola curentă",
+    "sendingVerification": "Se trimite verificarea…",
+    "changeEmail": "Schimbă adresa de e-mail",
+    "deleteAccountTitle": "Șterge contul",
+    "deleteAccountDescription": "Șterge definitiv datele de autentificare, profilul și toate tranzacțiile. Poți descărca mai întâi un export JSON.",
+    "deleteAccountHelp": "Pentru confirmare, folosește parola curentă introdusă în secțiunea „Date și securitate”.",
+    "deleting": "Se șterge…",
+    "deleteAccountButton": "Șterge contul definitiv",
+    "exportError": "Datele nu au putut fi exportate. Încearcă din nou.",
+    "passwordResetSuccess": "E-mailul pentru resetarea parolei a fost trimis.",
+    "passwordResetError": "E-mailul nu a putut fi trimis. Încearcă din nou mai târziu.",
+    "emailFieldsRequired": "Introdu noua adresă de e-mail și parola curentă.",
+    "emailChangeSuccess": "Verifică noua adresă de e-mail pentru a confirma schimbarea.",
+    "invalidPassword": "Parola curentă este incorectă.",
+    "emailChangeError": "Adresa de e-mail nu a putut fi schimbată. Verifică datele și încearcă din nou.",
+    "deletePasswordRequired": "Introdu parola curentă înainte de a șterge contul.",
+    "sessionExpired": "Sesiunea nu este suficient de recentă. Autentifică-te din nou și reîncearcă.",
+    "deleteError": "Ștergerea nu a reușit. Nu au fost șterse date locale."
+  },
+  "searchTransactions": "Caută după descriere, categorie sau sumă",
+  "type": "Tip",
+  "amount": "Sumă",
+  "date": "Data",
+  "description": "Descriere",
+  "category": "Categorie",
+  "cancel": "Anulează",
+  "add": "Adaugă",
+  "delete": "Șterge",
+  "save": "Salvează",
+  "loading": "Se încarcă...",
+  "error": "A apărut o eroare.",
+  "security": {
+    "emailVerificationRequired": "Verifică-ți adresa de e-mail pentru a-ți proteja contul și a debloca operațiunile financiare.",
+    "resendVerification": "Trimite din nou",
+    "sendingVerification": "Se trimite..."
+  },
+  "dashboard": {
+    "forecast": {
+      "scheduledIncome": "Venituri programate",
+      "scheduledExpense": "Cheltuieli programate",
+      "current": "Soldul perioadei până acum",
+      "income": "Venituri recurente estimate",
+      "expense": "Cheltuieli recurente estimate",
+      "variable": "Cheltuieli variabile estimate pentru următoarele {{days}} zile"
+    },
+    "title": "Prezentare generală",
+    "addTransaction": "Adaugă tranzacție",
+    "greetingMorning": "Bună dimineața, {{name}}",
+    "greetingAfternoon": "Bună ziua, {{name}}",
+    "greetingEvening": "Bună seara, {{name}}",
+    "overviewSubtitle": "Așa arată perioada selectată",
+    "cashflow": "Flux de numerar total",
+    "periodSummary": "Rezumatul perioadei",
+    "periodActivity": "Activitatea din perioadă",
+    "spendingOverview": "Privire de ansamblu asupra cheltuielilor",
+    "ofExpenses": "din cheltuieli",
+    "largestExpense": "Cea mai mare cheltuială",
+    "topExpenseCategory": "Categoria cu cele mai mari cheltuieli",
+    "other": "Altele",
+    "remainingCategories": "Alte categorii",
+    "noExpenses": "Nicio cheltuială luna aceasta",
+    "summary": "Rezumatul lunii",
+    "leftThisMonth": "Rămas luna aceasta",
+    "monthBalance": "Sold {{month}}",
+    "overspent": "Ai cheltuit mai mult decât ai câștigat",
+    "income": "Venituri",
+    "expenses": "Cheltuieli",
+    "expensesWithShare": "Cheltuieli · {{percent}}% din venituri",
+    "whereMoneyGoes": "Unde se duc banii",
+    "noTransactionsInMonth": "Nicio tranzacție în {{month}}.",
+    "quickAdd": "Adăugare rapidă",
+    "quickAddSubmit": "Adaugă",
+    "projectionLabel": "Estimare pentru sfârșitul lunii"
+  },
+  "transaction": {
+    "amount": "Sumă ({{symbol}})",
+    "invalidAmount": "Introdu o sumă validă"
+  },
+  "navbar": {
+    "dashboard": "Prezentare generală",
+    "transactions": "Tranzacții",
+    "analytics": "Analize",
+    "logout": "Deconectare",
+    "register": "Înregistrează-te",
+    "backToHome": "Înapoi la pagina principală",
+    "demoExitConfirm": "Ieși din modul demo și revii la pagina principală. Continui?",
+    "add": "Tranzacție nouă",
+    "mainNavigation": "Navigare principală",
+    "demoBadge": "Demo: {{count}} din {{max}} tranzacții",
+    "profileAndSettings": "Profil și setări"
+  },
+  "landing": {
+    "badge": "Fără reclame · datele tale rămân ale tale",
+    "headlineStart": "Banii tăi,",
+    "headlineEnd": "sub control.",
+    "lead": "Înregistrează o cheltuială în 3 secunde. Ducat îți arată cât a rămas, unde se duc banii și ce urmează.",
+    "register": "Creează-ți contul",
+    "tryDemo": "Încearcă demo-ul",
+    "login": "Autentifică-te",
+    "demoNote": "Demo-ul nu cere adresa de e-mail: datele tale rămân pe dispozitiv.",
+    "sections": "Secțiuni",
+    "preview": {
+      "desktop": "Prezentarea generală Ducat într-o fereastră de computer, cu date de exemplu",
+      "phone": "Prezentarea generală Ducat pe ecranul exterior al iPhone Duo, cu date de exemplu"
+    },
+    "security": {
+      "nav": "Securitate",
+      "title": "Tranzacțiile tale, lizibile doar de tine",
+      "body": "Când activezi arhiva criptată, Ducat îți criptează tranzacțiile pe dispozitiv înainte de a fi sincronizate. Ducat și administratorii bazei de date pot vedea că ai un cont, dar nu pot citi conținutul arhivei tale criptate.",
+      "devices": "Poți debloca arhiva cu PIN-ul dispozitivului. Pe un dispozitiv nou, cere aprobarea de pe un dispozitiv deja deblocat sau folosește codul de recuperare.",
+      "privacy": "Citește politica de confidențialitate"
+    },
+    "faq": {
+      "title": "Întrebări frecvente",
+      "intro": "Esențialul pentru a începe cu Ducat.",
+      "support": "Mergi la asistență",
+      "demo": {
+        "question": "Pot încerca Ducat fără cont?",
+        "answer": "Da. Demo-ul nu are nevoie de o adresă de e-mail și își păstrează datele pe dispozitivul tău. Poți adăuga până la 10 tranzacții proprii."
+      },
+      "security": {
+        "question": "Cum sunt protejate datele mele?",
+        "answer": "Când activezi arhiva criptată, Ducat îți criptează datele financiare pe dispozitiv înainte de a fi sincronizate. Pentru a le citi, trebuie să deblochezi arhiva."
+      },
+      "devices": {
+        "question": "Pot folosi Ducat pe alt dispozitiv?",
+        "answer": "Da. Cu o arhivă criptată, aprobă noul dispozitiv de pe unul deja deblocat sau folosește codul de recuperare."
+      },
+      "logout": {
+        "question": "Ce se întâmplă când mă deconectez?",
+        "answer": "După ce te autentifici din nou, deblochează arhiva cu PIN-ul setat pe acel dispozitiv sau cu deblocarea reținută, dacă este disponibilă."
+      },
+      "recovery": {
+        "question": "La ce folosește codul de recuperare?",
+        "answer": "Îți deschide arhiva atunci când nu mai ai acces la dispozitivele configurate. Îl poți înlocui din profil și poți adăuga o cheie de acces (passkey) de recuperare. Dacă pierzi codul, cheile de acces și dispozitivele, Ducat nu îți mai poate redeschide arhiva: o poți doar reseta, pierzându-ți istoricul."
+      },
+      "export": {
+        "question": "Îmi pot exporta datele?",
+        "answer": "Da. Poți exporta rapoarte CSV sau PDF și poți crea o copie de siguranță JSON a contului, pe care să o restabilești ulterior."
+      }
+    },
+    "how": {
+      "title": "Cum funcționează",
+      "addTitle": "Adaugi în 3 secunde",
+      "addDesc": "Suma și descrierea: categoria se alege singură și învață din felul în care le împarți.",
+      "understandTitle": "Vezi unde se duc banii",
+      "understandDesc": "Cât a rămas, categoriile care cântăresc cel mai mult și comparația cu luna trecută.",
+      "planTitle": "Planifici fără efort",
+      "planDesc": "Chiria și abonamentele se înregistrează singure, iar bugetele te avertizează înainte să cheltuiești prea mult."
+    },
+    "extras": {
+      "title": "Făcută pentru viața reală",
+      "paydayTitle": "Luni de la salariu",
+      "paydayDesc": "De pe 27 pe 26, dacă ești plătit la sfârșitul lunii",
+      "searchTitle": "Caută orice",
+      "searchDesc": "Fiecare înregistrare, din orice perioadă",
+      "exportTitle": "PDF și CSV",
+      "exportDesc": "Pentru tine sau pentru contabil",
+      "everywhereTitle": "Peste tot",
+      "everywhereDesc": "Telefon și computer, luminos și întunecat"
+    },
+    "compare": {
+      "title": "Demo sau cont?",
+      "feature": "Funcție",
+      "demo": "Demo",
+      "account": "Cont",
+      "features": "Toate funcțiile",
+      "movements": "Tranzacții",
+      "devices": "Pe toate dispozitivele tale",
+      "backup": "Copie de siguranță în cloud",
+      "unlimited": "nelimitate",
+      "yes": "da",
+      "no": "nu",
+      "note": "Poți trece de la demo la un cont oricând."
+    },
+    "final": {
+      "title": "Prima ta tranzacție durează 3 secunde.",
+      "demo": "sau încearcă demo-ul →"
+    },
+    "download": {
+      "nav": "Aplicații",
+      "title": "Descarcă Ducat",
+      "subtitle": "Folosește-l direct în browser sau instalează aplicația nativă pentru dispozitivul tău.",
+      "thisDevice": "Acest dispozitiv",
+      "heroCta": {
+        "macos": "Descarcă pentru macOS (.dmg)",
+        "windows": "Descarcă pentru Windows (.exe)",
+        "ios": "Încearcă prin TestFlight (iOS)"
+      },
+      "availableLink": "Disponibil pentru macOS, Windows și iOS",
+      "allPlatforms": "Toate platformele",
+      "allReleases": "Toate versiunile pe GitHub",
+      "installWeb": "Instalează ca aplicație web",
+      "macos": {
+        "title": "macOS",
+        "meta": "Apple Silicon · pachet .dmg",
+        "action": "Descarcă .dmg"
+      },
+      "windows": {
+        "title": "Windows",
+        "meta": "Windows 10/11 · program de instalare .exe",
+        "action": "Descarcă .exe"
+      },
+      "ios": {
+        "title": "iPhone și iPad",
+        "meta": "iOS, iPadOS și iPhone Duo · TestFlight",
+        "action": "Deschide în TestFlight",
+        "pending": "Beta prin TestFlight",
+        "safariHint": "Sau prin Safari: Partajează → Adaugă pe ecranul principal."
+      }
+    },
+    "name": {
+      "title": "De ce Ducat",
+      "body": "Ducatul este moneda de aur bătută la Veneția începând din 1284, care timp de secole a fost moneda comerțului din Mediterana. Numele vine din latinescul ducatus, „ducat”: moneda ducelui, făcută să călătorească și să fie administrată cu grijă."
+    },
+    "footer": {
+      "support": "Asistență",
+      "privacy": "Confidențialitate",
+      "terms": "Termeni de utilizare"
+    }
+  },
+  "analytics": {
+    "title": "Analize",
+    "custom": "Personalizat...",
+    "from": "De la",
+    "to": "până la",
+    "demoDescription": "Mod demo: {{current}} din {{max}} tranzacții. Înregistrează-te pentru a-ți păstra tot istoricul.",
+    "export": "Exportă",
+    "exportDescription": "În ce format vrei să exporți perioada selectată?",
+    "exportCsv": "Exportă CSV",
+    "exportPdf": "Exportă PDF",
+    "topExpenseTransactions": "Cele mai mari cheltuieli",
+    "topIncomeTransactions": "Cele mai mari venituri",
+    "noExpenseData": "Nicio cheltuială în perioada selectată",
+    "noIncomeData": "Niciun venit în perioada selectată",
+    "monthlyTrend": "Ultimele 6 luni",
+    "insufficientData": "Prea puține date pentru a arăta tendința",
+    "avgDailyExpense": "Cheltuială medie zilnică",
+    "period": "Perioadă",
+    "periods": {
+      "month": "Lună",
+      "year": "An",
+      "custom": "Personalizat"
+    },
+    "summary": "Cifrele-cheie ale perioadei",
+    "saved": "Economisit",
+    "savedAmount": "{{amount}} puși deoparte",
+    "overspentAmount": "{{amount}} peste buget",
+    "byCategory": "Pe categorii",
+    "compare": {
+      "up": "▲ {{pct}}% față de {{ref}}",
+      "down": "▼ {{pct}}% față de {{ref}}",
+      "flat": "= stabil față de {{ref}}",
+      "categoryLabel": "Variație față de {{ref}}",
+      "detail": "Comparat cu {{range}}.",
+      "sameDays": "Același număr de zile ca în perioada curentă, până acum."
+    },
+    "annual": {
+      "title": "Retrospectiva {{year}}",
+      "prevYear": "Anul precedent",
+      "nextYear": "Anul următor",
+      "bestMonth": "Cea mai bună lună",
+      "highestSpend": "Cea mai mare cheltuială",
+      "topCategory": "Categoria principală"
+    }
+  },
+  "transactionModal": {
+    "editTitle": "Editează tranzacția",
+    "newTitle": "Tranzacție nouă",
+    "editSubtitle": "Modifică datele tranzacției",
+    "newSubtitle": "Înregistrează o cheltuială sau un venit nou",
+    "type": "Tipul tranzacției",
+    "expense": "Cheltuială",
+    "income": "Venit",
+    "amount": "Sumă",
+    "amountPlaceholder": "0,00",
+    "date": "Data",
+    "description": "Descriere",
+    "descriptionPlaceholder": "Ex.: cumpărături, Netflix, chirie",
+    "category": "Categorie",
+    "selectCategory": "Alege o categorie",
+    "cancel": "Anulează",
+    "saving": "Se salvează...",
+    "adding": "Se adaugă...",
+    "saveChanges": "Salvează modificările",
+    "addExpense": "Adaugă cheltuială",
+    "addIncome": "Adaugă venit",
+    "optional": "(opțional)",
+    "otherDate": "Altă dată",
+    "saveExpenseWithAmount": "Salvează cheltuiala de {{amount}}",
+    "saveIncomeWithAmount": "Salvează venitul de {{amount}}",
+    "suggested": "Sugerată"
+  },
+  "transactions": {
+    "title": "Tranzacții",
+    "accessRequired": "Acces necesar",
+    "loginRequired": "Autentifică-te pentru a-ți vedea tranzacțiile",
+    "today": "Astăzi",
+    "yesterday": "Ieri",
+    "deleteConfirm": "Șterge definitiv",
+    "deleteTitle": "Ștergi această tranzacție?",
+    "deleteDescription": "Această acțiune nu poate fi anulată.",
+    "actions": {
+      "description": "Ce vrei să faci cu această tranzacție?",
+      "edit": "Editează",
+      "duplicate": "Duplică",
+      "delete": "Șterge"
+    },
+    "filters": {
+      "allCategories": "Toate categoriile",
+      "type": {
+        "all": "Toate",
+        "expense": "Cheltuieli",
+        "income": "Venituri"
+      },
+      "category": "Categorie",
+      "allTime": "Toată perioada",
+      "advanced": "Filtre",
+      "minAmount": "Min. {{symbol}}",
+      "maxAmount": "Max. {{symbol}}",
+      "reset": "Șterge filtrele"
+    },
+    "scheduledBadge": "Programată",
+    "empty": {
+      "title": "Nu s-au găsit tranzacții",
+      "tryFilters": "Ajustează filtrele de căutare",
+      "addFirst": "Adaugă prima tranzacție cu butonul +"
+    },
+    "countLoadError": "Numărul de tranzacții nu a putut fi încărcat.",
+    "loadError": "Tranzacțiile nu au putut fi încărcate. Încearcă din nou.",
+    "loadMoreError": "Nu s-au putut încărca mai multe tranzacții. Încearcă din nou.",
+    "searchScope": "Căutare în tot istoricul",
+    "summary": {
+      "count_one": "{{count}} tranzacție",
+      "count_few": "{{count}} tranzacții",
+      "count_other": "{{count}} de tranzacții",
+      "label": "Tranzacții"
+    },
+    "loadedOfTotal": "Încărcate",
+    "loadAll": "Încarcă toate",
+    "searchLoading": "Se încarcă tot istoricul pentru căutare…",
+    "sort": {
+      "label": "Sortează",
+      "dateDesc": "Cele mai noi mai întâi",
+      "amountDesc": "Suma cea mai mare",
+      "amountAsc": "Suma cea mai mică"
+    },
+    "bulk": {
+      "select": "Selectează",
+      "selectAll": "Toate",
+      "clearAll": "Niciuna",
+      "selected": "{{count}} selectate",
+      "recategorize": "Schimbă categoria…",
+      "mixedTypes": "Doar de același tip",
+      "deleteTitle": "Ștergi {{count}} tranzacții?",
+      "deleted": "{{count}} tranzacții șterse"
+    }
+  },
+  "pdf": {
+    "reportTitle": "Raport de statistici financiare",
+    "generatedOn": "Generat la",
+    "period": "Perioada raportului",
+    "summaryTitle": "Rezumat financiar",
+    "totalIncome": "Total venituri",
+    "totalExpense": "Total cheltuieli",
+    "balance": "Sold",
+    "avgDailyIncome": "Venit mediu zilnic",
+    "avgDailyExpense": "Cheltuială medie zilnică",
+    "expenseDistribution": "Distribuția cheltuielilor și media pe categorii",
+    "topExpenses": "Top 3 cheltuieli",
+    "topIncomes": "Top 3 venituri",
+    "fullList": "Toate tranzacțiile",
+    "noTransactions": "Nu s-au găsit tranzacții pentru această perioadă.",
+    "date": "Data",
+    "type": "Tip",
+    "description": "Descriere",
+    "category": "Categorie",
+    "amount": "Sumă",
+    "income": "Venit",
+    "expense": "Cheltuială",
+    "average": "Medie"
+  },
+  "categories": {
+    "alimentazione": "Mese în oraș",
+    "supermercato": "Cumpărături alimentare",
+    "trasporti": "Transport",
+    "casa": "Casă și facturi",
+    "intrattenimento": "Timp liber",
+    "abbonamenti": "Abonamente",
+    "salute": "Sănătate",
+    "viaggi": "Călătorii",
+    "shopping": "Cumpărături",
+    "altro": "Altele",
+    "stipendio": "Salariu",
+    "bonus": "Bonus",
+    "regalo": "Cadou",
+    "vendite": "Vânzări",
+    "rimborso": "Rambursare",
+    "freelance": "Freelance",
+    "investimenti": "Investiții",
+    "tasse": "Taxe și comisioane"
+  },
+  "demo": {
+    "limitReached": "Ai atins limita de {{limit}} tranzacții în modul demo. Înregistrează-te pentru toate funcțiile!",
+    "sampleSalary": "Salariu",
+    "sampleGroceries": "Cumpărături alimentare",
+    "sampleFuel": "Combustibil",
+    "deleteError": "Modificările nu au putut fi salvate. Verifică spațiul de stocare disponibil.",
+    "pendingTrialNotice": "Încerci Ducat în așteptarea confirmării adresei {{email}}: datele rămân doar pe acest dispozitiv. După ce confirmi și te autentifici, le poți importa în cont.",
+    "confirmEmail": "Confirmă adresa de e-mail",
+    "import": {
+      "title": "Importă tranzacțiile din perioada de probă",
+      "description": "Acest dispozitiv conține {{count}} tranzacții introduse în perioada de probă. Le adaugi în cont? Exemplele, regulile recurente și bugetele din perioada de probă nu se importă.",
+      "action": "Importă în contul meu",
+      "importing": "Se importă…",
+      "discard": "Șterge de pe acest dispozitiv",
+      "later": "Mai târziu",
+      "discardConfirm": "Tranzacțiile din perioada de probă vor fi șterse de pe acest dispozitiv și nu vor putea fi recuperate. Continui?",
+      "done": "Tranzacții importate în cont: {{count}}.",
+      "partial": "Tranzacții importate: {{imported}}; pe acest dispozitiv rămân {{remaining}}. Încearcă din nou mai târziu.",
+      "failed": "Importul nu a reușit. Tranzacțiile sunt încă pe acest dispozitiv: încearcă din nou.",
+      "offline": "Ești offline. Conectează-te la internet pentru a importa tranzacțiile."
+    }
+  },
+  "notifications": {
+    "addError": "Eroare la adăugarea tranzacției",
+    "updateError": "Eroare la actualizarea tranzacției",
+    "deleteSuccess": "Tranzacție ștearsă!",
+    "deleteError": "Eroare la ștergerea tranzacției",
+    "close": "Închide notificarea",
+    "undo": "Anulează",
+    "retry": "Încearcă din nou"
+  },
+  "login": {
+    "title": "Bine ai revenit!",
+    "subtitle": "Autentifică-te în contul tău",
+    "usernameOrEmail": "Adresă de e-mail",
+    "usernameOrEmailPlaceholder": "Adresă de e-mail",
+    "usernameOrEmailHelp": "Introdu adresa de e-mail folosită la înregistrare pentru a te autentifica",
+    "password": "Parolă",
+    "passwordPlaceholder": "introdu parola",
+    "loginButton": "Autentifică-te",
+    "noAccount": "Nu ai încă un cont?",
+    "registerNow": "Înregistrează-te acum",
+    "backToHome": "Înapoi la pagina principală",
+    "quick": {
+      "button": "Autentifică-te cu {{method}}",
+      "or": "sau",
+      "usePassword": "Autentifică-te cu parola",
+      "account": "Cont salvat: {{email}}",
+      "reason": "Autentifică-te în {{app}}",
+      "outdated": "Parola salvată nu mai este valabilă. Autentifică-te cu parola curentă pentru a o salva din nou.",
+      "failed": "Autentificarea salvată nu a putut fi citită. Autentifică-te cu parola.",
+      "offer": {
+        "title": "Autentifică-te mai repede",
+        "body": "Salvează autentificarea pe acest dispozitiv: data viitoare ajunge {{method}}, fără să scrii parola. iOS îți poate oferi și să o salveze în Parole, ca să o folosești pe toate dispozitivele.",
+        "enable": "Activează cu {{method}}",
+        "skip": "Nu acum"
+      }
+    }
+  },
+  "register": {
+    "title": "Creează un cont",
+    "subtitle": "Începe-ți călătoria financiară",
+    "confirmPassword": "Confirmă parola",
+    "registerButton": "Creează contul",
+    "haveAccount": "Ai deja un cont?",
+    "loginNow": "Autentifică-te acum"
+  },
+  "errors": {
+    "loginError": "Eroare la autentificare",
+    "wrongPassword": "Parolă incorectă",
+    "invalidEmail": "Adresă de e-mail invalidă",
+    "tooManyRequests": "Prea multe încercări. Încearcă din nou mai târziu",
+    "invalidCredentials": "Date de autentificare invalide",
+    "emailAlreadyInUse": "Această adresă de e-mail este deja folosită",
+    "weakPassword": "Parolă prea slabă",
+    "operationNotAllowed": "Operațiune nepermisă",
+    "generic": "Ceva nu a funcționat. Încearcă din nou.",
+    "missingCredentials": "Introdu adresa de e-mail și parola."
+  },
+  "common": {
+    "close": "Închide",
+    "retry": "Încearcă din nou",
+    "loadingPage": "Se încarcă pagina",
+    "pullToRefresh": "Trage în jos pentru a reîmprospăta",
+    "releaseToRefresh": "Eliberează pentru a reîmprospăta",
+    "refreshing": "Se reîmprospătează…"
+  },
+  "errorBoundary": {
+    "title": "Această pagină nu a putut fi afișată",
+    "description": "A apărut o eroare neașteptată. Datele tale nu au fost modificate.",
+    "reload": "Reîncarcă aplicația"
+  },
+  "auth": {
+    "emailLabel": "Adresă de e-mail",
+    "highlights": {
+      "encrypted": "Criptarea arhivei pe dispozitivul tău",
+      "offline": "Tranzacțiile tale, chiar și offline",
+      "insights": "Analize și bugete dintr-o privire"
+    },
+    "showPassword": "Arată parola",
+    "hidePassword": "Ascunde parola",
+    "forgotPassword": {
+      "link": "Ai uitat parola?",
+      "title": "Resetează parola",
+      "prompt": "Introdu adresa de e-mail a contului tău.",
+      "sent": "Dacă adresa este înregistrată, vei primi un e-mail cu instrucțiuni.",
+      "submit": "Trimite instrucțiunile",
+      "sending": "Se trimite…",
+      "backToLogin": "Înapoi la autentificare",
+      "desktopHint": "Deschide linkul din e-mail și alege o parolă nouă în browser. Apoi revino în aplicație și autentifică-te."
+    },
+    "verifyEmail": {
+      "title": "Verifică adresa de e-mail",
+      "description": "Am trimis un link la {{email}}. Deschide-l pentru a-ți activa contul: ajungi direct în aplicație.",
+      "check": "Mi-am verificat adresa de e-mail",
+      "checking": "Se verifică…",
+      "resend": "Trimite din nou",
+      "resendIn": "Trimite din nou în {{seconds}} s",
+      "sending": "Se trimite…",
+      "exit": "Deconectare",
+      "notVerified": "Adresa de e-mail nu a fost încă verificată.",
+      "checkFailed": "Verificarea nu a putut fi controlată. Încearcă din nou.",
+      "sent": "E-mailul de verificare a fost trimis.",
+      "tooManyRequests": "Prea multe încercări. Așteaptă puțin înainte să încerci din nou.",
+      "sendFailed": "Trimiterea nu a reușit. Încearcă din nou mai târziu.",
+      "desktopHint": "După ce îți confirmi adresa de e-mail în browser, revino aici și autentifică-te cu adresa de e-mail și parola.",
+      "desktopLogin": "Mergi la autentificare",
+      "tryHint": "Între timp poți încerca Ducat: datele rămân doar pe acest dispozitiv până când confirmi adresa de e-mail, te autentifici și le imporți în cont.",
+      "tryWhileWaiting": "Descoperă Ducat cât aștepți",
+      "continueTrial": "Continuă perioada de probă"
+    },
+    "resetPassword": {
+      "title": "Parolă nouă",
+      "prompt": "Alege o parolă nouă pentru contul tău.",
+      "newPassword": "Parolă nouă",
+      "confirmPassword": "Confirmă parola",
+      "submit": "Salvează parola",
+      "saving": "Se salvează…",
+      "success": "Parola a fost actualizată.",
+      "error": "Parola nu a putut fi actualizată. Încearcă din nou.",
+      "samePassword": "Parola nouă trebuie să fie diferită de cea curentă.",
+      "invalidLink": "Linkul este invalid sau a expirat. Cere unul nou.",
+      "requestNew": "Cere un link nou"
+    },
+    "unavailable": {
+      "title": "Serverul nu este disponibil",
+      "description": "Verifică conexiunea și încearcă din nou."
+    }
+  },
+  "validation": {
+    "profileNameMin": "Numele profilului trebuie să aibă cel puțin 3 caractere",
+    "profileNameMax": "Numele profilului nu poate depăși 50 de caractere",
+    "invalidEmail": "Adresă de e-mail invalidă",
+    "passwordMin": "Parola trebuie să aibă cel puțin 8 caractere",
+    "passwordMismatch": "Parolele nu coincid",
+    "invalidTransaction": "Datele tranzacției sunt invalide"
+  },
+  "money": {
+    "decimals": "Suma poate avea cel mult două zecimale",
+    "noDecimals": "Această monedă nu are zecimale: introdu o sumă întreagă",
+    "notFinite": "Suma trebuie să fie un număr finit",
+    "notPositive": "Suma trebuie să fie mai mare decât zero",
+    "tooLarge": "Suma depășește maximul permis",
+    "invalid": "Sumă invalidă"
+  },
+  "monthSwitcher": {
+    "previous": "Luna precedentă",
+    "next": "Luna următoare"
+  },
+  "recurring": {
+    "title": "Recurente",
+    "repeats": "Se repetă",
+    "repeatsHint": "O găsești printre tranzacțiile recurente",
+    "frequencyLabel": "Cât de des",
+    "modeLabel": "Cum se înregistrează",
+    "frequency": {
+      "weekly": "Săptămână",
+      "monthly": "Lună",
+      "yearly": "An"
+    },
+    "every": {
+      "weekly": "În fiecare săptămână",
+      "monthly": "În fiecare lună",
+      "yearly": "În fiecare an"
+    },
+    "mode": {
+      "auto": "Înregistrează pentru mine",
+      "confirm": "Întreabă mai întâi"
+    },
+    "modeShort": {
+      "auto": "automat",
+      "confirm": "întreabă mai întâi"
+    },
+    "nextOn": "Următoarea: {{date}}",
+    "upcoming": "În curând",
+    "upcomingHint": "Următoarele 7 zile",
+    "manage": "Recurente",
+    "register": "Înregistrează",
+    "registered": "{{description}} înregistrată",
+    "skip": "Sari peste următoarea",
+    "today": "astăzi",
+    "tomorrow": "mâine",
+    "inDays": "în {{count}} zile",
+    "overdue": "din {{date}}",
+    "fixedExpenses": "Cheltuieli fixe pe lună",
+    "fixedIncome": "Venituri fixe pe lună",
+    "all": "Toate",
+    "paused": "În pauză",
+    "pause": "Pune pe pauză",
+    "resume": "Reia",
+    "delete": "Șterge tranzacția recurentă",
+    "deleteHint": "Tranzacțiile deja înregistrate rămân.",
+    "switchToAuto": "Înregistrează pentru mine",
+    "switchToConfirm": "Întreabă-mă înainte de înregistrare",
+    "next": "următoarea {{date}}",
+    "empty": "Nicio tranzacție recurentă.",
+    "emptyHint": "Când adaugi o tranzacție, activează „Se repetă”: chiria, salariul și abonamentele se vor înregistra singure.",
+    "addFirst": "Tranzacție nouă",
+    "saveError": "Tranzacția recurentă nu a putut fi salvată",
+    "autoRegistered_one": "1 tranzacție recurentă înregistrată",
+    "autoRegistered_few": "{{count}} tranzacții recurente înregistrate",
+    "autoRegistered_other": "{{count}} de tranzacții recurente înregistrate",
+    "back": "Înapoi",
+    "deleteConfirmTitle": "Ștergi această regulă recurentă?",
+    "deleteConfirmDescription": "Regula va fi ștearsă. Tranzacțiile deja înregistrate rămân în datele tale.",
+    "edit": "Editează tranzacția recurentă",
+    "editTitle": "Editează tranzacția recurentă",
+    "editHint": "Modificările se aplică tranzacțiilor viitoare; cele deja înregistrate rămân neschimbate.",
+    "editDescriptionRequired": "Introdu o descriere",
+    "frequencyChangeUnavailable": "Frecvența acestei reguli nu poate fi schimbată."
+  },
+  "budgets": {
+    "title": "Bugete lunare",
+    "intro": "Setează o limită doar acolo unde ai nevoie de una. Sugestia este media cheltuielilor din ultimele 3 luni.",
+    "average": "Media ultimelor 3 luni: {{amount}}",
+    "noAverage": "Nicio cheltuială în ultimele 3 luni",
+    "useSuggestions": "Folosește sugestiile",
+    "save": "Salvează bugetele",
+    "saveError": "Bugetele nu au putut fi salvate",
+    "total": "Buget total",
+    "of": "{{spent}} din {{limit}}",
+    "over": "{{amount}} peste limită",
+    "daysLeft_one": "Mai este 1 zi din lună",
+    "daysLeft_few": "Mai sunt {{count}} zile din lună",
+    "daysLeft_other": "Mai sunt {{count}} de zile din lună",
+    "paceWarning": "În ritmul actual depășești limita în {{days}} z",
+    "invite": "Vrei o limită de cheltuieli pe categorie?",
+    "inviteAction": "Setează un buget",
+    "limitFor": "Buget lunar pentru {{category}}",
+    "planning": "Planificare",
+    "editLimits": "Editează limitele"
+  },
+  "profilePage": {
+    "title": "Profil și setări",
+    "account": "Contul tău",
+    "verified": "verificat ✓",
+    "memberSince": "În Ducat din {{date}}",
+    "summary": "Prezentarea ta generală",
+    "movements": "Tranzacții",
+    "months": "Luni urmărite",
+    "averageSaving": "Economie medie",
+    "recurringSummary_one": "1 activă · {{amount}} pe lună",
+    "recurringSummary_few": "{{count}} active · {{amount}} pe lună",
+    "recurringSummary_other": "{{count}} de active · {{amount}} pe lună",
+    "recurringEmpty": "Încă niciuna: activează „Se repetă” la o tranzacție",
+    "budgetSummary": "{{onTrack}} din {{count}} în grafic",
+    "budgetEmpty": "Nicio limită setată",
+    "preferences": "Preferințe",
+    "data": "Datele tale",
+    "security": "Securitate",
+    "archiveAccess": {
+      "title": "Accesul la arhivă",
+      "description": "După deconectare, autentifică-te în cont și folosește PIN-ul dispozitivului, dacă l-ai setat, sau deblocarea reținută. Pe un dispozitiv nou, cere aprobarea sau folosește codul de recuperare. Păstrează codul într-un loc sigur: ai nevoie de el dacă pierzi accesul la dispozitivele configurate."
+    },
+    "terms": "Termeni",
+    "name": {
+      "title": "Editează numele",
+      "hint": "Numele cu care te salută prezentarea generală.",
+      "label": "Nume"
+    },
+    "email": {
+      "title": "Schimbă adresa de e-mail",
+      "hint": "Trimitem un link de confirmare la noua adresă."
+    },
+    "password": {
+      "title": "Schimbă parola",
+      "summary": "Îți trimitem un link prin e-mail",
+      "hint": "Vei primi la {{email}} un link pentru a alege o parolă nouă.",
+      "send": "Trimite linkul"
+    },
+    "currency": {
+      "title": "Monedă",
+      "hint": "Toate sumele sunt afișate în această monedă. Sumele deja înregistrate nu sunt convertite.",
+      "search": "Caută după nume sau cod",
+      "noResults": "Nicio monedă nu se potrivește cu „{{query}}”",
+      "confirmTitle": "Treci la {{currency}}?",
+      "confirmBody": "Sumele deja înregistrate nu sunt convertite: {{before}} devine {{after}}.",
+      "confirm": "Schimbă moneda",
+      "changed": "Sumele sunt acum în {{currency}}"
+    },
+    "monthStart": {
+      "title": "Începutul lunii",
+      "hint": "Dacă ești plătit la sfârșitul lunii, prezentarea generală, bugetele și comparațiile pot merge de la o zi de salariu la alta.",
+      "calendar": "Lună calendaristică",
+      "calendarHint": "De la 1 până la ultima zi",
+      "payday": "De la ziua de salariu",
+      "paydayHint": "Luna începe mereu în aceeași zi",
+      "dayLabel": "Luna începe pe",
+      "earlier": "Zi mai devreme",
+      "later": "Zi mai târziu",
+      "suggestion": "salariul tău vine de obicei pe {{day}}",
+      "preview": "Perioada curentă",
+      "previewHint": "O perioadă poartă numele lunii în care se termină. Selectorul de lună, bugetele și comparațiile o urmează.",
+      "summaryCalendar": "De la 1",
+      "summaryPayday": "De la {{day}} · zi de salariu"
+    },
+    "quickAdd": {
+      "title": "Tranzacție nouă",
+      "hint": "Cum arată formularul când adaugi o tranzacție.",
+      "startWith": "Începe cu",
+      "last": "Ultima folosită",
+      "amounts": "Sume rapide",
+      "amountLabel": "Suma rapidă {{index}}",
+      "amountsHint": "Sume în {{currency}}. Lasă gol pentru a avea mai puține.",
+      "summaryLast": "Ultima folosită · {{amounts}}"
+    },
+    "categories": {
+      "title": "Categorii",
+      "hint": "Categoriile ascunse nu apar în formular. Tranzacțiile existente își păstrează categoria.",
+      "summary": "{{visible}} vizibile · {{hidden}} ascunse",
+      "count_one": "1 tranzacție",
+      "count_few": "{{count}} tranzacții",
+      "count_other": "{{count}} de tranzacții",
+      "unused": "niciodată folosită",
+      "show": "Arată {{category}} în formular",
+      "drag": "Mută {{category}}",
+      "dragHint": "Trage pentru a schimba ordinea din formular"
+    },
+    "export": {
+      "title": "Export și copie de siguranță",
+      "summary": "CSV, PDF sau copie de siguranță completă",
+      "period": "Perioadă",
+      "all": "Toate",
+      "format": "Format",
+      "csvHint": "Pentru Excel, Numbers sau contabil",
+      "pdfHint": "Rezumat lizibil, cu grafice",
+      "contents": "Conținut",
+      "count_one": "1 tranzacție",
+      "count_few": "{{count}} tranzacții",
+      "count_other": "{{count}} de tranzacții",
+      "download": "Descarcă {{format}}",
+      "error": "Exportul nu a reușit",
+      "loadError": "Tranzacțiile de exportat nu au putut fi încărcate.",
+      "backupHint": "Toate datele contului, de restabilit în Ducat",
+      "downloadBackup": "Descarcă copia de siguranță"
+    },
+    "backup": {
+      "title": "Copie de siguranță completă",
+      "never": "Niciodată creată",
+      "today": "Ultima: astăzi",
+      "daysAgo_one": "Ultima: ieri",
+      "daysAgo_few": "Ultima: acum {{count}} zile",
+      "daysAgo_other": "Ultima: acum {{count}} de zile"
+    },
+    "install": {
+      "title": "Instalează aplicația",
+      "summary": "Pune Ducat pe ecranul principal",
+      "iosHint": "Pe iPhone o instalezi în trei pași, prin Safari.",
+      "step1": "Atinge butonul Partajează din partea de jos",
+      "step2": "Alege „Adaugă pe ecranul principal”",
+      "step3": "Confirmă cu „Adaugă”"
+    },
+    "downloadApp": {
+      "title": "Descarcă aplicația",
+      "titleFor": "Descarcă pentru {{device}}",
+      "summary": "macOS (.dmg), Windows (.exe) și iOS (TestFlight)",
+      "summaryMacos": "Aplicație de computer pentru Apple Silicon (.dmg)",
+      "summaryWindows": "Program de instalare pentru Windows (.exe)",
+      "summaryIos": "Aplicația pentru iPhone și iPad în TestFlight",
+      "description": "Alege aplicația Ducat pentru acest dispozitiv sau pentru altul.",
+      "recommended": "Recomandat pentru acest dispozitiv",
+      "otherPlatforms": "Alte platforme"
+    },
+    "feedback": {
+      "title": "Trimite feedback",
+      "summary": "Raportează o eroare sau propune o idee",
+      "subject": "Feedback",
+      "bodyPrompt": "Spune-ne ce s-a întâmplat sau împărtășește-ne ideea ta:"
+    },
+    "import": {
+      "title": "Importă",
+      "summary": "CSV de la bancă sau copie de siguranță Ducat"
+    },
+    "advanced": "Avansat",
+    "archive": {
+      "title": "Arhivă criptată",
+      "summary": "Cod de recuperare, chei de acces și dispozitive"
+    }
+  },
+  "preferences": {
+    "saveError": "Preferințele nu au putut fi salvate"
+  },
+  "backupRestore": {
+    "title": "Restabilește copia de siguranță",
+    "rowSummary": "Importă o copie de siguranță JSON a acestui cont",
+    "description": "Adaugă doar tranzacțiile și regulile recurente care lipsesc. Datele existente sunt păstrate. Folosește o copie de siguranță a aceluiași cont, de până la 10 MB.",
+    "file": "Fișier de copie de siguranță JSON",
+    "reading": "Se verifică copia de siguranță…",
+    "summary": "În copia de siguranță: {{transactions}} tranzacții și {{recurring}} reguli recurente.",
+    "settings": "Restabilește și bugetele și preferințele",
+    "settingsHint": "Înlocuiește bugetele și preferințele curente cu cele din copia de siguranță.",
+    "restore": "Restabilește",
+    "restoring": "Se restabilește…",
+    "tooLarge": "Fișierul depășește limita de 10 MB.",
+    "wrongAccount": "Această copie de siguranță aparține altui cont.",
+    "invalid": "Copie de siguranță invalidă sau versiune neacceptată. Nu au fost modificate date.",
+    "failed": "Restabilirea nu a putut fi confirmată. Poți încerca din nou fără a duplica datele.",
+    "success": "Restabilire încheiată: {{transactions}} tranzacții și {{recurring}} reguli recurente adăugate.",
+    "onlyAdds": "Restabilirea adaugă doar tranzacțiile care lipsesc: cele existente rămân neatinse."
+  },
+  "planning": {
+    "loadError": "Bugetele, regulile recurente sau preferințele nu sunt disponibile. Încearcă din nou înainte de a le edita.",
+    "retry": "Încearcă din nou"
+  },
+  "updater": {
+    "title": "Actualizări",
+    "rowSummary": "Caută actualizări ale aplicației",
+    "checking": "Se caută actualizări…",
+    "upToDate": "Ești la zi",
+    "availableTitle": "Actualizare disponibilă",
+    "availableDescription": "Versiunea {{version}} este disponibilă.",
+    "releaseNotes": "Note de versiune",
+    "install": "Instalează acum",
+    "downloadingBody": "Se descarcă actualizarea… {{progress}}%",
+    "restart": "Repornește acum",
+    "error": "Actualizarea nu a reușit",
+    "manualUpdateShort": "Actualizare manuală"
+  },
+  "updates": {
+    "desktopOnly": "Actualizările automate sunt disponibile doar în aplicația de computer.",
+    "subtitle": "Verifică și gestionează actualizările aplicației.",
+    "currentVersion": "Versiunea instalată",
+    "currentVersionLabel": "Ai versiunea {{version}}.",
+    "check": "Caută actualizări",
+    "settingsTitle": "Actualizări automate",
+    "autoCheck": "Caută automat",
+    "autoCheckHint": "Caută versiuni noi în fundal când pornește aplicația.",
+    "frequency": "Frecvență",
+    "frequencyLaunch": "La fiecare pornire",
+    "frequencyDaily": "Zilnic",
+    "frequencyWeekly": "Săptămânal",
+    "historyTitle": "Istoricul actualizărilor",
+    "historyError": "Istoricul actualizărilor nu a putut fi încărcat.",
+    "historyEmpty": "Nu a fost publicată încă nicio actualizare.",
+    "openReleases": "Deschide pagina de versiuni",
+    "manualUpdateTitle": "Actualizare manuală",
+    "unsupportedInstall": "Această instalare nu acceptă actualizări automate: descarcă noua versiune de pe pagina de versiuni."
+  },
+  "legal": {
+    "privacyTitle": "Politica de confidențialitate",
+    "termsTitle": "Termeni de utilizare",
+    "updated": "Ultima actualizare: {{date}}",
+    "back": "Înapoi la aplicație",
+    "contact": "Contact"
+  },
+  "offline": {
+    "syncFailed_one": "Sincronizarea nu a reușit. 1 tranzacție așteaptă.",
+    "syncFailed_few": "Sincronizarea nu a reușit. {{count}} tranzacții așteaptă.",
+    "syncFailed_other": "Sincronizarea nu a reușit. {{count}} de tranzacții așteaptă.",
+    "lastSync": "Ultima sincronizare reușită: {{time}}",
+    "title": "Ești offline.",
+    "body": "Poți adăuga în continuare tranzacții: se vor sincroniza automat când revii online.",
+    "bodyWithPending_one": "1 tranzacție așteaptă sincronizarea.",
+    "bodyWithPending_few": "{{count}} tranzacții așteaptă sincronizarea.",
+    "bodyWithPending_other": "{{count}} de tranzacții așteaptă sincronizarea.",
+    "queueFull": "Prea multe tranzacții offline în coadă. Reconectează-te pentru a le sincroniza.",
+    "syncing_one": "Se sincronizează 1 tranzacție…",
+    "syncing_few": "Se sincronizează {{count}} tranzacții…",
+    "syncing_other": "Se sincronizează {{count}} de tranzacții…",
+    "pendingReady_one": "1 tranzacție offline este gata de sincronizare.",
+    "pendingReady_few": "{{count}} tranzacții offline sunt gata de sincronizare.",
+    "pendingReady_other": "{{count}} de tranzacții offline sunt gata de sincronizare.",
+    "syncNow": "Sincronizează acum",
+    "pendingBadge": "În coadă"
+  },
+  "privacy": {
+    "hideAmounts": "Ascunde sumele",
+    "showAmounts": "Arată sumele",
+    "biometric": {
+      "title": "Blochează cu {{method}}",
+      "summary": "Cere deblocarea la deschiderea aplicației",
+      "faceId": "Face ID",
+      "touchId": "Touch ID",
+      "device": "cod",
+      "systemHint": "Ține apăsat pe {{app}} pe ecranul principal și alege să ceară {{method}}.",
+      "promptReason": "Deblochează {{app}}",
+      "lockedTitle": "{{app}} este blocată",
+      "lockedSubtitle": "Confirmă-ți identitatea pentru a vedea soldurile și tranzacțiile.",
+      "unlockWith": "Deblochează cu {{method}}",
+      "unlocking": "Se verifică…"
+    },
+    "quickLogin": {
+      "title": "Autentificare rapidă cu {{method}}",
+      "summary": "Autentifică-te fără să scrii parola",
+      "sheetDescription": "Confirmă-ți parola: va fi salvată doar pe acest dispozitiv și protejată de {{method}}.",
+      "enable": "Activează autentificarea rapidă",
+      "enabling": "Se activează…",
+      "enabled": "Autentificare rapidă activată.",
+      "disabled": "Autentificare rapidă dezactivată.",
+      "error": "Autentificarea rapidă nu a putut fi activată."
+    },
+    "faceId": {
+      "title": "Folosește {{method}}",
+      "summary": "Deblochează aplicația și autentifică-te fără parolă",
+      "summarySystem": "Autentifică-te fără parolă. Pentru a bloca aplicația la deschidere, ține apăsat pe pictograma {{app}} și alege „Cere {{method}}”."
+    }
+  },
+  "mobileWelcome": {
+    "highlights": "Avantaje principale",
+    "next": "Înainte",
+    "tryDemo": "Încearcă demo-ul fără cont",
+    "slides": {
+      "fast": {
+        "title": "Înregistrezi în 3 secunde",
+        "body": "Suma și descrierea: Ducat sugerează categoria pe baza obiceiurilor tale."
+      },
+      "plan": {
+        "title": "Bugete și recurente",
+        "body": "Luni de la salariu, cheltuieli fixe automate și limite clare înainte să cheltuiești prea mult."
+      },
+      "private": {
+        "title": "Privat, peste tot",
+        "body": "Fără reclame, cu Face ID, mod de confidențialitate și tranzacții introduse fără conexiune."
+      }
+    }
+  },
+  "reminders": {
+    "title": "Mementouri pentru recurente",
+    "summary": "Notificare înaintea regulilor pe care trebuie să le confirmi",
+    "denied": "Activează notificările din setările iOS.",
+    "notifTitle": "În curând: {{description}}",
+    "notifBodyTomorrow": "Mâine · {{amount}} de confirmat",
+    "notifBodyToday": "Astăzi · {{amount}} de confirmat"
+  },
+  "shortcuts": {
+    "title": "Scurtături de tastatură",
+    "newTransaction": "Tranzacție nouă",
+    "search": "Caută tranzacții",
+    "privacy": "Ascunde sau arată sumele",
+    "navigate": "Schimbă secțiunea",
+    "saveForm": "Salvează în formular",
+    "help": "Acest ajutor"
+  },
+  "csvImport": {
+    "currencyCol": "Monedă",
+    "unsupportedCurrency": "Aceste tranzacții sunt într-o altă monedă decât {{currency}} și nu vor fi importate.",
+    "retryFailed": "Încearcă din nou ({{count}})",
+    "checking": "Se verifică tranzacțiile existente…",
+    "historyError": "Duplicatele nu au putut fi verificate. Selectează din nou fișierul pentru a reîncerca.",
+    "limit": "Au fost incluse doar primele {{count}} înregistrări. Alte {{extra}} depășesc limita.",
+    "outcome": "{{imported}} importate · {{duplicates}} deja existente · {{skipped}} omise · {{failed}} de reîncercat",
+    "record": "Înregistrarea {{number}}",
+    "title": "Importă CSV",
+    "summary": "De la bancă sau dintr-o foaie de calcul",
+    "description": "Alege un fișier CSV, verifică coloanele și importă fără duplicate.",
+    "file": "Fișier CSV",
+    "debit": "Debit / Ieșire",
+    "credit": "Credit / Intrare",
+    "typeCol": "Tip",
+    "defaultExpense": "Tratează sumele fără semn drept cheltuieli",
+    "tooLarge": "Fișierul este mai mare de 5 MB.",
+    "empty": "Niciun rând de importat.",
+    "invalid": "Fișierul CSV nu a putut fi citit.",
+    "readySummary": "{{ready}} gata · {{duplicates}} existente · {{skipped}} omise",
+    "importAction": "Importă {{count}} tranzacții",
+    "importing": "Se importă… {{progress}}%"
+  },
+  "syncStatus": {
+    "syncing": "Se sincronizează…",
+    "done": "La zi",
+    "failed": "Sincronizarea nu a reușit"
+  }
+}

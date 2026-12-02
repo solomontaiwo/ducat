@@ -105,6 +105,18 @@ app che termina con `/`), usata nei link delle email.
       **senza canale alpha**
 - [ ] Privacy policy e termini riletti in `src/content/legal.js`: titolare,
       indirizzo e email sono quelli veri
+- [ ] **Traduzioni riviste da un madrelingua** prima della pubblicazione, in
+      particolare i testi legali (`src/content/legal/*.js`, scritti partendo
+      dalle versioni italiana e inglese e non ancora controllati da un
+      legale locale), le email di Supabase (`supabase/templates/`) e le
+      stringhe di `src/locales/<lingua>/`. Ogni lingua nuova va rivista
+      di nuovo se cambia il testo italiano o inglese di partenza
+- [ ] Per ogni lingua da pubblicare: nome, sottotitolo, descrizione, parole
+      chiave e screenshot in App Store Connect (le localizzazioni dello store
+      sono separate da quelle dell'app). Gli screenshot del sito usano la
+      versione inglese per le lingue senza immagini dedicate
+- [ ] Pagina di supporto `/support` letta nelle lingue pubblicate: l'URL di
+      supporto indicato nello store apre la lingua del browser
 - [ ] `.well-known/apple-app-site-association` raggiungibile in HTTPS e
       servito come `application/json`
 - [ ] App Privacy: email, nome e dati finanziari "collegati all'utente",
@@ -143,8 +155,20 @@ Coperte:
   `#access_token` per conferma email e reset password).
 - **iPad**: la build è universale iPhone + iPad
   (`TARGETED_DEVICE_FAMILY = "1,2"`), orientamenti gestiti separatamente.
-- **Testi legali**: privacy e termini completi in italiano e inglese, con
-  titolare e contatti in `src/content/legal.js`.
+- **Lingue**: italiano, inglese, spagnolo, francese, tedesco, portoghese
+  (Portogallo), olandese, polacco, svedese e rumeno. L'elenco e le regole di
+  formato (valuta, date, ancora della pagina di supporto) sono in
+  `src/utils/language.js`; i testi sono in `src/locales/<lingua>/` e si
+  caricano a richiesta (solo l'italiano è nel bundle principale). I nomi
+  dell'app mostrati da iOS nelle richieste di permesso sono in
+  `ios/App/App/<lingua>.lproj/InfoPlist.strings`; la voce di menu del Mac è
+  tradotta in `src-tauri/src/lib.rs`. Il test `tests/i18nParity.test.js`
+  impedisce chiavi mancanti, segnaposto diversi e forme plurali incomplete.
+- **Testi legali**: privacy e termini completi in tutte le lingue
+  (italiano e inglese in `src/content/legal.js`, le altre in
+  `src/content/legal/<lingua>.js`, caricate a richiesta), con titolare e
+  contatti in `src/content/legal.js`. Le traduzioni non sono state riviste
+  da un legale locale: vedi la checklist.
 
 Non coperte:
 

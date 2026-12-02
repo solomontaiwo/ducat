@@ -8,6 +8,11 @@ import { Input } from "../ui/input.jsx";
 import { Label } from "../ui/label.jsx";
 import Sheet from "../ui/sheet.jsx";
 
+// Compares the typed word without case or accents, so "STERGE" matches "ȘTERGE"
+// on any keyboard.
+const plain = (value) => value.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/gi, "l").toUpperCase();
+const sameWord = (typed, expected) => plain(typed) === plain(expected);
+
 /**
  * The last resort when every way to open the archive is lost. The copy
  * lists the alternatives first and states that the history is deleted for
@@ -26,7 +31,7 @@ export default function ResetVaultSheet({ uid, onClose, onReset }) {
   const submit = async (event) => {
     event.preventDefault();
     if (processing.current) return;
-    if (!understood || word.trim().toUpperCase() !== expected.toUpperCase()) {
+    if (!understood || !sameWord(word, expected)) {
       setError("mustConfirm");
       return;
     }

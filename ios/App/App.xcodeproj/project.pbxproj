@@ -52,6 +52,14 @@
 		E1A0000000000000000000AE /* ReceiptScannerPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptScannerPlugin.swift; sourceTree = "<group>"; };
 		E1A0000000000000000000A9 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		E1A0000000000000000000AA /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		E1A0000000000000000000B0 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		E1A0000000000000000000B1 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		E1A0000000000000000000B2 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		E1A0000000000000000000B3 /* pt */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt; path = pt.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		E1A0000000000000000000B4 /* nl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = nl; path = nl.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		E1A0000000000000000000B5 /* pl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pl; path = pl.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		E1A0000000000000000000B6 /* sv */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sv; path = sv.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		E1A0000000000000000000B7 /* ro */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ro; path = ro.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -157,6 +165,14 @@
 				en,
 				Base,
 				it,
+				es,
+				fr,
+				de,
+				pt,
+				nl,
+				pl,
+				sv,
+				ro,
 			);
 			mainGroup = 504EC2FB1FED79650016851F;
 			packageReferences = (
@@ -231,6 +247,14 @@
 			children = (
 				E1A0000000000000000000A9 /* en */,
 				E1A0000000000000000000AA /* it */,
+				E1A0000000000000000000B0 /* es */,
+				E1A0000000000000000000B1 /* fr */,
+				E1A0000000000000000000B2 /* de */,
+				E1A0000000000000000000B3 /* pt */,
+				E1A0000000000000000000B4 /* nl */,
+				E1A0000000000000000000B5 /* pl */,
+				E1A0000000000000000000B6 /* sv */,
+				E1A0000000000000000000B7 /* ro */,
 			);
 			name = InfoPlist.strings;
 			sourceTree = "<group>";

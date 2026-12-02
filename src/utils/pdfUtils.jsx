@@ -2,14 +2,15 @@ import JsPDF from "jspdf";
 import { saveFile } from "./saveFile.js";
 import autoTable from "jspdf-autotable";
 import { format } from "date-fns";
-import { enUS, it } from "date-fns/locale";
+import { toPdfText } from "./pdfText.js";
+import { dateLocale, datePattern } from "./dateLocale.js";
 import i18n from "./i18n.jsx";
 import formatCurrency, { formatCurrencyCode, moneyLocale } from "./formatCurrency.jsx";
 import { generateExportFileName, getCurrentProfileName } from "./downloadUtils.jsx";
 import { buildReportModel } from "./reportModel.js";
 import { APP_NAME } from "./brand.js";
 
-const getPdfStrings = (lang = "it") => ({
+const rawPdfStrings = (lang = "it") => ({
   reportTitle: i18n.t("pdf.reportTitle", { lng: lang }),
   generatedOn: i18n.t("pdf.generatedOn", { lng: lang }),
   periodLabel: i18n.t("pdf.period", { lng: lang }),
@@ -34,15 +35,15 @@ const getPdfStrings = (lang = "it") => ({
   expense: i18n.t("pdf.expense", { lng: lang }),
 });
 
+// Table headings and titles go straight to the PDF font: keep them encodable.
+const getPdfStrings = (lang = "it") => Object.fromEntries(
+  Object.entries(rawPdfStrings(lang)).map(([key, value]) => [key, pdfSafeText(value)]),
+);
+
 const categoryLabel = (category, lang) => i18n.t(`categories.${category}`, { lng: lang, defaultValue: category });
 
-/** Replaces glyphs that jsPDF's built-in Helvetica font cannot encode (e.g. emoji). */
-const pdfSafeText = (value) => String(value ?? "")
-  .replace(/[\u2013\u2014]/g, "-")
-  .replace(/\u2212/g, "-")
-  .replace(/[\u2018\u2019]/g, "'")
-  .replace(/[\u201C\u201D]/g, '"')
-  .replace(/[^\x20-\x7E\xA0-\xFF\u20AC]/g, "")
+/** Replaces glyphs that jsPDF's built-in Helvetica font cannot encode (accents it lacks, emoji). */
+const pdfSafeText = (value) => toPdfText(value)
   .replace(/\s+/g, " ")
   .trim();
 
@@ -54,7 +55,8 @@ const PDF_UNSAFE = /[^\x20-\x7E\xA0-\xFF\u20AC]/;
  * "zł", "₩") are written as the ISO code instead ("INR 1,234.50").
  */
 export const pdfMoney = (value, locale) => {
-  const text = formatCurrency(value, locale);
+  // French and Swedish group digits with a narrow space the font cannot draw.
+  const text = formatCurrency(value, locale).replace(/\u202F/g, "\u00A0").replace(/\u2212/g, "-");
   return PDF_UNSAFE.test(text) ? formatCurrencyCode(value, locale).replace(/\u202F/g, "\u00A0") : text;
 };
 
@@ -81,7 +83,8 @@ const addFooter = (doc) => {
 
 export const createPDFReport = ({ transactions, startDate, endDate, periodLabel, lang = "it" }) => {
   const strings = getPdfStrings(lang);
-  const locale = lang?.startsWith("en") ? enUS : it;
+  const locale = dateLocale(lang);
+  const numericDate = datePattern(lang, "numeric");
   const currencyLocale = moneyLocale(lang);
   const model = buildReportModel(transactions, startDate, endDate);
   const doc = new JsPDF();
@@ -92,8 +95,8 @@ export const createPDFReport = ({ transactions, startDate, endDate, periodLabel,
   doc.setFontSize(10);
   doc.setTextColor(100, 116, 139);
   doc.text(`${pdfSafeText(strings.periodLabel)}: ${pdfSafeText(periodLabel)}`, 20, 29);
-  doc.text(`${format(model.startDate, "dd/MM/yyyy", { locale })} - ${format(model.endDate, "dd/MM/yyyy", { locale })}`, 20, 35);
-  doc.text(`${pdfSafeText(strings.generatedOn)}: ${format(new Date(), "dd/MM/yyyy HH:mm", { locale })}`, 20, 41);
+  doc.text(`${format(model.startDate, numericDate, { locale })} - ${format(model.endDate, numericDate, { locale })}`, 20, 35);
+  doc.text(`${pdfSafeText(strings.generatedOn)}: ${format(new Date(), `${numericDate} HH:mm`, { locale })}`, 20, 41);
 
   autoTable(doc, {
     startY: 48,
@@ -124,7 +127,7 @@ export const createPDFReport = ({ transactions, startDate, endDate, periodLabel,
   });
 
   const movementRows = (items) => items.map((transaction) => [
-    format(transaction.date, "dd/MM/yyyy", { locale }),
+    format(transaction.date, numericDate, { locale }),
     pdfSafeText(transaction.description),
     pdfSafeText(categoryLabel(transaction.category, lang)),
     pdfMoney(transaction.amount, currencyLocale),
@@ -155,7 +158,7 @@ export const createPDFReport = ({ transactions, startDate, endDate, periodLabel,
     margin: { bottom: 18 },
     head: [[strings.date, strings.type, strings.description, strings.category, strings.amount]],
     body: model.transactions.map((transaction) => [
-      format(transaction.date, "dd/MM/yyyy", { locale }),
+      format(transaction.date, numericDate, { locale }),
       transaction.type === "income" ? strings.income : strings.expense,
       pdfSafeText(transaction.description),
       pdfSafeText(categoryLabel(transaction.category, lang)),

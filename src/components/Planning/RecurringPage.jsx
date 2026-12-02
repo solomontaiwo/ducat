@@ -27,10 +27,11 @@ import { cn } from "../../lib/utils.js";
 import UpcomingList from "./UpcomingList.jsx";
 import BackButton from "./BackButton.jsx";
 import { shortDate } from "./planningFormat.js";
+import { normalizeLanguage } from "../../utils/language.js";
 
 const toAmountInput = (minor, language) => {
   const raw = String(minorToMajor(minor));
-  return String(language || "").toLowerCase().startsWith("en") ? raw : raw.replace(".", ",");
+  return normalizeLanguage(language) === "en" ? raw : raw.replace(".", ",");
 };
 
 const RecurringPage = () => {

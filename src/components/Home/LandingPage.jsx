@@ -9,6 +9,7 @@ import { Button } from "../ui/button";
 import { useAppDownloads } from "../../utils/appDownloads.js";
 import { useInstallPrompt } from "../../utils/installPrompt.js";
 import { cn } from "../../lib/utils.js";
+import { normalizeLanguage, supportAnchor } from "../../utils/language.js";
 
 const logo = `${import.meta.env.BASE_URL}icon-192.png`;
 
@@ -30,7 +31,8 @@ const COMPARISON = [
 
 const ProductPreview = () => {
   const { t, i18n } = useTranslation();
-  const suffix = i18n.language?.startsWith("en") ? "-en" : "";
+  // Screenshots exist in Italian and English; every other language shows the English ones.
+  const suffix = normalizeLanguage(i18n.language) === "it" ? "" : "-en";
   const screenshots = `${import.meta.env.BASE_URL}landing/`;
 
   return (
@@ -224,7 +226,7 @@ const LandingPage = () => {
           <div className="space-y-3">
             <h2 id="faq-title" className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t("landing.faq.title")}</h2>
             <p className="leading-relaxed text-muted-foreground">{t("landing.faq.intro")}</p>
-            <a href={`${import.meta.env.BASE_URL}support/#${i18n.language?.startsWith("en") ? "english" : "italiano"}`} className="inline-flex items-center gap-2 font-semibold text-primary underline-offset-4 hover:underline">
+            <a href={`${import.meta.env.BASE_URL}support/#${supportAnchor(i18n.language)}`} className="inline-flex items-center gap-2 font-semibold text-primary underline-offset-4 hover:underline">
               {t("landing.faq.support")} <span aria-hidden="true">→</span>
             </a>
           </div>

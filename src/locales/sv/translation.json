@@ -1,0 +1,1049 @@
+{
+  "vault": {
+    "title": "Krypterat arkiv",
+    "setup": "Skydda ditt arkiv",
+    "setupDescription": "När du aktiverar det krypterar Ducat dina transaktioner på enheten innan de synkas. Ducat och Supabase-administratörerna ser bara den krypterade kopian av ditt arkiv. För att läsa dina transaktioner måste du låsa upp det.",
+    "unlockDescription": "Ange din lösenfras eller återställningskod för att öppna dina transaktioner på den här enheten.",
+    "migrationDescription": "Lås upp ditt arkiv för att slutföra krypteringen av dina sparade data.",
+    "passphrase": "Arkivets lösenfras",
+    "recovery": "Återställningskod",
+    "recoveryHelp": "Du behöver den om du glömmer din pinkod eller förlorar åtkomsten till dina enheter. Förvara den på ett säkert ställe. Om du förlorar både koden och åtkomsten till alla godkända enheter kan Ducat inte öppna arkivet åt dig igen.",
+    "savedRecovery": "Jag har sparat återställningskoden",
+    "deviceDescription": "Lås upp med Face ID eller Touch ID. Vid behov ber systemet om enhetens kod eller lösenord.",
+    "unlockWithDevice": "Lås upp med den här enheten",
+    "deviceReason": "Lås upp ditt Ducat-arkiv",
+    "deviceUnavailable": "Det gick inte att låsa upp med enheten. Försök igen eller använd arkivets inloggningsuppgifter.",
+    "deviceSaveError": "Det gick inte att aktivera upplåsning med enheten. Arkivet har öppnats och du kan försöka igen nästa gång.",
+    "remember": "Kom ihåg upplåsningen på den här enheten (ingen pinkod behövs)",
+    "activate": "Aktivera kryptering",
+    "unlock": "Lås upp",
+    "opening": "Öppnar arkivet…",
+    "usePassphrase": "Använd din lösenfras",
+    "useRecovery": "Använd din återställningskod",
+    "invalid": "Lösenfrasen eller återställningskoden är felaktig.",
+    "unavailable": "Det gick inte att öppna arkivet. Kontrollera anslutningen och försök igen.",
+    "migrationError": "Konfigurationen av arkivet avbröts. Försök igen för att fortsätta.",
+    "alreadySetUp": "Krypteringen är redan aktiverad. Använd arkivets inloggningsuppgifter för att låsa upp det.",
+    "loginPassword": "Inloggningslösenord",
+    "deleteDescription": "Om du raderar kontot tas dina transaktioner och arkivdata bort permanent. Bekräfta med ditt inloggningslösenord.",
+    "deleteError": "Det gick inte att radera kontot. Kontrollera lösenordet och försök igen.",
+    "pin": "Enhetens pinkod",
+    "newPin": "Välj en sexsiffrig återställningspinkod",
+    "confirmPin": "Bekräfta din pinkod",
+    "pinHelp": "Med den här pinkoden öppnar du arkivet igen på den här enheten när upplåsningen inte är sparad, till exempel om du stänger av alternativet nedan, rensar webbplatsdata eller installerar om appen. Så länge upplåsningen är sparad efterfrågas den inte varje gång. För att lägga till en annan enhet godkänner du den eller använder din återställningskod.",
+    "pinDescription": "Ange den pinkod du valde för den här enheten.",
+    "unlockHelp": "När du har loggat ut loggar du in på ditt konto och använder den här enhetens pinkod, om du har ställt in en. På en ny enhet ber du om godkännande eller använder din återställningskod.",
+    "recoverDeviceDescription": "Godkänn från en upplåst enhet eller ange din återställningskod.",
+    "usePin": "Använd enhetens pinkod",
+    "invalidPin": "Ange exakt 6 siffror.",
+    "pinMismatch": "Pinkoderna måste vara lika.",
+    "incorrectPin": "Enhetens pinkod är felaktig.",
+    "pinLocked": "Du har inga försök kvar. Använd din återställningskod för att ställa in en ny pinkod.",
+    "saveRecoveryError": "Spara återställningskoden för att fortsätta.",
+    "pinSaveError": "Det gick inte att spara din pinkod. Använd din återställningskod nästa gång du låser upp.",
+    "rememberSession": "Kom ihåg upplåsningen på den här enheten (ingen pinkod behövs)",
+    "sessionSaveError": "Ducat kunde inte komma ihåg din upplåsning.",
+    "invalidRecovery": "Återställningskoden är felaktig.",
+    "pairedDescription": "Enheten är godkänd. Välj en återställningspinkod för den här enheten."
+  },
+  "pairing": {
+    "approve": "Godkänn en enhet",
+    "request": "Godkänn från en annan enhet"
+  },
+  "appName": "Ducat",
+  "recentTransactions": {
+    "title": "Senaste transaktioner",
+    "viewAll": "Visa alla",
+    "emptyDescription": "Inga transaktioner än. Lägg till en så ser du din översikt här.",
+    "addFirst": "Lägg till din första transaktion"
+  },
+  "income": "Inkomst",
+  "expense": "Utgift",
+  "profile": {
+    "theme": "Utseende",
+    "themeLight": "Ljust",
+    "themeDark": "Mörkt",
+    "themeSystem": "System",
+    "language": "Språk",
+    "username": "Användarnamn",
+    "user": "Användare",
+    "updating": "Uppdaterar...",
+    "usernameError": "Fel vid uppdatering av användarnamnet",
+    "usernamePermissionError": "Otillräcklig behörighet för att uppdatera användarnamnet",
+    "exporting": "Förbereder…",
+    "sending": "Skickar…",
+    "newEmail": "Ny e-postadress",
+    "currentPassword": "Nuvarande lösenord",
+    "sendingVerification": "Skickar verifiering…",
+    "changeEmail": "Ändra e-postadress",
+    "deleteAccountTitle": "Radera konto",
+    "deleteAccountDescription": "Radera permanent dina inloggningsuppgifter, din profil och alla dina transaktioner. Du kan först ladda ner en JSON-export.",
+    "deleteAccountHelp": "Bekräfta med det nuvarande lösenordet som du anger i avsnittet ”Data och säkerhet”.",
+    "deleting": "Raderar…",
+    "deleteAccountButton": "Radera kontot permanent",
+    "exportError": "Det gick inte att exportera dina data. Försök igen.",
+    "passwordResetSuccess": "E-post för att återställa lösenordet har skickats.",
+    "passwordResetError": "Det gick inte att skicka e-postmeddelandet. Försök igen senare.",
+    "emailFieldsRequired": "Ange den nya e-postadressen och ditt nuvarande lösenord.",
+    "emailChangeSuccess": "Kontrollera din nya e-postadress för att bekräfta ändringen.",
+    "invalidPassword": "Det nuvarande lösenordet är felaktigt.",
+    "emailChangeError": "Det gick inte att ändra din e-postadress. Kontrollera uppgifterna och försök igen.",
+    "deletePasswordRequired": "Ange ditt nuvarande lösenord innan du raderar kontot.",
+    "sessionExpired": "Din session är inte tillräckligt ny. Logga in igen och försök på nytt.",
+    "deleteError": "Raderingen misslyckades. Inga lokala data har tagits bort."
+  },
+  "searchTransactions": "Sök på beskrivning, kategori eller belopp",
+  "type": "Typ",
+  "amount": "Belopp",
+  "date": "Datum",
+  "description": "Beskrivning",
+  "category": "Kategori",
+  "cancel": "Avbryt",
+  "add": "Lägg till",
+  "delete": "Ta bort",
+  "save": "Spara",
+  "loading": "Laddar...",
+  "error": "Ett fel uppstod.",
+  "security": {
+    "emailVerificationRequired": "Verifiera din e-postadress för att skydda kontot och låsa upp ekonomiska åtgärder.",
+    "resendVerification": "Skicka igen",
+    "sendingVerification": "Skickar..."
+  },
+  "dashboard": {
+    "forecast": {
+      "scheduledIncome": "Planerade inkomster",
+      "scheduledExpense": "Planerade utgifter",
+      "current": "Periodens saldo hittills",
+      "income": "Förväntade återkommande inkomster",
+      "expense": "Förväntade återkommande utgifter",
+      "variable": "Uppskattade rörliga utgifter de kommande {{days}} dagarna"
+    },
+    "title": "Översikt",
+    "addTransaction": "Lägg till transaktion",
+    "greetingMorning": "God morgon, {{name}}",
+    "greetingAfternoon": "God eftermiddag, {{name}}",
+    "greetingEvening": "God kväll, {{name}}",
+    "overviewSubtitle": "Så ser den valda perioden ut",
+    "cashflow": "Totalt kassaflöde",
+    "periodSummary": "Periodens sammanfattning",
+    "periodActivity": "Aktivitet under perioden",
+    "spendingOverview": "Utgiftsöversikt",
+    "ofExpenses": "av utgifterna",
+    "largestExpense": "Största utgift",
+    "topExpenseCategory": "Kategori med störst utgifter",
+    "other": "Övrigt",
+    "remainingCategories": "Övriga kategorier",
+    "noExpenses": "Inga utgifter den här månaden",
+    "summary": "Månadssammanfattning",
+    "leftThisMonth": "Kvar den här månaden",
+    "monthBalance": "Saldo för {{month}}",
+    "overspent": "Du har spenderat mer än du tjänat",
+    "income": "Inkomster",
+    "expenses": "Utgifter",
+    "expensesWithShare": "Utgifter · {{percent}} % av inkomsterna",
+    "whereMoneyGoes": "Vart pengarna går",
+    "noTransactionsInMonth": "Inga transaktioner i {{month}}.",
+    "quickAdd": "Snabbtillägg",
+    "quickAddSubmit": "Lägg till",
+    "projectionLabel": "Prognos för slutet av månaden"
+  },
+  "transaction": {
+    "amount": "Belopp ({{symbol}})",
+    "invalidAmount": "Ange ett giltigt belopp"
+  },
+  "navbar": {
+    "dashboard": "Översikt",
+    "transactions": "Transaktioner",
+    "analytics": "Insikter",
+    "logout": "Logga ut",
+    "register": "Registrera dig",
+    "backToHome": "Tillbaka till startsidan",
+    "demoExitConfirm": "Du lämnar demoläget och återgår till startsidan. Vill du fortsätta?",
+    "add": "Ny transaktion",
+    "mainNavigation": "Huvudnavigering",
+    "demoBadge": "Demo: {{count}} av {{max}} transaktioner",
+    "profileAndSettings": "Profil och inställningar"
+  },
+  "landing": {
+    "badge": "Inga annonser · dina data förblir dina",
+    "headlineStart": "Dina pengar,",
+    "headlineEnd": "under kontroll.",
+    "lead": "Bokför en utgift på 3 sekunder. Ducat visar hur mycket som är kvar, vart pengarna går och vad som är på väg.",
+    "register": "Skapa ditt konto",
+    "tryDemo": "Testa demon",
+    "login": "Logga in",
+    "demoNote": "Demon kräver ingen e-postadress: dina data stannar på din enhet.",
+    "sections": "Avsnitt",
+    "preview": {
+      "desktop": "Ducat-översikten i ett datorfönster med exempeldata",
+      "phone": "Ducat-översikten på den yttre skärmen på iPhone Duo med exempeldata"
+    },
+    "security": {
+      "nav": "Säkerhet",
+      "title": "Dina transaktioner, läsbara bara för dig",
+      "body": "När du aktiverar det krypterade arkivet krypterar Ducat dina transaktioner på enheten innan de synkas. Ducat och databasadministratörerna kan se att du har ett konto, men kan inte läsa innehållet i ditt krypterade arkiv.",
+      "devices": "Du kan låsa upp arkivet med enhetens pinkod. På en ny enhet ber du om godkännande från en enhet som redan är upplåst, eller använder din återställningskod.",
+      "privacy": "Läs integritetspolicyn"
+    },
+    "faq": {
+      "title": "Vanliga frågor",
+      "intro": "Det viktigaste för att komma igång med Ducat.",
+      "support": "Gå till hjälpen",
+      "demo": {
+        "question": "Kan jag testa Ducat utan konto?",
+        "answer": "Ja. Demon kräver ingen e-postadress och sparar sina data på din enhet. Du kan lägga till upp till 10 egna transaktioner."
+      },
+      "security": {
+        "question": "Hur skyddas mina data?",
+        "answer": "När du aktiverar det krypterade arkivet krypterar Ducat dina ekonomiska data på enheten innan de synkas. För att läsa dem måste du låsa upp arkivet."
+      },
+      "devices": {
+        "question": "Kan jag använda Ducat på en annan enhet?",
+        "answer": "Ja. Med ett krypterat arkiv godkänner du den nya enheten från en enhet som redan är upplåst, eller använder din återställningskod."
+      },
+      "logout": {
+        "question": "Vad händer när jag loggar ut?",
+        "answer": "När du har loggat in igen låser du upp arkivet med pinkoden som ställts in på enheten, eller med den sparade upplåsningen om den finns."
+      },
+      "recovery": {
+        "question": "Vad används återställningskoden till?",
+        "answer": "Den öppnar arkivet när du inte har åtkomst till dina inställda enheter. Du kan byta ut den i din profil och lägga till en återställningsnyckel (passkey). Om du förlorar koden, nycklarna och enheterna kan Ducat inte öppna arkivet igen: du kan bara återställa det och förlora din historik."
+      },
+      "export": {
+        "question": "Kan jag exportera mina data?",
+        "answer": "Ja. Du kan exportera CSV- eller PDF-rapporter och skapa en JSON-säkerhetskopia av ditt konto för att återställa den senare."
+      }
+    },
+    "how": {
+      "title": "Så fungerar det",
+      "addTitle": "Lägg till på 3 sekunder",
+      "addDesc": "Belopp och beskrivning: kategorin väljs av sig själv och lär sig av hur du sorterar.",
+      "understandTitle": "Se vart det går",
+      "understandDesc": "Vad som är kvar, kategorierna som väger tyngst och jämförelsen med förra månaden.",
+      "planTitle": "Planera utan att tänka på det",
+      "planDesc": "Hyra och prenumerationer bokförs av sig själva, och budgetar varnar dig innan du spenderar för mycket."
+    },
+    "extras": {
+      "title": "Byggd för verkliga livet",
+      "paydayTitle": "Månader från lön",
+      "paydayDesc": "Från den 27:e till den 26:e, om du får lön i slutet av månaden",
+      "searchTitle": "Sök i allt",
+      "searchDesc": "Varje post, när som helst",
+      "exportTitle": "PDF och CSV",
+      "exportDesc": "För dig själv eller din revisor",
+      "everywhereTitle": "Överallt",
+      "everywhereDesc": "Mobil och dator, ljust och mörkt"
+    },
+    "compare": {
+      "title": "Demo eller konto?",
+      "feature": "Funktion",
+      "demo": "Demo",
+      "account": "Konto",
+      "features": "Alla funktioner",
+      "movements": "Transaktioner",
+      "devices": "På alla dina enheter",
+      "backup": "Säkerhetskopia i molnet",
+      "unlimited": "obegränsat",
+      "yes": "ja",
+      "no": "nej",
+      "note": "Du kan gå från demon till ett konto när du vill."
+    },
+    "final": {
+      "title": "Din första transaktion tar 3 sekunder.",
+      "demo": "eller testa demon →"
+    },
+    "download": {
+      "nav": "Appar",
+      "title": "Ladda ner Ducat",
+      "subtitle": "Använd det direkt i webbläsaren eller installera den inbyggda appen för din enhet.",
+      "thisDevice": "Den här enheten",
+      "heroCta": {
+        "macos": "Ladda ner för macOS (.dmg)",
+        "windows": "Ladda ner för Windows (.exe)",
+        "ios": "Testa via TestFlight (iOS)"
+      },
+      "availableLink": "Finns för macOS, Windows och iOS",
+      "allPlatforms": "Alla plattformar",
+      "allReleases": "Alla versioner på GitHub",
+      "installWeb": "Installera som webbapp",
+      "macos": {
+        "title": "macOS",
+        "meta": "Apple Silicon · .dmg-paket",
+        "action": "Ladda ner .dmg"
+      },
+      "windows": {
+        "title": "Windows",
+        "meta": "Windows 10/11 · .exe-installationsprogram",
+        "action": "Ladda ner .exe"
+      },
+      "ios": {
+        "title": "iPhone och iPad",
+        "meta": "iOS, iPadOS och iPhone Duo · TestFlight",
+        "action": "Öppna i TestFlight",
+        "pending": "Beta via TestFlight",
+        "safariHint": "Eller via Safari: Dela → Lägg till på hemskärmen."
+      }
+    },
+    "name": {
+      "title": "Varför Ducat",
+      "body": "Dukaten är guldmynt som präglades i Venedig från 1284 och som i århundraden var Medelhavshandelns valuta. Namnet kommer från latinets ducatus, ”hertigdöme”: hertigens mynt, gjort för att resa och för att förvaltas med omsorg."
+    },
+    "footer": {
+      "support": "Hjälp",
+      "privacy": "Integritet",
+      "terms": "Användarvillkor"
+    }
+  },
+  "analytics": {
+    "title": "Insikter",
+    "custom": "Anpassad...",
+    "from": "Från",
+    "to": "till",
+    "demoDescription": "Demoläge: {{current}} av {{max}} transaktioner. Registrera dig för att behålla hela din historik.",
+    "export": "Exportera",
+    "exportDescription": "Vilket format vill du ha för den valda perioden?",
+    "exportCsv": "Exportera CSV",
+    "exportPdf": "Exportera PDF",
+    "topExpenseTransactions": "Största utgifter",
+    "topIncomeTransactions": "Största inkomster",
+    "noExpenseData": "Inga utgifter under den valda perioden",
+    "noIncomeData": "Inga inkomster under den valda perioden",
+    "monthlyTrend": "Senaste 6 månaderna",
+    "insufficientData": "För lite data för att visa trenden",
+    "avgDailyExpense": "Genomsnittlig daglig utgift",
+    "period": "Period",
+    "periods": {
+      "month": "Månad",
+      "year": "År",
+      "custom": "Anpassad"
+    },
+    "summary": "Periodens nyckeltal",
+    "saved": "Sparat",
+    "savedAmount": "{{amount}} avsatt",
+    "overspentAmount": "{{amount}} över budget",
+    "byCategory": "Per kategori",
+    "compare": {
+      "up": "▲ {{pct}} % jämfört med {{ref}}",
+      "down": "▼ {{pct}} % jämfört med {{ref}}",
+      "flat": "= oförändrat jämfört med {{ref}}",
+      "categoryLabel": "Förändring jämfört med {{ref}}",
+      "detail": "Jämfört med {{range}}.",
+      "sameDays": "Lika många dagar som den pågående perioden hittills."
+    },
+    "annual": {
+      "title": "Året {{year}} i sammandrag",
+      "prevYear": "Föregående år",
+      "nextYear": "Nästa år",
+      "bestMonth": "Bästa månad",
+      "highestSpend": "Högsta utgift",
+      "topCategory": "Toppkategori"
+    }
+  },
+  "transactionModal": {
+    "editTitle": "Redigera transaktion",
+    "newTitle": "Ny transaktion",
+    "editSubtitle": "Ändra transaktionens uppgifter",
+    "newSubtitle": "Registrera en ny utgift eller inkomst",
+    "type": "Typ av transaktion",
+    "expense": "Utgift",
+    "income": "Inkomst",
+    "amount": "Belopp",
+    "amountPlaceholder": "0,00",
+    "date": "Datum",
+    "description": "Beskrivning",
+    "descriptionPlaceholder": "T.ex. matinköp, Netflix, hyra",
+    "category": "Kategori",
+    "selectCategory": "Välj en kategori",
+    "cancel": "Avbryt",
+    "saving": "Sparar...",
+    "adding": "Lägger till...",
+    "saveChanges": "Spara ändringar",
+    "addExpense": "Lägg till utgift",
+    "addIncome": "Lägg till inkomst",
+    "optional": "(valfritt)",
+    "otherDate": "Annat datum",
+    "saveExpenseWithAmount": "Spara utgift på {{amount}}",
+    "saveIncomeWithAmount": "Spara inkomst på {{amount}}",
+    "suggested": "Föreslagen"
+  },
+  "transactions": {
+    "title": "Transaktioner",
+    "accessRequired": "Åtkomst krävs",
+    "loginRequired": "Logga in för att se dina transaktioner",
+    "today": "Idag",
+    "yesterday": "Igår",
+    "deleteConfirm": "Ta bort permanent",
+    "deleteTitle": "Ta bort den här transaktionen?",
+    "deleteDescription": "Det går inte att ångra den här åtgärden.",
+    "actions": {
+      "description": "Vad vill du göra med den här transaktionen?",
+      "edit": "Redigera",
+      "duplicate": "Duplicera",
+      "delete": "Ta bort"
+    },
+    "filters": {
+      "allCategories": "Alla kategorier",
+      "type": {
+        "all": "Alla",
+        "expense": "Utgifter",
+        "income": "Inkomster"
+      },
+      "category": "Kategori",
+      "allTime": "All tid",
+      "advanced": "Filter",
+      "minAmount": "Min {{symbol}}",
+      "maxAmount": "Max {{symbol}}",
+      "reset": "Rensa filter"
+    },
+    "scheduledBadge": "Planerad",
+    "empty": {
+      "title": "Inga transaktioner hittades",
+      "tryFilters": "Justera dina sökfilter",
+      "addFirst": "Lägg till din första transaktion med knappen +"
+    },
+    "countLoadError": "Det gick inte att ladda antalet transaktioner.",
+    "loadError": "Det gick inte att ladda transaktionerna. Försök igen.",
+    "loadMoreError": "Det gick inte att ladda fler transaktioner. Försök igen.",
+    "searchScope": "Sökning i hela din historik",
+    "summary": {
+      "count_one": "{{count}} transaktion",
+      "count_other": "{{count}} transaktioner",
+      "label": "Transaktioner"
+    },
+    "loadedOfTotal": "Laddade",
+    "loadAll": "Ladda alla",
+    "searchLoading": "Laddar hela din historik för sökningen…",
+    "sort": {
+      "label": "Sortera",
+      "dateDesc": "Nyaste först",
+      "amountDesc": "Högsta belopp",
+      "amountAsc": "Lägsta belopp"
+    },
+    "bulk": {
+      "select": "Markera",
+      "selectAll": "Alla",
+      "clearAll": "Ingen",
+      "selected": "{{count}} markerade",
+      "recategorize": "Ändra kategori…",
+      "mixedTypes": "Bara av samma typ",
+      "deleteTitle": "Ta bort {{count}} transaktioner?",
+      "deleted": "{{count}} transaktioner borttagna"
+    }
+  },
+  "pdf": {
+    "reportTitle": "Rapport över ekonomisk statistik",
+    "generatedOn": "Skapad den",
+    "period": "Rapportperiod",
+    "summaryTitle": "Ekonomisk sammanfattning",
+    "totalIncome": "Totala inkomster",
+    "totalExpense": "Totala utgifter",
+    "balance": "Saldo",
+    "avgDailyIncome": "Snittinkomst per dag",
+    "avgDailyExpense": "Snittutgift per dag",
+    "expenseDistribution": "Fördelning av utgifter och snitt per kategori",
+    "topExpenses": "Topp 3 utgifter",
+    "topIncomes": "Topp 3 inkomster",
+    "fullList": "Alla transaktioner",
+    "noTransactions": "Inga transaktioner hittades för den här perioden.",
+    "date": "Datum",
+    "type": "Typ",
+    "description": "Beskrivning",
+    "category": "Kategori",
+    "amount": "Belopp",
+    "income": "Inkomst",
+    "expense": "Utgift",
+    "average": "Snitt"
+  },
+  "categories": {
+    "alimentazione": "Restaurang och café",
+    "supermercato": "Matinköp",
+    "trasporti": "Transport",
+    "casa": "Boende och räkningar",
+    "intrattenimento": "Fritid",
+    "abbonamenti": "Prenumerationer",
+    "salute": "Hälsa",
+    "viaggi": "Resor",
+    "shopping": "Shopping",
+    "altro": "Övrigt",
+    "stipendio": "Lön",
+    "bonus": "Bonus",
+    "regalo": "Present",
+    "vendite": "Försäljning",
+    "rimborso": "Återbetalning",
+    "freelance": "Frilans",
+    "investimenti": "Investeringar",
+    "tasse": "Skatter och avgifter"
+  },
+  "demo": {
+    "limitReached": "Du har nått gränsen på {{limit}} transaktioner i demoläget. Registrera dig för alla funktioner!",
+    "sampleSalary": "Lön",
+    "sampleGroceries": "Matinköp",
+    "sampleFuel": "Bensin",
+    "deleteError": "Det gick inte att spara dina ändringar. Kontrollera tillgängligt lagringsutrymme.",
+    "pendingTrialNotice": "Du testar Ducat i väntan på bekräftelse av {{email}}: dina data stannar bara på den här enheten. När du har bekräftat och loggat in kan du importera dem till ditt konto.",
+    "confirmEmail": "Bekräfta e-postadress",
+    "import": {
+      "title": "Importera dina transaktioner från provperioden",
+      "description": "Den här enheten innehåller {{count}} transaktioner som du angav under provperioden. Vill du lägga till dem i ditt konto? Exempel, återkommande regler och budgetar från provperioden importeras inte.",
+      "action": "Importera till mitt konto",
+      "importing": "Importerar…",
+      "discard": "Ta bort från den här enheten",
+      "later": "Senare",
+      "discardConfirm": "Transaktionerna från provperioden tas bort från den här enheten och kan inte återställas. Vill du fortsätta?",
+      "done": "{{count}} transaktioner importerades till ditt konto.",
+      "partial": "{{imported}} transaktioner importerades; {{remaining}} finns kvar på den här enheten. Försök igen senare.",
+      "failed": "Importen misslyckades. Transaktionerna finns kvar på den här enheten: försök igen.",
+      "offline": "Du är offline. Anslut till internet för att importera transaktionerna."
+    }
+  },
+  "notifications": {
+    "addError": "Fel vid tillägg av transaktionen",
+    "updateError": "Fel vid uppdatering av transaktionen",
+    "deleteSuccess": "Transaktionen togs bort!",
+    "deleteError": "Fel vid borttagning av transaktionen",
+    "close": "Stäng avisering",
+    "undo": "Ångra",
+    "retry": "Försök igen"
+  },
+  "login": {
+    "title": "Välkommen tillbaka!",
+    "subtitle": "Logga in på ditt konto",
+    "usernameOrEmail": "E-postadress",
+    "usernameOrEmailPlaceholder": "E-postadress",
+    "usernameOrEmailHelp": "Ange e-postadressen du registrerade dig med för att logga in",
+    "password": "Lösenord",
+    "passwordPlaceholder": "ange ditt lösenord",
+    "loginButton": "Logga in",
+    "noAccount": "Har du inget konto än?",
+    "registerNow": "Registrera dig nu",
+    "backToHome": "Tillbaka till startsidan",
+    "quick": {
+      "button": "Logga in med {{method}}",
+      "or": "eller",
+      "usePassword": "Logga in med ditt lösenord",
+      "account": "Sparat konto: {{email}}",
+      "reason": "Logga in på {{app}}",
+      "outdated": "Det sparade lösenordet gäller inte längre. Logga in med ditt nuvarande lösenord för att spara det igen.",
+      "failed": "Det gick inte att läsa den sparade inloggningen. Logga in med ditt lösenord.",
+      "offer": {
+        "title": "Logga in snabbare",
+        "body": "Spara din inloggning på den här enheten: nästa gång räcker det med {{method}}, utan att skriva lösenord. iOS kan också erbjuda dig att spara den i Lösenord så att du kan använda den på alla dina enheter.",
+        "enable": "Aktivera med {{method}}",
+        "skip": "Inte nu"
+      }
+    }
+  },
+  "register": {
+    "title": "Skapa konto",
+    "subtitle": "Börja din ekonomiska resa",
+    "confirmPassword": "Bekräfta lösenord",
+    "registerButton": "Skapa konto",
+    "haveAccount": "Har du redan ett konto?",
+    "loginNow": "Logga in nu"
+  },
+  "errors": {
+    "loginError": "Fel vid inloggning",
+    "wrongPassword": "Fel lösenord",
+    "invalidEmail": "Ogiltig e-postadress",
+    "tooManyRequests": "För många försök. Försök igen senare",
+    "invalidCredentials": "Ogiltiga inloggningsuppgifter",
+    "emailAlreadyInUse": "E-postadressen används redan",
+    "weakPassword": "Lösenordet är för svagt",
+    "operationNotAllowed": "Åtgärden är inte tillåten",
+    "generic": "Något gick fel. Försök igen.",
+    "missingCredentials": "Ange din e-postadress och ditt lösenord."
+  },
+  "common": {
+    "close": "Stäng",
+    "retry": "Försök igen",
+    "loadingPage": "Laddar sidan",
+    "pullToRefresh": "Dra nedåt för att uppdatera",
+    "releaseToRefresh": "Släpp för att uppdatera",
+    "refreshing": "Uppdaterar…"
+  },
+  "errorBoundary": {
+    "title": "Den här sidan kunde inte visas",
+    "description": "Ett oväntat fel uppstod. Dina data har inte ändrats.",
+    "reload": "Ladda om appen"
+  },
+  "auth": {
+    "emailLabel": "E-postadress",
+    "highlights": {
+      "encrypted": "Arkivkryptering på din enhet",
+      "offline": "Dina transaktioner, även offline",
+      "insights": "Insikter och budgetar på ett ögonkast"
+    },
+    "showPassword": "Visa lösenord",
+    "hidePassword": "Dölj lösenord",
+    "forgotPassword": {
+      "link": "Glömt lösenordet?",
+      "title": "Återställ lösenord",
+      "prompt": "Ange e-postadressen till ditt konto.",
+      "sent": "Om adressen är registrerad får du ett e-postmeddelande med instruktioner.",
+      "submit": "Skicka instruktioner",
+      "sending": "Skickar…",
+      "backToLogin": "Tillbaka till inloggningen",
+      "desktopHint": "Öppna länken i e-postmeddelandet och välj ett nytt lösenord i webbläsaren. Gå sedan tillbaka till appen och logga in."
+    },
+    "verifyEmail": {
+      "title": "Verifiera din e-postadress",
+      "description": "Vi har skickat en länk till {{email}}. Öppna den för att aktivera kontot: du kommer direkt till appen.",
+      "check": "Jag har verifierat min e-postadress",
+      "checking": "Kontrollerar…",
+      "resend": "Skicka igen",
+      "resendIn": "Skicka igen om {{seconds}} s",
+      "sending": "Skickar…",
+      "exit": "Logga ut",
+      "notVerified": "Din e-postadress har inte verifierats än.",
+      "checkFailed": "Det gick inte att kontrollera verifieringen. Försök igen.",
+      "sent": "Verifieringsmejlet har skickats.",
+      "tooManyRequests": "För många försök. Vänta en stund innan du försöker igen.",
+      "sendFailed": "Det gick inte att skicka. Försök igen senare.",
+      "desktopHint": "När du har bekräftat e-postadressen i webbläsaren går du tillbaka hit och loggar in med din e-postadress och ditt lösenord.",
+      "desktopLogin": "Gå till inloggningen",
+      "tryHint": "Under tiden kan du testa Ducat: dina data stannar bara på den här enheten tills du bekräftar e-postadressen, loggar in och importerar dem till ditt konto.",
+      "tryWhileWaiting": "Utforska Ducat medan du väntar",
+      "continueTrial": "Fortsätt provperioden"
+    },
+    "resetPassword": {
+      "title": "Nytt lösenord",
+      "prompt": "Välj ett nytt lösenord för ditt konto.",
+      "newPassword": "Nytt lösenord",
+      "confirmPassword": "Bekräfta lösenord",
+      "submit": "Spara lösenord",
+      "saving": "Sparar…",
+      "success": "Lösenordet har uppdaterats.",
+      "error": "Det gick inte att uppdatera lösenordet. Försök igen.",
+      "samePassword": "Det nya lösenordet måste skilja sig från det nuvarande.",
+      "invalidLink": "Länken är ogiltig eller har gått ut. Begär en ny.",
+      "requestNew": "Begär en ny länk"
+    },
+    "unavailable": {
+      "title": "Servern är inte tillgänglig",
+      "description": "Kontrollera anslutningen och försök igen."
+    }
+  },
+  "validation": {
+    "profileNameMin": "Profilnamnet måste vara minst 3 tecken",
+    "profileNameMax": "Profilnamnet får vara högst 50 tecken",
+    "invalidEmail": "Ogiltig e-postadress",
+    "passwordMin": "Lösenordet måste vara minst 8 tecken",
+    "passwordMismatch": "Lösenorden matchar inte",
+    "invalidTransaction": "Transaktionsuppgifterna är ogiltiga"
+  },
+  "money": {
+    "decimals": "Beloppet får ha högst två decimaler",
+    "noDecimals": "Den här valutan har inga decimaler: ange ett heltal",
+    "notFinite": "Beloppet måste vara ett ändligt tal",
+    "notPositive": "Beloppet måste vara större än noll",
+    "tooLarge": "Beloppet överstiger det tillåtna maxvärdet",
+    "invalid": "Ogiltigt belopp"
+  },
+  "monthSwitcher": {
+    "previous": "Föregående månad",
+    "next": "Nästa månad"
+  },
+  "recurring": {
+    "title": "Återkommande",
+    "repeats": "Upprepas",
+    "repeatsHint": "Du hittar den bland de återkommande transaktionerna",
+    "frequencyLabel": "Hur ofta",
+    "modeLabel": "Hur den bokförs",
+    "frequency": {
+      "weekly": "Vecka",
+      "monthly": "Månad",
+      "yearly": "År"
+    },
+    "every": {
+      "weekly": "Varje vecka",
+      "monthly": "Varje månad",
+      "yearly": "Varje år"
+    },
+    "mode": {
+      "auto": "Bokför åt mig",
+      "confirm": "Fråga först"
+    },
+    "modeShort": {
+      "auto": "automatiskt",
+      "confirm": "frågar först"
+    },
+    "nextOn": "Nästa: {{date}}",
+    "upcoming": "På väg",
+    "upcomingHint": "Kommande 7 dagar",
+    "manage": "Återkommande",
+    "register": "Bokför",
+    "registered": "{{description}} bokförd",
+    "skip": "Hoppa över nästa",
+    "today": "idag",
+    "tomorrow": "imorgon",
+    "inDays": "om {{count}} dagar",
+    "overdue": "sedan {{date}}",
+    "fixedExpenses": "Fasta utgifter per månad",
+    "fixedIncome": "Fasta inkomster per månad",
+    "all": "Alla",
+    "paused": "Pausad",
+    "pause": "Pausa",
+    "resume": "Återuppta",
+    "delete": "Ta bort återkommande transaktion",
+    "deleteHint": "Transaktioner som redan har bokförts finns kvar.",
+    "switchToAuto": "Bokför åt mig",
+    "switchToConfirm": "Fråga mig innan den bokförs",
+    "next": "nästa {{date}}",
+    "empty": "Inga återkommande transaktioner.",
+    "emptyHint": "När du lägger till en transaktion slår du på ”Upprepas”: hyra, lön och prenumerationer bokförs då av sig själva.",
+    "addFirst": "Ny transaktion",
+    "saveError": "Det gick inte att spara den återkommande transaktionen",
+    "autoRegistered_one": "1 återkommande transaktion bokförd",
+    "autoRegistered_other": "{{count}} återkommande transaktioner bokförda",
+    "back": "Tillbaka",
+    "deleteConfirmTitle": "Ta bort den här återkommande regeln?",
+    "deleteConfirmDescription": "Regeln tas bort. Transaktioner som redan har bokförts finns kvar i dina data.",
+    "edit": "Redigera återkommande transaktion",
+    "editTitle": "Redigera återkommande transaktion",
+    "editHint": "Ändringarna gäller framtida transaktioner; de som redan har bokförts förblir som de är.",
+    "editDescriptionRequired": "Ange en beskrivning",
+    "frequencyChangeUnavailable": "Det går inte att ändra frekvensen för den här regeln."
+  },
+  "budgets": {
+    "title": "Månadsbudgetar",
+    "intro": "Sätt bara en gräns där du behöver en. Förslaget är ditt genomsnitt för de senaste 3 månaderna.",
+    "average": "Genomsnitt för de senaste 3 månaderna: {{amount}}",
+    "noAverage": "Inga utgifter de senaste 3 månaderna",
+    "useSuggestions": "Använd förslagen",
+    "save": "Spara budgetar",
+    "saveError": "Det gick inte att spara budgetarna",
+    "total": "Totalbudget",
+    "of": "{{spent}} av {{limit}}",
+    "over": "{{amount}} över gränsen",
+    "daysLeft_one": "1 dag kvar av månaden",
+    "daysLeft_other": "{{count}} dagar kvar av månaden",
+    "paceWarning": "I den här takten går du över gränsen om {{days}} d",
+    "invite": "Vill du ha en utgiftsgräns per kategori?",
+    "inviteAction": "Ställ in en budget",
+    "limitFor": "Månadsbudget för {{category}}",
+    "planning": "Planering",
+    "editLimits": "Redigera gränser"
+  },
+  "profilePage": {
+    "title": "Profil och inställningar",
+    "account": "Ditt konto",
+    "verified": "verifierat ✓",
+    "memberSince": "Med i Ducat sedan {{date}}",
+    "summary": "Din översikt",
+    "movements": "Transaktioner",
+    "months": "Månader som följts",
+    "averageSaving": "Genomsnittligt sparande",
+    "recurringSummary_one": "1 aktiv · {{amount}} per månad",
+    "recurringSummary_other": "{{count}} aktiva · {{amount}} per månad",
+    "recurringEmpty": "Inga än: slå på ”Upprepas” på en transaktion",
+    "budgetSummary": "{{onTrack}} av {{count}} på rätt spår",
+    "budgetEmpty": "Inga gränser inställda",
+    "preferences": "Inställningar",
+    "data": "Dina data",
+    "security": "Säkerhet",
+    "archiveAccess": {
+      "title": "Åtkomst till arkivet",
+      "description": "När du har loggat ut loggar du in på ditt konto och använder enhetens pinkod, om du har ställt in en, eller den sparade upplåsningen. På en ny enhet ber du om godkännande eller använder din återställningskod. Förvara koden på ett säkert ställe: du behöver den om du förlorar åtkomsten till dina inställda enheter."
+    },
+    "terms": "Villkor",
+    "name": {
+      "title": "Redigera namn",
+      "hint": "Namnet som översikten hälsar dig med.",
+      "label": "Namn"
+    },
+    "email": {
+      "title": "Ändra e-postadress",
+      "hint": "Vi skickar en bekräftelselänk till den nya adressen."
+    },
+    "password": {
+      "title": "Ändra lösenord",
+      "summary": "Vi skickar en länk till dig via e-post",
+      "hint": "Du får en länk på {{email}} för att välja ett nytt lösenord.",
+      "send": "Skicka länken"
+    },
+    "currency": {
+      "title": "Valuta",
+      "hint": "Alla belopp visas i den här valutan. Belopp du redan har registrerat räknas inte om.",
+      "search": "Sök på namn eller kod",
+      "noResults": "Ingen valuta matchar ”{{query}}”",
+      "confirmTitle": "Byta till {{currency}}?",
+      "confirmBody": "Belopp du redan har registrerat räknas inte om: {{before}} blir {{after}}.",
+      "confirm": "Ändra valuta",
+      "changed": "Beloppen visas nu i {{currency}}"
+    },
+    "monthStart": {
+      "title": "Månadens början",
+      "hint": "Om du får lön i slutet av månaden kan översikten, budgetarna och jämförelserna gå från lön till lön.",
+      "calendar": "Kalendermånad",
+      "calendarHint": "Från den 1:a till sista dagen",
+      "payday": "Från löningsdagen",
+      "paydayHint": "Månaden börjar alltid samma dag",
+      "dayLabel": "Månaden börjar den",
+      "earlier": "Tidigare dag",
+      "later": "Senare dag",
+      "suggestion": "din lön kommer oftast den {{day}}:e",
+      "preview": "Pågående period",
+      "previewHint": "En period har namn efter den månad den slutar i. Månadsväljaren, budgetarna och jämförelserna följer den.",
+      "summaryCalendar": "Från den 1:a",
+      "summaryPayday": "Från den {{day}}:e · löningsdag"
+    },
+    "quickAdd": {
+      "title": "Ny transaktion",
+      "hint": "Hur formuläret ser ut när du lägger till en transaktion.",
+      "startWith": "Börja med",
+      "last": "Senast använd",
+      "amounts": "Snabbelopp",
+      "amountLabel": "Snabbelopp {{index}}",
+      "amountsHint": "Belopp i {{currency}}. Lämna tomt för att ha färre.",
+      "summaryLast": "Senast använd · {{amounts}}"
+    },
+    "categories": {
+      "title": "Kategorier",
+      "hint": "Dolda kategorier visas inte i formuläret. Befintliga transaktioner behåller sin kategori.",
+      "summary": "{{visible}} synliga · {{hidden}} dolda",
+      "count_one": "1 transaktion",
+      "count_other": "{{count}} transaktioner",
+      "unused": "aldrig använd",
+      "show": "Visa {{category}} i formuläret",
+      "drag": "Flytta {{category}}",
+      "dragHint": "Dra för att ändra ordningen i formuläret"
+    },
+    "export": {
+      "title": "Exportera och säkerhetskopiera",
+      "summary": "CSV, PDF eller fullständig säkerhetskopia",
+      "period": "Period",
+      "all": "Alla",
+      "format": "Format",
+      "csvHint": "För Excel, Numbers eller din revisor",
+      "pdfHint": "Läsbar sammanfattning med diagram",
+      "contents": "Innehåll",
+      "count_one": "1 transaktion",
+      "count_other": "{{count}} transaktioner",
+      "download": "Ladda ner {{format}}",
+      "error": "Exporten misslyckades",
+      "loadError": "Det gick inte att ladda transaktionerna som ska exporteras.",
+      "backupHint": "Alla kontodata, för att återställa i Ducat",
+      "downloadBackup": "Ladda ner säkerhetskopia"
+    },
+    "backup": {
+      "title": "Fullständig säkerhetskopia",
+      "never": "Aldrig skapad",
+      "today": "Senast: idag",
+      "daysAgo_one": "Senast: igår",
+      "daysAgo_other": "Senast: för {{count}} dagar sedan"
+    },
+    "install": {
+      "title": "Installera appen",
+      "summary": "Lägg Ducat på din hemskärm",
+      "iosHint": "På iPhone installerar du den i tre steg via Safari.",
+      "step1": "Tryck på Dela-knappen längst ned",
+      "step2": "Välj ”Lägg till på hemskärmen”",
+      "step3": "Bekräfta med ”Lägg till”"
+    },
+    "downloadApp": {
+      "title": "Ladda ner appen",
+      "titleFor": "Ladda ner för {{device}}",
+      "summary": "macOS (.dmg), Windows (.exe) och iOS (TestFlight)",
+      "summaryMacos": "Datorapp för Apple Silicon (.dmg)",
+      "summaryWindows": "Installationsprogram för Windows (.exe)",
+      "summaryIos": "iPhone- och iPad-appen på TestFlight",
+      "description": "Välj Ducat-appen för den här enheten eller för en annan.",
+      "recommended": "Rekommenderas för den här enheten",
+      "otherPlatforms": "Andra plattformar"
+    },
+    "feedback": {
+      "title": "Skicka feedback",
+      "summary": "Rapportera ett fel eller föreslå en idé",
+      "subject": "Feedback",
+      "bodyPrompt": "Berätta vad som hände eller dela din idé:"
+    },
+    "import": {
+      "title": "Importera",
+      "summary": "Bank-CSV eller Ducat-säkerhetskopia"
+    },
+    "advanced": "Avancerat",
+    "archive": {
+      "title": "Krypterat arkiv",
+      "summary": "Återställningskod, passkeys och enheter"
+    }
+  },
+  "preferences": {
+    "saveError": "Det gick inte att spara inställningarna"
+  },
+  "backupRestore": {
+    "title": "Återställ säkerhetskopia",
+    "rowSummary": "Importera en JSON-säkerhetskopia av det här kontot",
+    "description": "Lägger bara till transaktioner och återkommande regler som saknas. Befintliga data behålls. Använd en säkerhetskopia från samma konto, upp till 10 MB.",
+    "file": "JSON-fil med säkerhetskopia",
+    "reading": "Kontrollerar säkerhetskopian…",
+    "summary": "{{transactions}} transaktioner och {{recurring}} återkommande regler i säkerhetskopian.",
+    "settings": "Återställ även budgetar och inställningar",
+    "settingsHint": "Ersätter dina nuvarande budgetar och inställningar med de från säkerhetskopian.",
+    "restore": "Återställ",
+    "restoring": "Återställer…",
+    "tooLarge": "Filen överstiger gränsen på 10 MB.",
+    "wrongAccount": "Den här säkerhetskopian tillhör ett annat konto.",
+    "invalid": "Ogiltig säkerhetskopia eller version som inte stöds. Inga data har ändrats.",
+    "failed": "Det gick inte att bekräfta återställningen. Du kan försöka igen utan att duplicera data.",
+    "success": "Återställningen är klar: {{transactions}} transaktioner och {{recurring}} återkommande regler har lagts till.",
+    "onlyAdds": "Återställningen lägger bara till transaktioner som saknas: befintliga lämnas orörda."
+  },
+  "planning": {
+    "loadError": "Budgetar, återkommande regler eller inställningar är inte tillgängliga. Försök igen innan du redigerar dem.",
+    "retry": "Försök igen"
+  },
+  "updater": {
+    "title": "Uppdateringar",
+    "rowSummary": "Sök efter appuppdateringar",
+    "checking": "Söker efter uppdateringar…",
+    "upToDate": "Du har den senaste versionen",
+    "availableTitle": "Uppdatering tillgänglig",
+    "availableDescription": "Version {{version}} är tillgänglig.",
+    "releaseNotes": "Versionsanteckningar",
+    "install": "Installera nu",
+    "downloadingBody": "Laddar ner uppdateringen… {{progress}} %",
+    "restart": "Starta om nu",
+    "error": "Uppdateringen misslyckades",
+    "manualUpdateShort": "Manuell uppdatering"
+  },
+  "updates": {
+    "desktopOnly": "Automatiska uppdateringar finns bara i datorappen.",
+    "subtitle": "Sök efter och hantera appuppdateringar.",
+    "currentVersion": "Installerad version",
+    "currentVersionLabel": "Du har version {{version}}.",
+    "check": "Sök efter uppdateringar",
+    "settingsTitle": "Automatiska uppdateringar",
+    "autoCheck": "Sök automatiskt",
+    "autoCheckHint": "Sök efter nya versioner i bakgrunden när appen startar.",
+    "frequency": "Frekvens",
+    "frequencyLaunch": "Vid varje start",
+    "frequencyDaily": "Dagligen",
+    "frequencyWeekly": "Varje vecka",
+    "historyTitle": "Uppdateringshistorik",
+    "historyError": "Det gick inte att ladda uppdateringshistoriken.",
+    "historyEmpty": "Inga uppdateringar har publicerats än.",
+    "openReleases": "Öppna versionssidan",
+    "manualUpdateTitle": "Manuell uppdatering",
+    "unsupportedInstall": "Den här installationen stöder inte automatiska uppdateringar: ladda ner den nya versionen från versionssidan."
+  },
+  "legal": {
+    "privacyTitle": "Integritetspolicy",
+    "termsTitle": "Användarvillkor",
+    "updated": "Senast uppdaterad: {{date}}",
+    "back": "Tillbaka till appen",
+    "contact": "Kontakt"
+  },
+  "offline": {
+    "syncFailed_one": "Synkroniseringen misslyckades. 1 transaktion väntar.",
+    "syncFailed_other": "Synkroniseringen misslyckades. {{count}} transaktioner väntar.",
+    "lastSync": "Senaste lyckade synkronisering: {{time}}",
+    "title": "Du är offline.",
+    "body": "Du kan fortfarande lägga till transaktioner: de synkas automatiskt när du är online igen.",
+    "bodyWithPending_one": "1 transaktion väntar på synkronisering.",
+    "bodyWithPending_other": "{{count}} transaktioner väntar på synkronisering.",
+    "queueFull": "För många offlinetransaktioner i kön. Anslut igen för att synka dem.",
+    "syncing_one": "Synkar 1 transaktion…",
+    "syncing_other": "Synkar {{count}} transaktioner…",
+    "pendingReady_one": "1 offlinetransaktion är redo att synkas.",
+    "pendingReady_other": "{{count}} offlinetransaktioner är redo att synkas.",
+    "syncNow": "Synka nu",
+    "pendingBadge": "I kö"
+  },
+  "privacy": {
+    "hideAmounts": "Dölj belopp",
+    "showAmounts": "Visa belopp",
+    "biometric": {
+      "title": "Lås med {{method}}",
+      "summary": "Kräv upplåsning när appen öppnas",
+      "faceId": "Face ID",
+      "touchId": "Touch ID",
+      "device": "kod",
+      "systemHint": "Håll ned {{app}} på hemskärmen och välj att kräva {{method}}.",
+      "promptReason": "Lås upp {{app}}",
+      "lockedTitle": "{{app}} är låst",
+      "lockedSubtitle": "Bekräfta din identitet för att se saldon och transaktioner.",
+      "unlockWith": "Lås upp med {{method}}",
+      "unlocking": "Verifierar…"
+    },
+    "quickLogin": {
+      "title": "Snabbinloggning med {{method}}",
+      "summary": "Logga in utan att skriva lösenordet",
+      "sheetDescription": "Bekräfta ditt lösenord: det sparas bara på den här enheten och skyddas av {{method}}.",
+      "enable": "Aktivera snabbinloggning",
+      "enabling": "Aktiverar…",
+      "enabled": "Snabbinloggning aktiverad.",
+      "disabled": "Snabbinloggning avstängd.",
+      "error": "Det gick inte att aktivera snabbinloggning."
+    },
+    "faceId": {
+      "title": "Använd {{method}}",
+      "summary": "Lås upp appen och logga in utan lösenord",
+      "summarySystem": "Logga in utan lösenord. För att låsa appen när den öppnas håller du ned {{app}}-ikonen och väljer ”Kräv {{method}}”."
+    }
+  },
+  "mobileWelcome": {
+    "highlights": "Huvudfördelar",
+    "next": "Nästa",
+    "tryDemo": "Testa demon utan konto",
+    "slides": {
+      "fast": {
+        "title": "Bokför på 3 sekunder",
+        "body": "Belopp och beskrivning: Ducat föreslår kategorin utifrån dina vanor."
+      },
+      "plan": {
+        "title": "Budgetar och återkommande",
+        "body": "Månader från lön, automatiska fasta kostnader och tydliga gränser innan du spenderar för mycket."
+      },
+      "private": {
+        "title": "Privat, överallt",
+        "body": "Inga annonser, Face ID, sekretessläge och transaktioner utan uppkoppling."
+      }
+    }
+  },
+  "reminders": {
+    "title": "Påminnelser om återkommande",
+    "summary": "Avisering innan regler som du måste bekräfta",
+    "denied": "Aktivera aviseringar i iOS-inställningarna.",
+    "notifTitle": "Snart: {{description}}",
+    "notifBodyTomorrow": "Imorgon · {{amount}} att bekräfta",
+    "notifBodyToday": "Idag · {{amount}} att bekräfta"
+  },
+  "shortcuts": {
+    "title": "Kortkommandon",
+    "newTransaction": "Ny transaktion",
+    "search": "Sök transaktioner",
+    "privacy": "Dölj eller visa belopp",
+    "navigate": "Byt avsnitt",
+    "saveForm": "Spara i formuläret",
+    "help": "Den här hjälpen"
+  },
+  "csvImport": {
+    "currencyCol": "Valuta",
+    "unsupportedCurrency": "De här transaktionerna har en annan valuta än {{currency}} och importeras inte.",
+    "retryFailed": "Försök igen ({{count}})",
+    "checking": "Kontrollerar befintliga transaktioner…",
+    "historyError": "Det gick inte att kontrollera dubbletter. Välj filen igen för att försöka på nytt.",
+    "limit": "Bara de första {{count}} posterna ingår. {{extra}} till överstiger gränsen.",
+    "outcome": "{{imported}} importerade · {{duplicates}} fanns redan · {{skipped}} hoppades över · {{failed}} att försöka igen",
+    "record": "Post {{number}}",
+    "title": "Importera CSV",
+    "summary": "Från banken eller ett kalkylblad",
+    "description": "Välj en CSV-fil, granska kolumnerna och importera utan dubbletter.",
+    "file": "CSV-fil",
+    "debit": "Debet / Ut",
+    "credit": "Kredit / In",
+    "typeCol": "Typ",
+    "defaultExpense": "Behandla belopp utan tecken som utgifter",
+    "tooLarge": "Filen är större än 5 MB.",
+    "empty": "Inga rader att importera.",
+    "invalid": "Det gick inte att läsa CSV-filen.",
+    "readySummary": "{{ready}} redo · {{duplicates}} befintliga · {{skipped}} överhoppade",
+    "importAction": "Importera {{count}} transaktioner",
+    "importing": "Importerar… {{progress}} %"
+  },
+  "syncStatus": {
+    "syncing": "Synkar…",
+    "done": "Uppdaterad",
+    "failed": "Synkroniseringen misslyckades"
+  }
+}

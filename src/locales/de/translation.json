@@ -1,0 +1,1049 @@
+{
+  "vault": {
+    "title": "Verschlüsseltes Archiv",
+    "setup": "Schütze dein Archiv",
+    "setupDescription": "Nach der Aktivierung verschlüsselt Ducat deine Buchungen auf deinem Gerät, bevor sie synchronisiert werden. Ducat und die Administratoren von Supabase sehen nur die verschlüsselte Kopie deines Archivs. Um deine Buchungen zu lesen, musst du es entsperren.",
+    "unlockDescription": "Gib deine Passphrase oder deinen Wiederherstellungscode ein, um deine Buchungen auf diesem Gerät zu öffnen.",
+    "migrationDescription": "Entsperre dein Archiv, um die Verschlüsselung deiner gespeicherten Daten abzuschließen.",
+    "passphrase": "Passphrase des Archivs",
+    "recovery": "Wiederherstellungscode",
+    "recoveryHelp": "Du brauchst ihn, wenn du deine PIN vergisst oder den Zugriff auf deine Geräte verlierst. Bewahre ihn sicher auf. Wenn du sowohl den Code als auch den Zugriff auf alle freigegebenen Geräte verlierst, kann Ducat das Archiv nicht für dich wieder öffnen.",
+    "savedRecovery": "Ich habe den Wiederherstellungscode gespeichert",
+    "deviceDescription": "Entsperre mit Face ID oder Touch ID. Falls nötig, fragt das System nach dem Code oder Passwort deines Geräts.",
+    "unlockWithDevice": "Mit diesem Gerät entsperren",
+    "deviceReason": "Dein Ducat-Archiv entsperren",
+    "deviceUnavailable": "Das Entsperren über das Gerät ist fehlgeschlagen. Versuche es erneut oder nutze die Zugangsdaten deines Archivs.",
+    "deviceSaveError": "Das Entsperren über das Gerät konnte nicht aktiviert werden. Dein Archiv ist geöffnet, du kannst es beim nächsten Mal erneut versuchen.",
+    "remember": "Entsperren auf diesem Gerät merken (ohne PIN)",
+    "activate": "Verschlüsselung aktivieren",
+    "unlock": "Entsperren",
+    "opening": "Archiv wird geöffnet…",
+    "usePassphrase": "Passphrase verwenden",
+    "useRecovery": "Wiederherstellungscode verwenden",
+    "invalid": "Die Passphrase oder der Wiederherstellungscode ist falsch.",
+    "unavailable": "Dein Archiv konnte nicht geöffnet werden. Prüfe deine Verbindung und versuche es erneut.",
+    "migrationError": "Die Einrichtung des Archivs wurde unterbrochen. Versuche es erneut, um fortzufahren.",
+    "alreadySetUp": "Die Verschlüsselung ist bereits aktiv. Nutze die Zugangsdaten deines Archivs, um es zu entsperren.",
+    "loginPassword": "Anmeldepasswort",
+    "deleteDescription": "Wenn du dein Konto löschst, werden deine Buchungen und die Archivdaten endgültig entfernt. Bestätige mit deinem Anmeldepasswort.",
+    "deleteError": "Dein Konto konnte nicht gelöscht werden. Prüfe dein Passwort und versuche es erneut.",
+    "pin": "Geräte-PIN",
+    "newPin": "Wähle eine 6-stellige Wiederherstellungs-PIN",
+    "confirmPin": "Bestätige deine PIN",
+    "pinHelp": "Diese PIN öffnet dein Archiv auf diesem Gerät wieder, wenn das Entsperren nicht gemerkt ist, zum Beispiel wenn du die Option unten abwählst, Websitedaten löschst oder die App neu installierst. Solange das Entsperren gemerkt ist, wirst du nicht jedes Mal danach gefragt. Um ein weiteres Gerät hinzuzufügen, gib es frei oder nutze deinen Wiederherstellungscode.",
+    "pinDescription": "Gib die PIN ein, die du für dieses Gerät gewählt hast.",
+    "unlockHelp": "Melde dich nach dem Abmelden bei deinem Konto an und nutze die PIN dieses Geräts, falls eingerichtet. Fordere auf einem neuen Gerät eine Freigabe an oder nutze deinen Wiederherstellungscode.",
+    "recoverDeviceDescription": "Gib das Gerät von einem entsperrten Gerät aus frei oder gib deinen Wiederherstellungscode ein.",
+    "usePin": "Geräte-PIN verwenden",
+    "invalidPin": "Gib genau 6 Ziffern ein.",
+    "pinMismatch": "Die PINs müssen übereinstimmen.",
+    "incorrectPin": "Die Geräte-PIN ist falsch.",
+    "pinLocked": "Du hast keine Versuche mehr. Nutze deinen Wiederherstellungscode, um eine neue PIN festzulegen.",
+    "saveRecoveryError": "Speichere den Wiederherstellungscode, um fortzufahren.",
+    "pinSaveError": "Deine PIN konnte nicht gespeichert werden. Nutze beim nächsten Entsperren deinen Wiederherstellungscode.",
+    "rememberSession": "Entsperren auf diesem Gerät merken (ohne PIN)",
+    "sessionSaveError": "Ducat konnte dein Entsperren nicht merken.",
+    "invalidRecovery": "Der Wiederherstellungscode ist falsch.",
+    "pairedDescription": "Gerät freigegeben. Wähle eine Wiederherstellungs-PIN für dieses Gerät."
+  },
+  "pairing": {
+    "approve": "Gerät freigeben",
+    "request": "Von einem anderen Gerät freigeben"
+  },
+  "appName": "Ducat",
+  "recentTransactions": {
+    "title": "Letzte Buchungen",
+    "viewAll": "Alle anzeigen",
+    "emptyDescription": "Noch keine Buchungen. Füge eine hinzu, um hier deine Übersicht zu sehen.",
+    "addFirst": "Füge deine erste Buchung hinzu"
+  },
+  "income": "Einnahme",
+  "expense": "Ausgabe",
+  "profile": {
+    "theme": "Darstellung",
+    "themeLight": "Hell",
+    "themeDark": "Dunkel",
+    "themeSystem": "System",
+    "language": "Sprache",
+    "username": "Benutzername",
+    "user": "Benutzer",
+    "updating": "Wird aktualisiert...",
+    "usernameError": "Fehler beim Aktualisieren des Benutzernamens",
+    "usernamePermissionError": "Nicht genügend Berechtigungen, um den Benutzernamen zu aktualisieren",
+    "exporting": "Wird vorbereitet…",
+    "sending": "Wird gesendet…",
+    "newEmail": "Neue E-Mail-Adresse",
+    "currentPassword": "Aktuelles Passwort",
+    "sendingVerification": "Bestätigung wird gesendet…",
+    "changeEmail": "E-Mail ändern",
+    "deleteAccountTitle": "Konto löschen",
+    "deleteAccountDescription": "Lösche deine Zugangsdaten, dein Profil und alle Buchungen endgültig. Vorher kannst du einen JSON-Export herunterladen.",
+    "deleteAccountHelp": "Verwende zur Bestätigung das aktuelle Passwort, das du im Bereich „Daten und Sicherheit“ eingegeben hast.",
+    "deleting": "Wird gelöscht…",
+    "deleteAccountButton": "Konto endgültig löschen",
+    "exportError": "Deine Daten konnten nicht exportiert werden. Bitte versuche es erneut.",
+    "passwordResetSuccess": "E-Mail zum Zurücksetzen des Passworts gesendet.",
+    "passwordResetError": "Die E-Mail konnte nicht gesendet werden. Bitte versuche es später erneut.",
+    "emailFieldsRequired": "Gib die neue E-Mail-Adresse und dein aktuelles Passwort ein.",
+    "emailChangeSuccess": "Prüfe deine neue E-Mail-Adresse, um die Änderung zu bestätigen.",
+    "invalidPassword": "Das aktuelle Passwort ist falsch.",
+    "emailChangeError": "Deine E-Mail-Adresse konnte nicht geändert werden. Prüfe die Angaben und versuche es erneut.",
+    "deletePasswordRequired": "Gib dein aktuelles Passwort ein, bevor du dein Konto löschst.",
+    "sessionExpired": "Deine Sitzung ist nicht mehr aktuell genug. Melde dich erneut an und versuche es noch einmal.",
+    "deleteError": "Das Löschen ist fehlgeschlagen. Es wurden keine lokalen Daten gelöscht."
+  },
+  "searchTransactions": "Beschreibung, Kategorie oder Betrag suchen",
+  "type": "Art",
+  "amount": "Betrag",
+  "date": "Datum",
+  "description": "Beschreibung",
+  "category": "Kategorie",
+  "cancel": "Abbrechen",
+  "add": "Hinzufügen",
+  "delete": "Löschen",
+  "save": "Speichern",
+  "loading": "Wird geladen...",
+  "error": "Es ist ein Fehler aufgetreten.",
+  "security": {
+    "emailVerificationRequired": "Bestätige deine E-Mail-Adresse, um dein Konto zu schützen und Finanzfunktionen freizuschalten.",
+    "resendVerification": "Erneut senden",
+    "sendingVerification": "Wird gesendet..."
+  },
+  "dashboard": {
+    "forecast": {
+      "scheduledIncome": "Geplante Einnahmen",
+      "scheduledExpense": "Geplante Ausgaben",
+      "current": "Saldo des Zeitraums bisher",
+      "income": "Erwartete wiederkehrende Einnahmen",
+      "expense": "Erwartete wiederkehrende Ausgaben",
+      "variable": "Geschätzte variable Ausgaben für die nächsten {{days}} Tage"
+    },
+    "title": "Übersicht",
+    "addTransaction": "Buchung hinzufügen",
+    "greetingMorning": "Guten Morgen, {{name}}",
+    "greetingAfternoon": "Guten Tag, {{name}}",
+    "greetingEvening": "Guten Abend, {{name}}",
+    "overviewSubtitle": "So steht es im ausgewählten Zeitraum um deine Finanzen",
+    "cashflow": "Gesamter Cashflow",
+    "periodSummary": "Zusammenfassung des Zeitraums",
+    "periodActivity": "Aktivität im Zeitraum",
+    "spendingOverview": "Ausgabenübersicht",
+    "ofExpenses": "der Ausgaben",
+    "largestExpense": "Größte Ausgabe",
+    "topExpenseCategory": "Kategorie mit den höchsten Ausgaben",
+    "other": "Sonstiges",
+    "remainingCategories": "Weitere Kategorien",
+    "noExpenses": "Keine Ausgaben in diesem Monat",
+    "summary": "Monatsübersicht",
+    "leftThisMonth": "Übrig in diesem Monat",
+    "monthBalance": "Saldo für {{month}}",
+    "overspent": "Du hast mehr ausgegeben als eingenommen",
+    "income": "Einnahmen",
+    "expenses": "Ausgaben",
+    "expensesWithShare": "Ausgaben · {{percent}} % der Einnahmen",
+    "whereMoneyGoes": "Wohin dein Geld fließt",
+    "noTransactionsInMonth": "Keine Buchungen im {{month}}.",
+    "quickAdd": "Schnell hinzufügen",
+    "quickAddSubmit": "Hinzufügen",
+    "projectionLabel": "Prognose zum Monatsende"
+  },
+  "transaction": {
+    "amount": "Betrag ({{symbol}})",
+    "invalidAmount": "Bitte gib einen gültigen Betrag ein"
+  },
+  "navbar": {
+    "dashboard": "Übersicht",
+    "transactions": "Buchungen",
+    "analytics": "Auswertungen",
+    "logout": "Abmelden",
+    "register": "Registrieren",
+    "backToHome": "Zurück zur Startseite",
+    "demoExitConfirm": "Du verlässt den Demo-Modus und kehrst zur Startseite zurück. Fortfahren?",
+    "add": "Neue Buchung",
+    "mainNavigation": "Hauptnavigation",
+    "demoBadge": "Demo: {{count}} von {{max}} Buchungen",
+    "profileAndSettings": "Profil und Einstellungen"
+  },
+  "landing": {
+    "badge": "Keine Werbung · deine Daten gehören dir",
+    "headlineStart": "Dein Geld,",
+    "headlineEnd": "im Griff.",
+    "lead": "Erfasse eine Ausgabe in 3 Sekunden. Ducat zeigt dir, was übrig ist, wohin dein Geld fließt und was ansteht.",
+    "register": "Konto erstellen",
+    "tryDemo": "Demo ausprobieren",
+    "login": "Anmelden",
+    "demoNote": "Die Demo verlangt keine E-Mail-Adresse: Deine Daten bleiben auf deinem Gerät.",
+    "sections": "Bereiche",
+    "preview": {
+      "desktop": "Ducat-Übersicht in einem Desktop-Fenster mit Beispieldaten",
+      "phone": "Ducat-Übersicht auf dem Außendisplay des iPhone Duo mit Beispieldaten"
+    },
+    "security": {
+      "nav": "Sicherheit",
+      "title": "Deine Buchungen, nur für dich lesbar",
+      "body": "Wenn du das verschlüsselte Archiv aktivierst, verschlüsselt Ducat deine Buchungen auf deinem Gerät, bevor sie synchronisiert werden. Ducat und die Datenbank-Administratoren können sehen, dass du ein Konto hast, aber den Inhalt deines verschlüsselten Archivs nicht lesen.",
+      "devices": "Du kannst dein Archiv mit der Geräte-PIN entsperren. Fordere auf einem neuen Gerät die Freigabe von einem bereits entsperrten Gerät an oder nutze deinen Wiederherstellungscode.",
+      "privacy": "Datenschutzerklärung lesen"
+    },
+    "faq": {
+      "title": "Häufige Fragen",
+      "intro": "Das Wichtigste für den Start mit Ducat.",
+      "support": "Zum Hilfecenter",
+      "demo": {
+        "question": "Kann ich Ducat ohne Konto ausprobieren?",
+        "answer": "Ja. Die Demo braucht keine E-Mail-Adresse und speichert ihre Daten auf deinem Gerät. Du kannst bis zu 10 eigene Buchungen hinzufügen."
+      },
+      "security": {
+        "question": "Wie werden meine Daten geschützt?",
+        "answer": "Wenn du das verschlüsselte Archiv aktivierst, verschlüsselt Ducat deine Finanzdaten auf deinem Gerät, bevor sie synchronisiert werden. Zum Lesen musst du das Archiv entsperren."
+      },
+      "devices": {
+        "question": "Kann ich Ducat auf einem anderen Gerät nutzen?",
+        "answer": "Ja. Gib bei einem verschlüsselten Archiv das neue Gerät von einem bereits entsperrten Gerät aus frei oder nutze deinen Wiederherstellungscode."
+      },
+      "logout": {
+        "question": "Was passiert, wenn ich mich abmelde?",
+        "answer": "Entsperre dein Archiv nach erneuter Anmeldung mit der auf diesem Gerät eingerichteten PIN oder mit dem gemerkten Entsperren, falls verfügbar."
+      },
+      "recovery": {
+        "question": "Wofür ist der Wiederherstellungscode?",
+        "answer": "Mit ihm kannst du dein Archiv öffnen, wenn du keinen Zugriff auf deine eingerichteten Geräte hast. Du kannst ihn in deinem Profil ersetzen und einen Wiederherstellungs-Passkey hinzufügen. Wenn du Code, Passkeys und Geräte verlierst, kann Ducat das Archiv nicht wieder öffnen: Du kannst es nur zurücksetzen und verlierst deinen Verlauf."
+      },
+      "export": {
+        "question": "Kann ich meine Daten exportieren?",
+        "answer": "Ja. Du kannst CSV- oder PDF-Berichte exportieren und eine JSON-Sicherung deines Kontos erstellen, um sie später wiederherzustellen."
+      }
+    },
+    "how": {
+      "title": "So funktioniert es",
+      "addTitle": "In 3 Sekunden erfassen",
+      "addDesc": "Betrag und Beschreibung: Die Kategorie wählt sich von selbst und lernt aus deiner Einordnung.",
+      "understandTitle": "Sieh, wohin es geht",
+      "understandDesc": "Was übrig ist, welche Kategorien am meisten wiegen und der Vergleich mit dem Vormonat.",
+      "planTitle": "Planen ohne Nachdenken",
+      "planDesc": "Miete und Abos werden von selbst gebucht, Budgets warnen dich, bevor du über das Limit gehst."
+    },
+    "extras": {
+      "title": "Gemacht für den Alltag",
+      "paydayTitle": "Gehaltsmonate",
+      "paydayDesc": "Vom 27. bis zum 26., wenn du am Monatsende bezahlt wirst",
+      "searchTitle": "Alles durchsuchen",
+      "searchDesc": "Jede Buchung, aus jeder Zeit",
+      "exportTitle": "PDF und CSV",
+      "exportDesc": "Für dich oder deine Steuerberatung",
+      "everywhereTitle": "Überall",
+      "everywhereDesc": "Handy und Computer, hell und dunkel"
+    },
+    "compare": {
+      "title": "Demo oder Konto?",
+      "feature": "Funktion",
+      "demo": "Demo",
+      "account": "Konto",
+      "features": "Alle Funktionen",
+      "movements": "Buchungen",
+      "devices": "Auf allen deinen Geräten",
+      "backup": "Cloud-Sicherung",
+      "unlimited": "unbegrenzt",
+      "yes": "ja",
+      "no": "nein",
+      "note": "Du kannst jederzeit von der Demo zu einem Konto wechseln."
+    },
+    "final": {
+      "title": "Deine erste Buchung dauert 3 Sekunden.",
+      "demo": "oder die Demo ausprobieren →"
+    },
+    "download": {
+      "nav": "Apps",
+      "title": "Ducat herunterladen",
+      "subtitle": "Nutze es direkt im Browser oder installiere die native App für dein Gerät.",
+      "thisDevice": "Dieses Gerät",
+      "heroCta": {
+        "macos": "Für macOS herunterladen (.dmg)",
+        "windows": "Für Windows herunterladen (.exe)",
+        "ios": "Auf TestFlight testen (iOS)"
+      },
+      "availableLink": "Verfügbar für macOS, Windows und iOS",
+      "allPlatforms": "Alle Plattformen",
+      "allReleases": "Alle Versionen auf GitHub",
+      "installWeb": "Als Web-App installieren",
+      "macos": {
+        "title": "macOS",
+        "meta": "Apple Silicon · .dmg-Paket",
+        "action": ".dmg herunterladen"
+      },
+      "windows": {
+        "title": "Windows",
+        "meta": "Windows 10/11 · .exe-Installer",
+        "action": ".exe herunterladen"
+      },
+      "ios": {
+        "title": "iPhone und iPad",
+        "meta": "iOS, iPadOS und iPhone Duo · TestFlight",
+        "action": "In TestFlight öffnen",
+        "pending": "TestFlight-Beta",
+        "safariHint": "Oder in Safari: Teilen → Zum Home-Bildschirm."
+      }
+    },
+    "name": {
+      "title": "Warum Ducat",
+      "body": "Der Dukat ist die Goldmünze, die Venedig ab 1284 prägte und die jahrhundertelang die Währung des Handels im Mittelmeerraum war. Der Name kommt vom lateinischen ducatus, „Herzogtum“: die Münze des Herzogs, gemacht, um zu reisen und sorgfältig verwaltet zu werden."
+    },
+    "footer": {
+      "support": "Hilfe",
+      "privacy": "Datenschutz",
+      "terms": "Nutzungsbedingungen"
+    }
+  },
+  "analytics": {
+    "title": "Auswertungen",
+    "custom": "Benutzerdefiniert...",
+    "from": "Von",
+    "to": "bis",
+    "demoDescription": "Demo-Modus: {{current}} von {{max}} Buchungen. Registriere dich, um deinen gesamten Verlauf zu behalten.",
+    "export": "Exportieren",
+    "exportDescription": "Welches Format möchtest du für den ausgewählten Zeitraum?",
+    "exportCsv": "CSV exportieren",
+    "exportPdf": "PDF exportieren",
+    "topExpenseTransactions": "Größte Ausgaben",
+    "topIncomeTransactions": "Größte Einnahmen",
+    "noExpenseData": "Keine Ausgaben im ausgewählten Zeitraum",
+    "noIncomeData": "Keine Einnahmen im ausgewählten Zeitraum",
+    "monthlyTrend": "Letzte 6 Monate",
+    "insufficientData": "Nicht genug Daten für die Trendanzeige",
+    "avgDailyExpense": "Durchschnittliche Tagesausgaben",
+    "period": "Zeitraum",
+    "periods": {
+      "month": "Monat",
+      "year": "Jahr",
+      "custom": "Benutzerdefiniert"
+    },
+    "summary": "Kennzahlen des Zeitraums",
+    "saved": "Gespart",
+    "savedAmount": "{{amount}} zurückgelegt",
+    "overspentAmount": "{{amount}} zu viel ausgegeben",
+    "byCategory": "Nach Kategorie",
+    "compare": {
+      "up": "▲ {{pct}} % ggü. {{ref}}",
+      "down": "▼ {{pct}} % ggü. {{ref}}",
+      "flat": "= unverändert ggü. {{ref}}",
+      "categoryLabel": "Veränderung gegenüber {{ref}}",
+      "detail": "Verglichen mit {{range}}.",
+      "sameDays": "Gleich viele Tage wie der bisherige aktuelle Zeitraum."
+    },
+    "annual": {
+      "title": "Rückblick {{year}}",
+      "prevYear": "Vorjahr",
+      "nextYear": "Nächstes Jahr",
+      "bestMonth": "Bester Monat",
+      "highestSpend": "Höchste Ausgabe",
+      "topCategory": "Top-Kategorie"
+    }
+  },
+  "transactionModal": {
+    "editTitle": "Buchung bearbeiten",
+    "newTitle": "Neue Buchung",
+    "editSubtitle": "Bearbeite die Details der Buchung",
+    "newSubtitle": "Erfasse eine neue Ausgabe oder Einnahme",
+    "type": "Buchungsart",
+    "expense": "Ausgabe",
+    "income": "Einnahme",
+    "amount": "Betrag",
+    "amountPlaceholder": "0,00",
+    "date": "Datum",
+    "description": "Beschreibung",
+    "descriptionPlaceholder": "z. B. Einkauf, Netflix, Miete",
+    "category": "Kategorie",
+    "selectCategory": "Kategorie wählen",
+    "cancel": "Abbrechen",
+    "saving": "Wird gespeichert...",
+    "adding": "Wird hinzugefügt...",
+    "saveChanges": "Änderungen speichern",
+    "addExpense": "Ausgabe hinzufügen",
+    "addIncome": "Einnahme hinzufügen",
+    "optional": "(optional)",
+    "otherDate": "Anderes Datum",
+    "saveExpenseWithAmount": "Ausgabe von {{amount}} speichern",
+    "saveIncomeWithAmount": "Einnahme von {{amount}} speichern",
+    "suggested": "Vorgeschlagen"
+  },
+  "transactions": {
+    "title": "Buchungen",
+    "accessRequired": "Zugriff erforderlich",
+    "loginRequired": "Melde dich an, um deine Buchungen zu sehen",
+    "today": "Heute",
+    "yesterday": "Gestern",
+    "deleteConfirm": "Endgültig löschen",
+    "deleteTitle": "Diese Buchung löschen?",
+    "deleteDescription": "Diese Aktion kann nicht rückgängig gemacht werden.",
+    "actions": {
+      "description": "Was möchtest du mit dieser Buchung tun?",
+      "edit": "Bearbeiten",
+      "duplicate": "Duplizieren",
+      "delete": "Löschen"
+    },
+    "filters": {
+      "allCategories": "Alle Kategorien",
+      "type": {
+        "all": "Alle",
+        "expense": "Ausgaben",
+        "income": "Einnahmen"
+      },
+      "category": "Kategorie",
+      "allTime": "Gesamter Verlauf",
+      "advanced": "Filter",
+      "minAmount": "Min. {{symbol}}",
+      "maxAmount": "Max. {{symbol}}",
+      "reset": "Filter zurücksetzen"
+    },
+    "scheduledBadge": "Geplant",
+    "empty": {
+      "title": "Keine Buchungen gefunden",
+      "tryFilters": "Ändere deine Suchfilter",
+      "addFirst": "Füge deine erste Buchung mit der Schaltfläche + hinzu"
+    },
+    "countLoadError": "Die Anzahl der Buchungen konnte nicht geladen werden.",
+    "loadError": "Die Buchungen konnten nicht geladen werden. Bitte versuche es erneut.",
+    "loadMoreError": "Weitere Buchungen konnten nicht geladen werden. Bitte versuche es erneut.",
+    "searchScope": "Suche im gesamten Verlauf",
+    "summary": {
+      "count_one": "{{count}} Buchung",
+      "count_other": "{{count}} Buchungen",
+      "label": "Buchungen"
+    },
+    "loadedOfTotal": "Geladen",
+    "loadAll": "Alle laden",
+    "searchLoading": "Gesamter Verlauf wird für die Suche geladen…",
+    "sort": {
+      "label": "Sortieren",
+      "dateDesc": "Neueste zuerst",
+      "amountDesc": "Höchster Betrag",
+      "amountAsc": "Niedrigster Betrag"
+    },
+    "bulk": {
+      "select": "Auswählen",
+      "selectAll": "Alle",
+      "clearAll": "Keine",
+      "selected": "{{count}} ausgewählt",
+      "recategorize": "Kategorie ändern…",
+      "mixedTypes": "Nur gleiche Art",
+      "deleteTitle": "{{count}} Buchungen löschen?",
+      "deleted": "{{count}} Buchungen gelöscht"
+    }
+  },
+  "pdf": {
+    "reportTitle": "Bericht zu den Finanzstatistiken",
+    "generatedOn": "Erstellt am",
+    "period": "Berichtszeitraum",
+    "summaryTitle": "Finanzübersicht",
+    "totalIncome": "Einnahmen gesamt",
+    "totalExpense": "Ausgaben gesamt",
+    "balance": "Saldo",
+    "avgDailyIncome": "Durchschnittl. Tageseinnahmen",
+    "avgDailyExpense": "Durchschnittl. Tagesausgaben",
+    "expenseDistribution": "Ausgabenverteilung und Durchschnitt nach Kategorie",
+    "topExpenses": "Top 3 Ausgaben",
+    "topIncomes": "Top 3 Einnahmen",
+    "fullList": "Alle Buchungen",
+    "noTransactions": "Für diesen Zeitraum wurden keine Buchungen gefunden.",
+    "date": "Datum",
+    "type": "Art",
+    "description": "Beschreibung",
+    "category": "Kategorie",
+    "amount": "Betrag",
+    "income": "Einnahme",
+    "expense": "Ausgabe",
+    "average": "Durchschnitt"
+  },
+  "categories": {
+    "alimentazione": "Restaurants",
+    "supermercato": "Lebensmittel",
+    "trasporti": "Verkehr",
+    "casa": "Wohnen und Rechnungen",
+    "intrattenimento": "Freizeit",
+    "abbonamenti": "Abonnements",
+    "salute": "Gesundheit",
+    "viaggi": "Reisen",
+    "shopping": "Shopping",
+    "altro": "Sonstiges",
+    "stipendio": "Gehalt",
+    "bonus": "Bonus",
+    "regalo": "Geschenk",
+    "vendite": "Verkäufe",
+    "rimborso": "Erstattung",
+    "freelance": "Freiberuflich",
+    "investimenti": "Geldanlagen",
+    "tasse": "Steuern und Gebühren"
+  },
+  "demo": {
+    "limitReached": "Du hast das Limit von {{limit}} Buchungen im Demo-Modus erreicht. Registriere dich für den vollen Funktionsumfang!",
+    "sampleSalary": "Gehalt",
+    "sampleGroceries": "Lebensmittel",
+    "sampleFuel": "Kraftstoff",
+    "deleteError": "Deine Änderungen konnten nicht gespeichert werden. Prüfe den verfügbaren Speicherplatz.",
+    "pendingTrialNotice": "Du probierst Ducat aus, während du die Bestätigung von {{email}} abwartest: Deine Daten bleiben nur auf diesem Gerät. Sobald du bestätigt und dich angemeldet hast, kannst du sie in dein Konto importieren.",
+    "confirmEmail": "E-Mail bestätigen",
+    "import": {
+      "title": "Buchungen aus der Testphase importieren",
+      "description": "Dieses Gerät enthält {{count}} Buchungen, die du während der Testphase erfasst hast. Zu deinem Konto hinzufügen? Beispiele, wiederkehrende Regeln und Budgets aus der Testphase werden nicht importiert.",
+      "action": "In mein Konto importieren",
+      "importing": "Wird importiert…",
+      "discard": "Von diesem Gerät löschen",
+      "later": "Später",
+      "discardConfirm": "Die Buchungen aus der Testphase werden von diesem Gerät gelöscht und können nicht wiederhergestellt werden. Fortfahren?",
+      "done": "Buchungen in dein Konto importiert: {{count}}.",
+      "partial": "{{imported}} Buchungen importiert; {{remaining}} bleiben auf diesem Gerät. Versuche es später erneut.",
+      "failed": "Der Import ist fehlgeschlagen. Die Buchungen sind weiterhin auf diesem Gerät: Versuche es erneut.",
+      "offline": "Du bist offline. Verbinde dich mit dem Internet, um die Buchungen zu importieren."
+    }
+  },
+  "notifications": {
+    "addError": "Fehler beim Hinzufügen der Buchung",
+    "updateError": "Fehler beim Aktualisieren der Buchung",
+    "deleteSuccess": "Buchung gelöscht!",
+    "deleteError": "Fehler beim Löschen der Buchung",
+    "close": "Benachrichtigung schließen",
+    "undo": "Rückgängig",
+    "retry": "Erneut versuchen"
+  },
+  "login": {
+    "title": "Willkommen zurück!",
+    "subtitle": "Melde dich in deinem Konto an",
+    "usernameOrEmail": "E-Mail",
+    "usernameOrEmailPlaceholder": "E-Mail",
+    "usernameOrEmailHelp": "Gib die E-Mail-Adresse deiner Registrierung ein, um dich anzumelden",
+    "password": "Passwort",
+    "passwordPlaceholder": "Passwort eingeben",
+    "loginButton": "Anmelden",
+    "noAccount": "Du hast noch kein Konto?",
+    "registerNow": "Jetzt registrieren",
+    "backToHome": "Zurück zur Startseite",
+    "quick": {
+      "button": "Mit {{method}} anmelden",
+      "or": "oder",
+      "usePassword": "Mit Passwort anmelden",
+      "account": "Gespeichertes Konto: {{email}}",
+      "reason": "Bei {{app}} anmelden",
+      "outdated": "Das gespeicherte Passwort ist nicht mehr gültig. Melde dich mit deinem aktuellen Passwort an, um es erneut zu speichern.",
+      "failed": "Die gespeicherte Anmeldung konnte nicht gelesen werden. Melde dich mit deinem Passwort an.",
+      "offer": {
+        "title": "Schneller anmelden",
+        "body": "Speichere deine Anmeldung auf diesem Gerät: Beim nächsten Mal genügt {{method}}, ohne Passwort einzutippen. iOS bietet dir eventuell auch an, sie in Passwörter zu speichern, damit du sie auf allen Geräten nutzen kannst.",
+        "enable": "Mit {{method}} aktivieren",
+        "skip": "Nicht jetzt"
+      }
+    }
+  },
+  "register": {
+    "title": "Konto erstellen",
+    "subtitle": "Starte deine Finanzreise",
+    "confirmPassword": "Passwort bestätigen",
+    "registerButton": "Konto erstellen",
+    "haveAccount": "Du hast schon ein Konto?",
+    "loginNow": "Jetzt anmelden"
+  },
+  "errors": {
+    "loginError": "Fehler bei der Anmeldung",
+    "wrongPassword": "Falsches Passwort",
+    "invalidEmail": "Ungültige E-Mail-Adresse",
+    "tooManyRequests": "Zu viele Versuche. Versuche es später erneut",
+    "invalidCredentials": "Ungültige Zugangsdaten",
+    "emailAlreadyInUse": "Diese E-Mail-Adresse wird bereits verwendet",
+    "weakPassword": "Passwort zu schwach",
+    "operationNotAllowed": "Vorgang nicht erlaubt",
+    "generic": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+    "missingCredentials": "Gib deine E-Mail-Adresse und dein Passwort ein."
+  },
+  "common": {
+    "close": "Schließen",
+    "retry": "Erneut versuchen",
+    "loadingPage": "Seite wird geladen",
+    "pullToRefresh": "Zum Aktualisieren ziehen",
+    "releaseToRefresh": "Zum Aktualisieren loslassen",
+    "refreshing": "Wird aktualisiert…"
+  },
+  "errorBoundary": {
+    "title": "Diese Seite konnte nicht angezeigt werden",
+    "description": "Es ist ein unerwarteter Fehler aufgetreten. Deine Daten wurden nicht verändert.",
+    "reload": "App neu laden"
+  },
+  "auth": {
+    "emailLabel": "E-Mail",
+    "highlights": {
+      "encrypted": "Archivverschlüsselung auf dem Gerät",
+      "offline": "Deine Buchungen, auch offline",
+      "insights": "Auswertungen und Budgets auf einen Blick"
+    },
+    "showPassword": "Passwort anzeigen",
+    "hidePassword": "Passwort verbergen",
+    "forgotPassword": {
+      "link": "Passwort vergessen?",
+      "title": "Passwort zurücksetzen",
+      "prompt": "Gib die E-Mail-Adresse deines Kontos ein.",
+      "sent": "Wenn die Adresse registriert ist, erhältst du eine E-Mail mit Anweisungen.",
+      "submit": "Anweisungen senden",
+      "sending": "Wird gesendet…",
+      "backToLogin": "Zurück zur Anmeldung",
+      "desktopHint": "Öffne den Link in der E-Mail und wähle in deinem Browser ein neues Passwort. Kehre dann zur App zurück und melde dich an."
+    },
+    "verifyEmail": {
+      "title": "Bestätige deine E-Mail-Adresse",
+      "description": "Wir haben einen Link an {{email}} gesendet. Öffne ihn, um dein Konto zu aktivieren: Er führt dich direkt in die App.",
+      "check": "Ich habe meine E-Mail-Adresse bestätigt",
+      "checking": "Wird geprüft…",
+      "resend": "Erneut senden",
+      "resendIn": "Erneut senden in {{seconds}} s",
+      "sending": "Wird gesendet…",
+      "exit": "Abmelden",
+      "notVerified": "Deine E-Mail-Adresse ist noch nicht bestätigt.",
+      "checkFailed": "Die Bestätigung konnte nicht geprüft werden. Bitte versuche es erneut.",
+      "sent": "Bestätigungs-E-Mail gesendet.",
+      "tooManyRequests": "Zu viele Versuche. Bitte warte, bevor du es erneut versuchst.",
+      "sendFailed": "Das Senden ist fehlgeschlagen. Bitte versuche es später erneut.",
+      "desktopHint": "Kehre nach der Bestätigung deiner E-Mail-Adresse im Browser hierher zurück und melde dich mit E-Mail-Adresse und Passwort an.",
+      "desktopLogin": "Zur Anmeldung",
+      "tryHint": "In der Zwischenzeit kannst du Ducat ausprobieren: Deine Daten bleiben nur auf diesem Gerät, bis du die E-Mail-Adresse bestätigst, dich anmeldest und sie in dein Konto importierst.",
+      "tryWhileWaiting": "Entdecke Ducat, während du wartest",
+      "continueTrial": "Testphase fortsetzen"
+    },
+    "resetPassword": {
+      "title": "Neues Passwort",
+      "prompt": "Wähle ein neues Passwort für dein Konto.",
+      "newPassword": "Neues Passwort",
+      "confirmPassword": "Passwort bestätigen",
+      "submit": "Passwort speichern",
+      "saving": "Wird gespeichert…",
+      "success": "Passwort aktualisiert.",
+      "error": "Das Passwort konnte nicht aktualisiert werden. Bitte versuche es erneut.",
+      "samePassword": "Das neue Passwort muss sich vom aktuellen unterscheiden.",
+      "invalidLink": "Der Link ist ungültig oder abgelaufen. Fordere einen neuen an.",
+      "requestNew": "Neuen Link anfordern"
+    },
+    "unavailable": {
+      "title": "Server nicht erreichbar",
+      "description": "Prüfe deine Verbindung und versuche es erneut."
+    }
+  },
+  "validation": {
+    "profileNameMin": "Der Profilname muss mindestens 3 Zeichen enthalten",
+    "profileNameMax": "Der Profilname darf höchstens 50 Zeichen lang sein",
+    "invalidEmail": "Ungültige E-Mail-Adresse",
+    "passwordMin": "Das Passwort muss mindestens 8 Zeichen enthalten",
+    "passwordMismatch": "Die Passwörter stimmen nicht überein",
+    "invalidTransaction": "Die Buchungsdaten sind nicht gültig"
+  },
+  "money": {
+    "decimals": "Der Betrag darf höchstens zwei Nachkommastellen haben",
+    "noDecimals": "Diese Währung hat keine Nachkommastellen: Gib einen ganzen Betrag ein",
+    "notFinite": "Der Betrag muss eine endliche Zahl sein",
+    "notPositive": "Der Betrag muss größer als null sein",
+    "tooLarge": "Der Betrag überschreitet das zulässige Maximum",
+    "invalid": "Ungültiger Betrag"
+  },
+  "monthSwitcher": {
+    "previous": "Vorheriger Monat",
+    "next": "Nächster Monat"
+  },
+  "recurring": {
+    "title": "Wiederkehrend",
+    "repeats": "Wiederholt sich",
+    "repeatsHint": "Du findest sie unter den wiederkehrenden Buchungen",
+    "frequencyLabel": "Wie oft",
+    "modeLabel": "Wie buchen",
+    "frequency": {
+      "weekly": "Woche",
+      "monthly": "Monat",
+      "yearly": "Jahr"
+    },
+    "every": {
+      "weekly": "Jede Woche",
+      "monthly": "Jeden Monat",
+      "yearly": "Jedes Jahr"
+    },
+    "mode": {
+      "auto": "Für mich buchen",
+      "confirm": "Vorher fragen"
+    },
+    "modeShort": {
+      "auto": "automatisch",
+      "confirm": "fragt vorher"
+    },
+    "nextOn": "Nächste: {{date}}",
+    "upcoming": "Demnächst",
+    "upcomingHint": "Nächste 7 Tage",
+    "manage": "Wiederkehrend",
+    "register": "Buchen",
+    "registered": "{{description}} gebucht",
+    "skip": "Nächste überspringen",
+    "today": "heute",
+    "tomorrow": "morgen",
+    "inDays": "in {{count}} Tagen",
+    "overdue": "seit {{date}}",
+    "fixedExpenses": "Fixe Ausgaben pro Monat",
+    "fixedIncome": "Fixe Einnahmen pro Monat",
+    "all": "Alle",
+    "paused": "Pausiert",
+    "pause": "Pausieren",
+    "resume": "Fortsetzen",
+    "delete": "Wiederkehrende Buchung löschen",
+    "deleteHint": "Bereits gebuchte Buchungen bleiben erhalten.",
+    "switchToAuto": "Für mich buchen",
+    "switchToConfirm": "Vor dem Buchen fragen",
+    "next": "nächste {{date}}",
+    "empty": "Keine wiederkehrenden Buchungen.",
+    "emptyHint": "Aktiviere beim Hinzufügen einer Buchung „Wiederholt sich“: Miete, Gehalt und Abos werden dann von selbst gebucht.",
+    "addFirst": "Neue Buchung",
+    "saveError": "Die wiederkehrende Buchung konnte nicht gespeichert werden",
+    "autoRegistered_one": "1 wiederkehrende Buchung gebucht",
+    "autoRegistered_other": "{{count}} wiederkehrende Buchungen gebucht",
+    "back": "Zurück",
+    "deleteConfirmTitle": "Diese wiederkehrende Regel löschen?",
+    "deleteConfirmDescription": "Die Regel wird entfernt. Bereits gebuchte Buchungen bleiben in deinen Daten.",
+    "edit": "Wiederkehrende Buchung bearbeiten",
+    "editTitle": "Wiederkehrende Buchung bearbeiten",
+    "editHint": "Änderungen gelten für künftige Buchungen; bereits gebuchte bleiben unverändert.",
+    "editDescriptionRequired": "Gib eine Beschreibung ein",
+    "frequencyChangeUnavailable": "Die Häufigkeit dieser Regel kann nicht geändert werden."
+  },
+  "budgets": {
+    "title": "Monatsbudgets",
+    "intro": "Lege nur dort ein Limit fest, wo du eines brauchst. Der Vorschlag ist dein durchschnittlicher Verbrauch der letzten 3 Monate.",
+    "average": "Durchschnitt der letzten 3 Monate: {{amount}}",
+    "noAverage": "Keine Ausgaben in den letzten 3 Monaten",
+    "useSuggestions": "Vorschläge übernehmen",
+    "save": "Budgets speichern",
+    "saveError": "Die Budgets konnten nicht gespeichert werden",
+    "total": "Gesamtbudget",
+    "of": "{{spent}} von {{limit}}",
+    "over": "{{amount}} drüber",
+    "daysLeft_one": "Noch 1 Tag im Monat",
+    "daysLeft_other": "Noch {{count}} Tage im Monat",
+    "paceWarning": "In diesem Tempo drüber in {{days}} T",
+    "invite": "Möchtest du ein Ausgabenlimit pro Kategorie?",
+    "inviteAction": "Budget festlegen",
+    "limitFor": "Monatsbudget für {{category}}",
+    "planning": "Planung",
+    "editLimits": "Limits bearbeiten"
+  },
+  "profilePage": {
+    "title": "Profil und Einstellungen",
+    "account": "Dein Konto",
+    "verified": "bestätigt ✓",
+    "memberSince": "Bei Ducat seit {{date}}",
+    "summary": "Deine Übersicht",
+    "movements": "Buchungen",
+    "months": "Erfasste Monate",
+    "averageSaving": "Durchschnittliche Ersparnis",
+    "recurringSummary_one": "1 aktiv · {{amount}} im Monat",
+    "recurringSummary_other": "{{count}} aktiv · {{amount}} im Monat",
+    "recurringEmpty": "Noch keine: Aktiviere „Wiederholt sich“ bei einer Buchung",
+    "budgetSummary": "{{onTrack}} von {{count}} im Rahmen",
+    "budgetEmpty": "Keine Limits festgelegt",
+    "preferences": "Einstellungen",
+    "data": "Deine Daten",
+    "security": "Sicherheit",
+    "archiveAccess": {
+      "title": "Archivzugriff",
+      "description": "Melde dich nach dem Abmelden bei deinem Konto an und nutze die Geräte-PIN, falls eingerichtet, oder das gemerkte Entsperren. Fordere auf einem neuen Gerät eine Freigabe an oder nutze deinen Wiederherstellungscode. Bewahre den Code sicher auf: Du brauchst ihn, wenn du den Zugriff auf deine eingerichteten Geräte verlierst."
+    },
+    "terms": "Bedingungen",
+    "name": {
+      "title": "Namen bearbeiten",
+      "hint": "Der Name, mit dem dich die Übersicht begrüßt.",
+      "label": "Name"
+    },
+    "email": {
+      "title": "E-Mail ändern",
+      "hint": "Wir senden einen Bestätigungslink an die neue Adresse."
+    },
+    "password": {
+      "title": "Passwort ändern",
+      "summary": "Wir senden dir einen Link per E-Mail",
+      "hint": "Du erhältst an {{email}} einen Link, um ein neues Passwort zu wählen.",
+      "send": "Link senden"
+    },
+    "currency": {
+      "title": "Währung",
+      "hint": "Alle Beträge werden in dieser Währung angezeigt. Bereits erfasste Beträge werden nicht umgerechnet.",
+      "search": "Nach Name oder Code suchen",
+      "noResults": "Keine Währung passt zu „{{query}}“",
+      "confirmTitle": "Zu {{currency}} wechseln?",
+      "confirmBody": "Bereits erfasste Beträge werden nicht umgerechnet: {{before}} wird zu {{after}}.",
+      "confirm": "Währung wechseln",
+      "changed": "Die Beträge sind jetzt in {{currency}}"
+    },
+    "monthStart": {
+      "title": "Monatsbeginn",
+      "hint": "Wenn du am Monatsende bezahlt wirst, können Übersicht, Budgets und Vergleiche von Zahltag zu Zahltag laufen.",
+      "calendar": "Kalendermonat",
+      "calendarHint": "Vom 1. bis zum letzten Tag",
+      "payday": "Ab Zahltag",
+      "paydayHint": "Der Monat beginnt immer am selben Tag",
+      "dayLabel": "Der Monat beginnt am",
+      "earlier": "Früherer Tag",
+      "later": "Späterer Tag",
+      "suggestion": "dein Gehalt kommt meist am {{day}}.",
+      "preview": "Aktueller Zeitraum",
+      "previewHint": "Ein Zeitraum ist nach dem Monat benannt, in dem er endet. Monatsauswahl, Budgets und Vergleiche richten sich danach.",
+      "summaryCalendar": "Ab dem 1.",
+      "summaryPayday": "Ab dem {{day}}. · Zahltag"
+    },
+    "quickAdd": {
+      "title": "Neue Buchung",
+      "hint": "So sieht das Formular beim Hinzufügen einer Buchung aus.",
+      "startWith": "Beginnen mit",
+      "last": "Zuletzt verwendet",
+      "amounts": "Schnellbeträge",
+      "amountLabel": "Schnellbetrag {{index}}",
+      "amountsHint": "Beträge in {{currency}}. Lass Felder leer, um weniger zu haben.",
+      "summaryLast": "Zuletzt verwendet · {{amounts}}"
+    },
+    "categories": {
+      "title": "Kategorien",
+      "hint": "Ausgeblendete erscheinen nicht im Formular. Bestehende Buchungen behalten ihre Kategorie.",
+      "summary": "{{visible}} sichtbar · {{hidden}} ausgeblendet",
+      "count_one": "1 Buchung",
+      "count_other": "{{count}} Buchungen",
+      "unused": "nie verwendet",
+      "show": "{{category}} im Formular anzeigen",
+      "drag": "{{category}} verschieben",
+      "dragHint": "Ziehen, um die Reihenfolge im Formular zu ändern"
+    },
+    "export": {
+      "title": "Export und Sicherung",
+      "summary": "CSV, PDF oder vollständige Sicherung",
+      "period": "Zeitraum",
+      "all": "Alle",
+      "format": "Format",
+      "csvHint": "Für Excel, Numbers oder deine Steuerberatung",
+      "pdfHint": "Lesbare Übersicht mit Diagrammen",
+      "contents": "Inhalt",
+      "count_one": "1 Buchung",
+      "count_other": "{{count}} Buchungen",
+      "download": "{{format}} herunterladen",
+      "error": "Export fehlgeschlagen",
+      "loadError": "Die zu exportierenden Buchungen konnten nicht geladen werden.",
+      "backupHint": "Alle Kontodaten, zum Wiederherstellen in Ducat",
+      "downloadBackup": "Sicherung herunterladen"
+    },
+    "backup": {
+      "title": "Vollständige Sicherung",
+      "never": "Noch nie erstellt",
+      "today": "Letzte heute",
+      "daysAgo_one": "Letzte gestern",
+      "daysAgo_other": "Letzte vor {{count}} Tagen"
+    },
+    "install": {
+      "title": "App installieren",
+      "summary": "Füge Ducat zu deinem Home-Bildschirm hinzu",
+      "iosHint": "Auf dem iPhone installierst du sie in drei Schritten über Safari.",
+      "step1": "Tippe unten auf die Teilen-Schaltfläche",
+      "step2": "Wähle „Zum Home-Bildschirm“",
+      "step3": "Bestätige mit „Hinzufügen“"
+    },
+    "downloadApp": {
+      "title": "App herunterladen",
+      "titleFor": "Für {{device}} herunterladen",
+      "summary": "macOS (.dmg), Windows (.exe) und iOS (TestFlight)",
+      "summaryMacos": "Desktop-App für Apple Silicon (.dmg)",
+      "summaryWindows": "Desktop-Installer für Windows (.exe)",
+      "summaryIos": "iPhone- und iPad-App auf TestFlight",
+      "description": "Wähle die Ducat-App für dieses oder ein anderes Gerät.",
+      "recommended": "Empfohlen für dieses Gerät",
+      "otherPlatforms": "Andere Plattformen"
+    },
+    "feedback": {
+      "title": "Feedback senden",
+      "summary": "Fehler melden oder Idee vorschlagen",
+      "subject": "Feedback",
+      "bodyPrompt": "Erzähl uns, was passiert ist, oder teile deine Idee:"
+    },
+    "import": {
+      "title": "Importieren",
+      "summary": "Bank-CSV oder Ducat-Sicherung"
+    },
+    "advanced": "Erweitert",
+    "archive": {
+      "title": "Verschlüsseltes Archiv",
+      "summary": "Wiederherstellungscode, Passkeys und Geräte"
+    }
+  },
+  "preferences": {
+    "saveError": "Die Einstellungen konnten nicht gespeichert werden"
+  },
+  "backupRestore": {
+    "title": "Sicherung wiederherstellen",
+    "rowSummary": "JSON-Sicherung dieses Kontos importieren",
+    "description": "Fügt nur fehlende Buchungen und wiederkehrende Regeln hinzu. Bestehende Einträge bleiben erhalten. Nutze eine Sicherung desselben Kontos mit bis zu 10 MB.",
+    "file": "JSON-Sicherungsdatei",
+    "reading": "Sicherung wird geprüft…",
+    "summary": "{{transactions}} Buchungen und {{recurring}} wiederkehrende Regeln in der Sicherung.",
+    "settings": "Auch Budgets und Einstellungen wiederherstellen",
+    "settingsHint": "Ersetzt deine aktuellen Budgets und Einstellungen durch die der Sicherung.",
+    "restore": "Wiederherstellen",
+    "restoring": "Wird wiederhergestellt…",
+    "tooLarge": "Die Datei überschreitet das Limit von 10 MB.",
+    "wrongAccount": "Diese Sicherung gehört zu einem anderen Konto.",
+    "invalid": "Ungültige Sicherung oder nicht unterstützte Version. Es wurden keine Daten verändert.",
+    "failed": "Die Wiederherstellung konnte nicht bestätigt werden. Du kannst es erneut versuchen, ohne Einträge zu duplizieren.",
+    "success": "Wiederherstellung abgeschlossen: {{transactions}} Buchungen und {{recurring}} wiederkehrende Regeln hinzugefügt.",
+    "onlyAdds": "Beim Wiederherstellen werden nur fehlende Buchungen hinzugefügt: Bestehende bleiben unberührt."
+  },
+  "planning": {
+    "loadError": "Budgets, wiederkehrende Regeln oder Einstellungen sind nicht verfügbar. Versuche es erneut, bevor du sie bearbeitest.",
+    "retry": "Erneut versuchen"
+  },
+  "updater": {
+    "title": "Updates",
+    "rowSummary": "Nach App-Updates suchen",
+    "checking": "Suche nach Updates…",
+    "upToDate": "Du bist auf dem neuesten Stand",
+    "availableTitle": "Update verfügbar",
+    "availableDescription": "Version {{version}} ist verfügbar.",
+    "releaseNotes": "Versionshinweise",
+    "install": "Jetzt installieren",
+    "downloadingBody": "Update wird heruntergeladen… {{progress}} %",
+    "restart": "Jetzt neu starten",
+    "error": "Update fehlgeschlagen",
+    "manualUpdateShort": "Manuelles Update"
+  },
+  "updates": {
+    "desktopOnly": "Automatische Updates sind nur in der Desktop-App verfügbar.",
+    "subtitle": "App-Updates suchen und verwalten.",
+    "currentVersion": "Installierte Version",
+    "currentVersionLabel": "Du hast Version {{version}}.",
+    "check": "Nach Updates suchen",
+    "settingsTitle": "Automatische Updates",
+    "autoCheck": "Automatisch suchen",
+    "autoCheckHint": "Beim Start der App im Hintergrund nach neuen Versionen suchen.",
+    "frequency": "Häufigkeit",
+    "frequencyLaunch": "Bei jedem Start",
+    "frequencyDaily": "Täglich",
+    "frequencyWeekly": "Wöchentlich",
+    "historyTitle": "Update-Verlauf",
+    "historyError": "Der Update-Verlauf konnte nicht geladen werden.",
+    "historyEmpty": "Es wurden noch keine Updates veröffentlicht.",
+    "openReleases": "Seite mit den Versionen öffnen",
+    "manualUpdateTitle": "Manuelles Update",
+    "unsupportedInstall": "Diese Installation unterstützt keine automatischen Updates: Lade die neue Version von der Versionsseite herunter."
+  },
+  "legal": {
+    "privacyTitle": "Datenschutzerklärung",
+    "termsTitle": "Nutzungsbedingungen",
+    "updated": "Zuletzt aktualisiert: {{date}}",
+    "back": "Zurück zur App",
+    "contact": "Kontakt"
+  },
+  "offline": {
+    "syncFailed_one": "Synchronisierung fehlgeschlagen. 1 Buchung wartet noch.",
+    "syncFailed_other": "Synchronisierung fehlgeschlagen. {{count}} Buchungen warten noch.",
+    "lastSync": "Letzte erfolgreiche Synchronisierung: {{time}}",
+    "title": "Du bist offline.",
+    "body": "Du kannst weiterhin neue Buchungen hinzufügen: Sie werden automatisch synchronisiert, sobald du wieder online bist.",
+    "bodyWithPending_one": "1 Buchung wartet auf die Synchronisierung.",
+    "bodyWithPending_other": "{{count}} Buchungen warten auf die Synchronisierung.",
+    "queueFull": "Zu viele Offline-Buchungen in der Warteschlange. Stelle die Verbindung wieder her, um sie zu synchronisieren.",
+    "syncing_one": "1 Buchung wird synchronisiert…",
+    "syncing_other": "{{count}} Buchungen werden synchronisiert…",
+    "pendingReady_one": "1 Offline-Buchung bereit zur Synchronisierung.",
+    "pendingReady_other": "{{count}} Offline-Buchungen bereit zur Synchronisierung.",
+    "syncNow": "Jetzt synchronisieren",
+    "pendingBadge": "In Warteschlange"
+  },
+  "privacy": {
+    "hideAmounts": "Beträge ausblenden",
+    "showAmounts": "Beträge anzeigen",
+    "biometric": {
+      "title": "Sperre mit {{method}}",
+      "summary": "Beim Öffnen der App Entsperren verlangen",
+      "faceId": "Face ID",
+      "touchId": "Touch ID",
+      "device": "Code",
+      "systemHint": "Halte {{app}} auf dem Home-Bildschirm gedrückt und wähle {{method}} verlangen.",
+      "promptReason": "{{app}} entsperren",
+      "lockedTitle": "{{app}} ist gesperrt",
+      "lockedSubtitle": "Bestätige deine Identität, um Kontostände und Buchungen zu sehen.",
+      "unlockWith": "Mit {{method}} entsperren",
+      "unlocking": "Wird überprüft…"
+    },
+    "quickLogin": {
+      "title": "Schnelle Anmeldung mit {{method}}",
+      "summary": "Anmelden, ohne das Passwort einzutippen",
+      "sheetDescription": "Bestätige dein Passwort: Es wird nur auf diesem Gerät gespeichert und durch {{method}} geschützt.",
+      "enable": "Schnelle Anmeldung aktivieren",
+      "enabling": "Wird aktiviert…",
+      "enabled": "Schnelle Anmeldung aktiviert.",
+      "disabled": "Schnelle Anmeldung deaktiviert.",
+      "error": "Die schnelle Anmeldung konnte nicht aktiviert werden."
+    },
+    "faceId": {
+      "title": "{{method}} verwenden",
+      "summary": "App entsperren und ohne Passwort anmelden",
+      "summarySystem": "Melde dich ohne Passwort an. Um die App beim Öffnen zu sperren, halte das Symbol von {{app}} gedrückt und wähle „{{method}} verlangen“."
+    }
+  },
+  "mobileWelcome": {
+    "highlights": "Die wichtigsten Vorteile",
+    "next": "Weiter",
+    "tryDemo": "Demo ohne Konto ausprobieren",
+    "slides": {
+      "fast": {
+        "title": "In 3 Sekunden erfassen",
+        "body": "Betrag und Beschreibung: Ducat schlägt die Kategorie nach deinen Gewohnheiten vor."
+      },
+      "plan": {
+        "title": "Budgets und Wiederkehrendes",
+        "body": "Gehaltsmonate, automatische Fixkosten und klare Limits, bevor du zu viel ausgibst."
+      },
+      "private": {
+        "title": "Privat, überall",
+        "body": "Keine Werbung, Face ID, Datenschutzmodus und Buchungen auch offline."
+      }
+    }
+  },
+  "reminders": {
+    "title": "Erinnerungen für Wiederkehrendes",
+    "summary": "Hinweis vor Regeln, die du bestätigen musst",
+    "denied": "Aktiviere Mitteilungen in den iOS-Einstellungen.",
+    "notifTitle": "Demnächst: {{description}}",
+    "notifBodyTomorrow": "Morgen · {{amount}} zu bestätigen",
+    "notifBodyToday": "Heute · {{amount}} zu bestätigen"
+  },
+  "shortcuts": {
+    "title": "Tastaturkürzel",
+    "newTransaction": "Neue Buchung",
+    "search": "Buchungen suchen",
+    "privacy": "Beträge aus- oder einblenden",
+    "navigate": "Bereich wechseln",
+    "saveForm": "Im Formular speichern",
+    "help": "Diese Hilfe"
+  },
+  "csvImport": {
+    "currencyCol": "Währung",
+    "unsupportedCurrency": "Diese Buchungen verwenden eine andere Währung als {{currency}} und werden nicht importiert.",
+    "retryFailed": "Erneut versuchen ({{count}})",
+    "checking": "Bestehende Buchungen werden geprüft…",
+    "historyError": "Duplikate konnten nicht geprüft werden. Wähle die Datei erneut aus, um es noch einmal zu versuchen.",
+    "limit": "Nur die ersten {{count}} Datensätze sind enthalten. {{extra}} weitere überschreiten das Limit.",
+    "outcome": "{{imported}} importiert · {{duplicates}} bereits vorhanden · {{skipped}} übersprungen · {{failed}} erneut zu versuchen",
+    "record": "Datensatz {{number}}",
+    "title": "CSV importieren",
+    "summary": "Von der Bank oder aus einer Tabelle",
+    "description": "Wähle eine CSV-Datei, prüfe die Spalten und importiere ohne Duplikate.",
+    "file": "CSV-Datei",
+    "debit": "Soll / Abgang",
+    "credit": "Haben / Zugang",
+    "typeCol": "Art",
+    "defaultExpense": "Beträge ohne Vorzeichen als Ausgaben behandeln",
+    "tooLarge": "Die Datei überschreitet 5 MB.",
+    "empty": "Keine Zeilen zum Importieren.",
+    "invalid": "Die CSV-Datei konnte nicht gelesen werden.",
+    "readySummary": "{{ready}} bereit · {{duplicates}} vorhanden · {{skipped}} übersprungen",
+    "importAction": "{{count}} Buchungen importieren",
+    "importing": "Wird importiert… {{progress}} %"
+  },
+  "syncStatus": {
+    "syncing": "Wird synchronisiert…",
+    "done": "Auf dem neuesten Stand",
+    "failed": "Synchronisierung fehlgeschlagen"
+  }
+}

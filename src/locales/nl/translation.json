@@ -1,0 +1,1049 @@
+{
+  "vault": {
+    "title": "Versleuteld archief",
+    "setup": "Bescherm je archief",
+    "setupDescription": "Na activering versleutelt Ducat je transacties op je apparaat voordat ze worden gesynchroniseerd. Ducat en de beheerders van Supabase zien alleen de versleutelde kopie van je archief. Om je transacties te lezen, moet je het ontgrendelen.",
+    "unlockDescription": "Voer je wachtzin of herstelcode in om je transacties op dit apparaat te openen.",
+    "migrationDescription": "Ontgrendel je archief om het versleutelen van je opgeslagen gegevens af te ronden.",
+    "passphrase": "Wachtzin van het archief",
+    "recovery": "Herstelcode",
+    "recoveryHelp": "Je hebt hem nodig als je je pincode vergeet of de toegang tot je apparaten kwijtraakt. Bewaar hem op een veilige plek. Als je zowel de code als de toegang tot alle goedgekeurde apparaten kwijtraakt, kan Ducat het archief niet voor je heropenen.",
+    "savedRecovery": "Ik heb de herstelcode bewaard",
+    "deviceDescription": "Ontgrendel met Face ID of Touch ID. Indien nodig vraagt het systeem om de toegangscode of het wachtwoord van je apparaat.",
+    "unlockWithDevice": "Ontgrendelen met dit apparaat",
+    "deviceReason": "Ontgrendel je Ducat-archief",
+    "deviceUnavailable": "Ontgrendelen met het apparaat is mislukt. Probeer het opnieuw of gebruik de inloggegevens van je archief.",
+    "deviceSaveError": "Ontgrendelen met het apparaat kon niet worden ingeschakeld. Je archief is geopend en je kunt het de volgende keer opnieuw proberen.",
+    "remember": "Ontgrendelen onthouden op dit apparaat (geen pincode nodig)",
+    "activate": "Versleuteling inschakelen",
+    "unlock": "Ontgrendelen",
+    "opening": "Archief openen…",
+    "usePassphrase": "Je wachtzin gebruiken",
+    "useRecovery": "Je herstelcode gebruiken",
+    "invalid": "De wachtzin of herstelcode is onjuist.",
+    "unavailable": "Je archief kon niet worden geopend. Controleer je verbinding en probeer het opnieuw.",
+    "migrationError": "Het instellen van het archief is onderbroken. Probeer het opnieuw om verder te gaan.",
+    "alreadySetUp": "Versleuteling is al ingeschakeld. Gebruik de inloggegevens van je archief om het te ontgrendelen.",
+    "loginPassword": "Inlogwachtwoord",
+    "deleteDescription": "Als je je account verwijdert, worden je transacties en archiefgegevens definitief gewist. Bevestig met je inlogwachtwoord.",
+    "deleteError": "Je account kon niet worden verwijderd. Controleer je wachtwoord en probeer het opnieuw.",
+    "pin": "Pincode van het apparaat",
+    "newPin": "Kies een herstelpincode van 6 cijfers",
+    "confirmPin": "Bevestig je pincode",
+    "pinHelp": "Met deze pincode open je je archief weer op dit apparaat als het ontgrendelen niet is onthouden, bijvoorbeeld als je de onderstaande optie uitzet, sitegegevens wist of de app opnieuw installeert. Zolang het ontgrendelen wordt onthouden, wordt er niet elke keer om gevraagd. Om een ander apparaat toe te voegen, keur je het goed of gebruik je je herstelcode.",
+    "pinDescription": "Voer de pincode in die je voor dit apparaat hebt gekozen.",
+    "unlockHelp": "Log na het uitloggen in op je account en gebruik de pincode van dit apparaat, als die is ingesteld. Vraag op een nieuw apparaat om goedkeuring of gebruik je herstelcode.",
+    "recoverDeviceDescription": "Keur goed vanaf een ontgrendeld apparaat of voer je herstelcode in.",
+    "usePin": "De pincode van het apparaat gebruiken",
+    "invalidPin": "Voer precies 6 cijfers in.",
+    "pinMismatch": "De pincodes moeten overeenkomen.",
+    "incorrectPin": "De pincode van het apparaat is onjuist.",
+    "pinLocked": "Je pogingen zijn op. Gebruik je herstelcode om een nieuwe pincode in te stellen.",
+    "saveRecoveryError": "Bewaar de herstelcode om door te gaan.",
+    "pinSaveError": "Je pincode kon niet worden opgeslagen. Gebruik bij het volgende ontgrendelen je herstelcode.",
+    "rememberSession": "Ontgrendelen onthouden op dit apparaat (geen pincode nodig)",
+    "sessionSaveError": "Ducat kon je ontgrendeling niet onthouden.",
+    "invalidRecovery": "De herstelcode is onjuist.",
+    "pairedDescription": "Apparaat goedgekeurd. Kies een herstelpincode voor dit apparaat."
+  },
+  "pairing": {
+    "approve": "Een apparaat goedkeuren",
+    "request": "Goedkeuren vanaf een ander apparaat"
+  },
+  "appName": "Ducat",
+  "recentTransactions": {
+    "title": "Recente transacties",
+    "viewAll": "Alles bekijken",
+    "emptyDescription": "Nog geen transacties. Voeg er een toe om hier je overzicht te zien.",
+    "addFirst": "Voeg je eerste transactie toe"
+  },
+  "income": "Inkomsten",
+  "expense": "Uitgave",
+  "profile": {
+    "theme": "Weergave",
+    "themeLight": "Licht",
+    "themeDark": "Donker",
+    "themeSystem": "Systeem",
+    "language": "Taal",
+    "username": "Gebruikersnaam",
+    "user": "Gebruiker",
+    "updating": "Bijwerken...",
+    "usernameError": "Fout bij het bijwerken van de gebruikersnaam",
+    "usernamePermissionError": "Onvoldoende rechten om de gebruikersnaam bij te werken",
+    "exporting": "Voorbereiden…",
+    "sending": "Verzenden…",
+    "newEmail": "Nieuw e-mailadres",
+    "currentPassword": "Huidig wachtwoord",
+    "sendingVerification": "Verificatie verzenden…",
+    "changeEmail": "E-mailadres wijzigen",
+    "deleteAccountTitle": "Account verwijderen",
+    "deleteAccountDescription": "Verwijder je inloggegevens, je profiel en al je transacties definitief. Je kunt eerst een JSON-export downloaden.",
+    "deleteAccountHelp": "Gebruik ter bevestiging het huidige wachtwoord dat je in het onderdeel ‘Gegevens en beveiliging’ hebt ingevoerd.",
+    "deleting": "Verwijderen…",
+    "deleteAccountButton": "Account definitief verwijderen",
+    "exportError": "Je gegevens konden niet worden geëxporteerd. Probeer het opnieuw.",
+    "passwordResetSuccess": "E-mail voor het opnieuw instellen van het wachtwoord verzonden.",
+    "passwordResetError": "De e-mail kon niet worden verzonden. Probeer het later opnieuw.",
+    "emailFieldsRequired": "Voer het nieuwe e-mailadres en je huidige wachtwoord in.",
+    "emailChangeSuccess": "Controleer je nieuwe e-mailadres om de wijziging te bevestigen.",
+    "invalidPassword": "Het huidige wachtwoord is onjuist.",
+    "emailChangeError": "Je e-mailadres kon niet worden gewijzigd. Controleer de gegevens en probeer het opnieuw.",
+    "deletePasswordRequired": "Voer je huidige wachtwoord in voordat je je account verwijdert.",
+    "sessionExpired": "Je sessie is niet recent genoeg. Log opnieuw in en probeer het nog eens.",
+    "deleteError": "Verwijderen is mislukt. Er zijn geen lokale gegevens verwijderd."
+  },
+  "searchTransactions": "Zoek op omschrijving, categorie of bedrag",
+  "type": "Type",
+  "amount": "Bedrag",
+  "date": "Datum",
+  "description": "Omschrijving",
+  "category": "Categorie",
+  "cancel": "Annuleren",
+  "add": "Toevoegen",
+  "delete": "Verwijderen",
+  "save": "Opslaan",
+  "loading": "Laden...",
+  "error": "Er is een fout opgetreden.",
+  "security": {
+    "emailVerificationRequired": "Verifieer je e-mailadres om je account te beschermen en financiële acties te ontgrendelen.",
+    "resendVerification": "Opnieuw verzenden",
+    "sendingVerification": "Verzenden..."
+  },
+  "dashboard": {
+    "forecast": {
+      "scheduledIncome": "Geplande inkomsten",
+      "scheduledExpense": "Geplande uitgaven",
+      "current": "Saldo van de periode tot nu toe",
+      "income": "Verwachte terugkerende inkomsten",
+      "expense": "Verwachte terugkerende uitgaven",
+      "variable": "Geschatte variabele uitgaven voor de komende {{days}} dagen"
+    },
+    "title": "Overzicht",
+    "addTransaction": "Transactie toevoegen",
+    "greetingMorning": "Goedemorgen, {{name}}",
+    "greetingAfternoon": "Goedemiddag, {{name}}",
+    "greetingEvening": "Goedenavond, {{name}}",
+    "overviewSubtitle": "Zo staat het ervoor in de geselecteerde periode",
+    "cashflow": "Totale cashflow",
+    "periodSummary": "Samenvatting van de periode",
+    "periodActivity": "Activiteit in de periode",
+    "spendingOverview": "Overzicht van uitgaven",
+    "ofExpenses": "van de uitgaven",
+    "largestExpense": "Grootste uitgave",
+    "topExpenseCategory": "Categorie met de meeste uitgaven",
+    "other": "Overig",
+    "remainingCategories": "Overige categorieën",
+    "noExpenses": "Geen uitgaven deze maand",
+    "summary": "Maandoverzicht",
+    "leftThisMonth": "Over deze maand",
+    "monthBalance": "Saldo van {{month}}",
+    "overspent": "Je hebt meer uitgegeven dan je hebt verdiend",
+    "income": "Inkomsten",
+    "expenses": "Uitgaven",
+    "expensesWithShare": "Uitgaven · {{percent}}% van de inkomsten",
+    "whereMoneyGoes": "Waar je geld naartoe gaat",
+    "noTransactionsInMonth": "Geen transacties in {{month}}.",
+    "quickAdd": "Snel toevoegen",
+    "quickAddSubmit": "Toevoegen",
+    "projectionLabel": "Verwachting voor het einde van de maand"
+  },
+  "transaction": {
+    "amount": "Bedrag ({{symbol}})",
+    "invalidAmount": "Voer een geldig bedrag in"
+  },
+  "navbar": {
+    "dashboard": "Overzicht",
+    "transactions": "Transacties",
+    "analytics": "Inzichten",
+    "logout": "Uitloggen",
+    "register": "Registreren",
+    "backToHome": "Terug naar start",
+    "demoExitConfirm": "Je verlaat de demomodus en gaat terug naar de startpagina. Doorgaan?",
+    "add": "Nieuwe transactie",
+    "mainNavigation": "Hoofdnavigatie",
+    "demoBadge": "Demo: {{count}} van {{max}} transacties",
+    "profileAndSettings": "Profiel en instellingen"
+  },
+  "landing": {
+    "badge": "Geen advertenties · je gegevens blijven van jou",
+    "headlineStart": "Je geld,",
+    "headlineEnd": "onder controle.",
+    "lead": "Boek een uitgave in 3 seconden. Ducat laat zien wat er over is, waar je geld naartoe gaat en wat er aankomt.",
+    "register": "Maak je account aan",
+    "tryDemo": "Probeer de demo",
+    "login": "Inloggen",
+    "demoNote": "De demo vraagt geen e-mailadres: je gegevens blijven op je apparaat.",
+    "sections": "Onderdelen",
+    "preview": {
+      "desktop": "Ducat-overzicht in een computervenster met voorbeeldgegevens",
+      "phone": "Ducat-overzicht op het buitenscherm van de iPhone Duo met voorbeeldgegevens"
+    },
+    "security": {
+      "nav": "Beveiliging",
+      "title": "Je transacties, alleen door jou leesbaar",
+      "body": "Als je het versleutelde archief inschakelt, versleutelt Ducat je transacties op je apparaat voordat ze worden gesynchroniseerd. Ducat en de databasebeheerders kunnen zien dat je een account hebt, maar kunnen de inhoud van je versleutelde archief niet lezen.",
+      "devices": "Je kunt je archief ontgrendelen met de pincode van je apparaat. Vraag op een nieuw apparaat goedkeuring aan bij een apparaat dat al is ontgrendeld, of gebruik je herstelcode.",
+      "privacy": "Lees het privacybeleid"
+    },
+    "faq": {
+      "title": "Veelgestelde vragen",
+      "intro": "Het belangrijkste om met Ducat te beginnen.",
+      "support": "Naar het helpcentrum",
+      "demo": {
+        "question": "Kan ik Ducat zonder account proberen?",
+        "answer": "Ja. De demo heeft geen e-mailadres nodig en bewaart zijn gegevens op je apparaat. Je kunt maximaal 10 eigen transacties toevoegen."
+      },
+      "security": {
+        "question": "Hoe worden mijn gegevens beschermd?",
+        "answer": "Als je het versleutelde archief inschakelt, versleutelt Ducat je financiële gegevens op je apparaat voordat ze worden gesynchroniseerd. Om ze te lezen, moet je het archief ontgrendelen."
+      },
+      "devices": {
+        "question": "Kan ik Ducat op een ander apparaat gebruiken?",
+        "answer": "Ja. Keur bij een versleuteld archief het nieuwe apparaat goed vanaf een apparaat dat al is ontgrendeld, of gebruik je herstelcode."
+      },
+      "logout": {
+        "question": "Wat gebeurt er als ik uitlog?",
+        "answer": "Ontgrendel je archief nadat je weer bent ingelogd met de pincode die op dat apparaat is ingesteld, of met het onthouden ontgrendelen, als dat beschikbaar is."
+      },
+      "recovery": {
+        "question": "Waar dient de herstelcode voor?",
+        "answer": "Hiermee open je je archief als je geen toegang hebt tot je ingestelde apparaten. Je kunt hem vervangen in je profiel en een herstelpasskey toevoegen. Als je de code, de passkeys en de apparaten kwijtraakt, kan Ducat het archief niet heropenen: je kunt het alleen resetten en verliest dan je geschiedenis."
+      },
+      "export": {
+        "question": "Kan ik mijn gegevens exporteren?",
+        "answer": "Ja. Je kunt csv- of pdf-rapporten exporteren en een JSON-back-up van je account maken om later te herstellen."
+      }
+    },
+    "how": {
+      "title": "Zo werkt het",
+      "addTitle": "Toevoegen in 3 seconden",
+      "addDesc": "Bedrag en omschrijving: de categorie kiest zichzelf en leert van hoe jij indeelt.",
+      "understandTitle": "Zie waar het naartoe gaat",
+      "understandDesc": "Wat er over is, de categorieën die het zwaarst wegen en de vergelijking met vorige maand.",
+      "planTitle": "Plannen zonder erbij na te denken",
+      "planDesc": "Huur en abonnementen worden vanzelf geboekt, en budgetten waarschuwen je voordat je te veel uitgeeft."
+    },
+    "extras": {
+      "title": "Gemaakt voor het echte leven",
+      "paydayTitle": "Salarismaanden",
+      "paydayDesc": "Van de 27e tot de 26e, als je aan het einde van de maand wordt betaald",
+      "searchTitle": "Zoek alles",
+      "searchDesc": "Elke boeking, ooit",
+      "exportTitle": "PDF en CSV",
+      "exportDesc": "Voor jezelf of je boekhouder",
+      "everywhereTitle": "Overal",
+      "everywhereDesc": "Telefoon en computer, licht en donker"
+    },
+    "compare": {
+      "title": "Demo of account?",
+      "feature": "Functie",
+      "demo": "Demo",
+      "account": "Account",
+      "features": "Alle functies",
+      "movements": "Transacties",
+      "devices": "Op al je apparaten",
+      "backup": "Back-up in de cloud",
+      "unlimited": "onbeperkt",
+      "yes": "ja",
+      "no": "nee",
+      "note": "Je kunt van de demo naar een account overstappen wanneer je maar wilt."
+    },
+    "final": {
+      "title": "Je eerste transactie kost 3 seconden.",
+      "demo": "of probeer de demo →"
+    },
+    "download": {
+      "nav": "Apps",
+      "title": "Download Ducat",
+      "subtitle": "Gebruik het direct in de browser of installeer de native app voor je apparaat.",
+      "thisDevice": "Dit apparaat",
+      "heroCta": {
+        "macos": "Downloaden voor macOS (.dmg)",
+        "windows": "Downloaden voor Windows (.exe)",
+        "ios": "Proberen via TestFlight (iOS)"
+      },
+      "availableLink": "Beschikbaar voor macOS, Windows en iOS",
+      "allPlatforms": "Alle platforms",
+      "allReleases": "Alle versies op GitHub",
+      "installWeb": "Installeren als webapp",
+      "macos": {
+        "title": "macOS",
+        "meta": "Apple Silicon · .dmg-pakket",
+        "action": ".dmg downloaden"
+      },
+      "windows": {
+        "title": "Windows",
+        "meta": "Windows 10/11 · .exe-installatieprogramma",
+        "action": ".exe downloaden"
+      },
+      "ios": {
+        "title": "iPhone en iPad",
+        "meta": "iOS, iPadOS en iPhone Duo · TestFlight",
+        "action": "Openen in TestFlight",
+        "pending": "TestFlight-bèta",
+        "safariHint": "Of via Safari: Deel → Zet op beginscherm."
+      }
+    },
+    "name": {
+      "title": "Waarom Ducat",
+      "body": "De dukaat is de gouden munt die Venetië vanaf 1284 sloeg en die eeuwenlang de munt van de handel op de Middellandse Zee was. De naam komt van het Latijnse ducatus, ‘hertogdom’: de munt van de hertog, gemaakt om te reizen en met zorg te worden beheerd."
+    },
+    "footer": {
+      "support": "Hulp",
+      "privacy": "Privacy",
+      "terms": "Gebruiksvoorwaarden"
+    }
+  },
+  "analytics": {
+    "title": "Inzichten",
+    "custom": "Aangepast...",
+    "from": "Van",
+    "to": "tot",
+    "demoDescription": "Demomodus: {{current}} van {{max}} transacties. Registreer je om je volledige geschiedenis te bewaren.",
+    "export": "Exporteren",
+    "exportDescription": "Welk formaat wil je voor de geselecteerde periode?",
+    "exportCsv": "CSV exporteren",
+    "exportPdf": "PDF exporteren",
+    "topExpenseTransactions": "Grootste uitgaven",
+    "topIncomeTransactions": "Grootste inkomsten",
+    "noExpenseData": "Geen uitgaven in de geselecteerde periode",
+    "noIncomeData": "Geen inkomsten in de geselecteerde periode",
+    "monthlyTrend": "Laatste 6 maanden",
+    "insufficientData": "Te weinig gegevens om de trend te tonen",
+    "avgDailyExpense": "Gemiddelde uitgaven per dag",
+    "period": "Periode",
+    "periods": {
+      "month": "Maand",
+      "year": "Jaar",
+      "custom": "Aangepast"
+    },
+    "summary": "Kerncijfers van de periode",
+    "saved": "Gespaard",
+    "savedAmount": "{{amount}} opzijgezet",
+    "overspentAmount": "{{amount}} te veel uitgegeven",
+    "byCategory": "Per categorie",
+    "compare": {
+      "up": "▲ {{pct}}% t.o.v. {{ref}}",
+      "down": "▼ {{pct}}% t.o.v. {{ref}}",
+      "flat": "= stabiel t.o.v. {{ref}}",
+      "categoryLabel": "Verandering ten opzichte van {{ref}}",
+      "detail": "Vergeleken met {{range}}.",
+      "sameDays": "Evenveel dagen als de huidige periode tot nu toe."
+    },
+    "annual": {
+      "title": "Terugblik {{year}}",
+      "prevYear": "Vorig jaar",
+      "nextYear": "Volgend jaar",
+      "bestMonth": "Beste maand",
+      "highestSpend": "Hoogste uitgave",
+      "topCategory": "Topcategorie"
+    }
+  },
+  "transactionModal": {
+    "editTitle": "Transactie bewerken",
+    "newTitle": "Nieuwe transactie",
+    "editSubtitle": "Bewerk de gegevens van de transactie",
+    "newSubtitle": "Leg een nieuwe uitgave of inkomsten vast",
+    "type": "Soort transactie",
+    "expense": "Uitgave",
+    "income": "Inkomsten",
+    "amount": "Bedrag",
+    "amountPlaceholder": "0,00",
+    "date": "Datum",
+    "description": "Omschrijving",
+    "descriptionPlaceholder": "Bijv. boodschappen, Netflix, huur",
+    "category": "Categorie",
+    "selectCategory": "Kies een categorie",
+    "cancel": "Annuleren",
+    "saving": "Opslaan...",
+    "adding": "Toevoegen...",
+    "saveChanges": "Wijzigingen opslaan",
+    "addExpense": "Uitgave toevoegen",
+    "addIncome": "Inkomsten toevoegen",
+    "optional": "(optioneel)",
+    "otherDate": "Andere datum",
+    "saveExpenseWithAmount": "Uitgave van {{amount}} opslaan",
+    "saveIncomeWithAmount": "Inkomsten van {{amount}} opslaan",
+    "suggested": "Voorgesteld"
+  },
+  "transactions": {
+    "title": "Transacties",
+    "accessRequired": "Toegang vereist",
+    "loginRequired": "Log in om je transacties te bekijken",
+    "today": "Vandaag",
+    "yesterday": "Gisteren",
+    "deleteConfirm": "Definitief verwijderen",
+    "deleteTitle": "Deze transactie verwijderen?",
+    "deleteDescription": "Deze actie kan niet ongedaan worden gemaakt.",
+    "actions": {
+      "description": "Wat wil je met deze transactie doen?",
+      "edit": "Bewerken",
+      "duplicate": "Dupliceren",
+      "delete": "Verwijderen"
+    },
+    "filters": {
+      "allCategories": "Alle categorieën",
+      "type": {
+        "all": "Alles",
+        "expense": "Uitgaven",
+        "income": "Inkomsten"
+      },
+      "category": "Categorie",
+      "allTime": "Alle tijd",
+      "advanced": "Filters",
+      "minAmount": "Min. {{symbol}}",
+      "maxAmount": "Max. {{symbol}}",
+      "reset": "Filters wissen"
+    },
+    "scheduledBadge": "Gepland",
+    "empty": {
+      "title": "Geen transacties gevonden",
+      "tryFilters": "Pas je zoekfilters aan",
+      "addFirst": "Voeg je eerste transactie toe met de knop +"
+    },
+    "countLoadError": "Het aantal transacties kon niet worden geladen.",
+    "loadError": "De transacties konden niet worden geladen. Probeer het opnieuw.",
+    "loadMoreError": "Meer transacties konden niet worden geladen. Probeer het opnieuw.",
+    "searchScope": "Zoeken in je hele geschiedenis",
+    "summary": {
+      "count_one": "{{count}} transactie",
+      "count_other": "{{count}} transacties",
+      "label": "Transacties"
+    },
+    "loadedOfTotal": "Geladen",
+    "loadAll": "Alles laden",
+    "searchLoading": "Je hele geschiedenis wordt geladen om te zoeken…",
+    "sort": {
+      "label": "Sorteren",
+      "dateDesc": "Nieuwste eerst",
+      "amountDesc": "Hoogste bedrag",
+      "amountAsc": "Laagste bedrag"
+    },
+    "bulk": {
+      "select": "Selecteren",
+      "selectAll": "Alles",
+      "clearAll": "Niets",
+      "selected": "{{count}} geselecteerd",
+      "recategorize": "Categorie wijzigen…",
+      "mixedTypes": "Alleen van hetzelfde type",
+      "deleteTitle": "{{count}} transacties verwijderen?",
+      "deleted": "{{count}} transacties verwijderd"
+    }
+  },
+  "pdf": {
+    "reportTitle": "Rapport financiële statistieken",
+    "generatedOn": "Aangemaakt op",
+    "period": "Referentieperiode",
+    "summaryTitle": "Financieel overzicht",
+    "totalIncome": "Totale inkomsten",
+    "totalExpense": "Totale uitgaven",
+    "balance": "Saldo",
+    "avgDailyIncome": "Gem. inkomsten per dag",
+    "avgDailyExpense": "Gem. uitgaven per dag",
+    "expenseDistribution": "Verdeling van uitgaven en gemiddelde per categorie",
+    "topExpenses": "Top 3 uitgaven",
+    "topIncomes": "Top 3 inkomsten",
+    "fullList": "Alle transacties",
+    "noTransactions": "Geen transacties gevonden voor deze periode.",
+    "date": "Datum",
+    "type": "Type",
+    "description": "Omschrijving",
+    "category": "Categorie",
+    "amount": "Bedrag",
+    "income": "Inkomsten",
+    "expense": "Uitgave",
+    "average": "Gemiddelde"
+  },
+  "categories": {
+    "alimentazione": "Uit eten",
+    "supermercato": "Boodschappen",
+    "trasporti": "Vervoer",
+    "casa": "Wonen en rekeningen",
+    "intrattenimento": "Vrije tijd",
+    "abbonamenti": "Abonnementen",
+    "salute": "Gezondheid",
+    "viaggi": "Reizen",
+    "shopping": "Winkelen",
+    "altro": "Overig",
+    "stipendio": "Salaris",
+    "bonus": "Bonus",
+    "regalo": "Cadeau",
+    "vendite": "Verkoop",
+    "rimborso": "Terugbetaling",
+    "freelance": "Freelance",
+    "investimenti": "Beleggingen",
+    "tasse": "Belastingen en kosten"
+  },
+  "demo": {
+    "limitReached": "Je hebt de limiet van {{limit}} transacties in de demomodus bereikt. Registreer je voor alle functies!",
+    "sampleSalary": "Salaris",
+    "sampleGroceries": "Boodschappen",
+    "sampleFuel": "Brandstof",
+    "deleteError": "Je wijzigingen konden niet worden opgeslagen. Controleer de beschikbare opslagruimte.",
+    "pendingTrialNotice": "Je probeert Ducat terwijl je wacht op de bevestiging van {{email}}: je gegevens blijven alleen op dit apparaat. Zodra je bevestigt en inlogt, kun je ze in je account importeren.",
+    "confirmEmail": "E-mailadres bevestigen",
+    "import": {
+      "title": "Importeer je transacties uit de proefperiode",
+      "description": "Dit apparaat bevat {{count}} transacties die je tijdens de proefperiode hebt ingevoerd. Toevoegen aan je account? Voorbeelden, terugkerende regels en budgetten uit de proefperiode worden niet geïmporteerd.",
+      "action": "Importeren in mijn account",
+      "importing": "Importeren…",
+      "discard": "Van dit apparaat verwijderen",
+      "later": "Later",
+      "discardConfirm": "De transacties uit de proefperiode worden van dit apparaat verwijderd en kunnen niet worden hersteld. Doorgaan?",
+      "done": "Transacties geïmporteerd in je account: {{count}}.",
+      "partial": "{{imported}} transacties geïmporteerd; {{remaining}} blijven op dit apparaat. Probeer het later opnieuw.",
+      "failed": "Importeren is mislukt. De transacties staan nog op dit apparaat: probeer het opnieuw.",
+      "offline": "Je bent offline. Maak verbinding met internet om de transacties te importeren."
+    }
+  },
+  "notifications": {
+    "addError": "Fout bij het toevoegen van de transactie",
+    "updateError": "Fout bij het bijwerken van de transactie",
+    "deleteSuccess": "Transactie verwijderd!",
+    "deleteError": "Fout bij het verwijderen van de transactie",
+    "close": "Melding sluiten",
+    "undo": "Ongedaan maken",
+    "retry": "Opnieuw proberen"
+  },
+  "login": {
+    "title": "Welkom terug!",
+    "subtitle": "Log in op je account",
+    "usernameOrEmail": "E-mailadres",
+    "usernameOrEmailPlaceholder": "E-mailadres",
+    "usernameOrEmailHelp": "Voer het e-mailadres van je registratie in om in te loggen",
+    "password": "Wachtwoord",
+    "passwordPlaceholder": "voer je wachtwoord in",
+    "loginButton": "Inloggen",
+    "noAccount": "Heb je nog geen account?",
+    "registerNow": "Registreer nu",
+    "backToHome": "Terug naar start",
+    "quick": {
+      "button": "Inloggen met {{method}}",
+      "or": "of",
+      "usePassword": "Inloggen met je wachtwoord",
+      "account": "Opgeslagen account: {{email}}",
+      "reason": "Inloggen bij {{app}}",
+      "outdated": "Het opgeslagen wachtwoord is niet meer geldig. Log in met je huidige wachtwoord om het opnieuw op te slaan.",
+      "failed": "De opgeslagen inlog kon niet worden gelezen. Log in met je wachtwoord.",
+      "offer": {
+        "title": "Sneller inloggen",
+        "body": "Bewaar je inlog op dit apparaat: de volgende keer is {{method}} genoeg, zonder wachtwoord te typen. iOS kan ook aanbieden om hem op te slaan in Wachtwoorden, zodat je hem op al je apparaten kunt gebruiken.",
+        "enable": "Inschakelen met {{method}}",
+        "skip": "Niet nu"
+      }
+    }
+  },
+  "register": {
+    "title": "Account aanmaken",
+    "subtitle": "Begin je financiële reis",
+    "confirmPassword": "Wachtwoord bevestigen",
+    "registerButton": "Account aanmaken",
+    "haveAccount": "Heb je al een account?",
+    "loginNow": "Log nu in"
+  },
+  "errors": {
+    "loginError": "Fout bij het inloggen",
+    "wrongPassword": "Onjuist wachtwoord",
+    "invalidEmail": "Ongeldig e-mailadres",
+    "tooManyRequests": "Te veel pogingen. Probeer het later opnieuw",
+    "invalidCredentials": "Ongeldige inloggegevens",
+    "emailAlreadyInUse": "Dit e-mailadres is al in gebruik",
+    "weakPassword": "Wachtwoord te zwak",
+    "operationNotAllowed": "Handeling niet toegestaan",
+    "generic": "Er is iets misgegaan. Probeer het opnieuw.",
+    "missingCredentials": "Voer je e-mailadres en wachtwoord in."
+  },
+  "common": {
+    "close": "Sluiten",
+    "retry": "Opnieuw proberen",
+    "loadingPage": "Pagina laden",
+    "pullToRefresh": "Trek omlaag om te vernieuwen",
+    "releaseToRefresh": "Laat los om te vernieuwen",
+    "refreshing": "Vernieuwen…"
+  },
+  "errorBoundary": {
+    "title": "Deze pagina kon niet worden getoond",
+    "description": "Er is een onverwachte fout opgetreden. Je gegevens zijn niet gewijzigd.",
+    "reload": "De app opnieuw laden"
+  },
+  "auth": {
+    "emailLabel": "E-mailadres",
+    "highlights": {
+      "encrypted": "Archiefversleuteling op je apparaat",
+      "offline": "Je transacties, ook offline",
+      "insights": "Inzichten en budgetten in één oogopslag"
+    },
+    "showPassword": "Wachtwoord tonen",
+    "hidePassword": "Wachtwoord verbergen",
+    "forgotPassword": {
+      "link": "Wachtwoord vergeten?",
+      "title": "Wachtwoord opnieuw instellen",
+      "prompt": "Voer het e-mailadres van je account in.",
+      "sent": "Als het adres is geregistreerd, ontvang je een e-mail met instructies.",
+      "submit": "Instructies verzenden",
+      "sending": "Verzenden…",
+      "backToLogin": "Terug naar inloggen",
+      "desktopHint": "Open de link in de e-mail en kies een nieuw wachtwoord in je browser. Ga daarna terug naar de app en log in."
+    },
+    "verifyEmail": {
+      "title": "Verifieer je e-mailadres",
+      "description": "We hebben een link gestuurd naar {{email}}. Open hem om je account te activeren: je komt direct in de app terecht.",
+      "check": "Ik heb mijn e-mailadres geverifieerd",
+      "checking": "Controleren…",
+      "resend": "Opnieuw verzenden",
+      "resendIn": "Opnieuw verzenden over {{seconds}} s",
+      "sending": "Verzenden…",
+      "exit": "Uitloggen",
+      "notVerified": "Je e-mailadres is nog niet geverifieerd.",
+      "checkFailed": "De verificatie kon niet worden gecontroleerd. Probeer het opnieuw.",
+      "sent": "Verificatie-e-mail verzonden.",
+      "tooManyRequests": "Te veel pogingen. Wacht even voordat je het opnieuw probeert.",
+      "sendFailed": "Verzenden is mislukt. Probeer het later opnieuw.",
+      "desktopHint": "Ga nadat je je e-mailadres in de browser hebt bevestigd terug naar hier en log in met je e-mailadres en wachtwoord.",
+      "desktopLogin": "Naar inloggen",
+      "tryHint": "Ondertussen kun je Ducat proberen: je gegevens blijven alleen op dit apparaat totdat je het e-mailadres bevestigt, inlogt en ze in je account importeert.",
+      "tryWhileWaiting": "Ontdek Ducat terwijl je wacht",
+      "continueTrial": "Proefperiode voortzetten"
+    },
+    "resetPassword": {
+      "title": "Nieuw wachtwoord",
+      "prompt": "Kies een nieuw wachtwoord voor je account.",
+      "newPassword": "Nieuw wachtwoord",
+      "confirmPassword": "Wachtwoord bevestigen",
+      "submit": "Wachtwoord opslaan",
+      "saving": "Opslaan…",
+      "success": "Wachtwoord bijgewerkt.",
+      "error": "Het wachtwoord kon niet worden bijgewerkt. Probeer het opnieuw.",
+      "samePassword": "Het nieuwe wachtwoord moet anders zijn dan het huidige.",
+      "invalidLink": "De link is ongeldig of verlopen. Vraag een nieuwe aan.",
+      "requestNew": "Een nieuwe link aanvragen"
+    },
+    "unavailable": {
+      "title": "De server is niet bereikbaar",
+      "description": "Controleer je verbinding en probeer het opnieuw."
+    }
+  },
+  "validation": {
+    "profileNameMin": "De profielnaam moet minstens 3 tekens bevatten",
+    "profileNameMax": "De profielnaam mag niet langer zijn dan 50 tekens",
+    "invalidEmail": "Ongeldig e-mailadres",
+    "passwordMin": "Het wachtwoord moet minstens 8 tekens bevatten",
+    "passwordMismatch": "De wachtwoorden komen niet overeen",
+    "invalidTransaction": "De gegevens van de transactie zijn ongeldig"
+  },
+  "money": {
+    "decimals": "Het bedrag mag maximaal twee decimalen hebben",
+    "noDecimals": "Deze valuta heeft geen decimalen: voer een geheel bedrag in",
+    "notFinite": "Het bedrag moet een eindig getal zijn",
+    "notPositive": "Het bedrag moet groter zijn dan nul",
+    "tooLarge": "Het bedrag overschrijdt het toegestane maximum",
+    "invalid": "Ongeldig bedrag"
+  },
+  "monthSwitcher": {
+    "previous": "Vorige maand",
+    "next": "Volgende maand"
+  },
+  "recurring": {
+    "title": "Terugkerend",
+    "repeats": "Herhaalt zich",
+    "repeatsHint": "Je vindt het terug bij de terugkerende transacties",
+    "frequencyLabel": "Hoe vaak",
+    "modeLabel": "Hoe boeken",
+    "frequency": {
+      "weekly": "Week",
+      "monthly": "Maand",
+      "yearly": "Jaar"
+    },
+    "every": {
+      "weekly": "Elke week",
+      "monthly": "Elke maand",
+      "yearly": "Elk jaar"
+    },
+    "mode": {
+      "auto": "Boek het voor mij",
+      "confirm": "Eerst vragen"
+    },
+    "modeShort": {
+      "auto": "automatisch",
+      "confirm": "vraagt eerst"
+    },
+    "nextOn": "Volgende: {{date}}",
+    "upcoming": "Binnenkort",
+    "upcomingHint": "Komende 7 dagen",
+    "manage": "Terugkerend",
+    "register": "Boeken",
+    "registered": "{{description}} geboekt",
+    "skip": "De volgende overslaan",
+    "today": "vandaag",
+    "tomorrow": "morgen",
+    "inDays": "over {{count}} dagen",
+    "overdue": "sinds {{date}}",
+    "fixedExpenses": "Vaste uitgaven per maand",
+    "fixedIncome": "Vaste inkomsten per maand",
+    "all": "Alles",
+    "paused": "Gepauzeerd",
+    "pause": "Pauzeren",
+    "resume": "Hervatten",
+    "delete": "Terugkerende transactie verwijderen",
+    "deleteHint": "Transacties die al zijn geboekt, blijven staan.",
+    "switchToAuto": "Boek het voor mij",
+    "switchToConfirm": "Vraag me voordat je boekt",
+    "next": "volgende {{date}}",
+    "empty": "Geen terugkerende transacties.",
+    "emptyHint": "Zet bij het toevoegen van een transactie ‘Herhaalt zich’ aan: huur, salaris en abonnementen worden dan vanzelf geboekt.",
+    "addFirst": "Nieuwe transactie",
+    "saveError": "De terugkerende transactie kon niet worden opgeslagen",
+    "autoRegistered_one": "1 terugkerende transactie geboekt",
+    "autoRegistered_other": "{{count}} terugkerende transacties geboekt",
+    "back": "Terug",
+    "deleteConfirmTitle": "Deze terugkerende regel verwijderen?",
+    "deleteConfirmDescription": "De regel wordt verwijderd. Transacties die al zijn geboekt, blijven in je gegevens staan.",
+    "edit": "Terugkerende transactie bewerken",
+    "editTitle": "Terugkerende transactie bewerken",
+    "editHint": "Wijzigingen gelden voor toekomstige transacties; al geboekte transacties blijven zoals ze zijn.",
+    "editDescriptionRequired": "Voer een omschrijving in",
+    "frequencyChangeUnavailable": "De frequentie van deze regel kan niet worden gewijzigd."
+  },
+  "budgets": {
+    "title": "Maandbudgetten",
+    "intro": "Stel alleen een limiet in waar je er een nodig hebt. De suggestie is je gemiddelde uitgaven van de laatste 3 maanden.",
+    "average": "Gemiddelde van de laatste 3 maanden: {{amount}}",
+    "noAverage": "Geen uitgaven in de laatste 3 maanden",
+    "useSuggestions": "Suggesties gebruiken",
+    "save": "Budgetten opslaan",
+    "saveError": "De budgetten konden niet worden opgeslagen",
+    "total": "Totaalbudget",
+    "of": "{{spent}} van {{limit}}",
+    "over": "{{amount}} over de limiet",
+    "daysLeft_one": "Nog 1 dag in de maand",
+    "daysLeft_other": "Nog {{count}} dagen in de maand",
+    "paceWarning": "Op dit tempo over de limiet over {{days}} d",
+    "invite": "Wil je een uitgavenlimiet per categorie?",
+    "inviteAction": "Een budget instellen",
+    "limitFor": "Maandbudget voor {{category}}",
+    "planning": "Planning",
+    "editLimits": "Limieten bewerken"
+  },
+  "profilePage": {
+    "title": "Profiel en instellingen",
+    "account": "Je account",
+    "verified": "geverifieerd ✓",
+    "memberSince": "Bij Ducat sinds {{date}}",
+    "summary": "Je overzicht",
+    "movements": "Transacties",
+    "months": "Maanden bijgehouden",
+    "averageSaving": "Gemiddeld gespaard",
+    "recurringSummary_one": "1 actief · {{amount}} per maand",
+    "recurringSummary_other": "{{count}} actief · {{amount}} per maand",
+    "recurringEmpty": "Nog geen: zet ‘Herhaalt zich’ aan bij een transactie",
+    "budgetSummary": "{{onTrack}} van {{count}} op schema",
+    "budgetEmpty": "Geen limieten ingesteld",
+    "preferences": "Voorkeuren",
+    "data": "Je gegevens",
+    "security": "Beveiliging",
+    "archiveAccess": {
+      "title": "Toegang tot het archief",
+      "description": "Log na het uitloggen in op je account en gebruik de pincode van het apparaat, als die is ingesteld, of het onthouden ontgrendelen. Vraag op een nieuw apparaat om goedkeuring of gebruik je herstelcode. Bewaar de code op een veilige plek: je hebt hem nodig als je de toegang tot je ingestelde apparaten kwijtraakt."
+    },
+    "terms": "Voorwaarden",
+    "name": {
+      "title": "Naam bewerken",
+      "hint": "De naam waarmee het overzicht je begroet.",
+      "label": "Naam"
+    },
+    "email": {
+      "title": "E-mailadres wijzigen",
+      "hint": "We sturen een bevestigingslink naar het nieuwe adres."
+    },
+    "password": {
+      "title": "Wachtwoord wijzigen",
+      "summary": "We sturen je een link per e-mail",
+      "hint": "Je ontvangt op {{email}} een link om een nieuw wachtwoord te kiezen.",
+      "send": "De link verzenden"
+    },
+    "currency": {
+      "title": "Valuta",
+      "hint": "Alle bedragen worden in deze valuta getoond. Bedragen die je al hebt vastgelegd, worden niet omgerekend.",
+      "search": "Zoeken op naam of code",
+      "noResults": "Geen valuta komt overeen met ‘{{query}}’",
+      "confirmTitle": "Overstappen naar {{currency}}?",
+      "confirmBody": "Bedragen die je al hebt vastgelegd, worden niet omgerekend: {{before}} wordt {{after}}.",
+      "confirm": "Valuta wijzigen",
+      "changed": "Bedragen staan nu in {{currency}}"
+    },
+    "monthStart": {
+      "title": "Begin van de maand",
+      "hint": "Als je aan het einde van de maand wordt betaald, kunnen het overzicht, de budgetten en de vergelijkingen van betaaldag tot betaaldag lopen.",
+      "calendar": "Kalendermaand",
+      "calendarHint": "Van de 1e tot de laatste dag",
+      "payday": "Vanaf betaaldag",
+      "paydayHint": "De maand begint elke keer op dezelfde dag",
+      "dayLabel": "De maand begint op de",
+      "earlier": "Eerdere dag",
+      "later": "Latere dag",
+      "suggestion": "je salaris komt meestal op de {{day}}e",
+      "preview": "Huidige periode",
+      "previewHint": "Een periode is vernoemd naar de maand waarin ze eindigt. De maandkiezer, de budgetten en de vergelijkingen volgen haar.",
+      "summaryCalendar": "Vanaf de 1e",
+      "summaryPayday": "Vanaf de {{day}}e · betaaldag"
+    },
+    "quickAdd": {
+      "title": "Nieuwe transactie",
+      "hint": "Hoe het formulier eruitziet als je een transactie toevoegt.",
+      "startWith": "Beginnen met",
+      "last": "Laatst gebruikt",
+      "amounts": "Snelle bedragen",
+      "amountLabel": "Snel bedrag {{index}}",
+      "amountsHint": "Bedragen in {{currency}}. Laat leeg om er minder te hebben.",
+      "summaryLast": "Laatst gebruikt · {{amounts}}"
+    },
+    "categories": {
+      "title": "Categorieën",
+      "hint": "Verborgen categorieën verschijnen niet in het formulier. Bestaande transacties behouden hun categorie.",
+      "summary": "{{visible}} zichtbaar · {{hidden}} verborgen",
+      "count_one": "1 transactie",
+      "count_other": "{{count}} transacties",
+      "unused": "nooit gebruikt",
+      "show": "{{category}} tonen in het formulier",
+      "drag": "{{category}} verplaatsen",
+      "dragHint": "Sleep om de volgorde in het formulier te wijzigen"
+    },
+    "export": {
+      "title": "Exporteren en back-up",
+      "summary": "CSV, PDF of volledige back-up",
+      "period": "Periode",
+      "all": "Alles",
+      "format": "Formaat",
+      "csvHint": "Voor Excel, Numbers of je boekhouder",
+      "pdfHint": "Leesbaar overzicht met grafieken",
+      "contents": "Inhoud",
+      "count_one": "1 transactie",
+      "count_other": "{{count}} transacties",
+      "download": "{{format}} downloaden",
+      "error": "Exporteren is mislukt",
+      "loadError": "De te exporteren transacties konden niet worden geladen.",
+      "backupHint": "Alle accountgegevens, om te herstellen in Ducat",
+      "downloadBackup": "Back-up downloaden"
+    },
+    "backup": {
+      "title": "Volledige back-up",
+      "never": "Nog nooit gemaakt",
+      "today": "Laatste: vandaag",
+      "daysAgo_one": "Laatste: gisteren",
+      "daysAgo_other": "Laatste: {{count}} dagen geleden"
+    },
+    "install": {
+      "title": "De app installeren",
+      "summary": "Zet Ducat op je beginscherm",
+      "iosHint": "Op de iPhone installeer je hem in drie stappen via Safari.",
+      "step1": "Tik onderaan op de knop Deel",
+      "step2": "Kies ‘Zet op beginscherm’",
+      "step3": "Bevestig met ‘Voeg toe’"
+    },
+    "downloadApp": {
+      "title": "De app downloaden",
+      "titleFor": "Downloaden voor {{device}}",
+      "summary": "macOS (.dmg), Windows (.exe) en iOS (TestFlight)",
+      "summaryMacos": "Computer-app voor Apple Silicon (.dmg)",
+      "summaryWindows": "Installatieprogramma voor Windows (.exe)",
+      "summaryIos": "iPhone- en iPad-app op TestFlight",
+      "description": "Kies de Ducat-app voor dit apparaat of voor een ander.",
+      "recommended": "Aanbevolen voor dit apparaat",
+      "otherPlatforms": "Andere platforms"
+    },
+    "feedback": {
+      "title": "Feedback sturen",
+      "summary": "Meld een bug of stel een idee voor",
+      "subject": "Feedback",
+      "bodyPrompt": "Vertel ons wat er is gebeurd of deel je idee:"
+    },
+    "import": {
+      "title": "Importeren",
+      "summary": "Bank-CSV of Ducat-back-up"
+    },
+    "advanced": "Geavanceerd",
+    "archive": {
+      "title": "Versleuteld archief",
+      "summary": "Herstelcode, passkeys en apparaten"
+    }
+  },
+  "preferences": {
+    "saveError": "De voorkeuren konden niet worden opgeslagen"
+  },
+  "backupRestore": {
+    "title": "Back-up herstellen",
+    "rowSummary": "Importeer een JSON-back-up van dit account",
+    "description": "Voegt alleen ontbrekende transacties en terugkerende regels toe. Bestaande gegevens blijven behouden. Gebruik een back-up van hetzelfde account, tot 10 MB.",
+    "file": "JSON-back-upbestand",
+    "reading": "Back-up controleren…",
+    "summary": "{{transactions}} transacties en {{recurring}} terugkerende regels in de back-up.",
+    "settings": "Ook budgetten en voorkeuren herstellen",
+    "settingsHint": "Vervangt je huidige budgetten en voorkeuren door die uit de back-up.",
+    "restore": "Herstellen",
+    "restoring": "Herstellen…",
+    "tooLarge": "Het bestand overschrijdt de limiet van 10 MB.",
+    "wrongAccount": "Deze back-up hoort bij een ander account.",
+    "invalid": "Ongeldige back-up of niet-ondersteunde versie. Er zijn geen gegevens gewijzigd.",
+    "failed": "Het herstel kon niet worden bevestigd. Je kunt het opnieuw proberen zonder gegevens te dupliceren.",
+    "success": "Herstel voltooid: {{transactions}} transacties en {{recurring}} terugkerende regels toegevoegd.",
+    "onlyAdds": "Bij het herstellen worden alleen ontbrekende transacties toegevoegd: bestaande blijven ongemoeid."
+  },
+  "planning": {
+    "loadError": "Budgetten, terugkerende regels of voorkeuren zijn niet beschikbaar. Probeer het opnieuw voordat je ze bewerkt.",
+    "retry": "Opnieuw proberen"
+  },
+  "updater": {
+    "title": "Updates",
+    "rowSummary": "Controleren op app-updates",
+    "checking": "Controleren op updates…",
+    "upToDate": "Je bent up-to-date",
+    "availableTitle": "Update beschikbaar",
+    "availableDescription": "Versie {{version}} is beschikbaar.",
+    "releaseNotes": "Release-opmerkingen",
+    "install": "Nu installeren",
+    "downloadingBody": "Update downloaden… {{progress}}%",
+    "restart": "Nu opnieuw starten",
+    "error": "Update mislukt",
+    "manualUpdateShort": "Handmatige update"
+  },
+  "updates": {
+    "desktopOnly": "Automatische updates zijn alleen beschikbaar in de computer-app.",
+    "subtitle": "Controleer en beheer app-updates.",
+    "currentVersion": "Geïnstalleerde versie",
+    "currentVersionLabel": "Je hebt versie {{version}}.",
+    "check": "Controleren op updates",
+    "settingsTitle": "Automatische updates",
+    "autoCheck": "Automatisch controleren",
+    "autoCheckHint": "Zoek op de achtergrond naar nieuwe versies wanneer de app start.",
+    "frequency": "Frequentie",
+    "frequencyLaunch": "Bij elke start",
+    "frequencyDaily": "Dagelijks",
+    "frequencyWeekly": "Wekelijks",
+    "historyTitle": "Updategeschiedenis",
+    "historyError": "De updategeschiedenis kon niet worden geladen.",
+    "historyEmpty": "Er zijn nog geen updates gepubliceerd.",
+    "openReleases": "De pagina met versies openen",
+    "manualUpdateTitle": "Handmatige update",
+    "unsupportedInstall": "Deze installatie ondersteunt geen automatische updates: download de nieuwe versie van de pagina met versies."
+  },
+  "legal": {
+    "privacyTitle": "Privacybeleid",
+    "termsTitle": "Gebruiksvoorwaarden",
+    "updated": "Laatst bijgewerkt: {{date}}",
+    "back": "Terug naar de app",
+    "contact": "Contact"
+  },
+  "offline": {
+    "syncFailed_one": "Synchroniseren mislukt. 1 transactie wacht nog.",
+    "syncFailed_other": "Synchroniseren mislukt. {{count}} transacties wachten nog.",
+    "lastSync": "Laatste geslaagde synchronisatie: {{time}}",
+    "title": "Je bent offline.",
+    "body": "Je kunt nog steeds transacties toevoegen: ze worden automatisch gesynchroniseerd zodra je weer online bent.",
+    "bodyWithPending_one": "1 transactie wacht op synchronisatie.",
+    "bodyWithPending_other": "{{count}} transacties wachten op synchronisatie.",
+    "queueFull": "Te veel offline transacties in de wachtrij. Maak weer verbinding om ze te synchroniseren.",
+    "syncing_one": "1 transactie synchroniseren…",
+    "syncing_other": "{{count}} transacties synchroniseren…",
+    "pendingReady_one": "1 offline transactie klaar om te synchroniseren.",
+    "pendingReady_other": "{{count}} offline transacties klaar om te synchroniseren.",
+    "syncNow": "Nu synchroniseren",
+    "pendingBadge": "In wachtrij"
+  },
+  "privacy": {
+    "hideAmounts": "Bedragen verbergen",
+    "showAmounts": "Bedragen tonen",
+    "biometric": {
+      "title": "Vergrendelen met {{method}}",
+      "summary": "Ontgrendelen vereisen bij het openen van de app",
+      "faceId": "Face ID",
+      "touchId": "Touch ID",
+      "device": "toegangscode",
+      "systemHint": "Houd {{app}} op het beginscherm ingedrukt en kies {{method}} vereisen.",
+      "promptReason": "{{app}} ontgrendelen",
+      "lockedTitle": "{{app}} is vergrendeld",
+      "lockedSubtitle": "Bevestig je identiteit om saldi en transacties te bekijken.",
+      "unlockWith": "Ontgrendelen met {{method}}",
+      "unlocking": "Controleren…"
+    },
+    "quickLogin": {
+      "title": "Snel inloggen met {{method}}",
+      "summary": "Inloggen zonder je wachtwoord te typen",
+      "sheetDescription": "Bevestig je wachtwoord: het wordt alleen op dit apparaat opgeslagen en beschermd door {{method}}.",
+      "enable": "Snel inloggen inschakelen",
+      "enabling": "Inschakelen…",
+      "enabled": "Snel inloggen ingeschakeld.",
+      "disabled": "Snel inloggen uitgeschakeld.",
+      "error": "Snel inloggen kon niet worden ingeschakeld."
+    },
+    "faceId": {
+      "title": "{{method}} gebruiken",
+      "summary": "De app ontgrendelen en zonder wachtwoord inloggen",
+      "summarySystem": "Log in zonder wachtwoord. Om de app bij het openen te vergrendelen, houd je het pictogram van {{app}} ingedrukt en kies je ‘{{method}} vereisen’."
+    }
+  },
+  "mobileWelcome": {
+    "highlights": "Belangrijkste voordelen",
+    "next": "Volgende",
+    "tryDemo": "Demo proberen zonder account",
+    "slides": {
+      "fast": {
+        "title": "Boeken in 3 seconden",
+        "body": "Bedrag en omschrijving: Ducat stelt de categorie voor op basis van je gewoonten."
+      },
+      "plan": {
+        "title": "Budgetten en terugkerend",
+        "body": "Salarismaanden, automatische vaste lasten en duidelijke limieten voordat je te veel uitgeeft."
+      },
+      "private": {
+        "title": "Privé, overal",
+        "body": "Geen advertenties, Face ID, privacymodus en transacties invoeren zonder verbinding."
+      }
+    }
+  },
+  "reminders": {
+    "title": "Herinneringen voor terugkerend",
+    "summary": "Melding vóór regels die je moet bevestigen",
+    "denied": "Schakel meldingen in via de iOS-instellingen.",
+    "notifTitle": "Binnenkort: {{description}}",
+    "notifBodyTomorrow": "Morgen · {{amount}} te bevestigen",
+    "notifBodyToday": "Vandaag · {{amount}} te bevestigen"
+  },
+  "shortcuts": {
+    "title": "Sneltoetsen",
+    "newTransaction": "Nieuwe transactie",
+    "search": "Transacties zoeken",
+    "privacy": "Bedragen verbergen of tonen",
+    "navigate": "Van onderdeel wisselen",
+    "saveForm": "Opslaan in het formulier",
+    "help": "Deze hulp"
+  },
+  "csvImport": {
+    "currencyCol": "Valuta",
+    "unsupportedCurrency": "Deze transacties gebruiken een andere valuta dan {{currency}} en worden niet geïmporteerd.",
+    "retryFailed": "Opnieuw proberen ({{count}})",
+    "checking": "Bestaande transacties controleren…",
+    "historyError": "Duplicaten konden niet worden gecontroleerd. Selecteer het bestand opnieuw om het nog eens te proberen.",
+    "limit": "Alleen de eerste {{count}} records zijn opgenomen. {{extra}} meer overschrijden de limiet.",
+    "outcome": "{{imported}} geïmporteerd · {{duplicates}} al aanwezig · {{skipped}} overgeslagen · {{failed}} opnieuw te proberen",
+    "record": "Record {{number}}",
+    "title": "CSV importeren",
+    "summary": "Van de bank of uit een spreadsheet",
+    "description": "Kies een CSV-bestand, controleer de kolommen en importeer zonder duplicaten.",
+    "file": "CSV-bestand",
+    "debit": "Debet / Af",
+    "credit": "Credit / Bij",
+    "typeCol": "Type",
+    "defaultExpense": "Bedragen zonder teken behandelen als uitgaven",
+    "tooLarge": "Het bestand is groter dan 5 MB.",
+    "empty": "Geen rijen om te importeren.",
+    "invalid": "Het CSV-bestand kon niet worden gelezen.",
+    "readySummary": "{{ready}} klaar · {{duplicates}} bestaand · {{skipped}} overgeslagen",
+    "importAction": "{{count}} transacties importeren",
+    "importing": "Importeren… {{progress}}%"
+  },
+  "syncStatus": {
+    "syncing": "Synchroniseren…",
+    "done": "Up-to-date",
+    "failed": "Synchroniseren mislukt"
+  }
+}

@@ -14,7 +14,7 @@ import { handleRadioKeyDown } from "../../utils/radioGroup.js";
 import { compareTransactions } from "../../utils/transactionOrder.js";
 import { usePlanning } from "../../context/PlanningProvider.jsx";
 import { FREQUENCIES, occurrenceDateKey } from "../../utils/recurrence.js";
-import { enUS, it as itLocale } from "date-fns/locale";
+import { dateLocale, datePattern } from "../../utils/dateLocale.js";
 import { useMediaQuery } from "react-responsive";
 import { FiCamera, FiChevronDown, FiFileText, FiImage, FiLoader } from "react-icons/fi";
 import { Button } from "../ui/button";
@@ -122,7 +122,6 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
   const yesterday = yesterdayDateKey();
   const dateChoice = showDatePicker || (formData.date !== today && formData.date !== yesterday) ? "other" : formData.date === today ? "today" : "yesterday";
 
-  const typeLabel = formData.type === "expense" ? t("transactionModal.expense") : t("transactionModal.income");
 
   const handleSubmit = useCallback(async (event) => {
     event?.preventDefault();
@@ -158,7 +157,7 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
     if (!repeat.enabled) return "";
     try {
       const next = dateKeyToDate(occurrenceDateKey(formData.date, repeat.frequency, 1));
-      return format(next, "d MMMM", { locale: i18n.language === "en" ? enUS : itLocale });
+      return format(next, datePattern(i18n.language, "longDay"), { locale: dateLocale(i18n.language) });
     } catch {
       return "";
     }
@@ -205,8 +204,8 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
   const submitLabel = isEdit
     ? t("transactionModal.saveChanges")
     : parsedAmount
-      ? t("transactionModal.saveWithAmount", { type: typeLabel.toLowerCase(), amount: formatCurrency(parsedAmount) })
-      : t("transactionModal.addButton", { type: typeLabel.toLowerCase() });
+      ? t(`transactionModal.${formData.type === "income" ? "saveIncomeWithAmount" : "saveExpenseWithAmount"}`, { amount: formatCurrency(parsedAmount) })
+      : t(formData.type === "income" ? "transactionModal.addIncome" : "transactionModal.addExpense");
 
   const handleKeyDown = (event) => {
     if ((event.metaKey || event.ctrlKey) && event.key === "Enter" && !submitting && formData.amount && formData.category) {
@@ -217,7 +216,7 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
 
   const quickDateLabel = !isDateKey(formData.date) || formData.date === today
     ? t("transactions.today")
-    : format(dateKeyToDate(formData.date), "PP", { locale: String(i18n.language).startsWith("it") ? itLocale : enUS });
+    : format(dateKeyToDate(formData.date), "PP", { locale: dateLocale(i18n.language) });
 
   const amountShortcuts = (
     <div className="flex max-w-full gap-2 overflow-x-auto scrollbar-none wideshort:flex-wrap wideshort:justify-center wideshort:overflow-visible" data-swipe-ignore="true">

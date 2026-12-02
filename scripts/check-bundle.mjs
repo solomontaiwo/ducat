@@ -27,25 +27,40 @@ for (const filename of initialFiles) {
   initialBytes += gzipSync(await readFile(new URL(filename, assetsDirectory))).byteLength;
 }
 // Raised by 2 kB for the account currency (ISO 4217 list, synced preference),
-// then by 3 kB to leave headroom for upcoming features.
-const INITIAL_BUDGET = 160_000;
+// then by 3 kB to leave headroom for upcoming features, then by 4 kB for the
+// ten-language loader (the import map of every locale file, date locales and
+// the language registry; the translations themselves load on demand).
+const INITIAL_BUDGET = 164_000;
 console.log(`initial (${initialFiles.length} files): ${initialBytes} / ${INITIAL_BUDGET} gzip bytes`);
 
 const budgets = [
-  { label: "main", filename: entryMatch[1], maxGzipBytes: 99_000 },
+  { label: "main", filename: entryMatch[1], maxGzipBytes: 103_000 },
   { label: "analytics", pattern: /^TransactionAnalytics-[^.]+\.js$/, maxGzipBytes: 150_000 },
-  // English is loaded on demand; keep its chunk from creeping into the initial payload.
-  // Raised by 500 bytes for the landing FAQ and archive access copy.
-  { label: "english locale", pattern: /^translation-[^.]+\.js$/, maxGzipBytes: 13_000 },
+  // Every language except Italian (which ships in the main bundle) is a chunk
+  // loaded on demand: one `translation-*.js` file per language, all checked
+  // against the same cap. The longest languages (German, Polish, Romanian)
+  // use roughly 14.6 kB.
+  { label: "language chunk", pattern: /^translation-[^.]+\.js$/, maxGzipBytes: 16_000, all: true },
 ];
+
+// The language chunks must all be there: one per supported language but Italian.
+const LANGUAGE_CHUNKS = 9;
 
 let failed = initialBytes > INITIAL_BUDGET;
 for (const budget of budgets) {
-  const filename = budget.filename || files.find((file) => budget.pattern.test(file));
-  if (!filename) throw new Error(`Missing bundle for ${budget.label}`);
-  const bytes = gzipSync(await readFile(new URL(filename, assetsDirectory))).byteLength;
-  console.log(`${budget.label}: ${bytes} / ${budget.maxGzipBytes} gzip bytes`);
-  if (bytes > budget.maxGzipBytes) failed = true;
+  const matches = budget.filename
+    ? [budget.filename]
+    : files.filter((file) => budget.pattern.test(file));
+  const filenames = budget.all ? matches : matches.slice(0, 1);
+  if (filenames.length === 0) throw new Error(`Missing bundle for ${budget.label}`);
+  if (budget.all && filenames.length !== LANGUAGE_CHUNKS) {
+    throw new Error(`Expected ${LANGUAGE_CHUNKS} ${budget.label}s, found ${filenames.length}`);
+  }
+  for (const filename of filenames) {
+    const bytes = gzipSync(await readFile(new URL(filename, assetsDirectory))).byteLength;
+    console.log(`${budget.label} (${filename}): ${bytes} / ${budget.maxGzipBytes} gzip bytes`);
+    if (bytes > budget.maxGzipBytes) failed = true;
+  }
 }
 
 // Measure the PDF entry together with its static imports, excluding chunks

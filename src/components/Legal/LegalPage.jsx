@@ -1,13 +1,15 @@
+import { useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "../../router/RouterProvider";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { APP_NAME } from "../../utils/brand.js";
+import { intlLocale, normalizeLanguage } from "../../utils/language.js";
 import {
   LEGAL_ENTITY,
-  LEGAL_UPDATED,
-  PRIVACY_SECTIONS,
-  TERMS_SECTIONS,
+  LEGAL_UPDATED_ISO,
+  bundledLegal,
+  loadLegal,
 } from "../../content/legal.js";
 
 const fill = (text) =>
@@ -38,11 +40,36 @@ Sections.propTypes = {
   })).isRequired,
 };
 
-const LegalPage = () => {  const { pathname } = useLocation();
+/** The revision date, written the way the reader's language writes dates. */
+const formatUpdated = (language) =>
+  new Intl.DateTimeFormat(intlLocale(language), {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${LEGAL_UPDATED_ISO}T00:00:00Z`));
+
+const LegalPage = () => {
+  const { pathname } = useLocation();
   const { t, i18n } = useTranslation();
   const isPrivacy = pathname === "/privacy";
-  const language = i18n.language?.startsWith("en") ? "en" : "it";
-  const sections = (isPrivacy ? PRIVACY_SECTIONS : TERMS_SECTIONS)[language];
+  const language = normalizeLanguage(i18n.language);
+  // Italian and English are bundled; the other languages arrive on demand.
+  const [loaded, setLoaded] = useState({ language, documents: bundledLegal(language) });
+
+  useEffect(() => {
+    if (bundledLegal(language) || loaded.language === language) return undefined;
+    let cancelled = false;
+    loadLegal(language)
+      .then((documents) => { if (!cancelled) setLoaded({ language, documents }); })
+      // Offline or a failed chunk: show the English text rather than nothing.
+      .catch(() => { if (!cancelled) setLoaded({ language, documents: bundledLegal("en") }); });
+    return () => { cancelled = true; };
+  }, [language, loaded]);
+
+  // Keep showing the previous text until the new language has arrived.
+  const documents = bundledLegal(language) ?? loaded.documents ?? bundledLegal("en");
+  const sections = isPrivacy ? documents.privacy : documents.terms;
 
   return (
     <main className="min-h-[100dvh] bg-background px-4 pb-[calc(env(safe-area-inset-bottom)+2.5rem)] pt-[calc(env(safe-area-inset-top)+2.5rem)] text-foreground">
@@ -50,7 +77,7 @@ const LegalPage = () => {  const { pathname } = useLocation();
         <CardHeader className="space-y-1">
           <CardTitle>{t(isPrivacy ? "legal.privacyTitle" : "legal.termsTitle")}</CardTitle>
           <p className="text-sm text-muted-foreground">
-            {t("legal.updated", { date: LEGAL_UPDATED })}
+            {t("legal.updated", { date: formatUpdated(language) })}
           </p>
         </CardHeader>
         <CardContent className="space-y-6 text-sm leading-6 text-muted-foreground">
