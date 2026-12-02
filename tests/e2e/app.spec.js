@@ -1219,6 +1219,31 @@ test("iPhone Duo inner screen: the onboarding splits in even columns, its slider
   await context.close();
 });
 
+for (const viewport of [{ width: 2000, height: 1000 }, { width: 1440, height: 900 }]) {
+  test(`on a ${viewport.width}px window the onboarding is one centred composition that holds still between steps`, async ({ browser }, testInfo) => {
+    test.skip(testInfo.project.name !== "chromium", "Sets its own viewport: one project is enough");
+    const context = await browser.newContext({ viewport, locale: "it-IT", reducedMotion: "reduce" });
+    const page = await context.newPage();
+    await page.goto("welcome");
+    const tops = [];
+    for (let step = 1; step <= 6; step += 1) {
+      await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", String(step));
+      await page.evaluate(() => document.fonts.ready);
+      const [bar, copy, vis, primary] = await Promise.all([".ob-top", ".ob-copy", ".ob-vis", ".ob-primary"]
+        .map((selector) => page.locator(selector).boundingBox()));
+      tops.push(Math.round(bar.y));
+      // Words and card sit side by side, the pair centred in the window.
+      expect(vis.x - copy.x - copy.width).toBeLessThanOrEqual(8 * 16 + 1);
+      expect(Math.abs(copy.x - (viewport.width - vis.x - vis.width))).toBeLessThanOrEqual(2);
+      // The button follows the words instead of sinking to the window's bottom edge.
+      expect(viewport.height - primary.y - primary.height).toBeGreaterThan(80);
+      if (step < 6) await page.getByRole("button", { name: step === 1 ? "Iniziamo" : "Continua" }).click();
+    }
+    expect(new Set(tops).size, `bar positions ${tops.join(", ")}`).toBe(1);
+    await context.close();
+  });
+}
+
 test("landing page offers platform download links on web", async ({ page }) => {
   // The links are fixed redirects on our domain: the page must not ask GitHub.
   const githubApiCalls = [];
