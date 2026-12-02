@@ -320,6 +320,31 @@
     }
     .glass-tint { background: hsl(var(--primary)); -webkit-backdrop-filter: none; backdrop-filter: none; }
   }
+  /*
+   * Behind a dialog: the page stays recognisable but recedes, blurred and
+   * lightly tinted, so the dialog reads first. Only the opacity animates
+   * (dialog-overlay-in/out), never the blur radius, which is costly to
+   * redraw on older iPhones. A darker tint replaces the blur when the
+   * browser cannot blur or the person asked for less transparency.
+   */
+  .dialog-overlay {
+    background: hsl(var(--foreground) / 0.22);
+    -webkit-backdrop-filter: blur(8px) saturate(120%);
+    backdrop-filter: blur(8px) saturate(120%);
+  }
+  .dark .dialog-overlay { background: rgb(0 0 0 / 0.5); }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .dialog-overlay { background: hsl(var(--foreground) / 0.4); }
+    .dark .dialog-overlay { background: rgb(0 0 0 / 0.65); }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .dialog-overlay {
+      background: hsl(var(--foreground) / 0.45);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .dark .dialog-overlay { background: rgb(0 0 0 / 0.7); }
+  }
   .workspace-width {
     @apply mx-auto w-full;
     max-width: var(--workspace-max, 96rem);
