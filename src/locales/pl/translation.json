@@ -170,6 +170,7 @@
     "headlineEnd": "pod kontrolą.",
     "lead": "Zapisz wydatek w 3 sekundy. Ducat pokazuje, ile zostało, na co idą pieniądze i co nadchodzi.",
     "register": "Załóż konto",
+    "start": "Zacznij w minutę",
     "tryDemo": "Wypróbuj demo",
     "login": "Zaloguj się",
     "demoNote": "Demo nie wymaga adresu e-mail: dane zostają na Twoim urządzeniu.",
@@ -541,7 +542,8 @@
     "confirmPassword": "Potwierdź hasło",
     "registerButton": "Utwórz konto",
     "haveAccount": "Masz już konto?",
-    "loginNow": "Zaloguj się teraz"
+    "loginNow": "Zaloguj się teraz",
+    "setupNote": "Wybory z początku zostaną zapisane na Twoim nowym koncie."
   },
   "errors": {
     "loginError": "Błąd logowania",
@@ -1001,25 +1003,6 @@
       "title": "Użyj: {{method}}",
       "summary": "Odblokowuj aplikację i loguj się bez hasła",
       "summarySystem": "Loguj się bez hasła. Aby blokować aplikację przy otwieraniu, przytrzymaj ikonę {{app}} i wybierz „Wymagaj: {{method}}”."
-    }
-  },
-  "mobileWelcome": {
-    "highlights": "Najważniejsze zalety",
-    "next": "Dalej",
-    "tryDemo": "Wypróbuj demo bez konta",
-    "slides": {
-      "fast": {
-        "title": "Księgowanie w 3 sekundy",
-        "body": "Kwota i opis: Ducat podpowiada kategorię na podstawie Twoich nawyków."
-      },
-      "plan": {
-        "title": "Budżety i płatności cykliczne",
-        "body": "Miesiące od wypłaty, automatyczne stałe opłaty i jasne limity, zanim wydasz za dużo."
-      },
-      "private": {
-        "title": "Prywatnie, wszędzie",
-        "body": "Bez reklam, z Face ID, trybem prywatności i dodawaniem transakcji bez połączenia."
-      }
     }
   },
   "reminders": {

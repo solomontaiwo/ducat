@@ -54,6 +54,63 @@ test("landing supports demo navigation without serious accessibility violations"
   await expect(page.getByRole("heading", { level: 1, name: /transactions|movimenti/i })).toBeVisible();
 });
 
+test("the onboarding from the landing page sets up the demo with the person's choices", async ({ page }) => {
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  await page.goto(".");
+  await page.getByRole("button", { name: "Inizia in un minuto" }).first().click();
+  await expect(page).toHaveURL(/\/welcome$/);
+  await expect(page.getByRole("heading", { level: 1, name: "I tuoi soldi, finalmente chiari." })).toBeVisible();
+
+  // Contrast is measured on the settled step, not halfway through its entrance.
+  const serious = async () => {
+    await page.evaluate(() => Promise.all(document.getAnimations()
+      .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity)
+      .map((animation) => animation.finished)));
+    return (await new AxeBuilder({ page }).analyze()).violations
+      .filter((violation) => ["critical", "serious"].includes(violation.impact)).map((violation) => violation.id);
+  };
+
+  expect(await serious()).toEqual([]);
+  await page.getByRole("button", { name: "Iniziamo" }).click();
+  await page.getByRole("textbox", { name: "Cosa hai pagato?" }).fill("Esselunga");
+  await page.getByRole("textbox", { name: "Importo" }).fill("42,30");
+  await expect(page.getByRole("combobox", { name: "Categoria" })).toHaveValue("supermercato");
+  await page.getByRole("button", { name: "Salva" }).click();
+  await expect(page.getByRole("status")).toContainText("Salvata in");
+  await page.getByRole("button", { name: "Continua" }).click();
+
+  await expect(page.getByRole("heading", { level: 1, name: "Il mese parte dallo stipendio" })).toBeVisible();
+  await page.getByRole("radio", { name: "il 1° (mese solare)" }).click();
+  expect(await serious()).toEqual([]);
+  await page.getByRole("button", { name: "Continua" }).click();
+
+  await page.getByRole("button", { name: "Affitto" }).click();
+  await expect(page.getByRole("button", { name: /Affitto/ })).toHaveAttribute("aria-pressed", "true");
+  expect(await serious()).toEqual([]);
+  await page.getByRole("button", { name: "Continua" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Leggibili solo da te" })).toBeVisible();
+  await page.getByRole("button", { name: "Tieni premuto per cifrare" }).press("Enter");
+  await expect(page.getByText("Archivio cifrato", { exact: true })).toBeVisible();
+  expect(await serious()).toEqual([]);
+  await page.getByRole("button", { name: "Continua" }).click();
+
+  await expect(page.getByRole("heading", { level: 1, name: "Il tuo Ducat è pronto" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  expect(await serious()).toEqual([]);
+  await page.getByRole("button", { name: "Continua senza account" }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await page.goto("transactions");
+  await expect(page.getByText("Esselunga").first()).toBeVisible();
+  // The rent falls later in the cycle: it is a rule waiting for its date, not a movement yet.
+  const stored = await page.evaluate(() => ({
+    rules: JSON.parse(localStorage.getItem("ducat-demo-recurring")).map((rule) => rule.description),
+    startDay: JSON.parse(localStorage.getItem("ducat-demo-preferences")).monthStartDay,
+  }));
+  expect(stored).toEqual({ rules: ["Stipendio", "Affitto"], startDay: 1 });
+  expect(pageErrors).toEqual([]);
+});
+
 test("unsafe deep links fall back to home", async ({ page }) => {
   await page.goto("does-not-exist");
   await expect(page).toHaveURL(/\/$/);

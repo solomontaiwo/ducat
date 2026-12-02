@@ -19,6 +19,7 @@ const loaders = {
   budgets: () => import("../components/Planning/BudgetsPage"),
   home: () => import("../components/Home/Home"),
   landing: () => import("../components/Home/LandingPage"),
+  welcome: () => import("../components/Onboarding/WelcomePage"),
   login: () => import("../components/Auth/Login"),
   register: () => import("../components/Auth/Register"),
   verifyEmail: () => import("../components/Auth/VerifyEmail"),
@@ -92,6 +93,7 @@ const AuthUnavailable = () => {
 const routeDefinitions = [
   { path: "/", page: "home", access: "public" },
   { path: "/landing", page: "landing", access: "public-only" },
+  { path: "/welcome", page: "welcome", access: "public-only" },
   { path: "/login", page: "login", access: "public-only" },
   { path: "/register", page: "register", access: "public-only" },
   { path: "/forgot-password", page: "forgotPassword", access: "public-only" },

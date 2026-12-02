@@ -170,6 +170,7 @@
     "headlineEnd": "im Griff.",
     "lead": "Erfasse eine Ausgabe in 3 Sekunden. Ducat zeigt dir, was übrig ist, wohin dein Geld fließt und was ansteht.",
     "register": "Konto erstellen",
+    "start": "In einer Minute starten",
     "tryDemo": "Demo ausprobieren",
     "login": "Anmelden",
     "demoNote": "Die Demo verlangt keine E-Mail-Adresse: Deine Daten bleiben auf deinem Gerät.",
@@ -539,7 +540,8 @@
     "confirmPassword": "Passwort bestätigen",
     "registerButton": "Konto erstellen",
     "haveAccount": "Du hast schon ein Konto?",
-    "loginNow": "Jetzt anmelden"
+    "loginNow": "Jetzt anmelden",
+    "setupNote": "Deine Auswahl vom Start wird in deinem neuen Konto gespeichert."
   },
   "errors": {
     "loginError": "Fehler bei der Anmeldung",
@@ -979,25 +981,6 @@
       "title": "{{method}} verwenden",
       "summary": "App entsperren und ohne Passwort anmelden",
       "summarySystem": "Melde dich ohne Passwort an. Um die App beim Öffnen zu sperren, halte das Symbol von {{app}} gedrückt und wähle „{{method}} verlangen“."
-    }
-  },
-  "mobileWelcome": {
-    "highlights": "Die wichtigsten Vorteile",
-    "next": "Weiter",
-    "tryDemo": "Demo ohne Konto ausprobieren",
-    "slides": {
-      "fast": {
-        "title": "In 3 Sekunden erfassen",
-        "body": "Betrag und Beschreibung: Ducat schlägt die Kategorie nach deinen Gewohnheiten vor."
-      },
-      "plan": {
-        "title": "Budgets und Wiederkehrendes",
-        "body": "Gehaltsmonate, automatische Fixkosten und klare Limits, bevor du zu viel ausgibst."
-      },
-      "private": {
-        "title": "Privat, überall",
-        "body": "Keine Werbung, Face ID, Datenschutzmodus und Buchungen auch offline."
-      }
     }
   },
   "reminders": {

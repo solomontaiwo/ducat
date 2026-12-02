@@ -5,7 +5,7 @@ import { normalizeLanguage } from "./language.js";
 // every secondary namespace, is a separate chunk fetched only when needed,
 // which keeps the initial bundle well under the CI budget.
 const translations = import.meta.glob(["../locales/*/translation.json", "!../locales/it/translation.json"], { import: "default" });
-const namespaces = import.meta.glob("../locales/*/{pairing,recovery,ios}.json", { import: "default" });
+const namespaces = import.meta.glob("../locales/*/{pairing,recovery,ios,onboarding}.json", { import: "default" });
 
 // date-fns locales (English and Italian are always available, see dateLocale.js).
 const dateLocales = {

@@ -170,6 +170,7 @@
     "headlineEnd": "under control.",
     "lead": "Log an expense in 3 seconds. Ducat tells you what's left, where your money goes and what's coming up.",
     "register": "Create your account",
+    "start": "Get started in a minute",
     "tryDemo": "Try the demo",
     "login": "Log in",
     "demoNote": "The demo asks for no email: your data stays on your device.",
@@ -539,7 +540,8 @@
     "confirmPassword": "Confirm Password",
     "registerButton": "Create Account",
     "haveAccount": "Already have an account?",
-    "loginNow": "Login now"
+    "loginNow": "Login now",
+    "setupNote": "The choices you made at the start will be saved to your new account."
   },
   "errors": {
     "loginError": "Error during login",
@@ -979,25 +981,6 @@
       "title": "Use {{method}}",
       "summary": "Unlock the app and sign in without a password",
       "summarySystem": "Sign in without a password. To lock the app when it opens, touch and hold the {{app}} icon and choose “Require {{method}}”."
-    }
-  },
-  "mobileWelcome": {
-    "highlights": "Key highlights",
-    "next": "Next",
-    "tryDemo": "Try demo without an account",
-    "slides": {
-      "fast": {
-        "title": "Log an expense in seconds",
-        "body": "Amount and description: Ducat suggests the category from your habits."
-      },
-      "plan": {
-        "title": "Budgets & recurring",
-        "body": "Payday months, automatic fixed bills and clear limits before you overspend."
-      },
-      "private": {
-        "title": "Private, everywhere",
-        "body": "No ads, Face ID, privacy mode and offline transaction entry."
-      }
     }
   },
   "reminders": {

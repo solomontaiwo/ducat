@@ -170,6 +170,7 @@
     "headlineEnd": "sob controlo.",
     "lead": "Regista uma despesa em 3 segundos. O Ducat diz-te quanto resta, para onde vai o teu dinheiro e o que aí vem.",
     "register": "Cria a tua conta",
+    "start": "Começa num minuto",
     "tryDemo": "Experimentar a demonstração",
     "login": "Iniciar sessão",
     "demoNote": "A demonstração não pede email: os teus dados ficam no teu dispositivo.",
@@ -540,7 +541,8 @@
     "confirmPassword": "Confirmar palavra-passe",
     "registerButton": "Criar conta",
     "haveAccount": "Já tens conta?",
-    "loginNow": "Inicia sessão agora"
+    "loginNow": "Inicia sessão agora",
+    "setupNote": "As escolhas que fizeste no início vão ficar guardadas na tua nova conta."
   },
   "errors": {
     "loginError": "Erro ao iniciar sessão",
@@ -990,25 +992,6 @@
       "title": "Usar {{method}}",
       "summary": "Desbloqueia a app e inicia sessão sem palavra-passe",
       "summarySystem": "Inicia sessão sem palavra-passe. Para bloquear a app ao abrir, mantém premido o ícone do {{app}} e escolhe «Exigir {{method}}»."
-    }
-  },
-  "mobileWelcome": {
-    "highlights": "Destaques",
-    "next": "Seguinte",
-    "tryDemo": "Experimentar a demonstração sem conta",
-    "slides": {
-      "fast": {
-        "title": "Regista em 3 segundos",
-        "body": "Montante e descrição: o Ducat sugere a categoria com base nos teus hábitos."
-      },
-      "plan": {
-        "title": "Orçamentos e recorrentes",
-        "body": "Meses de vencimento, despesas fixas automáticas e limites claros antes de gastares demais."
-      },
-      "private": {
-        "title": "Privada, em todo o lado",
-        "body": "Sem publicidade, com Face ID, modo de privacidade e registo de movimentos sem ligação."
-      }
     }
   },
   "reminders": {

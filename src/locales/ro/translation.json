@@ -170,6 +170,7 @@
     "headlineEnd": "sub control.",
     "lead": "Înregistrează o cheltuială în 3 secunde. Ducat îți arată cât a rămas, unde se duc banii și ce urmează.",
     "register": "Creează-ți contul",
+    "start": "Începe într-un minut",
     "tryDemo": "Încearcă demo-ul",
     "login": "Autentifică-te",
     "demoNote": "Demo-ul nu cere adresa de e-mail: datele tale rămân pe dispozitiv.",
@@ -540,7 +541,8 @@
     "confirmPassword": "Confirmă parola",
     "registerButton": "Creează contul",
     "haveAccount": "Ai deja un cont?",
-    "loginNow": "Autentifică-te acum"
+    "loginNow": "Autentifică-te acum",
+    "setupNote": "Alegerile făcute la început vor fi salvate în contul tău nou."
   },
   "errors": {
     "loginError": "Eroare la autentificare",
@@ -990,25 +992,6 @@
       "title": "Folosește {{method}}",
       "summary": "Deblochează aplicația și autentifică-te fără parolă",
       "summarySystem": "Autentifică-te fără parolă. Pentru a bloca aplicația la deschidere, ține apăsat pe pictograma {{app}} și alege „Cere {{method}}”."
-    }
-  },
-  "mobileWelcome": {
-    "highlights": "Avantaje principale",
-    "next": "Înainte",
-    "tryDemo": "Încearcă demo-ul fără cont",
-    "slides": {
-      "fast": {
-        "title": "Înregistrezi în 3 secunde",
-        "body": "Suma și descrierea: Ducat sugerează categoria pe baza obiceiurilor tale."
-      },
-      "plan": {
-        "title": "Bugete și recurente",
-        "body": "Luni de la salariu, cheltuieli fixe automate și limite clare înainte să cheltuiești prea mult."
-      },
-      "private": {
-        "title": "Privat, peste tot",
-        "body": "Fără reclame, cu Face ID, mod de confidențialitate și tranzacții introduse fără conexiune."
-      }
     }
   },
   "reminders": {

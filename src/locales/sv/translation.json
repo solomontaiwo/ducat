@@ -170,6 +170,7 @@
     "headlineEnd": "under kontroll.",
     "lead": "Bokför en utgift på 3 sekunder. Ducat visar hur mycket som är kvar, vart pengarna går och vad som är på väg.",
     "register": "Skapa ditt konto",
+    "start": "Kom igång på en minut",
     "tryDemo": "Testa demon",
     "login": "Logga in",
     "demoNote": "Demon kräver ingen e-postadress: dina data stannar på din enhet.",
@@ -539,7 +540,8 @@
     "confirmPassword": "Bekräfta lösenord",
     "registerButton": "Skapa konto",
     "haveAccount": "Har du redan ett konto?",
-    "loginNow": "Logga in nu"
+    "loginNow": "Logga in nu",
+    "setupNote": "Valen du gjorde i början sparas i ditt nya konto."
   },
   "errors": {
     "loginError": "Fel vid inloggning",
@@ -979,25 +981,6 @@
       "title": "Använd {{method}}",
       "summary": "Lås upp appen och logga in utan lösenord",
       "summarySystem": "Logga in utan lösenord. För att låsa appen när den öppnas håller du ned {{app}}-ikonen och väljer ”Kräv {{method}}”."
-    }
-  },
-  "mobileWelcome": {
-    "highlights": "Huvudfördelar",
-    "next": "Nästa",
-    "tryDemo": "Testa demon utan konto",
-    "slides": {
-      "fast": {
-        "title": "Bokför på 3 sekunder",
-        "body": "Belopp och beskrivning: Ducat föreslår kategorin utifrån dina vanor."
-      },
-      "plan": {
-        "title": "Budgetar och återkommande",
-        "body": "Månader från lön, automatiska fasta kostnader och tydliga gränser innan du spenderar för mycket."
-      },
-      "private": {
-        "title": "Privat, överallt",
-        "body": "Inga annonser, Face ID, sekretessläge och transaktioner utan uppkoppling."
-      }
     }
   },
   "reminders": {

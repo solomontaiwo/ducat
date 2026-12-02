@@ -170,6 +170,7 @@
     "headlineEnd": "onder controle.",
     "lead": "Boek een uitgave in 3 seconden. Ducat laat zien wat er over is, waar je geld naartoe gaat en wat er aankomt.",
     "register": "Maak je account aan",
+    "start": "Begin in één minuut",
     "tryDemo": "Probeer de demo",
     "login": "Inloggen",
     "demoNote": "De demo vraagt geen e-mailadres: je gegevens blijven op je apparaat.",
@@ -539,7 +540,8 @@
     "confirmPassword": "Wachtwoord bevestigen",
     "registerButton": "Account aanmaken",
     "haveAccount": "Heb je al een account?",
-    "loginNow": "Log nu in"
+    "loginNow": "Log nu in",
+    "setupNote": "Je keuzes van het begin worden in je nieuwe account opgeslagen."
   },
   "errors": {
     "loginError": "Fout bij het inloggen",
@@ -979,25 +981,6 @@
       "title": "{{method}} gebruiken",
       "summary": "De app ontgrendelen en zonder wachtwoord inloggen",
       "summarySystem": "Log in zonder wachtwoord. Om de app bij het openen te vergrendelen, houd je het pictogram van {{app}} ingedrukt en kies je ‘{{method}} vereisen’."
-    }
-  },
-  "mobileWelcome": {
-    "highlights": "Belangrijkste voordelen",
-    "next": "Volgende",
-    "tryDemo": "Demo proberen zonder account",
-    "slides": {
-      "fast": {
-        "title": "Boeken in 3 seconden",
-        "body": "Bedrag en omschrijving: Ducat stelt de categorie voor op basis van je gewoonten."
-      },
-      "plan": {
-        "title": "Budgetten en terugkerend",
-        "body": "Salarismaanden, automatische vaste lasten en duidelijke limieten voordat je te veel uitgeeft."
-      },
-      "private": {
-        "title": "Privé, overal",
-        "body": "Geen advertenties, Face ID, privacymodus en transacties invoeren zonder verbinding."
-      }
     }
   },
   "reminders": {

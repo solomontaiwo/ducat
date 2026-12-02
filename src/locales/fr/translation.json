@@ -170,6 +170,7 @@
     "headlineEnd": "sous contrôle.",
     "lead": "Enregistrez une dépense en 3 secondes. Ducat vous dit ce qu’il vous reste, où part votre argent et ce qui arrive.",
     "register": "Créer votre compte",
+    "start": "Commencer en une minute",
     "tryDemo": "Essayer la démo",
     "login": "Se connecter",
     "demoNote": "La démo ne demande aucun e-mail : vos données restent sur votre appareil.",
@@ -540,7 +541,8 @@
     "confirmPassword": "Confirmer le mot de passe",
     "registerButton": "Créer un compte",
     "haveAccount": "Vous avez déjà un compte ?",
-    "loginNow": "Connectez-vous maintenant"
+    "loginNow": "Connectez-vous maintenant",
+    "setupNote": "Les choix faits au départ seront enregistrés dans votre nouveau compte."
   },
   "errors": {
     "loginError": "Erreur lors de la connexion",
@@ -990,25 +992,6 @@
       "title": "Utiliser {{method}}",
       "summary": "Déverrouillez l’app et connectez-vous sans mot de passe",
       "summarySystem": "Connectez-vous sans mot de passe. Pour verrouiller l’app à l’ouverture, maintenez l’icône de {{app}} et choisissez « Exiger {{method}} »."
-    }
-  },
-  "mobileWelcome": {
-    "highlights": "Points forts",
-    "next": "Suivant",
-    "tryDemo": "Essayer la démo sans compte",
-    "slides": {
-      "fast": {
-        "title": "Enregistrez en 3 secondes",
-        "body": "Montant et description : Ducat suggère la catégorie selon vos habitudes."
-      },
-      "plan": {
-        "title": "Budgets et récurrences",
-        "body": "Mois de paie, charges fixes automatiques et limites claires avant de dépasser."
-      },
-      "private": {
-        "title": "Privée, partout",
-        "body": "Sans publicité, avec Face ID, mode confidentialité et saisie des opérations hors ligne."
-      }
     }
   },
   "reminders": {

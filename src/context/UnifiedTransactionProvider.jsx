@@ -582,10 +582,12 @@ export const UnifiedTransactionProvider = ({ children }) => {
   });
   const [seedDemo, setSeedDemo] = useState(false);
 
-  const startDemo = useCallback(() => {
+  // `seed: false` skips the sample movements, for a demo the onboarding has
+  // already filled with the visitor's own numbers.
+  const startDemo = useCallback((options) => {
     writeLocalValue(DEMO_FLAG_KEY, "true");
     setDemoEnabled(true);
-    setSeedDemo(true);
+    setSeedDemo(options?.seed !== false);
     return true;
   }, []);
 
