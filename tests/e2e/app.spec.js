@@ -888,6 +888,49 @@ test("desktop dashboard uses the window and keeps quick entry fields separate", 
   await expect(page.getByRole("button", { name: /Caffè in stazione/ })).toBeVisible();
 });
 
+test("desktop workspaces keep transaction details and budget controls usable when resized", async ({ page, isMobile }) => {
+  test.skip(isMobile, "Desktop workspaces");
+  await page.setViewportSize({ width: 1024, height: 720 });
+  await page.goto(".");
+  await page.getByRole("button", { name: /prova (la )?demo/i }).first().click();
+  await expect(page).toHaveURL(/transactions$/);
+  const sidebar = page.locator(".app-sidebar");
+  expect((await sidebar.boundingBox()).width).toBeLessThan(90);
+
+  const summary = page.locator(".transactions-sidebar .transaction-totals");
+  await expect(summary).toBeVisible();
+  const summaryWidth = (await summary.boundingBox()).width;
+  await page.getByRole("button", { name: ADD_BUTTON }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.locator("#transaction-amount").fill("24,50");
+  await dialog.locator("#transaction-description").fill("Spesa del mercato");
+  await dialog.getByRole("button", { name: /24,50/ }).click();
+  await expect(dialog).toBeHidden();
+  await page.getByRole("button", { name: /spesa del mercato/i }).click();
+  const inspector = page.locator(".transaction-inspector");
+  await expect(inspector).toBeVisible();
+  expect((await inspector.boundingBox()).width).toBeCloseTo(summaryWidth);
+  await inspector.getByRole("button", { name: /chiudi/i }).click();
+  await expect(summary).toBeVisible();
+
+  await page.setViewportSize({ width: 2000, height: 1000 });
+  await sidebar.getByRole("link", { name: /budget mensili/i }).click();
+  const categories = page.locator(".budget-categories");
+  const totals = page.locator(".budget-summary");
+  await expect(categories).toHaveCSS("display", "grid");
+  const [list, total] = await Promise.all([categories.boundingBox(), totals.boundingBox()]);
+  expect(list.x + list.width).toBeLessThan(total.x);
+  await expect(page.getByRole("button", { name: /salva budget/i })).toBeVisible();
+
+  await sidebar.getByRole("link", { name: /analisi/i }).click();
+  const trend = page.locator(".analytics-trend");
+  const breakdown = page.locator(".category-card");
+  await expect(trend).toBeVisible();
+  await expect(breakdown).toBeVisible();
+  const [trendBox, categoryBox] = await Promise.all([trend.boundingBox(), breakdown.boundingBox()]);
+  expect(trendBox.x + trendBox.width).toBeLessThan(categoryBox.x);
+});
+
 test("a wide Mac workspace fills the space beside the sidebar and scales with preferred text", async ({ page, isMobile }) => {
   test.skip(isMobile, "Mac window layout");
   await page.setViewportSize({ width: 2560, height: 1200 });

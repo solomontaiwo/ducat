@@ -254,7 +254,7 @@ const TransactionAnalytics = () => {
 
   return (
     <PullToRefresh onRefresh={handleRefresh} disabled={contextLoading || isLoadingAnalyticsData}>
-    <div className="page-shell">
+    <div className="page-shell analytics-workspace">
       {analyticsError && (
         <div role="alert" className="rounded-2xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
           {analyticsError}
@@ -401,8 +401,9 @@ const TransactionAnalytics = () => {
         />
       </section>
 
+      <div className="analytics-content space-y-5 md:space-y-6">
       {projection && (
-        <section className="surface space-y-3 p-5 sm:p-6" aria-labelledby="projection-title" data-testid="month-projection-detail">
+        <section className="analytics-projection surface space-y-3 p-5 sm:p-6" aria-labelledby="projection-title" data-testid="month-projection-detail">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <h2 id="projection-title" className="text-lg font-bold">{t("dashboard.projectionLabel")}</h2>
             <strong data-amount="true" className="font-display text-xl font-extrabold tabular-nums">{formatCurrency(projection.projectedBalance)}</strong>
@@ -426,7 +427,7 @@ const TransactionAnalytics = () => {
       )}
 
       {annualSummary && (
-        <section className="surface space-y-3 p-5 sm:p-6" aria-labelledby="annual-recap-title" data-testid="annual-summary">
+        <section className="analytics-annual surface space-y-3 p-5 sm:p-6" aria-labelledby="annual-recap-title" data-testid="annual-summary">
           <h2 id="annual-recap-title" className="text-lg font-bold">
             {t("analytics.annual.title", { year: annualSummary.year })}
           </h2>
@@ -469,7 +470,7 @@ const TransactionAnalytics = () => {
       )}
 
       <div className="analytics-charts grid grid-cols-1 gap-4 lg:gap-5">
-        <section className="surface flex flex-col gap-4 p-5 sm:p-6" aria-labelledby="trend-title">
+        <section className="analytics-trend surface flex min-w-0 flex-col gap-4 p-5 sm:p-6" aria-labelledby="trend-title">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id="trend-title" className="text-lg font-bold">{t("analytics.monthlyTrend")}</h2>
             <div className="flex gap-4 text-[13px] font-semibold text-muted-foreground">
@@ -501,7 +502,7 @@ const TransactionAnalytics = () => {
           )}
         </section>
 
-        <section className="category-card surface flex flex-col gap-4 p-5 sm:p-6" aria-labelledby="category-title">
+        <section className="category-card surface flex min-w-0 flex-col gap-4 p-5 sm:p-6" aria-labelledby="category-title">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id="category-title" className="text-lg font-bold">{t("analytics.byCategory")}</h2>
             <div
@@ -589,6 +590,7 @@ const TransactionAnalytics = () => {
             </div>
           )}
         </section>
+      </div>
       </div>
       </>)}
 

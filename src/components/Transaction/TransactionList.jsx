@@ -77,6 +77,7 @@ const TransactionList = () => {
 
   const { expenseCategories, incomeCategories } = useCategories();
   const isDesktop = useMediaQuery({ minWidth: 1024 });
+  const desktopPointer = useMediaQuery({ query: "(hover: hover) and (pointer: fine)" });
 
   const [editTransaction, setEditTransaction] = useState(null);
   const [selectedTransaction, setSelectedTransaction] = useState(null);
@@ -625,8 +626,27 @@ const TransactionList = () => {
   const showPanel = isDesktop && selectedTransaction && !selectionMode;
   const demoCount = transactions.filter((item) => !item.isSample).length;
 
+  const desktopWorkspace = isDesktop && desktopPointer && (document.documentElement.dataset.mode !== "mobile" || document.documentElement.dataset.host === "macos");
+  const showWorkspaceSummary = desktopWorkspace && !showPanel;
+  const summary = (
+    <div className="transaction-totals surface grid grid-cols-3 divide-x divide-border py-3 text-center">
+      <div className="flex flex-col justify-between gap-0.5 px-2">
+        <p className="text-xs font-semibold text-muted-foreground">{t("transactions.summary.label")}</p>
+        <p className="font-display text-base font-bold tabular-nums tracking-[-0.01em] sm:text-lg">{totals?.count ?? "—"}</p>
+      </div>
+      <div className="flex flex-col justify-between gap-0.5 px-2">
+        <p className="text-xs font-semibold text-muted-foreground">{t("dashboard.income")}</p>
+        <p className="amount truncate text-base text-income sm:text-lg">{totals ? formatSignedAmount(totals.income, "income") : "—"}</p>
+      </div>
+      <div className="flex flex-col justify-between gap-0.5 px-2">
+        <p className="text-xs font-semibold text-muted-foreground">{t("dashboard.expenses")}</p>
+        <p className="amount truncate text-base sm:text-lg">{totals ? formatSignedAmount(totals.expense, "expense") : "—"}</p>
+      </div>
+    </div>
+  );
+
   return (
-    <PullToRefresh onRefresh={handleRefresh} disabled={loading} className="workspace-width">
+    <PullToRefresh onRefresh={handleRefresh} disabled={loading} className="transactions-workspace workspace-width">
     <div className="flex w-full gap-6">
       <div className="min-w-0 flex-1 space-y-4">
         {loadError && (
@@ -846,20 +866,7 @@ const TransactionList = () => {
           )}
         </div>
 
-        <div className="surface grid grid-cols-3 divide-x divide-border py-3 text-center">
-          <div className="flex flex-col justify-between gap-0.5 px-2">
-            <p className="text-xs font-semibold text-muted-foreground">{t("transactions.summary.label")}</p>
-            <p className="font-display text-base font-bold tabular-nums tracking-[-0.01em] sm:text-lg">{totals?.count ?? "—"}</p>
-          </div>
-          <div className="flex flex-col justify-between gap-0.5 px-2">
-            <p className="text-xs font-semibold text-muted-foreground">{t("dashboard.income")}</p>
-            <p className="amount truncate text-base text-income sm:text-lg">{totals ? formatSignedAmount(totals.income, "income") : "—"}</p>
-          </div>
-          <div className="flex flex-col justify-between gap-0.5 px-2">
-            <p className="text-xs font-semibold text-muted-foreground">{t("dashboard.expenses")}</p>
-            <p className="amount truncate text-base sm:text-lg">{totals ? formatSignedAmount(totals.expense, "expense") : "—"}</p>
-          </div>
-        </div>
+        {!showWorkspaceSummary && summary}
         {!hasSearch && (isDemo || (totalTransactionCount > 0 && allLoadedTransactions.length < totalTransactionCount)) && (
           <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs font-medium text-muted-foreground">
             <p>
@@ -941,10 +948,16 @@ const TransactionList = () => {
         </div>
       </div>
 
+      {showWorkspaceSummary && (
+        <aside className="transactions-sidebar">
+          {summary}
+        </aside>
+      )}
+
       {showPanel && (
         <aside
           aria-label={t("transactionModal.editTitle")}
-          className="surface sticky top-8 flex max-h-[calc(100vh-4rem)] w-[380px] shrink-0 flex-col self-start overflow-hidden"
+          className="transactions-sidebar transaction-inspector surface sticky top-8 flex max-h-[calc(100vh-4rem)] w-[380px] shrink-0 flex-col self-start overflow-hidden"
         >
           <div className="flex items-center justify-between gap-2 px-5 pb-2 pt-5">
             <h2 className="text-lg font-bold">{t("transactionModal.editTitle")}</h2>

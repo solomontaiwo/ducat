@@ -87,6 +87,23 @@ const Dashboard = () => {
     [isCurrentMonth, stats, monthTransactions, recurring, startDate, endDate]
   );
 
+  const balanceLine = useMemo(() => {
+    if (!stats?.transactionCount) return "";
+    const days = new Map();
+    for (const [entries, sign] of [[stats.incomeTrend, 1], [stats.expenseTrend, -1]]) {
+      for (const { x, y } of entries) {
+        const day = format(x, "yyyy-MM-dd");
+        days.set(day, (days.get(day) || 0) + sign * y);
+      }
+    }
+    let cumulative = 0;
+    const points = [0, ...[...days].sort(([first], [second]) => first.localeCompare(second))
+      .map(([, change]) => (cumulative += change))];
+    const low = Math.min(...points);
+    const span = Math.max(...points) - low || 1;
+    return points.map((value, i) => `${2 + 196 * i / (points.length - 1)},${54 - 50 * (value - low) / span}`).join(" ");
+  }, [stats]);
+
   const isLoading = transactionsLoading || monthLoading || !stats;
   const showUpcoming = isCurrentMonth && upcomingOccurrences(recurring, todayDateKey()).length > 0;
   const monthName = formatMonthLabel(month, i18n.language);
@@ -148,7 +165,7 @@ const Dashboard = () => {
       <div className="dashboard-summary grid gap-4 lg:gap-5">
         <section
           aria-label={t("dashboard.summary")}
-          className="flex flex-col gap-5 rounded-3xl bg-hero p-6 text-hero-foreground shadow-[0_12px_32px_rgb(29_78_216/0.25)] dark:border dark:border-white/10 dark:shadow-none sm:p-7 cols2:p-6 short:gap-4 short:p-5"
+          className="dashboard-balance flex flex-col gap-5 rounded-3xl bg-hero p-6 text-hero-foreground shadow-[0_12px_32px_rgb(29_78_216/0.25)] dark:border dark:border-white/10 dark:shadow-none sm:p-7 cols2:p-6 short:gap-4 short:p-5"
         >
           {isLoading ? (
             <Skeleton height={150} baseColor="rgba(255,255,255,0.14)" highlightColor="rgba(255,255,255,0.26)" borderRadius={16} />
@@ -192,6 +209,11 @@ const Dashboard = () => {
                   <dd className="amount whitespace-nowrap text-lg sm:text-xl cols2:text-base short:text-base"><AnimatedNumber value={stats.totalExpense} format={formatExpense} /></dd>
                 </div>
               </dl>
+              {balanceLine && (
+                <svg className="dashboard-balance-line h-16 w-full text-hero-muted" viewBox="0 0 200 58" preserveAspectRatio="none" data-amount="true" aria-hidden="true">
+                  <polyline points={balanceLine} fill="none" stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+                </svg>
+              )}
               {projection && (
                 <Link
                   to="/analytics?period=month"
@@ -233,9 +255,8 @@ const Dashboard = () => {
           endDate={endDate}
           monthParam={monthParam}
         />
+        {showUpcoming && !isLoading && <UpcomingCard />}
       </div>
-
-      {showUpcoming && !isLoading && <UpcomingCard />}
 
       <TransactionModal
         show={Boolean(editing)}
