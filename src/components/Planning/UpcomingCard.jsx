@@ -14,7 +14,7 @@ const UpcomingCard = () => {
   if (!items.length) return null;
 
   return (
-    <section className="surface flex flex-col gap-1 p-4 sm:p-6" aria-labelledby="upcoming-title">
+    <section className="dashboard-upcoming surface flex flex-col gap-1 p-4 sm:p-6" aria-labelledby="upcoming-title">
       <div className="flex items-baseline justify-between gap-3 px-1">
         <h2 id="upcoming-title" className="text-lg font-bold">{t("recurring.upcoming")}</h2>
         <Link to="/recurring" className="text-sm font-semibold text-primary hover:underline">{t("recurring.manage")}</Link>

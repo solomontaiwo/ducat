@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { addDays, eachDayOfInterval, endOfMonth, format, startOfMonth } from "date-fns";
 import { useTranslation } from "react-i18next";
 import { FiEdit2, FiPause, FiPlay, FiSkipForward, FiTrash2, FiZap } from "react-icons/fi";
 import { usePlanning } from "../../context/PlanningProvider.jsx";
@@ -16,8 +17,8 @@ import formatCurrency, { formatSignedAmount, moneyLocale } from "../../utils/for
 import { currencySymbol } from "../../utils/currency.js";
 import { useAccountCurrency } from "../../hooks/useAccountCurrency.js";
 import { minorToMajor, parseMoneyToMinor } from "../../utils/money.js";
-import { todayDateKey } from "../../utils/dateUtils.js";
-import { FREQUENCIES, firstIndexFrom, monthlyEquivalentMinor, nextOccurrence, reanchorForFrequency, upcomingOccurrences } from "../../utils/recurrence.js";
+import { DATE_KEY_FORMAT, dateKeyToDate, todayDateKey } from "../../utils/dateUtils.js";
+import { FREQUENCIES, firstIndexFrom, monthlyEquivalentMinor, nextOccurrence, occurrenceDateKey, reanchorForFrequency, upcomingOccurrences } from "../../utils/recurrence.js";
 import { handleRadioKeyDown } from "../../utils/radioGroup.js";
 import { hapticSuccess } from "../../platform/haptics.js";
 import { isMobile } from "../../platform/index.js";
@@ -132,6 +133,27 @@ const RecurringPage = () => {
   };
 
   const upcoming = useMemo(() => upcomingOccurrences(recurring, today), [recurring, today]);
+  const calendar = useMemo(() => {
+    const current = dateKeyToDate(today);
+    const start = startOfMonth(current);
+    const end = endOfMonth(current);
+    const last = format(end, DATE_KEY_FORMAT);
+    const due = new Map();
+    for (const rule of recurring) {
+      if (rule.paused) continue;
+      for (let index = firstIndexFrom(rule, today); ; index += 1) {
+        const key = occurrenceDateKey(rule.anchorDateKey, rule.frequency, index);
+        if (key > last) break;
+        if (key < today) break;
+        const scheduled = due.get(key) || [];
+        scheduled.push(rule.description);
+        due.set(key, scheduled);
+      }
+    }
+    return { start, days: eachDayOfInterval({ start, end }), due };
+  }, [recurring, today]);
+  const weekday = new Intl.DateTimeFormat(i18n.language, { weekday: "short" });
+  const calendarMonth = new Intl.DateTimeFormat(i18n.language, { month: "long", year: "numeric" }).format(calendar.start);
   const sorted = useMemo(() => [...recurring].sort((first, second) => (
     Number(first.paused) - Number(second.paused)
     || nextOccurrence(first).dateKey.localeCompare(nextOccurrence(second).dateKey)
@@ -166,7 +188,7 @@ const RecurringPage = () => {
   };
 
   return (
-    <div className="page-shell">
+    <div className="page-shell recurring-workspace">
       <header className="mobile-glass-header flex items-center gap-2">
         <div className="md:hidden"><BackButton /></div>
         <h1 className="text-[1.75rem] font-extrabold leading-tight md:text-3xl">{t("recurring.title")}</h1>
@@ -185,6 +207,7 @@ const RecurringPage = () => {
         </section>
       )}
 
+      <div className="recurring-columns space-y-5 md:space-y-6">
       {upcoming.length > 0 && (
         <section className="space-y-2" aria-labelledby="recurring-upcoming">
           <h2 id="recurring-upcoming" className="px-1 font-sans text-[13px] font-bold uppercase tracking-wide text-muted-foreground">
@@ -234,6 +257,36 @@ const RecurringPage = () => {
           </ul>
         </section>
       )}
+      {calendar.due.size > 0 && (
+        <section className="recurring-calendar surface p-5" aria-labelledby="recurring-calendar-title">
+          <h2 id="recurring-calendar-title" className="mb-3 text-lg font-bold capitalize">{calendarMonth}</h2>
+          <div className="grid grid-cols-7 gap-1 text-center text-xs">
+            {Array.from({ length: 7 }, (_, index) => (
+              <span key={index} className="truncate py-1 text-muted-foreground" aria-hidden="true">
+                {weekday.format(addDays(new Date(2024, 0, 1), index))}
+              </span>
+            ))}
+            {calendar.days.map((day, index) => {
+              const key = format(day, DATE_KEY_FORMAT);
+              const events = calendar.due.get(key);
+              return (
+                <time
+                  key={key}
+                  dateTime={key}
+                  title={events?.join(", ")}
+                  aria-label={events ? `${shortDate(key, i18n.language)} · ${events.join(", ")}` : undefined}
+                  aria-current={key === today ? "date" : undefined}
+                  className={cn("grid min-h-8 place-items-center rounded-lg font-semibold", events ? "bg-primary/15 text-primary" : "bg-muted/50", key === today && "ring-1 ring-primary")}
+                  style={index === 0 ? { gridColumnStart: (day.getDay() + 6) % 7 + 1 } : undefined}
+                >
+                  {day.getDate()}
+                </time>
+              );
+            })}
+          </div>
+        </section>
+      )}
+      </div>
 
       {reminder && ready && !locked && (
         <Sheet open onOpenChange={(open) => { if (!open && !busy) closeReminder(); }}

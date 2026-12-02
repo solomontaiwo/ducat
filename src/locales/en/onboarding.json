@@ -87,6 +87,8 @@
     "holdShort": "Hold it for a moment",
     "unlock": "Unlock with {{method}}",
     "unlockGeneric": "Unlock",
+    "tap": "Tap to decrypt",
+    "tapMethod": "Tap to decrypt · {{method}}",
     "unlockHint": "Only you can make them readable again",
     "plainTitle": "Your movements",
     "plain": "Readable, as you see them",

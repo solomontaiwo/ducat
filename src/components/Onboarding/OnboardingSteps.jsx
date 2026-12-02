@@ -114,6 +114,7 @@ export const ExpenseStep = ({ ctx }) => {
   return (
     <Step
       ctx={ctx}
+      visClassName="ob-vis-form"
       vis={(
         <>
           <ExpenseForm entry={entry} t={t} currency={currency} formatInput={formatInput} />
@@ -157,7 +158,7 @@ export const MonthStep = ({ ctx }) => {
     <Step
       ctx={ctx}
       vis={(
-        <div className="ob-hero">
+        <div className="ob-hero ob-hero-split">
           <div className="ob-hero-label">{t("welcome.left")}</div>
           <div className="ob-hero-value"><AnimatedNumber value={summary.leftMinor} format={(value) => money(Math.round(value))} /></div>
           <div className="ob-hero-row">
@@ -270,7 +271,7 @@ export const FixedStep = ({ ctx }) => {
     <Step
       ctx={ctx}
       vis={(
-        <div className="ob-hero">
+        <div className="ob-hero ob-hero-split">
           <div className="ob-hero-label">{t("fixed.free")}</div>
           <div className="ob-big" data-negative={summary.freeMinor < 0}>
             <AnimatedNumber value={summary.freeMinor} format={(value) => money(Math.round(value))} />
@@ -436,7 +437,9 @@ export const PrivacyStep = ({ ctx, unlockMethod }) => {
       ctx={ctx}
       vis={(
         <>
-          <div className="ob-card ob-vault" data-locked={locked}>
+          {/* Tapping the encrypted card unlocks it too; the button below stays the
+              way in for the keyboard and assistive technologies. */}
+          <div className="ob-card ob-vault" data-locked={locked} onClick={locked ? unlock : undefined}>
             <div className="ob-vault-head">
               <span className="ob-badge">{locked ? <FiLock className="h-4 w-4" aria-hidden="true" /> : <FiUnlock className="h-4 w-4" aria-hidden="true" />}</span>
               <div>
@@ -458,6 +461,14 @@ export const PrivacyStep = ({ ctx, unlockMethod }) => {
                 </div>
               );
             })}
+            {locked && !face && (
+              <span className="ob-tap" aria-hidden="true">
+                <span>
+                  <span className="ob-tap-dot"><FiUnlock className="h-3.5 w-3.5" /></span>
+                  {unlockMethod ? t("privacy.tapMethod", { method: unlockMethod }) : t("privacy.tap")}
+                </span>
+              </span>
+            )}
           </div>
           {face && (
             <div className="ob-face" data-ok={face === "ok"} aria-hidden="true">

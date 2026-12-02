@@ -88,6 +88,8 @@
     "holdShort": "Ține apăsat o clipă",
     "unlock": "Deblochează cu {{method}}",
     "unlockGeneric": "Deblochează",
+    "tap": "Atinge pentru a decripta",
+    "tapMethod": "Atinge pentru a decripta · {{method}}",
     "unlockHint": "Doar tu le poți face din nou lizibile",
     "plainTitle": "Tranzacțiile tale",
     "plain": "Lizibile, așa cum le vezi tu",

@@ -1466,3 +1466,169 @@ body::-webkit-scrollbar-thumb {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Desktop workspaces are sized by the space left after navigation. */
+.sidebar-compact-icon,
+.dashboard-balance-line,
+.recurring-calendar { display: none; }
+.dashboard-summary > .dashboard-upcoming { grid-column: 1 / -1; }
+
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  html[data-host="macos"] { --desktop-workspace-max: none; }
+  :is(html:not([data-mode="mobile"]), html[data-host="macos"]) {
+    .dashboard-page, .analytics-workspace, .recurring-workspace, .budgets-workspace, .transactions-workspace {
+      max-width: var(--desktop-workspace-max, 112rem);
+    }
+    .dashboard-summary { align-items: start; }
+    .dashboard-balance-line { display: block; }
+    .recurring-workspace,
+    .analytics-workspace,
+    .budgets-workspace { container-type: inline-size; }
+
+    .budget-layout,
+    .recurring-columns { display: grid; gap: 1rem; align-items: start; }
+    .budget-layout > *,
+    .recurring-columns > * { margin-block: 0; }
+    .budget-categories {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+      gap: 0.875rem;
+      padding: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
+    }
+    .budget-categories > .budget-category {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-content: start;
+      min-width: 0;
+      padding: 0.875rem;
+      border: 1px solid hsl(var(--border));
+      border-radius: 1.25rem;
+      background: hsl(var(--card));
+    }
+    .budget-category :is(.budget-input, .budget-progress) { grid-column: 1 / -1; }
+    .budget-category .budget-input { width: 100%; }
+    .budget-progress progress {
+      display: block;
+      width: 100%;
+      height: 0.45rem;
+      appearance: none;
+      border: 0;
+      border-radius: 1rem;
+      overflow: hidden;
+      background: hsl(var(--muted));
+      color: hsl(var(--primary));
+    }
+    .budget-progress progress:is([data-status="near"], [data-status="over"]) { color: hsl(var(--warning-strong)); }
+    .budget-progress progress::-webkit-progress-bar { background: hsl(var(--muted)); }
+    .budget-progress progress::-webkit-progress-value { background: currentColor; }
+    .budget-progress progress::-moz-progress-bar { background: currentColor; }
+
+    @container (min-width: 43rem) {
+      .dashboard-summary:has(> .dashboard-upcoming) {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        grid-template-areas: "balance spending" "recent upcoming";
+      }
+      .dashboard-summary:has(> .dashboard-upcoming) > * { grid-column: auto; grid-row: auto; }
+      .dashboard-summary:has(> .dashboard-upcoming) > .dashboard-balance { grid-area: balance; }
+      .dashboard-summary:has(> .dashboard-upcoming) > .recent-card { grid-area: recent; }
+      .dashboard-summary:has(> .dashboard-upcoming) > .spending-card { grid-area: spending; }
+      .dashboard-summary:has(> .dashboard-upcoming) > .dashboard-upcoming { grid-area: upcoming; }
+      .recurring-columns:has(> [aria-labelledby="recurring-upcoming"]) {
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      }
+    }
+    @container (min-width: 63rem) {
+      .dashboard-summary:has(> .dashboard-upcoming) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-areas: "balance spending upcoming" "recent recent recent";
+      }
+      .analytics-content {
+        display: grid;
+        gap: 1rem;
+        align-items: start;
+        grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      }
+      .analytics-content > *, .analytics-charts > * { margin-block: 0; }
+      .analytics-charts { display: contents; }
+      .analytics-trend { grid-column: 1; grid-row: 1; }
+      .analytics-content:has(> .analytics-projection) .analytics-trend { grid-row-end: span 2; }
+      .analytics-content .category-card, .analytics-projection { grid-column: 2; }
+      .analytics-annual { grid-column: 1 / -1; }
+      .analytics-content:has(> .analytics-annual) .analytics-trend { grid-row: 2; }
+      .analytics-content:has(> .analytics-annual) .category-card { grid-row: 2; }
+    }
+    @container (min-width: 76rem) {
+      .recurring-workspace .recurring-columns:has(> .recurring-calendar) {
+        grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+      }
+      .recurring-calendar { display: block; }
+    }
+    @container (min-width: 78rem) {
+      .budget-layout { grid-template-columns: minmax(0, 1fr) minmax(15rem, 0.29fr); }
+      .budget-categories { grid-column: 1; grid-row: 1; }
+      .budget-summary {
+        grid-column: 2;
+        grid-row: 1;
+        position: sticky;
+        top: 2rem;
+        flex-direction: column;
+        align-items: start;
+      }
+      .budget-summary > p { text-align: start; }
+    }
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1100px) and (hover: hover) and (pointer: fine) {
+  :is(html:not([data-mode="mobile"]), html[data-host="macos"]) {
+    --sidebar-width: 4.5rem;
+    .app-sidebar { padding-inline: 0.5rem; gap: 0.875rem; }
+    .app-sidebar :is(.sidebar-action, nav a) { justify-content: center; padding-inline: 0; }
+    .app-sidebar .sidebar-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .sidebar-demo { padding: 0; background: transparent; }
+    .sidebar-compact-icon { display: block; }
+  }
+}
+
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  :is(html:not([data-mode="mobile"]), html[data-host="macos"]) {
+    .transactions-sidebar {
+      position: sticky;
+      top: 2rem;
+      width: clamp(18rem, 26%, 25rem);
+      align-self: start;
+      flex-shrink: 0;
+    }
+    .transactions-sidebar .transaction-totals {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 0.625rem 1rem;
+      text-align: start;
+    }
+    .transactions-sidebar .transaction-totals > div {
+      flex-direction: row;
+      align-items: baseline;
+      gap: 0.75rem;
+      padding: 0.625rem 0;
+      border-width: 0;
+    }
+    .transactions-sidebar .transaction-totals > div + div { border-top: 1px solid hsl(var(--border)); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .transaction-inspector { animation: transaction-inspector-in var(--motion-medium) var(--ease-enter) both; }
+  }
+}
+
+@keyframes transaction-inspector-in {
+  from { opacity: 0; transform: translateX(0.5rem); }
+}

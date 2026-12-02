@@ -888,6 +888,49 @@ test("desktop dashboard uses the window and keeps quick entry fields separate", 
   await expect(page.getByRole("button", { name: /Caffè in stazione/ })).toBeVisible();
 });
 
+test("desktop workspaces keep transaction details and budget controls usable when resized", async ({ page, isMobile }) => {
+  test.skip(isMobile, "Desktop workspaces");
+  await page.setViewportSize({ width: 1024, height: 720 });
+  await page.goto(".");
+  await page.getByRole("button", { name: /prova (la )?demo/i }).first().click();
+  await expect(page).toHaveURL(/transactions$/);
+  const sidebar = page.locator(".app-sidebar");
+  expect((await sidebar.boundingBox()).width).toBeLessThan(90);
+
+  const summary = page.locator(".transactions-sidebar .transaction-totals");
+  await expect(summary).toBeVisible();
+  const summaryWidth = (await summary.boundingBox()).width;
+  await page.getByRole("button", { name: ADD_BUTTON }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.locator("#transaction-amount").fill("24,50");
+  await dialog.locator("#transaction-description").fill("Spesa del mercato");
+  await dialog.getByRole("button", { name: /24,50/ }).click();
+  await expect(dialog).toBeHidden();
+  await page.getByRole("button", { name: /spesa del mercato/i }).click();
+  const inspector = page.locator(".transaction-inspector");
+  await expect(inspector).toBeVisible();
+  expect((await inspector.boundingBox()).width).toBeCloseTo(summaryWidth);
+  await inspector.getByRole("button", { name: /chiudi/i }).click();
+  await expect(summary).toBeVisible();
+
+  await page.setViewportSize({ width: 2000, height: 1000 });
+  await sidebar.getByRole("link", { name: /budget mensili/i }).click();
+  const categories = page.locator(".budget-categories");
+  const totals = page.locator(".budget-summary");
+  await expect(categories).toHaveCSS("display", "grid");
+  const [list, total] = await Promise.all([categories.boundingBox(), totals.boundingBox()]);
+  expect(list.x + list.width).toBeLessThan(total.x);
+  await expect(page.getByRole("button", { name: /salva budget/i })).toBeVisible();
+
+  await sidebar.getByRole("link", { name: /analisi/i }).click();
+  const trend = page.locator(".analytics-trend");
+  const breakdown = page.locator(".category-card");
+  await expect(trend).toBeVisible();
+  await expect(breakdown).toBeVisible();
+  const [trendBox, categoryBox] = await Promise.all([trend.boundingBox(), breakdown.boundingBox()]);
+  expect(trendBox.x + trendBox.width).toBeLessThan(categoryBox.x);
+});
+
 test("a wide Mac workspace fills the space beside the sidebar and scales with preferred text", async ({ page, isMobile }) => {
   test.skip(isMobile, "Mac window layout");
   await page.setViewportSize({ width: 2560, height: 1200 });
@@ -1133,6 +1176,116 @@ test("iPhone Duo inner screen: the four insight figures share a row without over
   expect(Math.max(...overflow)).toBeLessThanOrEqual(0);
   await context.close();
 });
+
+// iPhone Duo onboarding. The outer screen keeps its status bar on the right, a
+// safe area Chromium cannot report: the tests reserve it by hand.
+const DUO_OUTER_STATUS_BAR = "html .ob { --ob-right: 85px; }";
+// Measured with the real fonts: the fallback ones are narrower and hide an overflow.
+const pageOverflow = (page) => page.evaluate(async () => {
+  await document.fonts.ready;
+  return {
+    y: document.documentElement.scrollHeight - window.innerHeight,
+    x: document.documentElement.scrollWidth - window.innerWidth,
+  };
+});
+
+test("iPhone Duo outer screen: every onboarding step fits without scrolling", async ({ browser }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium", "Sets its own viewport: one project is enough");
+  const context = await browser.newContext({ viewport: { width: 466, height: 678 }, isMobile: true, hasTouch: true, locale: "it-IT", reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await page.goto("welcome");
+  await page.addStyleTag({ content: DUO_OUTER_STATUS_BAR });
+  const progress = page.getByRole("progressbar");
+  for (let step = 1; step <= 6; step += 1) {
+    await expect(progress).toHaveAttribute("aria-valuenow", String(step));
+    expect(await pageOverflow(page), `step ${step}`).toEqual({ x: 0, y: 0 });
+    if (step === 2) {
+      // The words come first, and the form takes the column the status bar leaves.
+      const [title, form] = await Promise.all([page.getByRole("heading", { level: 1 }).boundingBox(), page.locator(".ob-vis-form form").boundingBox()]);
+      expect(title.y + title.height).toBeLessThan(form.y);
+      expect(form.width).toBeGreaterThanOrEqual(466 - 20 - 85 - 1);
+      await page.getByRole("textbox", { name: "Cosa hai pagato?" }).fill("Esselunga");
+      await page.getByRole("textbox", { name: "Importo" }).fill("42,30");
+      await page.getByRole("button", { name: "Salva" }).click();
+      await expect(page.locator(".ob-row-new")).toContainText("Esselunga");
+      expect(await pageOverflow(page), "saved expense").toEqual({ x: 0, y: 0 });
+    }
+    if (step === 4) {
+      // A chosen cost adds its marker and its detail line: still on one screen.
+      await page.getByRole("button", { name: "Affitto" }).click();
+      await expect(page.getByRole("button", { name: /Affitto/ })).toHaveAttribute("aria-pressed", "true");
+      expect(await pageOverflow(page), "fixed cost chosen").toEqual({ x: 0, y: 0 });
+    }
+    if (step < 6) await page.getByRole("button", { name: step === 1 ? "Iniziamo" : "Continua" }).click();
+  }
+  await context.close();
+});
+
+test("iPhone Duo inner screen: the onboarding splits in even columns, its slider drags and the archive unlocks on a tap", async ({ browser }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium", "Sets its own viewport: one project is enough");
+  const context = await browser.newContext({ viewport: { width: 951, height: 669 }, isMobile: true, hasTouch: true, locale: "it-IT", reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await page.goto("welcome");
+  for (let step = 1; step <= 6; step += 1) {
+    await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", String(step));
+    expect(await pageOverflow(page), `step ${step}`).toEqual({ x: 0, y: 0 });
+    if (step === 3) {
+      const [copy, hero] = await Promise.all([page.locator(".ob-copy").boundingBox(), page.locator(".ob-vis .ob-hero").boundingBox()]);
+      expect(Math.abs(copy.width - hero.width)).toBeLessThan(2);
+      expect(hero.x - copy.x - copy.width).toBeGreaterThanOrEqual(40);
+
+      // Everything fits, so the bounce guard is on: a finger still moves the slider.
+      const slider = page.getByRole("slider", { name: "Entrate al mese" });
+      const before = Number(await slider.inputValue());
+      const { min, max } = await slider.evaluate((input) => ({ min: Number(input.min), max: Number(input.max) }));
+      const box = await slider.boundingBox();
+      const y = box.y + box.height / 2;
+      let x = box.x + 14 + ((before - min) / (max - min)) * (box.width - 28);
+      const cdp = await context.newCDPSession(page);
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+      for (let move = 0; move < 8; move += 1) {
+        x += 20;
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y }] });
+      }
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      expect(Number(await slider.inputValue())).toBeGreaterThan(before);
+    }
+    if (step === 5) {
+      await page.getByRole("button", { name: "Tieni premuto per cifrare" }).press("Enter");
+      await expect(page.getByText("Archivio cifrato", { exact: true })).toBeVisible();
+      await expect(page.getByText("Tocca per decifrare")).toBeVisible();
+      await page.locator(".ob-vault").click();
+      await expect(page.getByText("I tuoi movimenti", { exact: true })).toBeVisible();
+    }
+    if (step < 6) await page.getByRole("button", { name: step === 1 ? "Iniziamo" : "Continua" }).click();
+  }
+  await context.close();
+});
+
+for (const viewport of [{ width: 2000, height: 1000 }, { width: 1440, height: 900 }]) {
+  test(`on a ${viewport.width}px window the onboarding is one centred composition that holds still between steps`, async ({ browser }, testInfo) => {
+    test.skip(testInfo.project.name !== "chromium", "Sets its own viewport: one project is enough");
+    const context = await browser.newContext({ viewport, locale: "it-IT", reducedMotion: "reduce" });
+    const page = await context.newPage();
+    await page.goto("welcome");
+    const tops = [];
+    for (let step = 1; step <= 6; step += 1) {
+      await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", String(step));
+      await page.evaluate(() => document.fonts.ready);
+      const [bar, copy, vis, primary] = await Promise.all([".ob-top", ".ob-copy", ".ob-vis", ".ob-primary"]
+        .map((selector) => page.locator(selector).boundingBox()));
+      tops.push(Math.round(bar.y));
+      // Words and card sit side by side, the pair centred in the window.
+      expect(vis.x - copy.x - copy.width).toBeLessThanOrEqual(8 * 16 + 1);
+      expect(Math.abs(copy.x - (viewport.width - vis.x - vis.width))).toBeLessThanOrEqual(2);
+      // The button follows the words instead of sinking to the window's bottom edge.
+      expect(viewport.height - primary.y - primary.height).toBeGreaterThan(80);
+      if (step < 6) await page.getByRole("button", { name: step === 1 ? "Iniziamo" : "Continua" }).click();
+    }
+    expect(new Set(tops).size, `bar positions ${tops.join(", ")}`).toBe(1);
+    await context.close();
+  });
+}
 
 test("landing page offers platform download links on web", async ({ page }) => {
   // The links are fixed redirects on our domain: the page must not ask GitHub.
