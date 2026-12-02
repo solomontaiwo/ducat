@@ -87,6 +87,8 @@
     "holdShort": "Tieni premuto un attimo",
     "unlock": "Sblocca con {{method}}",
     "unlockGeneric": "Sblocca",
+    "tap": "Tocca per decifrare",
+    "tapMethod": "Tocca per decifrare · {{method}}",
     "unlockHint": "Solo tu puoi rimetterli in chiaro",
     "plainTitle": "I tuoi movimenti",
     "plain": "In chiaro, come li vedi tu",

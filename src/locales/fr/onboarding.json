@@ -87,6 +87,8 @@
     "holdShort": "Maintenez un instant",
     "unlock": "Déverrouiller avec {{method}}",
     "unlockGeneric": "Déverrouiller",
+    "tap": "Touchez pour déchiffrer",
+    "tapMethod": "Touchez pour déchiffrer · {{method}}",
     "unlockHint": "Vous seul pouvez les rendre lisibles",
     "plainTitle": "Vos mouvements",
     "plain": "Lisibles, tels que vous les voyez",

@@ -89,7 +89,7 @@ ExpenseForm.propTypes = {
 export const TodayCard = ({ saved, t, money, signed }) => {
   const SavedIcon = saved ? getCategoryIcon(saved.category, "expense") : null;
   return (
-    <div className="ob-card px-3.5 py-3">
+    <div className="ob-card ob-today px-3.5 py-3" data-empty={!saved}>
       <div className="mb-1.5 flex justify-between text-sm text-muted-foreground">
         <b className="text-foreground">{t("expense.today")}</b>
         <span className="tabular-nums">{saved ? signed(-saved.amountMinor) : money(0)}</span>

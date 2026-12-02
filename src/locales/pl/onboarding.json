@@ -89,6 +89,8 @@
     "holdShort": "Przytrzymaj chwilę",
     "unlock": "Odblokuj za pomocą {{method}}",
     "unlockGeneric": "Odblokuj",
+    "tap": "Dotknij, aby odszyfrować",
+    "tapMethod": "Dotknij, aby odszyfrować · {{method}}",
     "unlockHint": "Tylko Ty możesz przywrócić je do czytelnej postaci",
     "plainTitle": "Twoje transakcje",
     "plain": "Czytelne, tak jak je widzisz",

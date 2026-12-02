@@ -87,6 +87,8 @@
     "holdShort": "Kurz gedrückt halten",
     "unlock": "Mit {{method}} entsperren",
     "unlockGeneric": "Entsperren",
+    "tap": "Zum Entschlüsseln tippen",
+    "tapMethod": "Zum Entschlüsseln tippen · {{method}}",
     "unlockHint": "Nur du kannst sie wieder lesbar machen",
     "plainTitle": "Deine Buchungen",
     "plain": "Lesbar, so wie du sie siehst",

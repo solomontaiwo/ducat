@@ -40,6 +40,9 @@ const restoreDraft = (currency) => {
   };
 };
 
+/** Controls that handle a drag themselves. */
+const OWN_DRAG = 'input[type="range"], .ob-days';
+
 const isEditable = (element) => Boolean(element && (element.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(element.tagName)));
 
 /** Name of the biometric unlock the illustration mentions, when there is one. */
@@ -128,11 +131,14 @@ const Onboarding = () => {
   }, [goTo, state.step]);
 
   // No rubber-band bounce on iOS while the screen fits; scrolling stays when it doesn't.
+  // Sliders and the payday strip keep their drag: on a screen where everything
+  // fits (the iPhone Duo's inner one), blocking it froze them.
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return undefined;
     const preventBounce = (event) => {
-      if (event.touches.length === 1 && root.scrollHeight <= window.innerHeight + 1) event.preventDefault();
+      if (event.touches.length !== 1 || event.target.closest?.(OWN_DRAG)) return;
+      if (root.scrollHeight <= window.innerHeight + 1) event.preventDefault();
     };
     root.addEventListener("touchmove", preventBounce, { passive: false });
     return () => root.removeEventListener("touchmove", preventBounce);

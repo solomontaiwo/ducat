@@ -279,6 +279,32 @@ describe("Onboarding steps", () => {
     fireEvent.click(screen.getByRole("button", { name: /privacy.hold/ }), { detail: 0 });
     expect(screen.getByText("privacy.cipherTitle")).toBeInTheDocument();
   });
+
+  it("invites a tap on the encrypted card and unlocks from it", () => {
+    openStep(4);
+    const card = screen.getByText("privacy.plainTitle").closest(".ob-vault");
+    // Readable, the card is only a picture: a tap changes nothing.
+    expect(screen.queryByText("privacy.tap")).not.toBeInTheDocument();
+    fireEvent.click(card);
+    expect(screen.getByText("privacy.plainTitle")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /privacy.hold/ }), { detail: 0 });
+    expect(screen.getByText("privacy.cipherTitle")).toBeInTheDocument();
+    expect(screen.getByText("privacy.tap").closest("[aria-hidden='true']")).not.toBeNull();
+    fireEvent.click(screen.getByText("privacy.tap"));
+    expect(screen.getByText("privacy.plainTitle")).toBeInTheDocument();
+    expect(screen.queryByText("privacy.tap")).not.toBeInTheDocument();
+  });
+
+  it("stops the bounce but never the drag of a slider or the payday strip", () => {
+    openStep(2);
+    const touch = { touches: [{ clientX: 10, clientY: 10 }] };
+    // The screen fits (jsdom lays nothing out), so a plain drag is held still...
+    expect(fireEvent.touchMove(heading(), touch)).toBe(false);
+    // ...while the controls that drag keep their gesture.
+    expect(fireEvent.touchMove(screen.getByRole("slider", { name: "month.income" }), touch)).toBe(true);
+    expect(fireEvent.touchMove(screen.getByRole("radio", { name: "month.paydayValue:15" }), touch)).toBe(true);
+  });
 });
 
 describe("Onboarding exits", () => {

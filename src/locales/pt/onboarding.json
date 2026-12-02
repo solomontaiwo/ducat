@@ -87,6 +87,8 @@
     "holdShort": "Mantém premido um momento",
     "unlock": "Desbloquear com {{method}}",
     "unlockGeneric": "Desbloquear",
+    "tap": "Toque para decifrar",
+    "tapMethod": "Toque para decifrar · {{method}}",
     "unlockHint": "Só tu os podes tornar legíveis outra vez",
     "plainTitle": "Os teus movimentos",
     "plain": "Legíveis, como os vês",

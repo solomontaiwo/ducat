@@ -87,6 +87,8 @@
     "holdShort": "Houd even ingedrukt",
     "unlock": "Ontgrendelen met {{method}}",
     "unlockGeneric": "Ontgrendelen",
+    "tap": "Tik om te ontsleutelen",
+    "tapMethod": "Tik om te ontsleutelen · {{method}}",
     "unlockHint": "Alleen jij kunt ze weer leesbaar maken",
     "plainTitle": "Je transacties",
     "plain": "Leesbaar, zoals jij ze ziet",

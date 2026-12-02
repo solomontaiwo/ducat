@@ -87,6 +87,8 @@
     "holdShort": "Håll in en stund",
     "unlock": "Lås upp med {{method}}",
     "unlockGeneric": "Lås upp",
+    "tap": "Tryck för att dekryptera",
+    "tapMethod": "Tryck för att dekryptera · {{method}}",
     "unlockHint": "Bara du kan göra dem läsbara igen",
     "plainTitle": "Dina transaktioner",
     "plain": "Läsbara, så som du ser dem",
