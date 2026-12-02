@@ -16,7 +16,8 @@ export default {
       title: "Welke gegevens we verwerken",
       paragraphs: [
         "{{app}} verwerkt alleen wat de app nodig heeft om te werken: je e-mailadres, een optionele weergavenaam en de transacties die je invoert (type, bedrag, valuta, categorie, omschrijving en datum), samen met de budgetten en terugkerende uitgaven die je instelt.",
-        "Weergave, taal, voorkeuren voor snel toevoegen, privacymodus, gegevens van de demomodus en offline opgeslagen transacties die op synchronisatie wachten, blijven op het apparaat (en worden gewist wanneer je je account verwijdert). Op iOS wordt ontgrendelen met Face ID of Touch ID volledig door het besturingssysteem afgehandeld: {{app}} leest of verzendt nooit biometrische gegevens. De app leest je contacten, foto’s, locatie of adresboek niet, maakt geen verbinding met bankrekeningen en verzamelt geen advertentiegegevens.",
+        "Weergave, taal, voorkeuren voor snel toevoegen, privacymodus, gegevens van de demomodus en offline opgeslagen transacties die op synchronisatie wachten, blijven op het apparaat (en worden gewist wanneer je je account verwijdert). Op iOS wordt ontgrendelen met Face ID of Touch ID volledig door het besturingssysteem afgehandeld: {{app}} leest of verzendt nooit biometrische gegevens. De app leest je contacten, locatie of adresboek niet, maakt geen verbinding met bankrekeningen en verzamelt geen advertentiegegevens.",
+        "Als je op iOS een bon scant, analyseert de app de foto die je selecteert of maakt op je apparaat om een bedrag, omschrijving en datum voor te stellen. De app slaat de afbeelding niet op en verstuurt deze niet. Gegevens die je bevestigt, worden op dezelfde manier verwerkt als andere transactiegegevens.",
       ],
     },
     {

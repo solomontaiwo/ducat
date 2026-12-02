@@ -16,7 +16,8 @@ export default {
       title: "Jakie dane przetwarzamy",
       paragraphs: [
         "{{app}} przetwarza tylko dane potrzebne do działania aplikacji: Twój adres e-mail, opcjonalną nazwę wyświetlaną oraz wprowadzane przez Ciebie transakcje (rodzaj, kwotę, walutę, kategorię, opis i datę), a także ustawione przez Ciebie budżety i wydatki cykliczne.",
-        "Motyw, język, preferencje szybkiego dodawania, tryb prywatności, dane trybu demo oraz transakcje zapisane offline i oczekujące na synchronizację pozostają na urządzeniu (i są usuwane po usunięciu konta). W systemie iOS odblokowywanie za pomocą Face ID lub Touch ID jest w całości obsługiwane przez system operacyjny: {{app}} nie odczytuje ani nie przesyła danych biometrycznych. Aplikacja nie odczytuje Twoich kontaktów, zdjęć, lokalizacji ani książki adresowej, nie łączy się z kontami bankowymi i nie zbiera danych reklamowych.",
+        "Motyw, język, preferencje szybkiego dodawania, tryb prywatności, dane trybu demo oraz transakcje zapisane offline i oczekujące na synchronizację pozostają na urządzeniu (i są usuwane po usunięciu konta). W systemie iOS odblokowywanie za pomocą Face ID lub Touch ID jest w całości obsługiwane przez system operacyjny: {{app}} nie odczytuje ani nie przesyła danych biometrycznych. Aplikacja nie odczytuje Twoich kontaktów ani książki adresowej, nie sprawdza Twojej lokalizacji, nie łączy się z kontami bankowymi i nie zbiera danych reklamowych.",
+        "Jeśli skanujesz paragon w systemie iOS, aplikacja analizuje na urządzeniu wybrane lub zrobione przez Ciebie zdjęcie, aby zaproponować kwotę, opis i datę. Aplikacja nie zapisuje ani nie przesyła obrazu. Potwierdzone dane są przetwarzane tak samo jak dane innych transakcji.",
       ],
     },
     {

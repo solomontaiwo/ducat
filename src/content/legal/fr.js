@@ -16,7 +16,8 @@ export default {
       title: "Données traitées",
       paragraphs: [
         "{{app}} ne traite que les données nécessaires au fonctionnement de l’app : votre adresse e-mail, un nom d’affichage (facultatif) et les opérations que vous saisissez (type, montant, devise, catégorie, description et date), ainsi que les budgets et les dépenses récurrentes que vous définissez.",
-        "Le thème, la langue, les préférences de saisie rapide, le mode confidentialité, les données du mode démo et les opérations enregistrées hors ligne en attente de synchronisation restent sur l’appareil (et sont effacés lorsque vous supprimez votre compte). Sur iOS, le déverrouillage par Face ID ou Touch ID est entièrement géré par le système d’exploitation : {{app}} ne lit ni ne transmet aucune donnée biométrique. L’app ne lit pas vos contacts, vos photos, votre position ni votre carnet d’adresses, ne se connecte pas aux comptes bancaires et ne collecte aucune donnée publicitaire.",
+        "Le thème, la langue, les préférences de saisie rapide, le mode confidentialité, les données du mode démo et les opérations enregistrées hors ligne en attente de synchronisation restent sur l’appareil (et sont effacés lorsque vous supprimez votre compte). Sur iOS, le déverrouillage par Face ID ou Touch ID est entièrement géré par le système d’exploitation : {{app}} ne lit ni ne transmet aucune donnée biométrique. L’app ne lit pas vos contacts, votre position ni votre carnet d’adresses, ne se connecte pas aux comptes bancaires et ne collecte aucune donnée publicitaire.",
+        "Si vous scannez un reçu sur iOS, l’app analyse sur votre appareil la photo que vous sélectionnez ou prenez pour vous proposer un montant, une description et une date. L’app n’enregistre ni ne transmet l’image. Les informations que vous confirmez sont traitées comme celles de toute autre opération.",
       ],
     },
     {

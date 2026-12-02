@@ -16,7 +16,8 @@ export default {
       title: "Vilka uppgifter vi behandlar",
       paragraphs: [
         "{{app}} behandlar bara det som appen behöver för att fungera: din e-postadress, ett valfritt visningsnamn och de transaktioner du anger (typ, belopp, valuta, kategori, beskrivning och datum), tillsammans med de budgetar och återkommande utgifter du ställer in.",
-        "Utseende, språk, inställningar för snabbtillägg, sekretessläge, data från demoläget och transaktioner som sparats offline i väntan på synkronisering stannar på enheten (och raderas när du raderar ditt konto). På iOS hanteras upplåsning med Face ID eller Touch ID helt av operativsystemet: {{app}} läser eller överför aldrig biometriska uppgifter. Appen läser inte dina kontakter, foton, din plats eller adressbok, ansluter inte till bankkonton och samlar inte in reklamdata.",
+        "Utseende, språk, inställningar för snabbtillägg, sekretessläge, data från demoläget och transaktioner som sparats offline i väntan på synkronisering stannar på enheten (och raderas när du raderar ditt konto). På iOS hanteras upplåsning med Face ID eller Touch ID helt av operativsystemet: {{app}} läser eller överför aldrig biometriska uppgifter. Appen läser inte dina kontakter, din plats eller adressbok, ansluter inte till bankkonton och samlar inte in reklamdata.",
+        "Om du skannar ett kvitto på iOS analyserar appen fotot du väljer eller tar på din enhet för att föreslå belopp, beskrivning och datum. Appen sparar eller skickar inte bilden. Uppgifter som du bekräftar behandlas på samma sätt som för andra transaktioner.",
       ],
     },
     {

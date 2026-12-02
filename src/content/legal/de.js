@@ -16,7 +16,8 @@ export default {
       title: "Verarbeitete Daten",
       paragraphs: [
         "{{app}} verarbeitet nur die Daten, die für den Betrieb der App nötig sind: deine E-Mail-Adresse, einen optionalen Anzeigenamen und die Buchungen, die du erfasst (Art, Betrag, Währung, Kategorie, Beschreibung und Datum), außerdem die Budgets und wiederkehrenden Ausgaben, die du einrichtest.",
-        "Design, Sprache, Einstellungen für die Schnellerfassung, Privatsphäre-Modus, Daten des Demo-Modus und offline gespeicherte Buchungen, die auf die Synchronisierung warten, bleiben auf dem Gerät (und werden gelöscht, wenn du dein Konto löschst). Unter iOS wird das Entsperren per Face ID oder Touch ID vollständig vom Betriebssystem verwaltet: {{app}} liest oder übermittelt keine biometrischen Daten. Die App liest weder deine Kontakte, Fotos, deinen Standort noch dein Adressbuch, greift nicht auf Bankkonten zu und erhebt keine Werbedaten.",
+        "Design, Sprache, Einstellungen für die Schnellerfassung, Privatsphäre-Modus, Daten des Demo-Modus und offline gespeicherte Buchungen, die auf die Synchronisierung warten, bleiben auf dem Gerät (und werden gelöscht, wenn du dein Konto löschst). Unter iOS wird das Entsperren per Face ID oder Touch ID vollständig vom Betriebssystem verwaltet: {{app}} liest oder übermittelt keine biometrischen Daten. Die App liest weder deine Kontakte, deinen Standort noch dein Adressbuch, greift nicht auf Bankkonten zu und erhebt keine Werbedaten.",
+        "Wenn du unter iOS einen Beleg scannst, analysiert die App das von dir ausgewählte oder aufgenommene Foto auf dem Gerät und schlägt einen Betrag, eine Beschreibung und ein Datum vor. Die App speichert oder überträgt das Bild nicht. Bestätigte Angaben werden wie die Daten jeder anderen Buchung verarbeitet.",
       ],
     },
     {

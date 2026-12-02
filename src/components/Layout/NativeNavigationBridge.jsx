@@ -8,7 +8,7 @@ import { isTabPath } from "../../router/tabs.js";
  * Keeps the native tab bar in the iPhone Duo vertical bar in sync with the web
  * app. Loaded only in the iOS build; renders nothing.
  */
-const NativeNavigationBridge = ({ onAvailabilityChange, visible, layout, path, badge, addEnabled, profilePath, onNavigate, onAdd }) => {
+const NativeNavigationBridge = ({ onAvailabilityChange, visible, layout, path, addEnabled, profilePath, onNavigate, onAdd }) => {
   const { t } = useTranslation();
   // Listeners are registered once and read the latest callbacks through refs.
   const callbacks = useRef({ onAvailabilityChange, onNavigate, onAdd, path, profilePath });
@@ -41,7 +41,6 @@ const NativeNavigationBridge = ({ onAvailabilityChange, visible, layout, path, b
       visible,
       layout,
       path,
-      badge,
       addEnabled,
       profileMode: profilePath === "/profile" ? "account" : profilePath === "/verify-email" ? "verifyEmail" : "register",
       labels: {
@@ -52,7 +51,7 @@ const NativeNavigationBridge = ({ onAvailabilityChange, visible, layout, path, b
         add: t("navbar.add"),
       },
     });
-  }, [visible, layout, path, badge, addEnabled, profilePath, t]);
+  }, [visible, layout, path, addEnabled, profilePath, t]);
 
   return null;
 };
@@ -62,7 +61,6 @@ NativeNavigationBridge.propTypes = {
   visible: PropTypes.bool.isRequired,
   layout: PropTypes.oneOf(["phone", "sidebar"]).isRequired,
   path: PropTypes.string.isRequired,
-  badge: PropTypes.string,
   addEnabled: PropTypes.bool.isRequired,
   profilePath: PropTypes.oneOf(["/profile", "/verify-email", "/register"]).isRequired,
   onNavigate: PropTypes.func.isRequired,

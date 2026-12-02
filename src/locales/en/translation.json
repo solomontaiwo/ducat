@@ -987,7 +987,7 @@
     "tryDemo": "Try demo without an account",
     "slides": {
       "fast": {
-        "title": "Log in 3 seconds",
+        "title": "Log an expense in seconds",
         "body": "Amount and description: Ducat suggests the category from your habits."
       },
       "plan": {

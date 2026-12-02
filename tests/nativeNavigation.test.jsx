@@ -168,7 +168,6 @@ describe("app layout with the native tab bar", () => {
       visible: true,
       layout: "phone",
       path: "/dashboard",
-      badge: null,
       addEnabled: true,
       profileMode: "account",
       labels: { dashboard: "navbar.dashboard", transactions: "navbar.transactions", analytics: "navbar.analytics", profile: "navbar.profileAndSettings", add: "navbar.add" },
@@ -215,18 +214,16 @@ describe("app layout with the native tab bar", () => {
     expect(mocks.native.update).toHaveBeenLastCalledWith(expect.objectContaining({ visible: true }));
   });
 
-  it("shows the demo counter and disables adding at the demo limit", async () => {
+  it("disables adding at the demo limit and keeps registration available", async () => {
     mocks.user = null;
     mocks.unified = {
       ...mocks.unified,
       isDemo: true,
       canAddMoreTransactions: false,
-      maxTransactions: 10,
-      transactions: [{ id: "a" }, { id: "b", isSample: true }],
     };
     await renderLayout();
     act(() => mocks.native.subscribe.onAvailability(true));
-    expect(mocks.native.update).toHaveBeenLastCalledWith(expect.objectContaining({ badge: "1/10", addEnabled: false, profileMode: "register", labels: expect.objectContaining({ profile: "navbar.register" }) }));
+    expect(mocks.native.update).toHaveBeenLastCalledWith(expect.objectContaining({ addEnabled: false, profileMode: "register", labels: expect.objectContaining({ profile: "navbar.register" }) }));
     act(() => mocks.native.subscribe.onProfile());
     expect(mocks.navigate).toHaveBeenLastCalledWith("/register");
     act(() => mocks.native.subscribe.onAdd());

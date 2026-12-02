@@ -20,6 +20,8 @@ bundle id di una scheda App Store non si può cambiare dopo il primo upload.
 
 ## 2. Build locale iOS
 
+La versione minima supportata è iOS/iPadOS 16.4.
+
 La versione iOS è gestita separatamente in `ios/version.json` (inizialmente
 `1.0.0`) e viene riportata in Xcode da `scripts/sync-ios-version.mjs`. Le release
 web e desktop non la incrementano. Aggiornarla esplicitamente per ogni nuova
