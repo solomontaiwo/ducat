@@ -91,13 +91,29 @@ Il servizio email incluso consegna solo agli indirizzi del team del progetto e c
 
 **Authentication → Emails → Templates**
 
-I modelli sono in `supabase/templates/`, in italiano e inglese: l'app salva la lingua dell'utente in `user_metadata.lang` e il modello sceglie il testo (italiano se manca). Sia il campo **Subject** sia **Message body (Source)** supportano le variabili Go di Supabase:
+I modelli sono in `supabase/templates/`, nelle 10 lingue dell'app (italiano, inglese, spagnolo, francese, tedesco, portoghese, olandese, polacco, svedese, rumeno): l'app salva la lingua dell'utente in `user_metadata.lang` e il modello sceglie il testo (italiano se manca o se la lingua non è supportata). Un solo corpo HTML per modello: ogni frase è una catena `{{ if eq $lang "en" }}…{{ else if … }}…{{ else }}italiano{{ end }}`, quindi per correggere un testo si cambia una riga per lingua. `$lang` è sempre uno dei codici ammessi, anche se `lang` manca o contiene altro.
 
-| Template | File | Oggetto (`Subject`) |
-|---|---|---|
-| Confirm signup | `confirm-signup.html` | `{{ if and .Data.lang (eq .Data.lang "en") }}Confirm your Ducat account{{ else }}Conferma il tuo account Ducat{{ end }}` |
-| Reset password | `reset-password.html` | `{{ if and .Data.lang (eq .Data.lang "en") }}Reset your Ducat password{{ else }}Reimposta la password di Ducat{{ end }}` |
-| Change email address | `change-email.html` | `{{ if and .Data.lang (eq .Data.lang "en") }}Confirm your new Ducat email{{ else }}Conferma il nuovo indirizzo email di Ducat{{ end }}` |
+Sia il campo **Subject** sia **Message body (Source)** supportano le variabili Go di Supabase. Per ogni modello copia il corpo da `supabase/templates/<file>` e incolla in **Subject** il testo qui sotto (una sola riga):
+
+**Confirm signup** (`confirm-signup.html`)
+
+```
+{{ $lang := "it" }}{{ if .Data.lang }}{{ if or (eq .Data.lang "en") (eq .Data.lang "es") (eq .Data.lang "fr") (eq .Data.lang "de") (eq .Data.lang "pt") (eq .Data.lang "nl") (eq .Data.lang "pl") (eq .Data.lang "sv") (eq .Data.lang "ro") }}{{ $lang = .Data.lang }}{{ end }}{{ end }}{{ if eq $lang "en" }}Confirm your Ducat account{{ else if eq $lang "es" }}Confirma tu cuenta de Ducat{{ else if eq $lang "fr" }}Confirmez votre compte Ducat{{ else if eq $lang "de" }}Bestätige dein Ducat-Konto{{ else if eq $lang "pt" }}Confirma a tua conta Ducat{{ else if eq $lang "nl" }}Bevestig je Ducat-account{{ else if eq $lang "pl" }}Potwierdź swoje konto Ducat{{ else if eq $lang "sv" }}Bekräfta ditt Ducat-konto{{ else if eq $lang "ro" }}Confirmă-ți contul Ducat{{ else }}Conferma il tuo account Ducat{{ end }}
+```
+
+**Reset password** (`reset-password.html`)
+
+```
+{{ $lang := "it" }}{{ if .Data.lang }}{{ if or (eq .Data.lang "en") (eq .Data.lang "es") (eq .Data.lang "fr") (eq .Data.lang "de") (eq .Data.lang "pt") (eq .Data.lang "nl") (eq .Data.lang "pl") (eq .Data.lang "sv") (eq .Data.lang "ro") }}{{ $lang = .Data.lang }}{{ end }}{{ end }}{{ if eq $lang "en" }}Reset your Ducat password{{ else if eq $lang "es" }}Restablece tu contraseña de Ducat{{ else if eq $lang "fr" }}Réinitialisez votre mot de passe Ducat{{ else if eq $lang "de" }}Setze dein Ducat-Passwort zurück{{ else if eq $lang "pt" }}Repõe a palavra-passe do Ducat{{ else if eq $lang "nl" }}Stel je Ducat-wachtwoord opnieuw in{{ else if eq $lang "pl" }}Zresetuj hasło do Ducat{{ else if eq $lang "sv" }}Återställ ditt Ducat-lösenord{{ else if eq $lang "ro" }}Resetează-ți parola Ducat{{ else }}Reimposta la password di Ducat{{ end }}
+```
+
+**Change email address** (`change-email.html`)
+
+```
+{{ $lang := "it" }}{{ if .Data.lang }}{{ if or (eq .Data.lang "en") (eq .Data.lang "es") (eq .Data.lang "fr") (eq .Data.lang "de") (eq .Data.lang "pt") (eq .Data.lang "nl") (eq .Data.lang "pl") (eq .Data.lang "sv") (eq .Data.lang "ro") }}{{ $lang = .Data.lang }}{{ end }}{{ end }}{{ if eq $lang "en" }}Confirm your new Ducat email{{ else if eq $lang "es" }}Confirma tu nuevo correo de Ducat{{ else if eq $lang "fr" }}Confirmez votre nouvelle adresse e-mail Ducat{{ else if eq $lang "de" }}Bestätige deine neue Ducat-E-Mail-Adresse{{ else if eq $lang "pt" }}Confirma o teu novo email do Ducat{{ else if eq $lang "nl" }}Bevestig je nieuwe Ducat-e-mailadres{{ else if eq $lang "pl" }}Potwierdź nowy adres e-mail w Ducat{{ else if eq $lang "sv" }}Bekräfta din nya Ducat-e-postadress{{ else if eq $lang "ro" }}Confirmă noua adresă de e-mail Ducat{{ else }}Conferma il nuovo indirizzo email di Ducat{{ end }}
+```
+
+Per aggiungere una lingua: estendi le liste in tutte e tre i modelli e negli oggetti, in modo che ogni catena abbia lo stesso ramo `else if eq $lang "xx"`, e aggiungi il codice all'elenco `or (eq .Data.lang …)` in cima. Le traduzioni delle email non sono state riviste da un madrelingua: fallo prima del rilascio.
 
 ## 4. Chiavi
 

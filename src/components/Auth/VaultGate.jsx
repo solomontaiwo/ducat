@@ -19,6 +19,7 @@ import { Button } from "../ui/button.jsx";
 import { Label } from "../ui/label.jsx";
 import { Input } from "../ui/input.jsx";
 import Sheet from "../ui/sheet.jsx";
+import { intlLocale } from "../../utils/language.js";
 
 const RequestDeviceSheet = lazy(() => import("./RequestDeviceSheet.jsx"));
 const ResetVaultSheet = lazy(() => import("./ResetVaultSheet.jsx"));
@@ -382,7 +383,7 @@ const VaultAccess = ({ uid, email, logout, children }) => {
       const { buildRecoveryKit } = await import("../../utils/recoveryKit.js");
       await buildRecoveryKit({
         t: i18n.getFixedT(null, "recovery"), code, email,
-        locale: i18n.language === "en" ? "en-GB" : "it-IT",
+        locale: intlLocale(i18n.language),
       });
     } catch (failure) {
       console.error("Unable to create the recovery kit", failure);

@@ -1,0 +1,137 @@
+/**
+ * Romanian (ro-RO) privacy policy and terms of use.
+ *
+ * REVIEW REQUIRED: translated from the Italian/English source and not yet
+ * checked by a native-speaking lawyer. Have it reviewed before release.
+ */
+export default {
+  privacy: [
+    {
+      title: "Operatorul de date",
+      paragraphs: [
+        "Operatorul de date este {{entity}}, {{address}}. Pentru orice solicitare privind datele tale personale poți scrie la {{email}}.",
+      ],
+    },
+    {
+      title: "Ce date prelucrăm",
+      paragraphs: [
+        "{{app}} prelucrează doar ce îi trebuie aplicației pentru a funcționa: adresa ta de e-mail, un nume afișat opțional și tranzacțiile pe care le introduci (tip, sumă, monedă, categorie, descriere și dată), împreună cu bugetele și cheltuielile recurente pe care le setezi.",
+        "Aspectul, limba, preferințele de adăugare rapidă, modul de confidențialitate, datele modului demo și tranzacțiile salvate offline, în așteptarea sincronizării, rămân pe dispozitiv (și sunt șterse atunci când îți ștergi contul). Pe iOS, deblocarea cu Face ID sau Touch ID este gestionată în întregime de sistemul de operare: {{app}} nu citește și nu transmite date biometrice. Aplicația nu îți citește contactele, fotografiile, locația sau agenda, nu se conectează la conturi bancare și nu colectează date publicitare.",
+      ],
+    },
+    {
+      title: "Temei juridic și scop",
+      paragraphs: [
+        "Prelucrarea se bazează pe executarea contractului pe care îl accepți atunci când creezi un cont (art. 6 alin. (1) lit. (b) din RGPD): datele sunt folosite exclusiv pentru a te autentifica, a-ți salva tranzacțiile, a calcula statistici și bugete, a-ți sincroniza dispozitivele și a genera exporturile pe care le soliciți.",
+        "Nu folosim datele tale pentru creare de profiluri, marketing sau decizii automatizate.",
+      ],
+    },
+    {
+      title: "Perioada de stocare",
+      paragraphs: [
+        "Datele rămân asociate contului tău până când îl ștergi. Din pagina Profil poți șterge contul în orice moment: profilul și tranzacțiile sunt șterse și nu mai pot fi recuperate. Copiile tehnice de siguranță sunt suprascrise conform calendarului furnizorului bazei de date.",
+      ],
+    },
+    {
+      title: "Destinatari",
+      paragraphs: [
+        "Supabase (PostgreSQL și autentificare) este furnizorul tehnic care găzduiește baza de date. Site-ul web este publicat prin Cloudflare (ducatapp.com). Programele de instalare și actualizările aplicației pentru computer sunt distribuite prin GitHub Releases: atunci când descarci aplicația sau cauți actualizări, GitHub primește adresa ta IP și datele tehnice ale solicitării. Nu vindem date și nu le partajăm cu agenți de publicitate sau cu intermediari de date.",
+        "Dacă instalarea configurează un punct de raportare a erorilor, se trimit doar date tehnice despre eroare (mesaj, versiunea aplicației, pagina), niciodată conținutul tranzacțiilor.",
+      ],
+    },
+    {
+      title: "Transferuri în afara Uniunii Europene",
+      paragraphs: [
+        "Baza de date este găzduită în Uniunea Europeană. Furnizorii tehnici pot prelucra date și în afara UE, pe baza clauzelor contractuale standard ale Comisiei Europene.",
+      ],
+    },
+    {
+      title: "Drepturile tale",
+      paragraphs: [
+        "Poți solicita accesul, rectificarea, ștergerea, restricționarea, portabilitatea și te poți opune prelucrării scriind la {{email}}. Îți poți exporta datele în format JSON, CSV sau PDF direct din aplicație. Dacă consideri că prelucrarea nu respectă legea, poți depune o plângere la autoritatea națională de protecție a datelor.",
+      ],
+    },
+    {
+      title: "Securitate",
+      paragraphs: [
+        "Traficul este criptat cu HTTPS. Baza de date aplică reguli de acces la nivel de rând: fiecare cont poate citi și modifica doar propriile date. Parolele sunt gestionate de Supabase și nu sunt niciodată vizibile pentru aplicație.",
+        "Dacă activezi arhiva criptată, tranzacțiile, elementele recurente, bugetele și preferințele financiare sunt criptate pe dispozitivul tău înainte de sincronizare. Supabase păstrează asocierea cu contul tău, dar administratorii nu pot citi conținutul arhivei criptate. Copiile tehnice anterioare migrării respectă termenele de păstrare ale furnizorului.",
+        "Pentru opțiunile de recuperare a arhivei, Supabase păstrează și lista dispozitivelor cu acces, cu o descriere criptată și momentul ultimei deblocări, precum și cheile de acces (passkeys) de recuperare pe care le adaugi: identificatorul cheii de acces, domeniul, o descriere criptată și cheia arhivei criptată cu cheia de acces. Fără cheia de acces sau codul de recuperare, aceste date nu permit citirea arhivei.",
+      ],
+    },
+    {
+      title: "Minori",
+      paragraphs: [
+        "{{app}} nu este destinată persoanelor sub 16 ani și nu colectează cu bună știință date de la minori.",
+      ],
+    },
+    {
+      title: "Modificări",
+      paragraphs: [
+        "Dacă această politică se modifică în mod substanțial, actualizarea este afișată în aplicație înainte ca modificările să intre în vigoare. Data de sus indică ultima revizuire.",
+      ],
+    },
+  ],
+  terms: [
+    {
+      title: "Obiect",
+      paragraphs: [
+        "{{app}} este o aplicație pentru urmărirea veniturilor și cheltuielilor personale, stabilirea bugetelor și consultarea statisticilor. Este gratuită și nu necesită nicio achiziție.",
+      ],
+    },
+    {
+      title: "Nu este consultanță financiară",
+      paragraphs: [
+        "{{app}} este un instrument informativ pentru gestiunea finanțelor personale. Nu oferă consultanță financiară, fiscală, juridică sau de investiții și nu înlocuiește un profesionist calificat.",
+      ],
+    },
+    {
+      title: "Cont și date de autentificare",
+      paragraphs: [
+        "Ești responsabil pentru corectitudinea datelor pe care le introduci și pentru confidențialitatea datelor de autentificare. Semnalează imediat la {{email}} orice acces neautorizat.",
+      ],
+    },
+    {
+      title: "Utilizare permisă",
+      paragraphs: [
+        "Te angajezi să nu folosești aplicația pentru activități ilicite, să nu încerci să accesezi conturile altor persoane și să nu perturbi funcționarea serviciului.",
+      ],
+    },
+    {
+      title: "Datele tale",
+      paragraphs: [
+        "Datele pe care le introduci rămân ale tale. Le poți exporta în orice moment și poți șterge contul din pagina Profil: ștergerea este definitivă și ireversibilă.",
+      ],
+    },
+    {
+      title: "Disponibilitatea serviciului",
+      paragraphs: [
+        "Aplicația depinde de servicii ale unor terți (Supabase pentru baza de date și autentificare, Cloudflare pentru site-ul web, GitHub pentru distribuirea aplicației pentru computer și a actualizărilor sale). Pot apărea întreruperi, lucrări de mentenanță sau modificări. Funcțiile se pot schimba în timp; versiunile pentru iOS și Mac App Store se actualizează prin App Store.",
+      ],
+    },
+    {
+      title: "Limitarea răspunderii",
+      paragraphs: [
+        "În limitele permise de lege, serviciul este oferit „ca atare” și nu răspundem pentru pierderi indirecte, pentru date introduse greșit sau pentru decizii luate pe baza statisticilor afișate.",
+      ],
+    },
+    {
+      title: "Proprietate intelectuală",
+      paragraphs: [
+        "Numele, sigla și codul aplicației sunt protejate de legislația aplicabilă. Codul este distribuit sub licența MIT; marca și identitatea vizuală nu sunt incluse în licență.",
+      ],
+    },
+    {
+      title: "Legea aplicabilă",
+      paragraphs: [
+        "Acești termeni sunt guvernați de legea italiană. Pentru consumatori rămâne competentă instanța locului de reședință sau de domiciliu, conform legislației aplicabile.",
+      ],
+    },
+    {
+      title: "Contact",
+      paragraphs: [
+        "Pentru întrebări despre acești termeni, scrie la {{email}}.",
+      ],
+    },
+  ],
+};

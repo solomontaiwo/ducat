@@ -358,10 +358,12 @@
     "saving": "Salvando...",
     "adding": "Aggiungendo...",
     "saveChanges": "Salva modifiche",
-    "addButton": "Aggiungi {{type}}",
+    "addExpense": "Aggiungi uscita",
+    "addIncome": "Aggiungi entrata",
     "optional": "(facoltativa)",
     "otherDate": "Altra data",
-    "saveWithAmount": "Salva {{type}} di {{amount}}",
+    "saveExpenseWithAmount": "Salva uscita di {{amount}}",
+    "saveIncomeWithAmount": "Salva entrata di {{amount}}",
     "suggested": "Suggerita"
   },
   "transactions": {

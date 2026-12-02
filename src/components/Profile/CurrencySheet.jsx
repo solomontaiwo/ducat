@@ -10,6 +10,7 @@ import { useNotification } from "../../utils/notificationUtils.jsx";
 import { SUPPORTED_CURRENCIES, currencySymbol } from "../../utils/currency.js";
 import { currencyName, deviceCurrency } from "../../utils/currencyRegions.js";
 import formatCurrency, { moneyLocale } from "../../utils/formatCurrency.jsx";
+import { normalizeLanguage } from "../../utils/language.js";
 
 const EXAMPLE_AMOUNT = 1250;
 
@@ -24,7 +25,7 @@ export const CurrencySheet = ({ open, onClose }) => {
   const [query, setQuery] = useState("");
   const [pending, setPending] = useState(null);
   const [saving, setSaving] = useState(false);
-  const language = i18n.language?.startsWith("en") ? "en" : "it";
+  const language = normalizeLanguage(i18n.language);
   const locale = moneyLocale(language);
   const current = preferences.currency;
 

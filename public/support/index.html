@@ -17,7 +17,8 @@
       .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
       .brand { display: inline-flex; align-items: center; gap: 0.6rem; font-size: 1.25rem; font-weight: 800; color: inherit; text-decoration: none; }
       .brand img { border-radius: 0.6rem; }
-      nav { display: flex; gap: 1rem; font-weight: 650; }
+      nav { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; font-weight: 650; }
+      nav a[aria-current] { text-decoration-thickness: 2px; }
       main { padding: 2.5rem 0 4rem; }
       .intro { margin-bottom: 2rem; }
       .eyebrow { color: #174db7; font-size: 0.875rem; font-weight: 750; letter-spacing: 0.06em; text-transform: uppercase; }
@@ -51,17 +52,17 @@
     <header>
       <div class="wrap header-inner">
         <a class="brand" href="/"><img src="/icon-192.png" alt="" width="36" height="36" />Ducat</a>
-        <nav aria-label="Lingua / Language"><a href="#italiano" lang="it">Italiano</a><a href="#english" lang="en">English</a></nav>
+        <nav aria-label="Lingua / Language"><a href="#italiano" lang="it">Italiano</a><a href="#english" lang="en">English</a><a href="#espanol" lang="es">Español</a><a href="#francais" lang="fr">Français</a><a href="#deutsch" lang="de">Deutsch</a><a href="#portugues" lang="pt">Português</a><a href="#nederlands" lang="nl">Nederlands</a><a href="#polski" lang="pl">Polski</a><a href="#svenska" lang="sv">Svenska</a><a href="#romana" lang="ro">Română</a></nav>
       </div>
     </header>
     <main class="wrap">
       <div class="intro">
         <span class="eyebrow">Ducat</span>
-        <h1><span data-language="it" lang="it">Supporto</span> <span data-language="en" lang="en">Support</span></h1>
-        <p><span data-language="it" lang="it">Ti aiutiamo con Ducat.</span> <span data-language="en" lang="en">We’re here to help with Ducat.</span></p>
+        <h1><span data-language="it" lang="it">Supporto</span> <span data-language="en" lang="en">Support</span> <span data-language="es" lang="es">Soporte</span> <span data-language="fr" lang="fr">Assistance</span> <span data-language="de" lang="de">Support</span> <span data-language="pt" lang="pt">Suporte</span> <span data-language="nl" lang="nl">Ondersteuning</span> <span data-language="pl" lang="pl">Pomoc</span> <span data-language="sv" lang="sv">Support</span> <span data-language="ro" lang="ro">Asistență</span></h1>
+        <p><span data-language="it" lang="it">Ti aiutiamo con Ducat.</span> <span data-language="en" lang="en">We’re here to help with Ducat.</span> <span data-language="es" lang="es">Estamos aquí para ayudarte con Ducat.</span> <span data-language="fr" lang="fr">Nous sommes là pour vous aider avec Ducat.</span> <span data-language="de" lang="de">Wir helfen dir gern mit Ducat.</span> <span data-language="pt" lang="pt">Estamos aqui para te ajudar com o Ducat.</span> <span data-language="nl" lang="nl">We helpen je graag met Ducat.</span> <span data-language="pl" lang="pl">Pomożemy Ci w sprawach związanych z Ducat.</span> <span data-language="sv" lang="sv">Vi hjälper dig gärna med Ducat.</span> <span data-language="ro" lang="ro">Suntem aici să te ajutăm cu Ducat.</span></p>
       </div>
 
-      <section class="language-section" id="italiano" data-language="it" lang="it" aria-labelledby="italiano-title">
+      <section class="language-section" id="italiano" data-language="it" data-title="Supporto" lang="it" aria-labelledby="italiano-title">
         <h2 id="italiano-title">Come possiamo aiutarti?</h2>
         <p>Per problemi con l’app, domande, suggerimenti o richieste di assistenza, scrivici via email.</p>
         <div class="contact">
@@ -136,7 +137,7 @@
         <div class="links"><a href="/privacy">Informativa privacy</a><a href="/terms">Termini d’uso</a><a href="/">Apri Ducat</a></div>
       </section>
 
-      <section class="language-section" id="english" data-language="en" lang="en" aria-labelledby="english-title">
+      <section class="language-section" id="english" data-language="en" data-title="Support" lang="en" aria-labelledby="english-title">
         <h2 id="english-title">How can we help?</h2>
         <p>For app issues, questions, feedback or support requests, email us.</p>
         <div class="contact">
@@ -210,22 +211,629 @@
         </div>
         <div class="links"><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="/">Open Ducat</a></div>
       </section>
+
+      <section class="language-section" id="espanol" data-language="es" data-title="Soporte" lang="es" aria-labelledby="espanol-title">
+        <h2 id="espanol-title">¿Cómo podemos ayudarte?</h2>
+        <p>Para problemas con la app, preguntas, sugerencias o solicitudes de asistencia, escríbenos por correo electrónico.</p>
+        <div class="contact">
+          <strong>Correo de soporte</strong><br />
+          <a href="mailto:taiwo.o.solomon@gmail.com">taiwo.o.solomon@gmail.com</a>
+        </div>
+        <p>Cuéntanos qué ha pasado e incluye, si puedes, tu dispositivo y la versión de la app. No envíes contraseñas, PIN ni códigos de recuperación.</p>
+
+        <h3>Primeros pasos y cuenta</h3>
+        <div class="questions">
+          <details><summary>¿Cómo funciona la demo?</summary>
+            <p>Puedes probar Ducat sin registrarte. Los datos de la demo se quedan en tu dispositivo y puedes añadir hasta 10 movimientos personales. Si borras los datos del navegador o de la app, puedes perderlos.</p>
+            <p>Cuando inicias sesión con una cuenta, Ducat puede proponerte importar los movimientos personales de la demo; también puedes aplazar o descartar la importación.</p>
+          </details>
+          <details><summary>No puedo iniciar sesión o no encuentro el correo</summary>
+            <p>Comprueba la dirección de correo electrónico y revisa también la carpeta de spam. Si has olvidado la contraseña, selecciona “¿Has olvidado la contraseña?” en la pantalla de inicio de sesión y sigue las instrucciones que recibas. Si aún tienes que confirmar la dirección, usa el enlace del correo de verificación.</p>
+          </details>
+          <details><summary>¿Se conecta Ducat a mi cuenta bancaria?</summary>
+            <p>No. Ducat no accede a las cuentas bancarias: puedes introducir los movimientos tú mismo o importarlos desde un archivo CSV.</p>
+          </details>
+        </div>
+
+        <h3>Archivo cifrado y dispositivos</h3>
+        <div class="questions">
+          <details><summary>¿Qué es el archivo cifrado?</summary>
+            <p>Cuando activas el archivo cifrado, los movimientos, los elementos recurrentes, los presupuestos y las preferencias financieras se cifran en tu dispositivo antes de sincronizarse. El servicio conserva la asociación con tu cuenta, pero no puede leer el contenido cifrado. Las copias técnicas anteriores a la activación pueden permanecer en las copias de seguridad del proveedor durante su periodo de conservación.</p>
+            <p>La contraseña de inicio de sesión abre la cuenta; el PIN, el desbloqueo recordado o el código de recuperación sirven, en cambio, para abrir el archivo cifrado.</p>
+          </details>
+          <details><summary>¿Qué pasa después de cerrar sesión?</summary>
+            <p>Vuelve a iniciar sesión en tu cuenta. En un dispositivo ya configurado, puedes usar después el PIN del archivo o el desbloqueo recordado, si está disponible. Si no lo están, usa el código de recuperación o pide la aprobación desde otro dispositivo ya desbloqueado. Los archivos creados con una frase de contraseña siguen aceptándola.</p>
+          </details>
+          <details><summary>¿Cómo apruebo un dispositivo nuevo?</summary>
+            <ol><li>Inicia sesión con la misma cuenta en el dispositivo nuevo y elige “Aprobar desde otro dispositivo”.</li><li>En el dispositivo ya configurado, desbloquea el archivo y abre la solicitud en Perfil → Seguridad.</li><li>Introduce el número de tres cifras que aparece en el dispositivo nuevo y aprueba. Después elige un PIN para el dispositivo nuevo.</li></ol>
+            <p>La solicitud caduca a los 10 minutos. Si caduca o se rechaza, puedes volver a intentarlo o usar el código de recuperación. La aprobación requiere una versión compatible de la app en ambos dispositivos.</p>
+          </details>
+          <details><summary>He olvidado el PIN o he agotado los intentos</summary>
+            <p>Tras cinco PIN incorrectos en ese dispositivo, usa el código de recuperación para desbloquear el archivo y establecer un PIN nuevo. El PIN es local: el servicio de asistencia no puede leerlo ni recuperarlo por ti.</p>
+          </details>
+          <details><summary>He perdido el código de recuperación: ¿puedo volver a abrir el archivo?</summary>
+            <p>Si aún tienes acceso a un dispositivo en el que el archivo se desbloquea, puedes seguir usándolo y aprobar otro dispositivo. Desde ese dispositivo también puedes generar un código de recuperación nuevo y descargar el kit de recuperación en PDF en Perfil → Seguridad. Si has añadido una clave de acceso (passkey) de recuperación, puedes usarla en lugar del código en el navegador, en ducatapp.com, o en la app para iPhone y iPad (con iOS 18 o posterior).</p>
+            <p>Si pierdes el código, todas las claves de acceso de recuperación y el acceso a todos los dispositivos utilizables, Ducat no puede volver a abrir el archivo por ti. Desde la pantalla del archivo solo puedes restablecerlo: el historial cifrado se elimina para siempre y la cuenta vuelve a empezar con un archivo vacío. Guarda el código en un lugar seguro y no lo envíes al servicio de asistencia.</p>
+            <p>Restablecer la contraseña de inicio de sesión no restablece ni cambia el código de recuperación del archivo.</p>
+          </details>
+        </div>
+
+        <h3>Sincronización, importación y copia de seguridad</h3>
+        <div class="questions">
+          <details><summary>¿Puedo usar Ducat sin conexión?</summary>
+            <p>Puedes consultar los datos disponibles en el dispositivo y guardar cambios en los movimientos a la espera de sincronizarlos. Cuando vuelve la conexión, Ducat intenta sincronizarlos. Comprueba que la sincronización haya terminado antes de borrar los datos de la app o del navegador.</p>
+          </details>
+          <details><summary>¿Cuál es la diferencia entre exportar y hacer una copia de seguridad?</summary>
+            <p>En Perfil → Tus datos puedes exportar informes CSV o PDF para consultarlos o compartirlos. La copia de seguridad de la cuenta es, en cambio, un archivo JSON pensado para la restauración e incluye movimientos, elementos recurrentes, presupuestos y preferencias. Protege los archivos exportados: los informes pueden contener datos legibles.</p>
+            <p>Con el archivo cifrado abierto, la nueva copia de seguridad JSON se cifra con la clave del archivo. La copia de seguridad no sustituye al código de recuperación.</p>
+          </details>
+          <details><summary>¿Cómo restauro una copia de seguridad JSON?</summary>
+            <p>Inicia sesión en la misma cuenta que creó la copia de seguridad, abre el archivo si está cifrado y elige “Restaurar copia de seguridad” en Perfil → Tus datos. Tras seleccionar el archivo, puedes elegir si restaurar también los presupuestos y las preferencias. La restauración añade los movimientos y los elementos recurrentes que faltan sin sobrescribir los que ya existen.</p>
+          </details>
+          <details><summary>¿Cómo importo un archivo CSV?</summary>
+            <p>En Perfil → Tus datos elige “Importar CSV”, selecciona el archivo y revisa la asignación de columnas y la vista previa antes de importar. La importación requiere conexión y admite archivos de hasta 5 MB; se procesan como máximo 500 filas por importación.</p>
+          </details>
+        </div>
+
+        <h3>Privacidad y asistencia</h3>
+        <div class="questions">
+          <details><summary>¿Cómo elimino mi cuenta?</summary>
+            <p>Abre Perfil → Seguridad y selecciona la opción para eliminar la cuenta. La eliminación borra también de forma definitiva los datos del archivo. Si no puedes iniciar sesión, contacta con el servicio de asistencia en la dirección indicada arriba.</p>
+          </details>
+          <details><summary>¿Qué información puedo enviar al servicio de asistencia?</summary>
+            <p>Indica qué estabas haciendo, el mensaje de error, el dispositivo y la versión de la app, sin incluir datos financieros innecesarios. No envíes contraseñas, PIN, códigos de recuperación ni copias de seguridad.</p>
+          </details>
+        </div>
+        <div class="links"><a href="/privacy">Política de privacidad</a><a href="/terms">Términos de uso</a><a href="/">Abrir Ducat</a></div>
+      </section>
+
+      <section class="language-section" id="francais" data-language="fr" data-title="Assistance" lang="fr" aria-labelledby="francais-title">
+        <h2 id="francais-title">Comment pouvons-nous vous aider ?</h2>
+        <p>Pour un problème avec l’app, une question, une suggestion ou une demande d’assistance, écrivez-nous par e-mail.</p>
+        <div class="contact">
+          <strong>E-mail d’assistance</strong><br />
+          <a href="mailto:taiwo.o.solomon@gmail.com">taiwo.o.solomon@gmail.com</a>
+        </div>
+        <p>Décrivez ce qui s’est passé et indiquez, si possible, votre appareil et la version de l’app. N’envoyez pas de mots de passe, de codes PIN ni de codes de récupération.</p>
+
+        <h3>Premiers pas et compte</h3>
+        <div class="questions">
+          <details><summary>Comment fonctionne la démo ?</summary>
+            <p>Vous pouvez essayer Ducat sans vous inscrire. Les données de la démo restent sur votre appareil et vous pouvez ajouter jusqu’à 10 opérations personnelles. Si vous effacez les données du navigateur ou de l’app, vous pouvez les perdre.</p>
+            <p>Lorsque vous vous connectez avec un compte, Ducat peut vous proposer d’importer les opérations personnelles de la démo ; vous pouvez aussi reporter ou abandonner l’importation.</p>
+          </details>
+          <details><summary>Je n’arrive pas à me connecter ou je ne trouve pas l’e-mail</summary>
+            <p>Vérifiez l’adresse e-mail et regardez aussi dans vos courriers indésirables. Si vous avez oublié votre mot de passe, sélectionnez « Mot de passe oublié ? » sur l’écran de connexion et suivez les instructions reçues. Si vous devez encore confirmer votre adresse, utilisez le lien de l’e-mail de vérification.</p>
+          </details>
+          <details><summary>Ducat se connecte-t-elle à mon compte bancaire ?</summary>
+            <p>Non. Ducat n’accède pas aux comptes bancaires : vous pouvez saisir vous-même les opérations ou les importer depuis un fichier CSV.</p>
+          </details>
+        </div>
+
+        <h3>Archive chiffrée et appareils</h3>
+        <div class="questions">
+          <details><summary>Qu’est-ce que l’archive chiffrée ?</summary>
+            <p>Lorsque vous activez l’archive chiffrée, les opérations, les éléments récurrents, les budgets et les préférences financières sont chiffrés sur votre appareil avant la synchronisation. Le service conserve l’association avec votre compte, mais ne peut pas lire le contenu chiffré. Des copies techniques antérieures à l’activation peuvent subsister dans les sauvegardes du prestataire pendant leur durée de conservation.</p>
+            <p>Le mot de passe de connexion ouvre le compte ; le code PIN, le déverrouillage mémorisé ou le code de récupération servent en revanche à ouvrir l’archive chiffrée.</p>
+          </details>
+          <details><summary>Que se passe-t-il après la déconnexion ?</summary>
+            <p>Reconnectez-vous à votre compte. Sur un appareil déjà configuré, vous pouvez ensuite utiliser le code PIN de l’archive ou le déverrouillage mémorisé, s’il est disponible. S’ils ne le sont pas, utilisez le code de récupération ou demandez l’approbation depuis un autre appareil déjà déverrouillé. Les archives créées avec une phrase secrète continuent de l’accepter.</p>
+          </details>
+          <details><summary>Comment approuver un nouvel appareil ?</summary>
+            <ol><li>Connectez-vous avec le même compte sur le nouvel appareil et choisissez « Approuver depuis un autre appareil ».</li><li>Sur l’appareil déjà configuré, déverrouillez l’archive et ouvrez la demande dans Profil → Sécurité.</li><li>Saisissez le nombre à trois chiffres affiché sur le nouvel appareil et approuvez. Choisissez ensuite un code PIN pour le nouvel appareil.</li></ol>
+            <p>La demande expire au bout de 10 minutes. Si elle expire ou est refusée, vous pouvez réessayer ou utiliser le code de récupération. L’approbation nécessite une version compatible de l’app sur les deux appareils.</p>
+          </details>
+          <details><summary>J’ai oublié le code PIN ou épuisé mes tentatives</summary>
+            <p>Après cinq codes PIN erronés sur cet appareil, utilisez le code de récupération pour déverrouiller l’archive et définir un nouveau code PIN. Le code PIN est local : l’assistance ne peut ni le lire ni le récupérer pour vous.</p>
+          </details>
+          <details><summary>J’ai perdu le code de récupération : puis-je rouvrir l’archive ?</summary>
+            <p>Si vous avez encore accès à un appareil sur lequel l’archive se déverrouille, vous pouvez continuer à l’utiliser et approuver un autre appareil. Depuis cet appareil, vous pouvez aussi générer un nouveau code de récupération et télécharger le kit de récupération en PDF dans Profil → Sécurité. Si vous avez ajouté une clé d’accès (passkey) de récupération, vous pouvez l’utiliser à la place du code dans le navigateur, sur ducatapp.com, ou dans l’app pour iPhone et iPad (avec iOS 18 ou version ultérieure).</p>
+            <p>Si vous perdez le code, toutes les clés d’accès de récupération et l’accès à tous les appareils utilisables, Ducat ne peut pas rouvrir l’archive à votre place. Depuis l’écran de l’archive, vous pouvez seulement la réinitialiser : l’historique chiffré est supprimé définitivement et le compte repart avec une archive vide. Conservez le code en lieu sûr et ne l’envoyez pas à l’assistance.</p>
+            <p>La réinitialisation du mot de passe de connexion ne réinitialise ni ne modifie le code de récupération de l’archive.</p>
+          </details>
+        </div>
+
+        <h3>Synchronisation, import et sauvegarde</h3>
+        <div class="questions">
+          <details><summary>Puis-je utiliser Ducat sans connexion ?</summary>
+            <p>Vous pouvez consulter les données disponibles sur l’appareil et enregistrer des modifications d’opérations en attente de synchronisation. Lorsque la connexion revient, Ducat essaie de les synchroniser. Vérifiez que la synchronisation est terminée avant d’effacer les données de l’app ou du navigateur.</p>
+          </details>
+          <details><summary>Quelle est la différence entre un export et une sauvegarde ?</summary>
+            <p>Dans Profil → Vos données, vous pouvez exporter des rapports CSV ou PDF à consulter ou à partager. La sauvegarde du compte est en revanche un fichier JSON conçu pour la restauration, qui comprend les opérations, les éléments récurrents, les budgets et les préférences. Protégez les fichiers exportés : les rapports peuvent contenir des données lisibles.</p>
+            <p>Lorsque l’archive chiffrée est ouverte, la nouvelle sauvegarde JSON est chiffrée avec la clé de l’archive. La sauvegarde ne remplace pas le code de récupération.</p>
+          </details>
+          <details><summary>Comment restaurer une sauvegarde JSON ?</summary>
+            <p>Connectez-vous au compte qui a créé la sauvegarde, ouvrez l’archive si elle est chiffrée et choisissez « Restaurer une sauvegarde » dans Profil → Vos données. Après avoir sélectionné le fichier, vous pouvez choisir de restaurer aussi les budgets et les préférences. La restauration ajoute les opérations et les éléments récurrents manquants sans écraser ceux qui existent déjà.</p>
+          </details>
+          <details><summary>Comment importer un fichier CSV ?</summary>
+            <p>Dans Profil → Vos données, choisissez « Importer un CSV », sélectionnez le fichier et vérifiez la correspondance des colonnes et l’aperçu avant d’importer. L’import nécessite une connexion et prend en charge des fichiers jusqu’à 5 Mo ; 500 lignes au maximum sont traitées par import.</p>
+          </details>
+        </div>
+
+        <h3>Confidentialité et assistance</h3>
+        <div class="questions">
+          <details><summary>Comment supprimer mon compte ?</summary>
+            <p>Ouvrez Profil → Sécurité et sélectionnez l’option de suppression du compte. La suppression efface aussi définitivement les données de l’archive. Si vous ne parvenez pas à vous connecter, contactez l’assistance à l’adresse indiquée ci-dessus.</p>
+          </details>
+          <details><summary>Quelles informations puis-je envoyer à l’assistance ?</summary>
+            <p>Indiquez ce que vous étiez en train de faire, le message d’erreur, l’appareil et la version de l’app, sans inclure de données financières inutiles. N’envoyez pas de mots de passe, de codes PIN, de codes de récupération ni de sauvegardes.</p>
+          </details>
+        </div>
+        <div class="links"><a href="/privacy">Politique de confidentialité</a><a href="/terms">Conditions d’utilisation</a><a href="/">Ouvrir Ducat</a></div>
+      </section>
+
+      <section class="language-section" id="deutsch" data-language="de" data-title="Support" lang="de" aria-labelledby="deutsch-title">
+        <h2 id="deutsch-title">Wie können wir dir helfen?</h2>
+        <p>Bei Problemen mit der App, Fragen, Anregungen oder Supportanfragen schreib uns per E-Mail.</p>
+        <div class="contact">
+          <strong>Support-E-Mail</strong><br />
+          <a href="mailto:taiwo.o.solomon@gmail.com">taiwo.o.solomon@gmail.com</a>
+        </div>
+        <p>Beschreibe, was passiert ist, und nenne nach Möglichkeit dein Gerät und die App-Version. Sende bitte keine Passwörter, PINs oder Wiederherstellungscodes.</p>
+
+        <h3>Erste Schritte und Konto</h3>
+        <div class="questions">
+          <details><summary>Wie funktioniert die Demo?</summary>
+            <p>Du kannst Ducat ausprobieren, ohne dich zu registrieren. Die Demo-Daten bleiben auf deinem Gerät, und du kannst bis zu 10 eigene Buchungen hinzufügen. Wenn du Browser- oder App-Daten löschst, können sie verloren gehen.</p>
+            <p>Wenn du dich mit einem Konto anmeldest, bietet Ducat dir möglicherweise an, deine persönlichen Demo-Buchungen zu importieren; du kannst den Import auch verschieben oder verwerfen.</p>
+          </details>
+          <details><summary>Ich kann mich nicht anmelden oder finde die E-Mail nicht</summary>
+            <p>Prüfe die E-Mail-Adresse und sieh auch im Spam-Ordner nach. Wenn du dein Passwort vergessen hast, wähle auf dem Anmeldebildschirm „Passwort vergessen?“ und folge den Anweisungen in der E-Mail. Wenn deine Adresse noch bestätigt werden muss, nutze den Link in der Bestätigungs-E-Mail.</p>
+          </details>
+          <details><summary>Verbindet sich Ducat mit meinem Bankkonto?</summary>
+            <p>Nein. Ducat greift nicht auf Bankkonten zu: Du kannst Buchungen selbst eingeben oder aus einer CSV-Datei importieren.</p>
+          </details>
+        </div>
+
+        <h3>Verschlüsseltes Archiv und Geräte</h3>
+        <div class="questions">
+          <details><summary>Was ist das verschlüsselte Archiv?</summary>
+            <p>Wenn du das verschlüsselte Archiv aktivierst, werden Buchungen, Daueraufträge, Budgets und finanzielle Einstellungen auf deinem Gerät verschlüsselt, bevor sie synchronisiert werden. Der Dienst speichert die Zuordnung zu deinem Konto, kann den verschlüsselten Inhalt aber nicht lesen. Technische Kopien aus der Zeit vor der Aktivierung können für die Dauer der Aufbewahrungsfrist in den Sicherungen des Anbieters verbleiben.</p>
+            <p>Das Anmeldepasswort öffnet das Konto; PIN, gemerktes Entsperren oder Wiederherstellungscode öffnen dagegen das verschlüsselte Archiv.</p>
+          </details>
+          <details><summary>Was passiert nach dem Abmelden?</summary>
+            <p>Melde dich erneut bei deinem Konto an. Auf einem bereits eingerichteten Gerät kannst du dann die Archiv-PIN oder das gemerkte Entsperren verwenden, falls verfügbar. Wenn beides nicht verfügbar ist, nutze den Wiederherstellungscode oder bitte ein anderes, bereits entsperrtes Gerät um Freigabe. Archive, die mit einer Passphrase erstellt wurden, akzeptieren diese weiterhin.</p>
+          </details>
+          <details><summary>Wie gebe ich ein neues Gerät frei?</summary>
+            <ol><li>Melde dich auf dem neuen Gerät mit demselben Konto an und wähle „Von einem anderen Gerät freigeben“.</li><li>Entsperre auf dem eingerichteten Gerät das Archiv und öffne die Anfrage unter Profil → Sicherheit.</li><li>Gib die dreistellige Zahl ein, die auf dem neuen Gerät angezeigt wird, und gib frei. Wähle danach eine PIN für das neue Gerät.</li></ol>
+            <p>Die Anfrage läuft nach 10 Minuten ab. Wenn sie abläuft oder abgelehnt wird, kannst du es erneut versuchen oder den Wiederherstellungscode verwenden. Für die Freigabe wird auf beiden Geräten eine kompatible App-Version benötigt.</p>
+          </details>
+          <details><summary>Ich habe die PIN vergessen oder keine Versuche mehr</summary>
+            <p>Nach fünf falschen PIN-Eingaben auf diesem Gerät entsperrst du das Archiv mit dem Wiederherstellungscode und legst eine neue PIN fest. Die PIN bleibt lokal: Der Support kann sie weder lesen noch für dich wiederherstellen.</p>
+          </details>
+          <details><summary>Ich habe den Wiederherstellungscode verloren: Kann ich das Archiv wieder öffnen?</summary>
+            <p>Wenn du noch Zugriff auf ein Gerät hast, auf dem sich das Archiv entsperren lässt, kannst du es weiter nutzen und ein anderes Gerät freigeben. Von diesem Gerät aus kannst du auch einen neuen Wiederherstellungscode erzeugen und unter Profil → Sicherheit das Wiederherstellungs-Kit als PDF herunterladen. Wenn du einen Wiederherstellungs-Passkey hinzugefügt hast, kannst du ihn anstelle des Codes im Browser unter ducatapp.com oder in der App für iPhone und iPad (ab iOS 18) verwenden.</p>
+            <p>Wenn du den Code, jeden Wiederherstellungs-Passkey und den Zugriff auf alle nutzbaren Geräte verlierst, kann Ducat das Archiv nicht für dich öffnen. Auf dem Archivbildschirm kannst du es nur zurücksetzen: Der verschlüsselte Verlauf wird endgültig gelöscht, und das Konto beginnt mit einem leeren Archiv von vorn. Bewahre den Code an einem sicheren Ort auf und sende ihn nicht an den Support.</p>
+            <p>Das Zurücksetzen des Anmeldepassworts setzt den Wiederherstellungscode des Archivs weder zurück noch ändert es ihn.</p>
+          </details>
+        </div>
+
+        <h3>Synchronisierung, Import und Sicherung</h3>
+        <div class="questions">
+          <details><summary>Kann ich Ducat offline nutzen?</summary>
+            <p>Du kannst die auf dem Gerät verfügbaren Daten ansehen und Änderungen an Buchungen speichern, während sie auf die Synchronisierung warten. Sobald die Verbindung wieder da ist, versucht Ducat, sie zu synchronisieren. Prüfe, ob die Synchronisierung abgeschlossen ist, bevor du App- oder Browserdaten löschst.</p>
+          </details>
+          <details><summary>Was ist der Unterschied zwischen Export und Sicherung?</summary>
+            <p>Unter Profil → Deine Daten kannst du CSV- oder PDF-Berichte exportieren, um sie anzusehen oder zu teilen. Die Kontosicherung dagegen ist eine JSON-Datei für die Wiederherstellung und enthält Buchungen, Daueraufträge, Budgets und Einstellungen. Schütze exportierte Dateien: Berichte können lesbare Daten enthalten.</p>
+            <p>Ist das verschlüsselte Archiv geöffnet, wird die neue JSON-Sicherung mit dem Archivschlüssel verschlüsselt. Eine Sicherung ersetzt nicht den Wiederherstellungscode.</p>
+          </details>
+          <details><summary>Wie stelle ich eine JSON-Sicherung wieder her?</summary>
+            <p>Melde dich beim selben Konto an, das die Sicherung erstellt hat, öffne das Archiv, falls es verschlüsselt ist, und wähle unter Profil → Deine Daten „Sicherung wiederherstellen“. Nach der Auswahl der Datei kannst du entscheiden, ob auch Budgets und Einstellungen wiederhergestellt werden sollen. Die Wiederherstellung fügt fehlende Buchungen und Daueraufträge hinzu, ohne vorhandene zu überschreiben.</p>
+          </details>
+          <details><summary>Wie importiere ich eine CSV-Datei?</summary>
+            <p>Wähle unter Profil → Deine Daten „CSV importieren“, wähle die Datei aus und prüfe vor dem Import die Spaltenzuordnung und die Vorschau. Der Import erfordert eine Internetverbindung und unterstützt Dateien bis 5 MB; pro Import werden höchstens 500 Zeilen verarbeitet.</p>
+          </details>
+        </div>
+
+        <h3>Datenschutz und Support</h3>
+        <div class="questions">
+          <details><summary>Wie lösche ich mein Konto?</summary>
+            <p>Öffne Profil → Sicherheit und wähle die Option zum Löschen des Kontos. Beim Löschen werden auch die Archivdaten endgültig entfernt. Wenn du dich nicht anmelden kannst, wende dich unter der oben genannten Adresse an den Support.</p>
+          </details>
+          <details><summary>Welche Informationen kann ich an den Support senden?</summary>
+            <p>Beschreibe, was du gerade getan hast, die Fehlermeldung, dein Gerät und die App-Version, ohne unnötige Finanzdaten anzugeben. Sende keine Passwörter, PINs, Wiederherstellungscodes oder Sicherungen.</p>
+          </details>
+        </div>
+        <div class="links"><a href="/privacy">Datenschutzerklärung</a><a href="/terms">Nutzungsbedingungen</a><a href="/">Ducat öffnen</a></div>
+      </section>
+
+      <section class="language-section" id="portugues" data-language="pt" data-title="Suporte" lang="pt" aria-labelledby="portugues-title">
+        <h2 id="portugues-title">Como podemos ajudar?</h2>
+        <p>Para problemas com a app, perguntas, sugestões ou pedidos de assistência, escreve-nos por email.</p>
+        <div class="contact">
+          <strong>Email de suporte</strong><br />
+          <a href="mailto:taiwo.o.solomon@gmail.com">taiwo.o.solomon@gmail.com</a>
+        </div>
+        <p>Conta-nos o que aconteceu e indica, se possível, o dispositivo e a versão da app. Não envies palavras-passe, PIN nem códigos de recuperação.</p>
+
+        <h3>Primeiros passos e conta</h3>
+        <div class="questions">
+          <details><summary>Como funciona a demo?</summary>
+            <p>Podes experimentar o Ducat sem te registares. Os dados da demo ficam no dispositivo e podes adicionar até 10 movimentos pessoais. Se apagares os dados do navegador ou da app, podes perdê-los.</p>
+            <p>Quando inicias sessão com uma conta, o Ducat pode propor-te importar os movimentos pessoais da demo; também podes adiar ou descartar a importação.</p>
+          </details>
+          <details><summary>Não consigo iniciar sessão ou não encontro o email</summary>
+            <p>Verifica o endereço de email e confirma também a pasta de spam. Se te esqueceste da palavra-passe, seleciona “Esqueceste-te da palavra-passe?” no ecrã de início de sessão e segue as instruções recebidas. Se ainda tens de confirmar o endereço, usa a ligação do email de verificação.</p>
+          </details>
+          <details><summary>O Ducat liga-se à minha conta bancária?</summary>
+            <p>Não. O Ducat não acede a contas bancárias: podes introduzir os movimentos tu próprio ou importá-los a partir de um ficheiro CSV.</p>
+          </details>
+        </div>
+
+        <h3>Arquivo cifrado e dispositivos</h3>
+        <div class="questions">
+          <details><summary>O que é o arquivo cifrado?</summary>
+            <p>Quando ativas o arquivo cifrado, os movimentos, os itens recorrentes, os orçamentos e as preferências financeiras são cifrados no dispositivo antes da sincronização. O serviço mantém a associação à tua conta, mas não consegue ler o conteúdo cifrado. As cópias técnicas anteriores à ativação podem permanecer nas cópias de segurança do fornecedor durante o respetivo prazo de conservação.</p>
+            <p>A palavra-passe de início de sessão abre a conta; o PIN, o desbloqueio memorizado ou o código de recuperação servem, por sua vez, para abrir o arquivo cifrado.</p>
+          </details>
+          <details><summary>O que acontece depois de terminar a sessão?</summary>
+            <p>Inicia sessão novamente na tua conta. Num dispositivo já configurado, podes depois usar o PIN do arquivo ou o desbloqueio memorizado, se estiver disponível. Se não estiverem, usa o código de recuperação ou pede a aprovação a partir de outro dispositivo já desbloqueado. Os arquivos criados com uma frase de acesso continuam a aceitá-la.</p>
+          </details>
+          <details><summary>Como aprovo um dispositivo novo?</summary>
+            <ol><li>Inicia sessão com a mesma conta no dispositivo novo e escolhe “Aprovar a partir de outro dispositivo”.</li><li>No dispositivo já configurado, desbloqueia o arquivo e abre o pedido em Perfil → Segurança.</li><li>Introduz o número de três dígitos mostrado no dispositivo novo e aprova. Depois escolhe um PIN para o dispositivo novo.</li></ol>
+            <p>O pedido expira ao fim de 10 minutos. Se expirar ou for recusado, podes tentar novamente ou usar o código de recuperação. A aprovação requer uma versão compatível da app nos dois dispositivos.</p>
+          </details>
+          <details><summary>Esqueci-me do PIN ou esgotei as tentativas</summary>
+            <p>Depois de cinco PIN errados nesse dispositivo, usa o código de recuperação para desbloquear o arquivo e definir um novo PIN. O PIN é local: o suporte não o consegue ler nem recuperar por ti.</p>
+          </details>
+          <details><summary>Perdi o código de recuperação: posso reabrir o arquivo?</summary>
+            <p>Se ainda tens acesso a um dispositivo em que o arquivo se desbloqueia, podes continuar a usá-lo e aprovar outro dispositivo. A partir desse dispositivo, podes também gerar um novo código de recuperação e transferir o kit de recuperação em PDF em Perfil → Segurança. Se adicionaste uma chave de acesso (passkey) de recuperação, podes usá-la em vez do código no navegador, em ducatapp.com, ou na app para iPhone e iPad (com iOS 18 ou posterior).</p>
+            <p>Se perderes o código, todas as chaves de acesso de recuperação e o acesso a todos os dispositivos utilizáveis, o Ducat não consegue reabrir o arquivo por ti. No ecrã do arquivo só podes repô-lo: o histórico cifrado é eliminado para sempre e a conta recomeça com um arquivo vazio. Guarda o código num local seguro e não o envies ao suporte.</p>
+            <p>Repor a palavra-passe de início de sessão não repõe nem altera o código de recuperação do arquivo.</p>
+          </details>
+        </div>
+
+        <h3>Sincronização, importação e cópia de segurança</h3>
+        <div class="questions">
+          <details><summary>Posso usar o Ducat sem ligação?</summary>
+            <p>Podes consultar os dados disponíveis no dispositivo e guardar alterações aos movimentos a aguardar sincronização. Quando a ligação voltar, o Ducat tenta sincronizá-las. Confirma que a sincronização terminou antes de apagares os dados da app ou do navegador.</p>
+          </details>
+          <details><summary>Qual é a diferença entre exportação e cópia de segurança?</summary>
+            <p>Em Perfil → Os teus dados, podes exportar relatórios CSV ou PDF para consultar ou partilhar. A cópia de segurança da conta é, por sua vez, um ficheiro JSON pensado para a restauração e inclui movimentos, itens recorrentes, orçamentos e preferências. Protege os ficheiros exportados: os relatórios podem conter dados legíveis.</p>
+            <p>Com o arquivo cifrado aberto, a nova cópia de segurança JSON é cifrada com a chave do arquivo. A cópia de segurança não substitui o código de recuperação.</p>
+          </details>
+          <details><summary>Como restauro uma cópia de segurança JSON?</summary>
+            <p>Inicia sessão na mesma conta que criou a cópia de segurança, abre o arquivo se estiver cifrado e escolhe “Restaurar cópia de segurança” em Perfil → Os teus dados. Depois de selecionares o ficheiro, podes escolher se restauras também os orçamentos e as preferências. A restauração adiciona os movimentos e os itens recorrentes em falta sem substituir os que já existem.</p>
+          </details>
+          <details><summary>Como importo um ficheiro CSV?</summary>
+            <p>Em Perfil → Os teus dados, escolhe “Importar CSV”, seleciona o ficheiro e confirma a correspondência das colunas e a pré-visualização antes de importar. A importação requer ligação à internet e suporta ficheiros até 5 MB; são processadas no máximo 500 linhas por importação.</p>
+          </details>
+        </div>
+
+        <h3>Privacidade e suporte</h3>
+        <div class="questions">
+          <details><summary>Como elimino a minha conta?</summary>
+            <p>Abre Perfil → Segurança e seleciona a opção para eliminar a conta. A eliminação remove também definitivamente os dados do arquivo. Se não conseguires iniciar sessão, contacta o suporte no endereço indicado acima.</p>
+          </details>
+          <details><summary>Que informações posso enviar ao suporte?</summary>
+            <p>Indica o que estavas a fazer, a mensagem de erro, o dispositivo e a versão da app, sem incluir dados financeiros desnecessários. Não envies palavras-passe, PIN, códigos de recuperação nem cópias de segurança.</p>
+          </details>
+        </div>
+        <div class="links"><a href="/privacy">Política de privacidade</a><a href="/terms">Termos de utilização</a><a href="/">Abrir o Ducat</a></div>
+      </section>
+
+      <section class="language-section" id="nederlands" data-language="nl" data-title="Ondersteuning" lang="nl" aria-labelledby="nederlands-title">
+        <h2 id="nederlands-title">Hoe kunnen we je helpen?</h2>
+        <p>Voor problemen met de app, vragen, suggesties of verzoeken om hulp kun je ons mailen.</p>
+        <div class="contact">
+          <strong>E-mailadres voor ondersteuning</strong><br />
+          <a href="mailto:taiwo.o.solomon@gmail.com">taiwo.o.solomon@gmail.com</a>
+        </div>
+        <p>Vertel ons wat er is gebeurd en vermeld zo mogelijk je apparaat en de appversie. Stuur geen wachtwoorden, pincodes of herstelcodes.</p>
+
+        <h3>Aan de slag en je account</h3>
+        <div class="questions">
+          <details><summary>Hoe werkt de demo?</summary>
+            <p>Je kunt Ducat uitproberen zonder je te registreren. De demogegevens blijven op je apparaat en je kunt tot 10 eigen transacties toevoegen. Als je browser- of appgegevens wist, kun je ze kwijtraken.</p>
+            <p>Wanneer je inlogt met een account, kan Ducat voorstellen je persoonlijke demotransacties te importeren; je kunt de import ook uitstellen of weggooien.</p>
+          </details>
+          <details><summary>Ik kan niet inloggen of vind de e-mail niet</summary>
+            <p>Controleer je e-mailadres en kijk ook in je spammap. Als je je wachtwoord bent vergeten, kies je op het inlogscherm “Wachtwoord vergeten?” en volg je de instructies in de e-mail. Moet je je adres nog bevestigen, gebruik dan de link in de verificatie-e-mail.</p>
+          </details>
+          <details><summary>Maakt Ducat verbinding met mijn bankrekening?</summary>
+            <p>Nee. Ducat heeft geen toegang tot bankrekeningen: je kunt transacties zelf invoeren of importeren uit een CSV-bestand.</p>
+          </details>
+        </div>
+
+        <h3>Versleuteld archief en apparaten</h3>
+        <div class="questions">
+          <details><summary>Wat is het versleutelde archief?</summary>
+            <p>Als je het versleutelde archief inschakelt, worden transacties, terugkerende regels, budgetten en financiële voorkeuren op je apparaat versleuteld voordat ze worden gesynchroniseerd. De dienst bewaart de koppeling met je account, maar kan de versleutelde inhoud niet lezen. Technische kopieën van vóór de activering kunnen gedurende hun bewaartermijn in de back-ups van de leverancier blijven staan.</p>
+            <p>Je inlogwachtwoord opent je account; je pincode, de onthouden ontgrendeling of je herstelcode opent het versleutelde archief.</p>
+          </details>
+          <details><summary>Wat gebeurt er nadat ik ben uitgelogd?</summary>
+            <p>Log opnieuw in op je account. Op een apparaat dat al is ingesteld, kun je daarna de archiefpincode of de onthouden ontgrendeling gebruiken, als die beschikbaar is. Is geen van beide beschikbaar, gebruik dan je herstelcode of vraag goedkeuring aan via een ander, al ontgrendeld apparaat. Archieven die met een wachtzin zijn gemaakt, blijven die accepteren.</p>
+          </details>
+          <details><summary>Hoe keur ik een nieuw apparaat goed?</summary>
+            <ol><li>Log op het nieuwe apparaat in met hetzelfde account en kies “Goedkeuren vanaf een ander apparaat”.</li><li>Ontgrendel op je ingestelde apparaat het archief en open het verzoek onder Profiel → Beveiliging.</li><li>Voer het getal van drie cijfers in dat op het nieuwe apparaat wordt getoond en keur goed. Kies daarna een pincode voor het nieuwe apparaat.</li></ol>
+            <p>Het verzoek verloopt na 10 minuten. Als het verloopt of wordt afgewezen, kun je het opnieuw proberen of je herstelcode gebruiken. Voor goedkeuring is op beide apparaten een compatibele appversie nodig.</p>
+          </details>
+          <details><summary>Ik ben mijn pincode vergeten of heb geen pogingen meer</summary>
+            <p>Na vijf onjuiste pincodes op dat apparaat gebruik je je herstelcode om het archief te ontgrendelen en een nieuwe pincode in te stellen. De pincode blijft op het apparaat: de ondersteuning kan hem niet lezen of voor je terughalen.</p>
+          </details>
+          <details><summary>Ik ben mijn herstelcode kwijt. Kan ik mijn archief weer openen?</summary>
+            <p>Als je nog toegang hebt tot een apparaat waarop het archief wordt ontgrendeld, kun je het blijven gebruiken en een ander apparaat goedkeuren. Vanaf dat apparaat kun je ook een nieuwe herstelcode genereren en de herstelkit als pdf downloaden onder Profiel → Beveiliging. Als je een herstelpasskey hebt toegevoegd, kun je die in plaats van de code gebruiken in de browser op ducatapp.com of in de app voor iPhone en iPad (iOS 18 of nieuwer).</p>
+            <p>Als je de code, alle herstelpasskeys en de toegang tot alle bruikbare apparaten kwijtraakt, kan Ducat het archief niet voor je heropenen. Op het archiefscherm kun je het alleen resetten: de versleutelde geschiedenis wordt definitief verwijderd en het account begint opnieuw met een leeg archief. Bewaar de code op een veilige plek en stuur hem niet naar de ondersteuning.</p>
+            <p>Het resetten van je inlogwachtwoord reset of wijzigt de herstelcode van het archief niet.</p>
+          </details>
+        </div>
+
+        <h3>Synchronisatie, import en back-up</h3>
+        <div class="questions">
+          <details><summary>Kan ik Ducat offline gebruiken?</summary>
+            <p>Je kunt de gegevens bekijken die op je apparaat beschikbaar zijn en wijzigingen in transacties opslaan terwijl ze op synchronisatie wachten. Zodra de verbinding terug is, probeert Ducat ze te synchroniseren. Controleer of het synchroniseren is voltooid voordat je app- of browsergegevens wist.</p>
+          </details>
+          <details><summary>Wat is het verschil tussen een export en een back-up?</summary>
+            <p>Onder Profiel → Je gegevens kun je csv- of pdf-rapporten exporteren om te lezen of te delen. De accountback-up is daarentegen een JSON-bestand dat bedoeld is voor herstel en bevat transacties, terugkerende regels, budgetten en voorkeuren. Bescherm geëxporteerde bestanden: rapporten kunnen leesbare gegevens bevatten.</p>
+            <p>Als het versleutelde archief open is, wordt een nieuwe JSON-back-up versleuteld met de archiefsleutel. Een back-up vervangt de herstelcode niet.</p>
+          </details>
+          <details><summary>Hoe herstel ik een JSON-back-up?</summary>
+            <p>Log in op hetzelfde account waarmee de back-up is gemaakt, ontgrendel het archief als het versleuteld is en kies onder Profiel → Je gegevens “Back-up herstellen”. Nadat je het bestand hebt gekozen, kun je aangeven of ook budgetten en voorkeuren moeten worden hersteld. Bij het herstellen worden ontbrekende transacties en terugkerende regels toegevoegd zonder bestaande te overschrijven.</p>
+          </details>
+          <details><summary>Hoe importeer ik een CSV-bestand?</summary>
+            <p>Kies onder Profiel → Je gegevens “CSV importeren”, selecteer het bestand en controleer vóór het importeren de kolomtoewijzing en het voorbeeld. Importeren vereist een internetverbinding en ondersteunt bestanden tot 5 MB; per import worden maximaal 500 rijen verwerkt.</p>
+          </details>
+        </div>
+
+        <h3>Privacy en ondersteuning</h3>
+        <div class="questions">
+          <details><summary>Hoe verwijder ik mijn account?</summary>
+            <p>Open Profiel → Beveiliging en kies de optie om je account te verwijderen. Bij het verwijderen worden ook je archiefgegevens definitief gewist. Als je niet kunt inloggen, neem dan contact op met de ondersteuning via het adres hierboven.</p>
+          </details>
+          <details><summary>Welke informatie kan ik naar de ondersteuning sturen?</summary>
+            <p>Beschrijf wat je aan het doen was, de foutmelding, je apparaat en de appversie, zonder onnodige financiële gegevens mee te sturen. Stuur geen wachtwoorden, pincodes, herstelcodes of back-ups.</p>
+          </details>
+        </div>
+        <div class="links"><a href="/privacy">Privacybeleid</a><a href="/terms">Gebruiksvoorwaarden</a><a href="/">Ducat openen</a></div>
+      </section>
+
+      <section class="language-section" id="polski" data-language="pl" data-title="Pomoc" lang="pl" aria-labelledby="polski-title">
+        <h2 id="polski-title">W czym możemy pomóc?</h2>
+        <p>W sprawie problemów z aplikacją, pytań, uwag lub próśb o pomoc napisz do nas e-mail.</p>
+        <div class="contact">
+          <strong>E-mail pomocy technicznej</strong><br />
+          <a href="mailto:taiwo.o.solomon@gmail.com">taiwo.o.solomon@gmail.com</a>
+        </div>
+        <p>Opisz, co się stało, i podaj, jeśli to możliwe, urządzenie oraz wersję aplikacji. Nie przesyłaj haseł, kodów PIN ani kodów odzyskiwania.</p>
+
+        <h3>Pierwsze kroki i konto</h3>
+        <div class="questions">
+          <details><summary>Jak działa demo?</summary>
+            <p>Możesz wypróbować Ducat bez rejestracji. Dane demo zostają na Twoim urządzeniu i możesz dodać do 10 własnych transakcji. Jeśli wyczyścisz dane przeglądarki lub aplikacji, możesz je utracić.</p>
+            <p>Gdy zalogujesz się na konto, Ducat może zaproponować zaimportowanie Twoich transakcji z demo; możesz też odłożyć import lub z niego zrezygnować.</p>
+          </details>
+          <details><summary>Nie mogę się zalogować lub nie widzę e-maila</summary>
+            <p>Sprawdź adres e-mail i zajrzyj także do folderu ze spamem. Jeśli nie pamiętasz hasła, wybierz „Nie pamiętasz hasła?” na ekranie logowania i postępuj zgodnie z instrukcjami z e-maila. Jeśli adres wymaga jeszcze potwierdzenia, użyj linku z e-maila weryfikacyjnego.</p>
+          </details>
+          <details><summary>Czy Ducat łączy się z moim kontem bankowym?</summary>
+            <p>Nie. Ducat nie ma dostępu do kont bankowych: transakcje możesz wprowadzać samodzielnie lub zaimportować z pliku CSV.</p>
+          </details>
+        </div>
+
+        <h3>Zaszyfrowane archiwum i urządzenia</h3>
+        <div class="questions">
+          <details><summary>Czym jest zaszyfrowane archiwum?</summary>
+            <p>Po włączeniu zaszyfrowanego archiwum transakcje, pozycje cykliczne, budżety i preferencje finansowe są szyfrowane na Twoim urządzeniu przed synchronizacją. Usługa przechowuje powiązanie z Twoim kontem, ale nie może odczytać zaszyfrowanej zawartości. Techniczne kopie sprzed włączenia mogą pozostać w kopiach zapasowych dostawcy przez okres ich przechowywania.</p>
+            <p>Hasło logowania otwiera konto; kod PIN, zapamiętane odblokowanie lub kod odzyskiwania otwierają natomiast zaszyfrowane archiwum.</p>
+          </details>
+          <details><summary>Co się dzieje po wylogowaniu?</summary>
+            <p>Zaloguj się ponownie na konto. Na urządzeniu, które jest już skonfigurowane, możesz następnie użyć kodu PIN archiwum lub zapamiętanego odblokowania, jeśli jest dostępne. Jeśli nie są dostępne, użyj kodu odzyskiwania albo poproś o zatwierdzenie z innego, już odblokowanego urządzenia. Archiwa utworzone z hasłem nadal je akceptują.</p>
+          </details>
+          <details><summary>Jak zatwierdzić nowe urządzenie?</summary>
+            <ol><li>Zaloguj się na to samo konto na nowym urządzeniu i wybierz „Zatwierdź z innego urządzenia”.</li><li>Na skonfigurowanym urządzeniu odblokuj archiwum i otwórz żądanie w Profil → Bezpieczeństwo.</li><li>Wpisz trzycyfrowy numer widoczny na nowym urządzeniu i zatwierdź. Następnie wybierz kod PIN dla nowego urządzenia.</li></ol>
+            <p>Żądanie wygasa po 10 minutach. Jeśli wygaśnie lub zostanie odrzucone, możesz spróbować ponownie albo użyć kodu odzyskiwania. Zatwierdzenie wymaga zgodnej wersji aplikacji na obu urządzeniach.</p>
+          </details>
+          <details><summary>Nie pamiętam kodu PIN lub skończyły mi się próby</summary>
+            <p>Po pięciu błędnych kodach PIN na tym urządzeniu użyj kodu odzyskiwania, aby odblokować archiwum i ustawić nowy kod PIN. Kod PIN jest lokalny: pomoc techniczna nie może go odczytać ani odzyskać za Ciebie.</p>
+          </details>
+          <details><summary>Zgubiłem(-am) kod odzyskiwania: czy mogę ponownie otworzyć archiwum?</summary>
+            <p>Jeśli nadal masz dostęp do urządzenia, na którym archiwum się odblokowuje, możesz dalej z niego korzystać i zatwierdzić inne urządzenie. Z tego urządzenia możesz też wygenerować nowy kod odzyskiwania i pobrać zestaw odzyskiwania w formacie PDF w Profil → Bezpieczeństwo. Jeśli dodałeś(-aś) klucz dostępu (passkey) do odzyskiwania, możesz go użyć zamiast kodu w przeglądarce na ducatapp.com lub w aplikacji na iPhone’a i iPada (iOS 18 lub nowszy).</p>
+            <p>Jeśli stracisz kod, wszystkie klucze dostępu do odzyskiwania i dostęp do wszystkich używalnych urządzeń, Ducat nie może ponownie otworzyć archiwum za Ciebie. Na ekranie archiwum możesz je tylko zresetować: zaszyfrowana historia zostanie usunięta na zawsze, a konto zacznie od nowa z pustym archiwum. Przechowuj kod w bezpiecznym miejscu i nie wysyłaj go do pomocy technicznej.</p>
+            <p>Zresetowanie hasła logowania nie resetuje ani nie zmienia kodu odzyskiwania archiwum.</p>
+          </details>
+        </div>
+
+        <h3>Synchronizacja, import i kopia zapasowa</h3>
+        <div class="questions">
+          <details><summary>Czy mogę używać Ducat bez połączenia?</summary>
+            <p>Możesz przeglądać dane dostępne na urządzeniu i zapisywać zmiany transakcji w oczekiwaniu na synchronizację. Gdy połączenie wróci, Ducat spróbuje je zsynchronizować. Zanim wyczyścisz dane aplikacji lub przeglądarki, sprawdź, czy synchronizacja została zakończona.</p>
+          </details>
+          <details><summary>Czym różni się eksport od kopii zapasowej?</summary>
+            <p>W Profil → Twoje dane możesz eksportować raporty CSV lub PDF do przeglądania albo udostępniania. Kopia zapasowa konta to natomiast plik JSON przeznaczony do przywracania, zawierający transakcje, pozycje cykliczne, budżety i preferencje. Chroń wyeksportowane pliki: raporty mogą zawierać czytelne dane.</p>
+            <p>Gdy zaszyfrowane archiwum jest otwarte, nowa kopia zapasowa JSON jest szyfrowana kluczem archiwum. Kopia zapasowa nie zastępuje kodu odzyskiwania.</p>
+          </details>
+          <details><summary>Jak przywrócić kopię zapasową JSON?</summary>
+            <p>Zaloguj się na to samo konto, które utworzyło kopię zapasową, otwórz archiwum, jeśli jest zaszyfrowane, i wybierz „Przywróć kopię zapasową” w Profil → Twoje dane. Po wybraniu pliku możesz zdecydować, czy przywrócić także budżety i preferencje. Przywracanie dodaje brakujące transakcje i pozycje cykliczne, nie nadpisując już istniejących.</p>
+          </details>
+          <details><summary>Jak zaimportować plik CSV?</summary>
+            <p>W Profil → Twoje dane wybierz „Importuj CSV”, wskaż plik i przed importem sprawdź dopasowanie kolumn oraz podgląd. Import wymaga połączenia z internetem i obsługuje pliki do 5 MB; podczas jednego importu przetwarzanych jest najwyżej 500 wierszy.</p>
+          </details>
+        </div>
+
+        <h3>Prywatność i pomoc</h3>
+        <div class="questions">
+          <details><summary>Jak usunąć konto?</summary>
+            <p>Otwórz Profil → Bezpieczeństwo i wybierz opcję usunięcia konta. Usunięcie trwale kasuje także dane archiwum. Jeśli nie możesz się zalogować, skontaktuj się z pomocą pod adresem podanym powyżej.</p>
+          </details>
+          <details><summary>Jakie informacje mogę wysłać do pomocy technicznej?</summary>
+            <p>Opisz, co robiłeś(-aś), podaj komunikat o błędzie, urządzenie i wersję aplikacji, nie dołączając niepotrzebnych danych finansowych. Nie wysyłaj haseł, kodów PIN, kodów odzyskiwania ani kopii zapasowych.</p>
+          </details>
+        </div>
+        <div class="links"><a href="/privacy">Polityka prywatności</a><a href="/terms">Warunki korzystania</a><a href="/">Otwórz Ducat</a></div>
+      </section>
+
+      <section class="language-section" id="svenska" data-language="sv" data-title="Support" lang="sv" aria-labelledby="svenska-title">
+        <h2 id="svenska-title">Hur kan vi hjälpa dig?</h2>
+        <p>För problem med appen, frågor, synpunkter eller supportärenden kan du mejla oss.</p>
+        <div class="contact">
+          <strong>Support-e-post</strong><br />
+          <a href="mailto:taiwo.o.solomon@gmail.com">taiwo.o.solomon@gmail.com</a>
+        </div>
+        <p>Berätta vad som hände och ange om möjligt din enhet och appens version. Skicka inte lösenord, pinkoder eller återställningskoder.</p>
+
+        <h3>Kom igång och ditt konto</h3>
+        <div class="questions">
+          <details><summary>Hur fungerar demon?</summary>
+            <p>Du kan prova Ducat utan att registrera dig. Demodata stannar på din enhet och du kan lägga till upp till 10 egna transaktioner. Om du rensar webbläsarens eller appens data kan du förlora dem.</p>
+            <p>När du loggar in med ett konto kan Ducat erbjuda dig att importera dina personliga demotransaktioner; du kan också skjuta upp eller avstå från importen.</p>
+          </details>
+          <details><summary>Jag kan inte logga in eller hitta e-postmeddelandet</summary>
+            <p>Kontrollera e-postadressen och titta även i skräpposten. Om du har glömt lösenordet väljer du ”Glömt lösenordet?” på inloggningsskärmen och följer instruktionerna i e-postmeddelandet. Om din adress fortfarande behöver verifieras använder du länken i verifieringsmejlet.</p>
+          </details>
+          <details><summary>Ansluter Ducat till mitt bankkonto?</summary>
+            <p>Nej. Ducat har inte åtkomst till bankkonton: du kan ange transaktionerna själv eller importera dem från en CSV-fil.</p>
+          </details>
+        </div>
+
+        <h3>Krypterat arkiv och enheter</h3>
+        <div class="questions">
+          <details><summary>Vad är det krypterade arkivet?</summary>
+            <p>När du aktiverar det krypterade arkivet krypteras transaktioner, återkommande poster, budgetar och ekonomiska inställningar på din enhet innan de synkroniseras. Tjänsten behåller kopplingen till ditt konto men kan inte läsa det krypterade innehållet. Tekniska kopior från före aktiveringen kan finnas kvar i leverantörens säkerhetskopior under deras lagringstid.</p>
+            <p>Inloggningslösenordet öppnar kontot; pinkoden, den sparade upplåsningen eller återställningskoden öppnar det krypterade arkivet.</p>
+          </details>
+          <details><summary>Vad händer när jag har loggat ut?</summary>
+            <p>Logga in på ditt konto igen. På en enhet som redan är konfigurerad kan du sedan använda arkivets pinkod eller den sparade upplåsningen, om den finns. Om ingen av dem är tillgänglig använder du återställningskoden eller ber om godkännande från en annan enhet som redan är upplåst. Arkiv som skapats med en lösenfras fortsätter att acceptera den.</p>
+          </details>
+          <details><summary>Hur godkänner jag en ny enhet?</summary>
+            <ol><li>Logga in med samma konto på den nya enheten och välj ”Godkänn från en annan enhet”.</li><li>Lås upp arkivet på din konfigurerade enhet och öppna begäran under Profil → Säkerhet.</li><li>Ange det tresiffriga numret som visas på den nya enheten och godkänn. Välj sedan en pinkod för den nya enheten.</li></ol>
+            <p>Begäran går ut efter 10 minuter. Om den går ut eller avvisas kan du försöka igen eller använda återställningskoden. Godkännandet kräver en kompatibel appversion på båda enheterna.</p>
+          </details>
+          <details><summary>Jag har glömt pinkoden eller har slut på försök</summary>
+            <p>Efter fem felaktiga pinkoder på den enheten använder du återställningskoden för att låsa upp arkivet och ställa in en ny pinkod. Pinkoden finns bara lokalt: supporten kan varken läsa eller återskapa den åt dig.</p>
+          </details>
+          <details><summary>Jag har tappat bort återställningskoden: kan jag öppna arkivet igen?</summary>
+            <p>Om du fortfarande har åtkomst till en enhet där arkivet går att låsa upp kan du fortsätta använda det och godkänna en annan enhet. Från den enheten kan du också skapa en ny återställningskod och ladda ner återställningskitet som PDF under Profil → Säkerhet. Om du har lagt till en återställningspasskey kan du använda den i stället för koden i webbläsaren på ducatapp.com eller i appen för iPhone och iPad (iOS 18 eller senare).</p>
+            <p>Om du förlorar koden, alla återställningspasskeys och åtkomsten till alla användbara enheter kan Ducat inte öppna arkivet åt dig. På arkivskärmen kan du bara återställa det: den krypterade historiken raderas för alltid och kontot börjar om med ett tomt arkiv. Förvara koden på ett säkert ställe och skicka den inte till supporten.</p>
+            <p>Att återställa inloggningslösenordet återställer eller ändrar inte arkivets återställningskod.</p>
+          </details>
+        </div>
+
+        <h3>Synkronisering, import och säkerhetskopia</h3>
+        <div class="questions">
+          <details><summary>Kan jag använda Ducat offline?</summary>
+            <p>Du kan se de data som finns på enheten och spara ändringar i transaktioner i väntan på synkronisering. När anslutningen är tillbaka försöker Ducat synkronisera dem. Kontrollera att synkroniseringen är klar innan du rensar app- eller webbläsardata.</p>
+          </details>
+          <details><summary>Vad är skillnaden mellan export och säkerhetskopia?</summary>
+            <p>Under Profil → Dina data kan du exportera CSV- eller PDF-rapporter för att läsa eller dela. Kontots säkerhetskopia är i stället en JSON-fil som är avsedd för återställning och innehåller transaktioner, återkommande poster, budgetar och inställningar. Skydda exporterade filer: rapporter kan innehålla läsbara data.</p>
+            <p>När det krypterade arkivet är öppet krypteras den nya JSON-säkerhetskopian med arkivets nyckel. En säkerhetskopia ersätter inte återställningskoden.</p>
+          </details>
+          <details><summary>Hur återställer jag en JSON-säkerhetskopia?</summary>
+            <p>Logga in på samma konto som skapade säkerhetskopian, öppna arkivet om det är krypterat och välj ”Återställ säkerhetskopia” under Profil → Dina data. När du har valt filen kan du bestämma om budgetar och inställningar också ska återställas. Återställningen lägger till transaktioner och återkommande poster som saknas utan att skriva över de som redan finns.</p>
+          </details>
+          <details><summary>Hur importerar jag en CSV-fil?</summary>
+            <p>Under Profil → Dina data väljer du ”Importera CSV”, väljer filen och kontrollerar kolumnmatchningen och förhandsgranskningen innan du importerar. Importen kräver en internetanslutning och stöder filer upp till 5 MB; högst 500 rader behandlas per import.</p>
+          </details>
+        </div>
+
+        <h3>Integritet och support</h3>
+        <div class="questions">
+          <details><summary>Hur raderar jag mitt konto?</summary>
+            <p>Öppna Profil → Säkerhet och välj alternativet för att radera kontot. Raderingen tar också bort arkivets data permanent. Om du inte kan logga in kontaktar du supporten på adressen ovan.</p>
+          </details>
+          <details><summary>Vilken information kan jag skicka till supporten?</summary>
+            <p>Beskriv vad du höll på med, felmeddelandet, din enhet och appens version, utan att ta med onödiga ekonomiska uppgifter. Skicka inte lösenord, pinkoder, återställningskoder eller säkerhetskopior.</p>
+          </details>
+        </div>
+        <div class="links"><a href="/privacy">Integritetspolicy</a><a href="/terms">Användarvillkor</a><a href="/">Öppna Ducat</a></div>
+      </section>
+
+      <section class="language-section" id="romana" data-language="ro" data-title="Asistență" lang="ro" aria-labelledby="romana-title">
+        <h2 id="romana-title">Cum te putem ajuta?</h2>
+        <p>Pentru probleme cu aplicația, întrebări, sugestii sau solicitări de asistență, scrie-ne prin e-mail.</p>
+        <div class="contact">
+          <strong>E-mail de asistență</strong><br />
+          <a href="mailto:taiwo.o.solomon@gmail.com">taiwo.o.solomon@gmail.com</a>
+        </div>
+        <p>Spune-ne ce s-a întâmplat și include, dacă poți, dispozitivul și versiunea aplicației. Nu trimite parole, PIN-uri sau coduri de recuperare.</p>
+
+        <h3>Primii pași și contul</h3>
+        <div class="questions">
+          <details><summary>Cum funcționează demo-ul?</summary>
+            <p>Poți încerca Ducat fără să te înregistrezi. Datele demo-ului rămân pe dispozitiv și poți adăuga până la 10 tranzacții personale. Dacă ștergi datele browserului sau ale aplicației, le poți pierde.</p>
+            <p>Când te autentifici cu un cont, Ducat îți poate propune să imporți tranzacțiile personale din demo; poți și să amâni sau să renunți la import.</p>
+          </details>
+          <details><summary>Nu mă pot autentifica sau nu găsesc e-mailul</summary>
+            <p>Verifică adresa de e-mail și uită-te și în dosarul de spam. Dacă ai uitat parola, alege „Ai uitat parola?” pe ecranul de autentificare și urmează instrucțiunile primite. Dacă mai trebuie să-ți confirmi adresa, folosește linkul din e-mailul de verificare.</p>
+          </details>
+          <details><summary>Se conectează Ducat la contul meu bancar?</summary>
+            <p>Nu. Ducat nu accesează conturile bancare: poți introduce tranzacțiile singur sau le poți importa dintr-un fișier CSV.</p>
+          </details>
+        </div>
+
+        <h3>Arhiva criptată și dispozitivele</h3>
+        <div class="questions">
+          <details><summary>Ce este arhiva criptată?</summary>
+            <p>Când activezi arhiva criptată, tranzacțiile, elementele recurente, bugetele și preferințele financiare sunt criptate pe dispozitiv înainte de sincronizare. Serviciul păstrează asocierea cu contul tău, dar nu poate citi conținutul criptat. Copiile tehnice anterioare activării pot rămâne în copiile de siguranță ale furnizorului pe durata perioadei lor de păstrare.</p>
+            <p>Parola de autentificare deschide contul; PIN-ul, deblocarea reținută sau codul de recuperare deschid în schimb arhiva criptată.</p>
+          </details>
+          <details><summary>Ce se întâmplă după deconectare?</summary>
+            <p>Autentifică-te din nou în cont. Pe un dispozitiv deja configurat, poți folosi apoi PIN-ul arhivei sau deblocarea reținută, dacă este disponibilă. Dacă nu sunt disponibile, folosește codul de recuperare sau cere aprobarea de pe alt dispozitiv deja deblocat. Arhivele create cu o frază de acces o acceptă în continuare.</p>
+          </details>
+          <details><summary>Cum aprob un dispozitiv nou?</summary>
+            <ol><li>Autentifică-te cu același cont pe noul dispozitiv și alege „Aprobă de pe alt dispozitiv”.</li><li>Pe dispozitivul deja configurat, deblochează arhiva și deschide cererea din Profil → Securitate.</li><li>Introdu numărul din trei cifre afișat pe noul dispozitiv și aprobă. Apoi alege un PIN pentru noul dispozitiv.</li></ol>
+            <p>Cererea expiră după 10 minute. Dacă expiră sau este respinsă, poți încerca din nou sau poți folosi codul de recuperare. Aprobarea necesită o versiune compatibilă a aplicației pe ambele dispozitive.</p>
+          </details>
+          <details><summary>Mi-am uitat PIN-ul sau am epuizat încercările</summary>
+            <p>După cinci PIN-uri greșite pe acel dispozitiv, folosește codul de recuperare pentru a debloca arhiva și a seta un PIN nou. PIN-ul este local: asistența nu îl poate citi și nu îl poate recupera pentru tine.</p>
+          </details>
+          <details><summary>Am pierdut codul de recuperare: pot redeschide arhiva?</summary>
+            <p>Dacă ai încă acces la un dispozitiv pe care arhiva se deblochează, o poți folosi în continuare și poți aproba alt dispozitiv. De pe acel dispozitiv poți genera și un cod de recuperare nou și poți descărca kitul de recuperare în format PDF din Profil → Securitate. Dacă ai adăugat o cheie de acces (passkey) de recuperare, o poți folosi în locul codului în browser, pe ducatapp.com, sau în aplicația pentru iPhone și iPad (cu iOS 18 sau mai nou).</p>
+            <p>Dacă pierzi codul, toate cheile de acces de recuperare și accesul la toate dispozitivele utilizabile, Ducat nu poate redeschide arhiva pentru tine. Din ecranul arhivei o poți doar reseta: istoricul criptat este șters definitiv, iar contul o ia de la capăt cu o arhivă goală. Păstrează codul într-un loc sigur și nu îl trimite asistenței.</p>
+            <p>Resetarea parolei de autentificare nu resetează și nu schimbă codul de recuperare al arhivei.</p>
+          </details>
+        </div>
+
+        <h3>Sincronizare, import și copie de siguranță</h3>
+        <div class="questions">
+          <details><summary>Pot folosi Ducat fără conexiune?</summary>
+            <p>Poți consulta datele disponibile pe dispozitiv și poți salva modificări ale tranzacțiilor în așteptarea sincronizării. Când conexiunea revine, Ducat încearcă să le sincronizeze. Verifică dacă sincronizarea s-a încheiat înainte de a șterge datele aplicației sau ale browserului.</p>
+          </details>
+          <details><summary>Care este diferența dintre export și copia de siguranță?</summary>
+            <p>Din Profil → Datele tale poți exporta rapoarte CSV sau PDF pe care să le consulți sau să le partajezi. Copia de siguranță a contului este în schimb un fișier JSON gândit pentru restabilire și conține tranzacții, elemente recurente, bugete și preferințe. Protejează fișierele exportate: rapoartele pot conține date lizibile.</p>
+            <p>Când arhiva criptată este deschisă, noua copie de siguranță JSON este criptată cu cheia arhivei. O copie de siguranță nu înlocuiește codul de recuperare.</p>
+          </details>
+          <details><summary>Cum restabilesc o copie de siguranță JSON?</summary>
+            <p>Autentifică-te în același cont care a creat copia de siguranță, deschide arhiva dacă este criptată și alege „Restabilește copia de siguranță” din Profil → Datele tale. După ce selectezi fișierul, poți alege dacă restabilești și bugetele și preferințele. Restabilirea adaugă tranzacțiile și elementele recurente care lipsesc, fără să le suprascrie pe cele existente.</p>
+          </details>
+          <details><summary>Cum import un fișier CSV?</summary>
+            <p>Din Profil → Datele tale alege „Importă CSV”, selectează fișierul și verifică asocierea coloanelor și previzualizarea înainte de import. Importul necesită conexiune la internet și acceptă fișiere de până la 5 MB; se procesează cel mult 500 de rânduri la un import.</p>
+          </details>
+        </div>
+
+        <h3>Confidențialitate și asistență</h3>
+        <div class="questions">
+          <details><summary>Cum îmi șterg contul?</summary>
+            <p>Deschide Profil → Securitate și alege opțiunea de ștergere a contului. Ștergerea elimină definitiv și datele arhivei. Dacă nu te poți autentifica, contactează asistența la adresa de mai sus.</p>
+          </details>
+          <details><summary>Ce informații pot trimite asistenței?</summary>
+            <p>Descrie ce făceai, mesajul de eroare, dispozitivul și versiunea aplicației, fără a include date financiare inutile. Nu trimite parole, PIN-uri, coduri de recuperare sau copii de siguranță.</p>
+          </details>
+        </div>
+        <div class="links"><a href="/privacy">Politica de confidențialitate</a><a href="/terms">Termeni de utilizare</a><a href="/">Deschide Ducat</a></div>
+      </section>
     </main>
     <footer class="wrap">© Ducat</footer>
     <script>
       (() => {
-        const normalize = (value) => String(value || "").toLowerCase().startsWith("en") ? "en" : "it";
+        const sections = [...document.querySelectorAll("section[data-language]")];
+        const languages = sections.map((section) => section.dataset.language);
+        const anchors = Object.fromEntries(sections.map((section) => [section.id, section.dataset.language]));
+        const titles = Object.fromEntries(sections.map((section) => [section.dataset.language, section.dataset.title]));
+        const code = (value) => String(value || "").toLowerCase().split(/[-_]/)[0];
         let preferred;
         try {
           preferred = localStorage.getItem("appLanguage") || localStorage.getItem("i18nextLng");
         } catch {
           // Language detection still works when browser storage is unavailable.
         }
-        const detected = normalize(preferred || navigator.languages?.[0] || navigator.language);
+        // Same order as the app: saved choice, then the first supported browser language, then Italian.
+        const browser = navigator.languages?.length ? navigator.languages : [navigator.language];
+        const fromBrowser = browser.map(code).find((value) => languages.includes(value));
+        const detected = languages.includes(code(preferred)) ? code(preferred) : fromBrowser || "it";
         const renderLanguage = () => {
-          const language = location.hash === "#english" ? "en" : location.hash === "#italiano" ? "it" : detected;
+          const language = anchors[location.hash.slice(1)] || detected;
           document.documentElement.lang = language;
-          document.title = language === "en" ? "Support | Ducat" : "Supporto | Ducat";
+          document.title = `${titles[language]} | Ducat`;
           document.querySelectorAll("[data-language]").forEach((element) => {
             element.hidden = element.dataset.language !== language;
           });

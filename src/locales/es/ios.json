@@ -1,0 +1,30 @@
+{
+  "transactionModal": {
+    "recentCategories": "Categorías recientes",
+    "otherCategories": "Más categorías",
+    "moreDetails": "Más detalles",
+    "scanReceipt": "Escanear ticket",
+    "receipt": "Ticket",
+    "chooseReceiptPhoto": "Elegir de Fotos",
+    "receiptScanning": "Leyendo el ticket…",
+    "receiptReview": "Revisa los datos del ticket antes de guardar.",
+    "receiptIncomplete": "Algunos datos del ticket no son seguros. Comprueba el importe, la descripción y la fecha.",
+    "receiptPermission": "Para escanear un ticket, permite el acceso a la cámara en Ajustes de iOS.",
+    "receiptError": "No se ha podido leer el ticket. Inténtalo de nuevo o introduce los datos a mano."
+  },
+  "reminders": {
+    "showDetails": "Mostrar detalles en las notificaciones",
+    "showDetailsHint": "Incluye la descripción y el importe en las notificaciones de vencimientos.",
+    "privateTitle": "Vencimiento por confirmar",
+    "privateTomorrow": "Un vencimiento llega mañana. Abre Ducat para ver los detalles.",
+    "privateToday": "Tienes un vencimiento hoy. Abre Ducat para ver los detalles.",
+    "occurrenceTitle": "Vencimiento recurrente",
+    "occurrenceUnavailable": "Este vencimiento se ha modificado o ya se ha gestionado.",
+    "occurrenceFuture": "Puedes registrar el movimiento a partir del día del vencimiento.",
+    "occurrenceSkip": "Saltar este vencimiento",
+    "deviceApproval": "Notificaciones de aprobación de dispositivos",
+    "deviceApprovalHint": "Recibe un aviso de las solicitudes que Ducat detecta mientras usas la app.",
+    "deviceApprovalTitle": "Solicitud de aprobación de dispositivo",
+    "deviceApprovalBody": "Un dispositivo espera la aprobación. Abre Ducat para revisar la solicitud."
+  }
+}

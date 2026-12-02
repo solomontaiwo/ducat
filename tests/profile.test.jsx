@@ -49,7 +49,7 @@ vi.mock("../src/components/Profile/VaultRecoverySheets.jsx", () => ({
 vi.mock("react-i18next", () => {
   const value = {
     t: (key, options) => (options && Object.keys(options).length ? `${key}:${JSON.stringify(options)}` : key),
-    i18n: { language: "it", changeLanguage: mocks.changeLanguage },
+    i18n: { language: "it", changeLanguage: mocks.changeLanguage, hasResourceBundle: () => true, addResourceBundle: vi.fn() },
   };
   return { useTranslation: () => value };
 });
@@ -187,7 +187,8 @@ describe("Profile", () => {
     render(<Profile />);
     fireEvent.click(screen.getByRole("radio", { name: "profile.themeDark" }));
     expect(mocks.toggleTheme).toHaveBeenCalledWith("dark");
-    fireEvent.click(screen.getByRole("radio", { name: "English" }));
+    fireEvent.click(screen.getByTestId("row-language"));
+    fireEvent.click(await screen.findByRole("radio", { name: "English" }));
     await waitFor(() => expect(mocks.changeLanguage).toHaveBeenCalledWith("en"));
   });
 

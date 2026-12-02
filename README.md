@@ -21,7 +21,7 @@ was the currency of Mediterranean trade. The name comes from Latin *ducatus*,
 - **Backups and exports** — JSON backup/restore plus CSV and PDF reports.
 - **Desktop auto-updates** — the app checks for updates, shows the changelog and installs signed updates on supported release platforms.
 - **Cross-platform** — web, macOS Apple Silicon, Windows x64 and ARM64, and iPhone/iPad.
-- **Themes and languages** — light/dark/system theme and Italian/English.
+- **Themes and languages** — light/dark/system theme and ten languages: Italian, English, Spanish, French, German, Portuguese, Dutch, Polish, Swedish and Romanian. Pick one in Profile → Language; the first run follows the device language.
 - **iPhone app** — the same React app packaged with Capacitor, with share-sheet
   exports, native haptics, native pull to refresh, Home Screen quick actions
   and the session kept in native preferences. On the iPhone Duo outer screen

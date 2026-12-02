@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { differenceInCalendarDays, differenceInCalendarMonths, format } from "date-fns";
-import { enUS, it } from "date-fns/locale";
+import { dateLocale, datePattern } from "../../utils/dateLocale.js";
 import {
   FiBell, FiCalendar, FiDatabase, FiDownload, FiEdit2, FiEyeOff, FiFileText, FiGlobe, FiGrid, FiKey, FiLock, FiMail, FiMessageSquare, FiMoon, FiPlusCircle,
   FiRepeat, FiShield, FiSmartphone, FiTarget, FiTrash2, FiUpload,
@@ -34,7 +34,9 @@ import { currentVault } from "../../services/vaultSession.js";
 import { useVaultRecoveryStatus } from "../../hooks/useVaultRecoveryStatus.js";
 import "../../utils/recoveryTranslations.js";
 import { removeLocalValue } from "../../utils/storage.js";
-import { loadEnglish } from "../../utils/loadEnglish.js";
+import { loadLanguage } from "../../utils/loadLanguage.js";
+import { LANGUAGES, normalizeLanguage } from "../../utils/language.js";
+import { LanguageSheet } from "./LanguageSheet.jsx";
 import { useAppDownloads } from "../../utils/appDownloads.js";
 import { useInstallPrompt } from "../../utils/installPrompt.js";
 import { useCategories } from "../../utils/categories.jsx";
@@ -180,7 +182,7 @@ const Profile = () => {
 
   const loading = userLoading || transactionsLoading || profileNameLoading;
   const displayName = profileName || currentUser?.displayName || "";
-  const locale = i18n.language === "en" ? enUS : it;
+  const locale = dateLocale(i18n.language);
   const close = useCallback(() => setSheet(null), []);
 
   const memberSince = currentUser?.metadata?.creationTime
@@ -251,8 +253,8 @@ const Profile = () => {
   };
 
   const changeLanguage = async (language) => {
-    // English is a separate chunk: load it before switching (i18n persists it).
-    if (String(language).toLowerCase().startsWith("en")) await loadEnglish(i18n);
+    // Every language but Italian is a separate chunk: load it before switching (i18n persists it).
+    await loadLanguage(i18n, language);
     await i18n.changeLanguage(language);
   };
 
@@ -514,20 +516,15 @@ const Profile = () => {
             <SettingsRow
               icon={FiGlobe}
               title={t("profile.language")}
-              trailing={(
-                <InlineSegmented
-                  label={t("profile.language")}
-                  value={i18n.language?.startsWith("en") ? "en" : "it"}
-                  onChange={changeLanguage}
-                  options={[{ value: "it", label: "Italiano" }, { value: "en", label: "English" }]}
-                />
-              )}
+              subtitle={LANGUAGES.find(({ code }) => code === normalizeLanguage(i18n.language))?.name}
+              onClick={() => setSheet("language")}
+              testId="row-language"
             />
             <SettingsRow
               icon={CurrencyGlyph}
               tone="green"
               title={t("profilePage.currency.title")}
-              subtitle={`${currencyName(preferences.currency, i18n.language?.startsWith("en") ? "en" : "it")} · ${preferences.currency}`}
+              subtitle={`${currencyName(preferences.currency, normalizeLanguage(i18n.language))} · ${preferences.currency}`}
               onClick={() => setSheet("currency")}
               testId="row-currency"
             />
@@ -690,6 +687,7 @@ const Profile = () => {
       />
       <MonthStartSheet open={sheet === "monthStart"} onClose={close} />
       <CurrencySheet open={sheet === "currency"} onClose={close} />
+      <LanguageSheet open={sheet === "language"} onClose={close} onSelect={changeLanguage} />
       <QuickAddSheet open={sheet === "quickAdd"} onClose={close} />
       <CategoriesSheet open={sheet === "categories"} onClose={close} />
       <ExportSheet
@@ -722,7 +720,7 @@ const Profile = () => {
             )}
             <SettingsRow icon={FiKey} tone="amber" title={t("recovery:profile.codeTitle")} testId="row-recovery-code"
               subtitle={recoveryStatus.recoveryUpdatedAt
-                ? t("recovery:profile.codeUpdated", { date: format(new Date(recoveryStatus.recoveryUpdatedAt), "d MMMM yyyy", { locale }) })
+                ? t("recovery:profile.codeUpdated", { date: format(new Date(recoveryStatus.recoveryUpdatedAt), datePattern(i18n.language, "fullDate"), { locale }) })
                 : t("recovery:profile.codeCreated")}
               onClick={() => setSheet("recoveryCode")} />
             <SettingsRow icon={FiShield} tone="amber" title={t("recovery:profile.passkeysTitle")} testId="row-recovery-passkeys"

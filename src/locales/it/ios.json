@@ -1,0 +1,30 @@
+{
+  "transactionModal": {
+    "recentCategories": "Categorie recenti",
+    "otherCategories": "Altre categorie",
+    "moreDetails": "Altri dettagli",
+    "scanReceipt": "Scansiona scontrino",
+    "receipt": "Scontrino",
+    "chooseReceiptPhoto": "Scegli da Foto",
+    "receiptScanning": "Lettura in corso…",
+    "receiptReview": "Controlla i dati dello scontrino prima di salvare.",
+    "receiptIncomplete": "Alcuni dati dello scontrino sono incerti. Controlla importo, descrizione e data.",
+    "receiptPermission": "Per scansionare uno scontrino, consenti l’accesso alla fotocamera nelle Impostazioni di iOS.",
+    "receiptError": "Impossibile leggere lo scontrino. Puoi riprovare o inserire i dati a mano."
+  },
+  "reminders": {
+    "showDetails": "Mostra dettagli nelle notifiche",
+    "showDetailsHint": "Mostra descrizione e importo nelle notifiche delle scadenze.",
+    "privateTitle": "Scadenza da confermare",
+    "privateTomorrow": "Una scadenza è in arrivo domani. Apri Ducat per i dettagli.",
+    "privateToday": "Hai una scadenza oggi. Apri Ducat per i dettagli.",
+    "occurrenceTitle": "Scadenza ricorrente",
+    "occurrenceUnavailable": "Questa scadenza è stata aggiornata o risulta già gestita.",
+    "occurrenceFuture": "Puoi registrare il movimento dal giorno della scadenza.",
+    "occurrenceSkip": "Salta questa scadenza",
+    "deviceApproval": "Notifiche di autorizzazione",
+    "deviceApprovalHint": "Ricevi un avviso per le richieste che Ducat rileva mentre è in uso.",
+    "deviceApprovalTitle": "Richiesta di autorizzazione",
+    "deviceApprovalBody": "Un dispositivo attende l’approvazione. Apri Ducat per esaminare la richiesta."
+  }
+}

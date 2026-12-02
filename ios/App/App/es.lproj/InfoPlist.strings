@@ -1,0 +1,7 @@
+/* Home Screen quick actions (UIApplicationShortcutItemTitle in Info.plist). */
+"New Expense" = "Nuevo gasto";
+"New Income" = "Nuevo ingreso";
+
+/* Face ID permission prompt. */
+"NSFaceIDUsageDescription" = "Usa Face ID para proteger tus saldos y movimientos y para iniciar sesión en Ducat más rápido.";
+"NSCameraUsageDescription" = "Escanea tickets para rellenar un nuevo gasto en Ducat.";

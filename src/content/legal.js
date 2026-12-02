@@ -1,14 +1,19 @@
 /**
  * Privacy policy and terms of use.
  *
- * One data structure per document, in both languages, so the two versions
- * cannot drift apart (the app is bilingual and the App Store shows both).
- * `{{app}}` is replaced with the current product name at render time.
+ * Italian and English live here (the source texts). Every other language is
+ * a lazily loaded module in `./legal/<lng>.js` exposing `{ privacy, terms }`,
+ * so the extra text never weighs on the main bundle. `{{app}}` is replaced
+ * with the current product name at render time.
+ *
+ * The non-Italian/English translations were not reviewed by a native-speaking
+ * lawyer: have them checked before release, and re-check them whenever the
+ * source texts change.
  *
  * The controller data is the only part that changes from person to person:
  * check it before submitting the app, together with the Supabase region.
  */
-export const LEGAL_UPDATED = "27 novembre 2026";
+export const LEGAL_UPDATED_ISO = "2026-11-27";
 
 export const LEGAL_ENTITY = {
   name: "Solomon Taiwo",
@@ -282,3 +287,22 @@ const TERMS = {
 };
 
 export const TERMS_SECTIONS = TERMS;
+
+const translated = import.meta.glob("./legal/*.js");
+
+/** Sections for one language that are available without loading anything. */
+export const bundledLegal = (language) =>
+  PRIVACY_SECTIONS[language] ? { privacy: PRIVACY_SECTIONS[language], terms: TERMS[language] } : null;
+
+/**
+ * Both documents for a language. Italian and English resolve immediately;
+ * the others are fetched on demand. Falls back to English if a language has
+ * no legal module yet.
+ */
+export const loadLegal = async (language) => {
+  const bundled = bundledLegal(language);
+  if (bundled) return bundled;
+  const load = translated[`./legal/${language}.js`];
+  if (!load) return bundledLegal("en");
+  return (await load()).default;
+};

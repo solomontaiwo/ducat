@@ -1,0 +1,30 @@
+{
+  "transactionModal": {
+    "recentCategories": "Categorii recente",
+    "otherCategories": "Mai multe categorii",
+    "moreDetails": "Mai multe detalii",
+    "scanReceipt": "Scanează bonul",
+    "receipt": "Bon",
+    "chooseReceiptPhoto": "Alege din Fotografii",
+    "receiptScanning": "Se citește bonul…",
+    "receiptReview": "Verifică datele de pe bon înainte de a salva.",
+    "receiptIncomplete": "Unele date de pe bon sunt nesigure. Verifică suma, descrierea și data.",
+    "receiptPermission": "Permite accesul la cameră în setările iOS pentru a scana un bon.",
+    "receiptError": "Bonul nu a putut fi citit. Încearcă din nou sau introdu datele manual."
+  },
+  "reminders": {
+    "showDetails": "Arată detaliile în notificări",
+    "showDetailsHint": "Include descrierea și suma în notificările despre scadențe.",
+    "privateTitle": "Scadență de confirmat",
+    "privateTomorrow": "Ceva scade mâine. Deschide Ducat pentru detalii.",
+    "privateToday": "Ceva scade astăzi. Deschide Ducat pentru detalii.",
+    "occurrenceTitle": "Scadență recurentă",
+    "occurrenceUnavailable": "Această scadență a fost modificată sau este deja rezolvată.",
+    "occurrenceFuture": "Poți înregistra tranzacția începând cu ziua scadenței.",
+    "occurrenceSkip": "Sari peste această scadență",
+    "deviceApproval": "Notificări pentru aprobarea dispozitivelor",
+    "deviceApprovalHint": "Primește o notificare pentru cererile pe care Ducat le detectează cât timp folosești aplicația.",
+    "deviceApprovalTitle": "Cerere de aprobare a unui dispozitiv",
+    "deviceApprovalBody": "Un dispozitiv așteaptă aprobarea. Deschide Ducat pentru a examina cererea."
+  }
+}

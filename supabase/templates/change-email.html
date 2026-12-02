@@ -1,6 +1,6 @@
-{{ if and .Data.lang (eq .Data.lang "en") }}
+{{ $lang := "it" }}{{ if .Data.lang }}{{ if or (eq .Data.lang "en") (eq .Data.lang "es") (eq .Data.lang "fr") (eq .Data.lang "de") (eq .Data.lang "pt") (eq .Data.lang "nl") (eq .Data.lang "pl") (eq .Data.lang "sv") (eq .Data.lang "ro") }}{{ $lang = .Data.lang }}{{ end }}{{ end }}
 <!doctype html>
-<html lang="en">
+<html lang="{{ $lang }}">
 <body style="margin:0;padding:0;background-color:#f4f6fa;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#141924;-webkit-font-smoothing:antialiased">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#f4f6fa;padding:32px 16px">
     <tr>
@@ -20,31 +20,31 @@
           </tr>
           <tr>
             <td style="padding:24px 32px 28px">
-              <h1 style="margin:0 0 12px;font-size:24px;line-height:1.25;font-weight:800;letter-spacing:-0.02em;color:#141924">Confirm your new address</h1>
+              <h1 style="margin:0 0 12px;font-size:24px;line-height:1.25;font-weight:800;letter-spacing:-0.02em;color:#141924">{{ if eq $lang "en" }}Confirm your new address{{ else if eq $lang "es" }}Confirma tu nueva dirección{{ else if eq $lang "fr" }}Confirmez votre nouvelle adresse{{ else if eq $lang "de" }}Bestätige deine neue Adresse{{ else if eq $lang "pt" }}Confirma o teu novo endereço{{ else if eq $lang "nl" }}Bevestig je nieuwe adres{{ else if eq $lang "pl" }}Potwierdź nowy adres{{ else if eq $lang "sv" }}Bekräfta din nya adress{{ else if eq $lang "ro" }}Confirmă noua adresă{{ else }}Conferma il nuovo indirizzo{{ end }}</h1>
               <p style="margin:0 0 24px;font-size:15px;line-height:1.6;color:#475063">
-                Confirm the change of your Ducat email from <strong style="color:#141924">{{ .Email }}</strong> to <strong style="color:#141924">{{ .NewEmail }}</strong>.
+                {{ if eq $lang "en" }}Confirm the change of your Ducat email from <strong style="color:#141924">{{ .Email }}</strong> to <strong style="color:#141924">{{ .NewEmail }}</strong>.{{ else if eq $lang "es" }}Confirma el cambio del correo de tu cuenta de Ducat de <strong style="color:#141924">{{ .Email }}</strong> a <strong style="color:#141924">{{ .NewEmail }}</strong>.{{ else if eq $lang "fr" }}Confirmez le changement de l’adresse e-mail de votre compte Ducat de <strong style="color:#141924">{{ .Email }}</strong> à <strong style="color:#141924">{{ .NewEmail }}</strong>.{{ else if eq $lang "de" }}Bestätige die Änderung der E-Mail-Adresse deines Ducat-Kontos von <strong style="color:#141924">{{ .Email }}</strong> auf <strong style="color:#141924">{{ .NewEmail }}</strong>.{{ else if eq $lang "pt" }}Confirma a alteração do email da tua conta Ducat de <strong style="color:#141924">{{ .Email }}</strong> para <strong style="color:#141924">{{ .NewEmail }}</strong>.{{ else if eq $lang "nl" }}Bevestig het wijzigen van het e-mailadres van je Ducat-account van <strong style="color:#141924">{{ .Email }}</strong> naar <strong style="color:#141924">{{ .NewEmail }}</strong>.{{ else if eq $lang "pl" }}Potwierdź zmianę adresu e-mail konta Ducat z <strong style="color:#141924">{{ .Email }}</strong> na <strong style="color:#141924">{{ .NewEmail }}</strong>.{{ else if eq $lang "sv" }}Bekräfta ändringen av e-postadressen för ditt Ducat-konto från <strong style="color:#141924">{{ .Email }}</strong> till <strong style="color:#141924">{{ .NewEmail }}</strong>.{{ else if eq $lang "ro" }}Confirmă schimbarea adresei de e-mail a contului tău Ducat din <strong style="color:#141924">{{ .Email }}</strong> în <strong style="color:#141924">{{ .NewEmail }}</strong>.{{ else }}Conferma il cambio dell’email del tuo account Ducat da <strong style="color:#141924">{{ .Email }}</strong> a <strong style="color:#141924">{{ .NewEmail }}</strong>.{{ end }}
               </p>
               <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px">
                 <tr>
                   <td style="border-radius:999px;background-color:#1d4ed8">
-                    <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:13px 26px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:999px">Confirm change</a>
+                    <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:13px 26px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:999px">{{ if eq $lang "en" }}Confirm change{{ else if eq $lang "es" }}Confirmar el cambio{{ else if eq $lang "fr" }}Confirmer le changement{{ else if eq $lang "de" }}Änderung bestätigen{{ else if eq $lang "pt" }}Confirmar a alteração{{ else if eq $lang "nl" }}Wijziging bevestigen{{ else if eq $lang "pl" }}Potwierdź zmianę{{ else if eq $lang "sv" }}Bekräfta ändringen{{ else if eq $lang "ro" }}Confirmă schimbarea{{ else }}Conferma il cambio{{ end }}</a>
                   </td>
                 </tr>
               </table>
               <p style="margin:0 0 12px;font-size:13px;line-height:1.5;color:#667085">
-                If the button does not work, copy and paste this link into your browser:
+                {{ if eq $lang "en" }}If the button does not work, copy and paste this link into your browser:{{ else if eq $lang "es" }}Si el botón no funciona, copia y pega este enlace en tu navegador:{{ else if eq $lang "fr" }}Si le bouton ne fonctionne pas, copiez et collez ce lien dans votre navigateur :{{ else if eq $lang "de" }}Falls die Schaltfläche nicht funktioniert, kopiere diesen Link und füge ihn in deinen Browser ein:{{ else if eq $lang "pt" }}Se o botão não funcionar, copia e cola esta ligação no navegador:{{ else if eq $lang "nl" }}Als de knop niet werkt, kopieer dan deze link en plak hem in je browser:{{ else if eq $lang "pl" }}Jeśli przycisk nie działa, skopiuj ten link i wklej go w przeglądarce:{{ else if eq $lang "sv" }}Om knappen inte fungerar kopierar du länken och klistrar in den i webbläsaren:{{ else if eq $lang "ro" }}Dacă butonul nu funcționează, copiază acest link și lipește-l în browser:{{ else }}Se il pulsante non funziona, copia e incolla questo link nel browser:{{ end }}
               </p>
               <p style="margin:0 0 20px;font-size:12px;line-height:1.5;word-break:break-all;color:#1d4ed8">
                 <a href="{{ .ConfirmationURL }}" style="color:#1d4ed8;text-decoration:underline">{{ .ConfirmationURL }}</a>
               </p>
               <p style="margin:0;font-size:13px;line-height:1.5;color:#667085">
-                If you did not ask for this, ignore this email and change your password.
+                {{ if eq $lang "en" }}If you did not ask for this, ignore this email and change your password.{{ else if eq $lang "es" }}Si no has sido tú, ignora este correo y cambia la contraseña.{{ else if eq $lang "fr" }}Si ce n’est pas vous, ignorez cet e-mail et changez votre mot de passe.{{ else if eq $lang "de" }}Wenn du das nicht warst, ignoriere diese E-Mail und ändere dein Passwort.{{ else if eq $lang "pt" }}Se não foste tu, ignora este email e altera a palavra-passe.{{ else if eq $lang "nl" }}Als jij dit niet was, negeer deze e-mail dan en wijzig je wachtwoord.{{ else if eq $lang "pl" }}Jeśli to nie Ty, zignoruj tę wiadomość i zmień hasło.{{ else if eq $lang "sv" }}Om det inte var du kan du bortse från det här e-postmeddelandet och ändra ditt lösenord.{{ else if eq $lang "ro" }}Dacă nu tu ai cerut asta, ignoră acest e-mail și schimbă-ți parola.{{ else }}Se non sei stato tu, ignora questa email e cambia la password.{{ end }}
               </p>
             </td>
           </tr>
           <tr>
             <td style="padding:16px 32px;background-color:#f8fafd;border-top:1px solid #eef1f7;font-size:12px;color:#667085">
-              Ducat · <a href="https://ducatapp.com" style="color:#475063;text-decoration:none;font-weight:600">ducatapp.com</a> · No ads, your data stays yours.
+              Ducat · <a href="https://ducatapp.com" style="color:#475063;text-decoration:none;font-weight:600">ducatapp.com</a> · {{ if eq $lang "en" }}No ads, your data stays yours.{{ else if eq $lang "es" }}Sin anuncios, tus datos siguen siendo tuyos.{{ else if eq $lang "fr" }}Sans publicité, vos données restent les vôtres.{{ else if eq $lang "de" }}Keine Werbung, deine Daten bleiben deine.{{ else if eq $lang "pt" }}Sem anúncios, os teus dados continuam a ser teus.{{ else if eq $lang "nl" }}Geen advertenties, je gegevens blijven van jou.{{ else if eq $lang "pl" }}Bez reklam, Twoje dane zostają Twoje.{{ else if eq $lang "sv" }}Inga annonser, dina data förblir dina.{{ else if eq $lang "ro" }}Fără reclame, datele tale rămân ale tale.{{ else }}Nessuna pubblicità, i tuoi dati restano tuoi.{{ end }}
             </td>
           </tr>
         </table>
@@ -53,59 +53,3 @@
   </table>
 </body>
 </html>
-{{ else }}
-<!doctype html>
-<html lang="it">
-<body style="margin:0;padding:0;background-color:#f4f6fa;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#141924;-webkit-font-smoothing:antialiased">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#f4f6fa;padding:32px 16px">
-    <tr>
-      <td align="center">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background-color:#ffffff;border:1px solid #e2e6ef;border-radius:20px;overflow:hidden">
-          <tr>
-            <td style="padding:28px 32px 0">
-              <table role="presentation" cellspacing="0" cellpadding="0">
-                <tr>
-                  <td style="vertical-align:middle;padding-right:10px">
-                    <img src="https://ducatapp.com/icon-192.png" alt="Ducat" width="34" height="34" style="display:block;border-radius:9px" />
-                  </td>
-                  <td style="vertical-align:middle;font-size:19px;font-weight:800;letter-spacing:-0.02em;color:#141924">Ducat</td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-          <tr>
-            <td style="padding:24px 32px 28px">
-              <h1 style="margin:0 0 12px;font-size:24px;line-height:1.25;font-weight:800;letter-spacing:-0.02em;color:#141924">Conferma il nuovo indirizzo</h1>
-              <p style="margin:0 0 24px;font-size:15px;line-height:1.6;color:#475063">
-                Conferma il cambio dell’email del tuo account Ducat da <strong style="color:#141924">{{ .Email }}</strong> a <strong style="color:#141924">{{ .NewEmail }}</strong>.
-              </p>
-              <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px">
-                <tr>
-                  <td style="border-radius:999px;background-color:#1d4ed8">
-                    <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:13px 26px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:999px">Conferma il cambio</a>
-                  </td>
-                </tr>
-              </table>
-              <p style="margin:0 0 12px;font-size:13px;line-height:1.5;color:#667085">
-                Se il pulsante non funziona, copia e incolla questo link nel browser:
-              </p>
-              <p style="margin:0 0 20px;font-size:12px;line-height:1.5;word-break:break-all;color:#1d4ed8">
-                <a href="{{ .ConfirmationURL }}" style="color:#1d4ed8;text-decoration:underline">{{ .ConfirmationURL }}</a>
-              </p>
-              <p style="margin:0;font-size:13px;line-height:1.5;color:#667085">
-                Se non sei stato tu, ignora questa email e cambia la password.
-              </p>
-            </td>
-          </tr>
-          <tr>
-            <td style="padding:16px 32px;background-color:#f8fafd;border-top:1px solid #eef1f7;font-size:12px;color:#667085">
-              Ducat · <a href="https://ducatapp.com" style="color:#475063;text-decoration:none;font-weight:600">ducatapp.com</a> · Nessuna pubblicità, i tuoi dati restano tuoi.
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-  </table>
-</body>
-</html>
-{{ end }}

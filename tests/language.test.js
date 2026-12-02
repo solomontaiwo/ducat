@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { detectLanguage, LANGUAGE_STORAGE_KEY, persistLanguage } from "../src/utils/language.js";
+import {
+  detectLanguage,
+  LANGUAGES,
+  LANGUAGE_STORAGE_KEY,
+  persistLanguage,
+  supportAnchor,
+} from "../src/utils/language.js";
 import { readFileSync } from "node:fs";
 import { URL as NodeURL } from "node:url";
 import { JSDOM } from "jsdom";
@@ -34,10 +40,10 @@ describe("language detection", () => {
 });
 
 describe("i18n resources", () => {
-  it("loads English on demand and switches back to Italian", async () => {
+  it("loads a language on demand and switches back to Italian", async () => {
     const { default: i18n } = await import("../src/utils/i18n.jsx");
-    const { loadEnglish } = await import("../src/utils/loadEnglish.js");
-    await loadEnglish(i18n);
+    const { loadLanguage } = await import("../src/utils/loadLanguage.js");
+    await loadLanguage(i18n, "en");
     await i18n.changeLanguage("en");
     expect(i18n.resolvedLanguage).toBe("en");
     expect(i18n.t("dashboard.income")).toBe("Income");
@@ -65,15 +71,50 @@ describe("support page language", () => {
     window.close();
   });
 
-  it("provides support topics in both languages", () => {
+  it("uses the first supported browser language", () => {
+    const { window } = openPage({ browser: "de-AT" });
+    expect(window.document.documentElement.lang).toBe("de");
+    expect(window.document.title).toBe("Support | Ducat");
+    expect(window.document.getElementById("deutsch").hidden).toBe(false);
+    expect(window.document.getElementById("italiano").hidden).toBe(true);
+    window.close();
+  });
+
+  it("falls back to Italian for an unsupported browser language", () => {
+    const { window } = openPage({ browser: "ja-JP" });
+    expect(window.document.documentElement.lang).toBe("it");
+    expect(window.document.getElementById("italiano").hidden).toBe(false);
+    window.close();
+  });
+
+  it("has a section with the same topics for every app language", () => {
     const { window } = openPage();
-    const italian = window.document.querySelectorAll("#italiano details");
-    const english = window.document.querySelectorAll("#english details");
-    expect(italian.length).toBeGreaterThan(10);
-    expect(english).toHaveLength(italian.length);
+    const count = (id) => window.document.querySelectorAll(`#${id} details`).length;
+    expect(count("italiano")).toBeGreaterThan(10);
+    for (const { code, anchor } of LANGUAGES) {
+      const section = window.document.getElementById(anchor);
+      expect(section, code).not.toBeNull();
+      expect(section.dataset.language).toBe(code);
+      expect(section.getAttribute("lang")).toBe(code);
+      expect(count(anchor), code).toBe(count("italiano"));
+      expect(section.textContent).toContain("taiwo.o.solomon@gmail.com");
+      // The navigation links to it, and the app deep-links with the same anchor.
+      expect(window.document.querySelector(`nav a[href="#${anchor}"]`), code).not.toBeNull();
+      expect(supportAnchor(code)).toBe(anchor);
+    }
     expect(window.document.querySelector("#italiano").textContent).toContain("codice di recupero");
     expect(window.document.querySelector("#english").textContent).toContain("recovery code");
     window.close();
+  });
+
+  it("opens the section named by the link", () => {
+    for (const { code, anchor } of LANGUAGES) {
+      const { window } = openPage({ hash: `#${anchor}`, browser: "it-IT" });
+      expect(window.document.documentElement.lang).toBe(code);
+      expect(window.document.getElementById(anchor).hidden).toBe(false);
+      expect(window.document.querySelectorAll("section[data-language]:not([hidden])")).toHaveLength(1);
+      window.close();
+    }
   });
 
   it("prefers the saved language and allows an explicit language link", () => {

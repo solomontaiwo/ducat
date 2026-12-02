@@ -14,11 +14,12 @@ import { useAccountCurrency } from "../../hooks/useAccountCurrency.js";
 import { minorToMajor, parseMoneyToMinor } from "../../utils/money.js";
 import { AVERAGE_MONTHS, averageByCategory, averageRange, suggestLimitMinor } from "../../utils/budgets.js";
 import BackButton from "./BackButton.jsx";
+import { normalizeLanguage } from "../../utils/language.js";
 
 const toInput = (minor, language) => {
   if (!minor) return "";
   const raw = String(minorToMajor(minor));
-  return String(language || "").toLowerCase().startsWith("en") ? raw : raw.replace(".", ",");
+  return normalizeLanguage(language) === "en" ? raw : raw.replace(".", ",");
 };
 
 const BudgetsPage = () => {

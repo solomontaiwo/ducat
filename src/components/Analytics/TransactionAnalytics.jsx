@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import { endOfYear, format, startOfYear } from "date-fns";
-import { enUS, it } from "date-fns/locale";
+import { dateLocale } from "../../utils/dateLocale.js";
 import { useUnifiedTransactions } from "../../context/UnifiedTransactionProvider.jsx";
 import { useAuth } from "../../context/AuthProvider.jsx";
 import formatCurrency, { formatCompactCurrency, formatSignedAmount } from "../../utils/formatCurrency.jsx";
@@ -174,7 +174,7 @@ const TransactionAnalytics = () => {
   const topList = categoryType === "expense" ? extendedStats.topExpenseTransactions : extendedStats.topIncomeTransactions;
 
   const chart = isDarkMode ? CHART_THEME.dark : CHART_THEME.light;
-  const locale = i18n.language === "en" ? enUS : it;
+  const locale = dateLocale(i18n.language);
 
   const hasPreviousData = previousStats.transactionCount > 0;
   const comparisonLabel = useMemo(

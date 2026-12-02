@@ -14,6 +14,7 @@ import {
 } from "../../services/vaultRecoveryService.js";
 import { Button } from "../ui/button.jsx";
 import Sheet from "../ui/sheet.jsx";
+import { intlLocale } from "../../utils/language.js";
 
 const SITE = "ducatapp.com";
 const OS = new Set(["iphone", "ipad", "mac", "windows", "android", "linux", "other"]);
@@ -30,7 +31,7 @@ const deviceLabel = (t, info) => {
 
 const useFormatDate = () => {
   const { i18n } = useTranslation();
-  return useCallback((value) => new Date(value).toLocaleDateString(i18n.language === "en" ? "en-GB" : "it-IT", {
+  return useCallback((value) => new Date(value).toLocaleDateString(intlLocale(i18n.language), {
     day: "numeric", month: "long", year: "numeric",
   }), [i18n.language]);
 };
@@ -49,7 +50,7 @@ const useRecoveryKit = () => {
     try {
       await buildRecoveryKit({
         t: (key, options) => t(`recovery:${key}`, options), code, email: currentUser?.email,
-        locale: i18n.language === "en" ? "en-GB" : "it-IT",
+        locale: intlLocale(i18n.language),
       });
     } catch (error) {
       console.error("Unable to create the recovery kit", error);

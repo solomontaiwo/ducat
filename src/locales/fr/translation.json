@@ -1,0 +1,1060 @@
+{
+  "vault": {
+    "title": "Archive chiffrée",
+    "setup": "Protégez votre archive",
+    "setupDescription": "Une fois activé, Ducat chiffre vos opérations sur votre appareil avant de les synchroniser. Ducat et les administrateurs de Supabase ne peuvent voir que la copie chiffrée de votre archive. Pour lire vos opérations, vous devez la déverrouiller.",
+    "unlockDescription": "Saisissez votre phrase secrète ou votre code de récupération pour ouvrir vos opérations sur cet appareil.",
+    "migrationDescription": "Déverrouillez votre archive pour terminer le chiffrement de vos données enregistrées.",
+    "passphrase": "Phrase secrète de l’archive",
+    "recovery": "Code de récupération",
+    "recoveryHelp": "Vous en aurez besoin si vous oubliez votre code PIN ou perdez l’accès à vos appareils. Conservez-le en lieu sûr. Si vous perdez à la fois le code et l’accès à tous les appareils approuvés, Ducat ne pourra pas rouvrir l’archive à votre place.",
+    "savedRecovery": "J’ai enregistré le code de récupération",
+    "deviceDescription": "Déverrouillez avec Face ID ou Touch ID. Si nécessaire, le système vous demandera le code ou le mot de passe de l’appareil.",
+    "unlockWithDevice": "Déverrouiller avec cet appareil",
+    "deviceReason": "Déverrouiller votre archive Ducat",
+    "deviceUnavailable": "Le déverrouillage par l’appareil a échoué. Réessayez ou utilisez les identifiants de votre archive.",
+    "deviceSaveError": "Impossible d’activer le déverrouillage par l’appareil. Votre archive est ouverte et vous pourrez réessayer la prochaine fois.",
+    "remember": "Mémoriser le déverrouillage sur cet appareil (sans code PIN)",
+    "activate": "Activer le chiffrement",
+    "unlock": "Déverrouiller",
+    "opening": "Ouverture de l’archive…",
+    "usePassphrase": "Utiliser votre phrase secrète",
+    "useRecovery": "Utiliser votre code de récupération",
+    "invalid": "La phrase secrète ou le code de récupération est incorrect.",
+    "unavailable": "Impossible d’ouvrir votre archive. Vérifiez votre connexion et réessayez.",
+    "migrationError": "La configuration de l’archive a été interrompue. Réessayez pour la reprendre.",
+    "alreadySetUp": "Le chiffrement est déjà activé. Utilisez les identifiants de votre archive pour la déverrouiller.",
+    "loginPassword": "Mot de passe de connexion",
+    "deleteDescription": "La suppression de votre compte efface définitivement vos opérations et les données de l’archive. Confirmez avec votre mot de passe de connexion.",
+    "deleteError": "Impossible de supprimer votre compte. Vérifiez votre mot de passe et réessayez.",
+    "pin": "Code PIN de l’appareil",
+    "newPin": "Choisissez un code PIN de récupération à 6 chiffres",
+    "confirmPin": "Confirmez votre code PIN",
+    "pinHelp": "Ce code PIN rouvre votre archive sur cet appareil lorsque le déverrouillage n’est pas mémorisé, par exemple si vous décochez l’option ci-dessous, effacez les données du site ou réinstallez l’app. Tant que le déverrouillage est mémorisé, il ne vous est pas demandé à chaque fois. Pour ajouter un autre appareil, approuvez-le ou utilisez votre code de récupération.",
+    "pinDescription": "Saisissez le code PIN que vous avez choisi pour cet appareil.",
+    "unlockHelp": "Après vous être déconnecté, connectez-vous à votre compte et utilisez le code PIN de cet appareil, s’il est configuré. Sur un nouvel appareil, demandez une approbation ou utilisez votre code de récupération.",
+    "recoverDeviceDescription": "Approuvez depuis un appareil déverrouillé ou saisissez votre code de récupération.",
+    "usePin": "Utiliser le code PIN de l’appareil",
+    "invalidPin": "Saisissez exactement 6 chiffres.",
+    "pinMismatch": "Les codes PIN doivent correspondre.",
+    "incorrectPin": "Le code PIN de l’appareil est incorrect.",
+    "pinLocked": "Vous avez épuisé vos tentatives. Utilisez votre code de récupération pour définir un nouveau code PIN.",
+    "saveRecoveryError": "Enregistrez le code de récupération pour continuer.",
+    "pinSaveError": "Impossible d’enregistrer votre code PIN. Utilisez votre code de récupération au prochain déverrouillage.",
+    "rememberSession": "Mémoriser le déverrouillage sur cet appareil (sans code PIN)",
+    "sessionSaveError": "Ducat n’a pas pu mémoriser votre déverrouillage.",
+    "invalidRecovery": "Le code de récupération est incorrect.",
+    "pairedDescription": "Appareil approuvé. Choisissez un code PIN de récupération pour cet appareil."
+  },
+  "pairing": {
+    "approve": "Approuver un appareil",
+    "request": "Approuver depuis un autre appareil"
+  },
+  "appName": "Ducat",
+  "recentTransactions": {
+    "title": "Dernières opérations",
+    "viewAll": "Tout afficher",
+    "emptyDescription": "Aucune opération pour le moment. Ajoutez-en une pour voir ici votre synthèse.",
+    "addFirst": "Ajoutez votre première opération"
+  },
+  "income": "Revenu",
+  "expense": "Dépense",
+  "profile": {
+    "theme": "Apparence",
+    "themeLight": "Clair",
+    "themeDark": "Sombre",
+    "themeSystem": "Système",
+    "language": "Langue",
+    "username": "Nom d’utilisateur",
+    "user": "Utilisateur",
+    "updating": "Mise à jour...",
+    "usernameError": "Erreur lors de la mise à jour du nom d’utilisateur",
+    "usernamePermissionError": "Droits insuffisants pour mettre à jour le nom d’utilisateur",
+    "exporting": "Préparation…",
+    "sending": "Envoi…",
+    "newEmail": "Nouvelle adresse e-mail",
+    "currentPassword": "Mot de passe actuel",
+    "sendingVerification": "Envoi de la vérification…",
+    "changeEmail": "Changer d’e-mail",
+    "deleteAccountTitle": "Supprimer le compte",
+    "deleteAccountDescription": "Supprimez définitivement vos identifiants, votre profil et toutes vos opérations. Vous pouvez d’abord télécharger une exportation JSON.",
+    "deleteAccountHelp": "Pour confirmer, utilisez le mot de passe actuel saisi dans la section « Données et sécurité ».",
+    "deleting": "Suppression…",
+    "deleteAccountButton": "Supprimer définitivement le compte",
+    "exportError": "Impossible d’exporter vos données. Veuillez réessayer.",
+    "passwordResetSuccess": "E-mail de réinitialisation du mot de passe envoyé.",
+    "passwordResetError": "Impossible d’envoyer l’e-mail. Veuillez réessayer plus tard.",
+    "emailFieldsRequired": "Saisissez la nouvelle adresse e-mail et votre mot de passe actuel.",
+    "emailChangeSuccess": "Consultez votre nouvelle adresse e-mail pour confirmer le changement.",
+    "invalidPassword": "Le mot de passe actuel est incorrect.",
+    "emailChangeError": "Impossible de changer votre adresse e-mail. Vérifiez les informations et réessayez.",
+    "deletePasswordRequired": "Saisissez votre mot de passe actuel avant de supprimer votre compte.",
+    "sessionExpired": "Votre session n’est pas assez récente. Reconnectez-vous et réessayez.",
+    "deleteError": "La suppression a échoué. Aucune donnée locale n’a été supprimée."
+  },
+  "searchTransactions": "Rechercher une description, une catégorie ou un montant",
+  "type": "Type",
+  "amount": "Montant",
+  "date": "Date",
+  "description": "Description",
+  "category": "Catégorie",
+  "cancel": "Annuler",
+  "add": "Ajouter",
+  "delete": "Supprimer",
+  "save": "Enregistrer",
+  "loading": "Chargement...",
+  "error": "Une erreur s’est produite.",
+  "security": {
+    "emailVerificationRequired": "Vérifiez votre e-mail pour protéger votre compte et débloquer les opérations financières.",
+    "resendVerification": "Renvoyer",
+    "sendingVerification": "Envoi..."
+  },
+  "dashboard": {
+    "forecast": {
+      "scheduledIncome": "Revenus programmés",
+      "scheduledExpense": "Dépenses programmées",
+      "current": "Solde de la période à ce jour",
+      "income": "Revenus récurrents prévus",
+      "expense": "Dépenses récurrentes prévues",
+      "variable": "Dépenses variables estimées pour les {{days}} prochains jours"
+    },
+    "title": "Aperçu",
+    "addTransaction": "Ajouter une opération",
+    "greetingMorning": "Bonjour, {{name}}",
+    "greetingAfternoon": "Bon après-midi, {{name}}",
+    "greetingEvening": "Bonsoir, {{name}}",
+    "overviewSubtitle": "Voici votre situation sur la période sélectionnée",
+    "cashflow": "Flux de trésorerie global",
+    "periodSummary": "Synthèse de la période",
+    "periodActivity": "Activité de la période",
+    "spendingOverview": "Vue d’ensemble des dépenses",
+    "ofExpenses": "des dépenses",
+    "largestExpense": "Plus grosse dépense",
+    "topExpenseCategory": "Catégorie la plus dépensière",
+    "other": "Autres",
+    "remainingCategories": "Autres catégories",
+    "noExpenses": "Aucune dépense ce mois-ci",
+    "summary": "Synthèse du mois",
+    "leftThisMonth": "Il vous reste ce mois-ci",
+    "monthBalance": "Solde de {{month}}",
+    "overspent": "Vous avez dépensé plus que vous n’avez gagné",
+    "income": "Revenus",
+    "expenses": "Dépenses",
+    "expensesWithShare": "Dépenses · {{percent}} % des revenus",
+    "whereMoneyGoes": "Où va votre argent",
+    "noTransactionsInMonth": "Aucune opération en {{month}}.",
+    "quickAdd": "Ajout rapide",
+    "quickAddSubmit": "Ajouter",
+    "projectionLabel": "Prévision de fin de mois"
+  },
+  "transaction": {
+    "amount": "Montant ({{symbol}})",
+    "invalidAmount": "Saisissez un montant valide"
+  },
+  "navbar": {
+    "dashboard": "Aperçu",
+    "transactions": "Opérations",
+    "analytics": "Analyses",
+    "logout": "Se déconnecter",
+    "register": "S’inscrire",
+    "backToHome": "Retour à l’accueil",
+    "demoExitConfirm": "Vous allez quitter le mode démo et revenir à la page d’accueil. Continuer ?",
+    "add": "Nouvelle opération",
+    "mainNavigation": "Navigation principale",
+    "demoBadge": "Démo : {{count}} opérations sur {{max}}",
+    "profileAndSettings": "Profil et réglages"
+  },
+  "landing": {
+    "badge": "Sans publicité · vos données restent à vous",
+    "headlineStart": "Votre argent,",
+    "headlineEnd": "sous contrôle.",
+    "lead": "Enregistrez une dépense en 3 secondes. Ducat vous dit ce qu’il vous reste, où part votre argent et ce qui arrive.",
+    "register": "Créer votre compte",
+    "tryDemo": "Essayer la démo",
+    "login": "Se connecter",
+    "demoNote": "La démo ne demande aucun e-mail : vos données restent sur votre appareil.",
+    "sections": "Sections",
+    "preview": {
+      "desktop": "Aperçu de Ducat dans une fenêtre de bureau avec des données d’exemple",
+      "phone": "Aperçu de Ducat sur l’écran extérieur de l’iPhone Duo avec des données d’exemple"
+    },
+    "security": {
+      "nav": "Sécurité",
+      "title": "Vos opérations, lisibles par vous seul",
+      "body": "Lorsque vous activez l’archive chiffrée, Ducat chiffre vos opérations sur votre appareil avant de les synchroniser. Ducat et les administrateurs de la base de données peuvent voir que vous avez un compte, mais ne peuvent pas lire le contenu de votre archive chiffrée.",
+      "devices": "Vous pouvez déverrouiller votre archive avec le code PIN de l’appareil. Sur un nouvel appareil, demandez l’approbation d’un appareil déjà déverrouillé ou utilisez votre code de récupération.",
+      "privacy": "Lire la politique de confidentialité"
+    },
+    "faq": {
+      "title": "Questions fréquentes",
+      "intro": "L’essentiel pour bien démarrer avec Ducat.",
+      "support": "Consulter le centre d’aide",
+      "demo": {
+        "question": "Puis-je essayer Ducat sans compte ?",
+        "answer": "Oui. La démo n’a besoin d’aucun e-mail et garde ses données sur votre appareil. Vous pouvez ajouter jusqu’à 10 opérations personnelles."
+      },
+      "security": {
+        "question": "Comment mes données sont-elles protégées ?",
+        "answer": "Si vous activez l’archive chiffrée, Ducat chiffre vos données financières sur votre appareil avant de les synchroniser. Vous devez déverrouiller l’archive pour les lire."
+      },
+      "devices": {
+        "question": "Puis-je utiliser Ducat sur un autre appareil ?",
+        "answer": "Oui. Avec une archive chiffrée, approuvez le nouvel appareil depuis un appareil déjà déverrouillé ou utilisez votre code de récupération."
+      },
+      "logout": {
+        "question": "Que se passe-t-il quand je me déconnecte ?",
+        "answer": "Après vous être reconnecté à votre compte, déverrouillez votre archive avec le code PIN configuré sur cet appareil ou avec le déverrouillage mémorisé, s’il est disponible."
+      },
+      "recovery": {
+        "question": "À quoi sert le code de récupération ?",
+        "answer": "Il vous permet d’ouvrir votre archive si vous n’avez plus accès à vos appareils configurés. Vous pouvez le remplacer dans votre profil et ajouter une clé d’accès de récupération. Si vous perdez le code, les clés d’accès et les appareils, Ducat ne peut pas rouvrir l’archive : vous pouvez seulement la réinitialiser et perdre votre historique."
+      },
+      "export": {
+        "question": "Puis-je exporter mes données ?",
+        "answer": "Oui. Vous pouvez exporter des rapports CSV ou PDF et créer une sauvegarde JSON du compte à restaurer plus tard."
+      }
+    },
+    "how": {
+      "title": "Comment ça marche",
+      "addTitle": "Ajoutez en 3 secondes",
+      "addDesc": "Montant et description : la catégorie se choisit toute seule, en apprenant de votre façon de classer.",
+      "understandTitle": "Voyez où ça part",
+      "understandDesc": "Ce qu’il vous reste, les catégories qui pèsent le plus et la comparaison avec le mois dernier.",
+      "planTitle": "Planifiez sans y penser",
+      "planDesc": "Le loyer et les abonnements s’enregistrent tout seuls, et les budgets vous préviennent avant de dépasser."
+    },
+    "extras": {
+      "title": "Pensé pour la vraie vie",
+      "paydayTitle": "Mois de paie",
+      "paydayDesc": "Du 27 au 26, si vous êtes payé en fin de mois",
+      "searchTitle": "Recherchez partout",
+      "searchDesc": "Chaque opération, depuis toujours",
+      "exportTitle": "PDF et CSV",
+      "exportDesc": "Pour vous ou votre comptable",
+      "everywhereTitle": "Partout",
+      "everywhereDesc": "Téléphone et ordinateur, clair et sombre"
+    },
+    "compare": {
+      "title": "Démo ou compte ?",
+      "feature": "Fonction",
+      "demo": "Démo",
+      "account": "Compte",
+      "features": "Toutes les fonctions",
+      "movements": "Opérations",
+      "devices": "Sur tous vos appareils",
+      "backup": "Sauvegarde dans le cloud",
+      "unlimited": "illimitées",
+      "yes": "oui",
+      "no": "non",
+      "note": "Vous pouvez passer de la démo à un compte quand vous le souhaitez."
+    },
+    "final": {
+      "title": "Votre première opération prend 3 secondes.",
+      "demo": "ou essayez la démo →"
+    },
+    "download": {
+      "nav": "Apps",
+      "title": "Télécharger Ducat",
+      "subtitle": "Utilisez-le directement dans le navigateur ou installez l’app native pour votre appareil.",
+      "thisDevice": "Cet appareil",
+      "heroCta": {
+        "macos": "Télécharger pour macOS (.dmg)",
+        "windows": "Télécharger pour Windows (.exe)",
+        "ios": "Essayer sur TestFlight (iOS)"
+      },
+      "availableLink": "Disponible pour macOS, Windows et iOS",
+      "allPlatforms": "Toutes les plateformes",
+      "allReleases": "Toutes les versions sur GitHub",
+      "installWeb": "Installer comme app web",
+      "macos": {
+        "title": "macOS",
+        "meta": "Apple Silicon · paquet .dmg",
+        "action": "Télécharger le .dmg"
+      },
+      "windows": {
+        "title": "Windows",
+        "meta": "Windows 10/11 · installeur .exe",
+        "action": "Télécharger le .exe"
+      },
+      "ios": {
+        "title": "iPhone et iPad",
+        "meta": "iOS, iPadOS et iPhone Duo · TestFlight",
+        "action": "Ouvrir sur TestFlight",
+        "pending": "Bêta TestFlight",
+        "safariHint": "Ou depuis Safari : Partager → Sur l’écran d’accueil."
+      }
+    },
+    "name": {
+      "title": "Pourquoi Ducat",
+      "body": "Le ducat est la pièce d’or que Venise a frappée à partir de 1284 et qui fut pendant des siècles la monnaie du commerce en Méditerranée. Le nom vient du latin ducatus, « duché » : la monnaie du duc, faite pour voyager et pour être gérée avec soin."
+    },
+    "footer": {
+      "support": "Aide",
+      "privacy": "Confidentialité",
+      "terms": "Conditions d’utilisation"
+    }
+  },
+  "analytics": {
+    "title": "Analyses",
+    "custom": "Personnalisé...",
+    "from": "Du",
+    "to": "au",
+    "demoDescription": "Mode démo : {{current}} opérations sur {{max}}. Inscrivez-vous pour conserver tout votre historique.",
+    "export": "Exporter",
+    "exportDescription": "Quel format souhaitez-vous pour la période sélectionnée ?",
+    "exportCsv": "Exporter en CSV",
+    "exportPdf": "Exporter en PDF",
+    "topExpenseTransactions": "Plus grosses dépenses",
+    "topIncomeTransactions": "Plus gros revenus",
+    "noExpenseData": "Aucune dépense sur la période sélectionnée",
+    "noIncomeData": "Aucun revenu sur la période sélectionnée",
+    "monthlyTrend": "6 derniers mois",
+    "insufficientData": "Données insuffisantes pour afficher la tendance",
+    "avgDailyExpense": "Dépense moyenne par jour",
+    "period": "Période",
+    "periods": {
+      "month": "Mois",
+      "year": "Année",
+      "custom": "Personnalisée"
+    },
+    "summary": "Indicateurs de la période",
+    "saved": "Épargné",
+    "savedAmount": "{{amount}} mis de côté",
+    "overspentAmount": "{{amount}} de dépassement",
+    "byCategory": "Par catégorie",
+    "compare": {
+      "up": "▲ {{pct}} % vs {{ref}}",
+      "down": "▼ {{pct}} % vs {{ref}}",
+      "flat": "= stable vs {{ref}}",
+      "categoryLabel": "Variation par rapport à {{ref}}",
+      "detail": "Comparé à {{range}}.",
+      "sameDays": "Le même nombre de jours que la période en cours à ce jour."
+    },
+    "annual": {
+      "title": "Bilan {{year}}",
+      "prevYear": "Année précédente",
+      "nextYear": "Année suivante",
+      "bestMonth": "Meilleur mois",
+      "highestSpend": "Plus grosse dépense",
+      "topCategory": "Première catégorie"
+    }
+  },
+  "transactionModal": {
+    "editTitle": "Modifier l’opération",
+    "newTitle": "Nouvelle opération",
+    "editSubtitle": "Modifiez les détails de l’opération",
+    "newSubtitle": "Enregistrez une nouvelle dépense ou un nouveau revenu",
+    "type": "Type d’opération",
+    "expense": "Dépense",
+    "income": "Revenu",
+    "amount": "Montant",
+    "amountPlaceholder": "0,00",
+    "date": "Date",
+    "description": "Description",
+    "descriptionPlaceholder": "Ex. courses, Netflix, loyer",
+    "category": "Catégorie",
+    "selectCategory": "Choisissez une catégorie",
+    "cancel": "Annuler",
+    "saving": "Enregistrement...",
+    "adding": "Ajout...",
+    "saveChanges": "Enregistrer les modifications",
+    "addExpense": "Ajouter la dépense",
+    "addIncome": "Ajouter le revenu",
+    "optional": "(facultatif)",
+    "otherDate": "Autre date",
+    "saveExpenseWithAmount": "Enregistrer la dépense de {{amount}}",
+    "saveIncomeWithAmount": "Enregistrer le revenu de {{amount}}",
+    "suggested": "Suggérée"
+  },
+  "transactions": {
+    "title": "Opérations",
+    "accessRequired": "Accès requis",
+    "loginRequired": "Connectez-vous pour voir vos opérations",
+    "today": "Aujourd’hui",
+    "yesterday": "Hier",
+    "deleteConfirm": "Supprimer définitivement",
+    "deleteTitle": "Supprimer cette opération ?",
+    "deleteDescription": "Cette action est irréversible.",
+    "actions": {
+      "description": "Que souhaitez-vous faire avec cette opération ?",
+      "edit": "Modifier",
+      "duplicate": "Dupliquer",
+      "delete": "Supprimer"
+    },
+    "filters": {
+      "allCategories": "Toutes les catégories",
+      "type": {
+        "all": "Toutes",
+        "expense": "Dépenses",
+        "income": "Revenus"
+      },
+      "category": "Catégorie",
+      "allTime": "Tout l’historique",
+      "advanced": "Filtres",
+      "minAmount": "Min. {{symbol}}",
+      "maxAmount": "Max. {{symbol}}",
+      "reset": "Effacer les filtres"
+    },
+    "scheduledBadge": "Programmée",
+    "empty": {
+      "title": "Aucune opération trouvée",
+      "tryFilters": "Essayez de modifier vos filtres de recherche",
+      "addFirst": "Ajoutez votre première opération avec le bouton +"
+    },
+    "countLoadError": "Impossible de charger le nombre d’opérations.",
+    "loadError": "Impossible de charger les opérations. Veuillez réessayer.",
+    "loadMoreError": "Impossible de charger d’autres opérations. Veuillez réessayer.",
+    "searchScope": "Recherche dans tout votre historique",
+    "summary": {
+      "count_one": "{{count}} opération",
+      "count_many": "{{count}} d’opérations",
+      "count_other": "{{count}} opérations",
+      "label": "Opérations"
+    },
+    "loadedOfTotal": "Chargées",
+    "loadAll": "Tout charger",
+    "searchLoading": "Chargement de tout votre historique pour la recherche…",
+    "sort": {
+      "label": "Trier",
+      "dateDesc": "Plus récentes",
+      "amountDesc": "Montant le plus élevé",
+      "amountAsc": "Montant le plus bas"
+    },
+    "bulk": {
+      "select": "Sélectionner",
+      "selectAll": "Toutes",
+      "clearAll": "Aucune",
+      "selected": "{{count}} sélectionnées",
+      "recategorize": "Changer de catégorie…",
+      "mixedTypes": "Même type uniquement",
+      "deleteTitle": "Supprimer {{count}} opérations ?",
+      "deleted": "{{count}} opérations supprimées"
+    }
+  },
+  "pdf": {
+    "reportTitle": "Rapport de statistiques financières",
+    "generatedOn": "Généré le",
+    "period": "Période de référence",
+    "summaryTitle": "Synthèse financière",
+    "totalIncome": "Total des revenus",
+    "totalExpense": "Total des dépenses",
+    "balance": "Solde",
+    "avgDailyIncome": "Revenu moyen par jour",
+    "avgDailyExpense": "Dépense moyenne par jour",
+    "expenseDistribution": "Répartition des dépenses et moyenne par catégorie",
+    "topExpenses": "3 plus grosses dépenses",
+    "topIncomes": "3 plus gros revenus",
+    "fullList": "Toutes les opérations",
+    "noTransactions": "Aucune opération trouvée pour cette période.",
+    "date": "Date",
+    "type": "Type",
+    "description": "Description",
+    "category": "Catégorie",
+    "amount": "Montant",
+    "income": "Revenu",
+    "expense": "Dépense",
+    "average": "Moyenne"
+  },
+  "categories": {
+    "alimentazione": "Restaurants",
+    "supermercato": "Courses",
+    "trasporti": "Transports",
+    "casa": "Logement et factures",
+    "intrattenimento": "Loisirs",
+    "abbonamenti": "Abonnements",
+    "salute": "Santé",
+    "viaggi": "Voyages",
+    "shopping": "Shopping",
+    "altro": "Autres",
+    "stipendio": "Salaire",
+    "bonus": "Prime",
+    "regalo": "Cadeau",
+    "vendite": "Ventes",
+    "rimborso": "Remboursement",
+    "freelance": "Freelance",
+    "investimenti": "Investissements",
+    "tasse": "Impôts et taxes"
+  },
+  "demo": {
+    "limitReached": "Vous avez atteint la limite de {{limit}} opérations en mode démo. Inscrivez-vous pour profiter de toutes les fonctions !",
+    "sampleSalary": "Salaire",
+    "sampleGroceries": "Courses",
+    "sampleFuel": "Carburant",
+    "deleteError": "Impossible d’enregistrer vos modifications. Vérifiez l’espace disponible.",
+    "pendingTrialNotice": "Vous essayez Ducat en attendant de confirmer {{email}} : vos données restent uniquement sur cet appareil. Une fois l’adresse confirmée et votre connexion effectuée, vous pourrez les importer dans votre compte.",
+    "confirmEmail": "Confirmer l’e-mail",
+    "import": {
+      "title": "Importez vos opérations d’essai",
+      "description": "Cet appareil contient {{count}} opérations saisies pendant l’essai. Les ajouter à votre compte ? Les exemples, les règles récurrentes et les budgets de l’essai ne sont pas importés.",
+      "action": "Importer dans mon compte",
+      "importing": "Importation…",
+      "discard": "Supprimer de cet appareil",
+      "later": "Plus tard",
+      "discardConfirm": "Les opérations d’essai seront supprimées de cet appareil et ne pourront pas être récupérées. Continuer ?",
+      "done": "Opérations importées dans votre compte : {{count}}.",
+      "partial": "{{imported}} opérations importées ; {{remaining}} restent sur cet appareil. Réessayez plus tard.",
+      "failed": "L’importation a échoué. Les opérations sont toujours sur cet appareil : réessayez.",
+      "offline": "Vous êtes hors ligne. Connectez-vous à Internet pour importer les opérations."
+    }
+  },
+  "notifications": {
+    "addError": "Erreur lors de l’ajout de l’opération",
+    "updateError": "Erreur lors de la mise à jour de l’opération",
+    "deleteSuccess": "Opération supprimée !",
+    "deleteError": "Erreur lors de la suppression de l’opération",
+    "close": "Fermer la notification",
+    "undo": "Annuler",
+    "retry": "Réessayer"
+  },
+  "login": {
+    "title": "Content de vous revoir !",
+    "subtitle": "Connectez-vous à votre compte",
+    "usernameOrEmail": "E-mail",
+    "usernameOrEmailPlaceholder": "E-mail",
+    "usernameOrEmailHelp": "Saisissez l’e-mail de votre inscription pour vous connecter",
+    "password": "Mot de passe",
+    "passwordPlaceholder": "saisissez votre mot de passe",
+    "loginButton": "Se connecter",
+    "noAccount": "Vous n’avez pas de compte ?",
+    "registerNow": "Inscrivez-vous maintenant",
+    "backToHome": "Retour à l’accueil",
+    "quick": {
+      "button": "Se connecter avec {{method}}",
+      "or": "ou",
+      "usePassword": "Se connecter avec le mot de passe",
+      "account": "Compte enregistré : {{email}}",
+      "reason": "Se connecter à {{app}}",
+      "outdated": "Le mot de passe enregistré n’est plus valide. Connectez-vous avec votre mot de passe actuel pour l’enregistrer de nouveau.",
+      "failed": "Impossible de lire la connexion enregistrée. Connectez-vous avec votre mot de passe.",
+      "offer": {
+        "title": "Connectez-vous plus vite",
+        "body": "Enregistrez votre connexion sur cet appareil : la prochaine fois, {{method}} suffira, sans mot de passe à saisir. iOS peut aussi vous proposer de l’enregistrer dans Mots de passe pour l’utiliser sur tous vos appareils.",
+        "enable": "Activer avec {{method}}",
+        "skip": "Pas maintenant"
+      }
+    }
+  },
+  "register": {
+    "title": "Créer un compte",
+    "subtitle": "Commencez votre parcours financier",
+    "confirmPassword": "Confirmer le mot de passe",
+    "registerButton": "Créer un compte",
+    "haveAccount": "Vous avez déjà un compte ?",
+    "loginNow": "Connectez-vous maintenant"
+  },
+  "errors": {
+    "loginError": "Erreur lors de la connexion",
+    "wrongPassword": "Mot de passe incorrect",
+    "invalidEmail": "E-mail non valide",
+    "tooManyRequests": "Trop de tentatives. Réessayez plus tard",
+    "invalidCredentials": "Identifiants non valides",
+    "emailAlreadyInUse": "Cet e-mail est déjà utilisé",
+    "weakPassword": "Mot de passe trop faible",
+    "operationNotAllowed": "Opération non autorisée",
+    "generic": "Une erreur est survenue. Veuillez réessayer.",
+    "missingCredentials": "Saisissez votre e-mail et votre mot de passe."
+  },
+  "common": {
+    "close": "Fermer",
+    "retry": "Réessayer",
+    "loadingPage": "Chargement de la page",
+    "pullToRefresh": "Tirez pour actualiser",
+    "releaseToRefresh": "Relâchez pour actualiser",
+    "refreshing": "Actualisation…"
+  },
+  "errorBoundary": {
+    "title": "Impossible d’afficher cette page",
+    "description": "Une erreur inattendue s’est produite. Vos données n’ont pas été modifiées.",
+    "reload": "Recharger l’app"
+  },
+  "auth": {
+    "emailLabel": "E-mail",
+    "highlights": {
+      "encrypted": "Chiffrement de l’archive sur l’appareil",
+      "offline": "Vos opérations, même hors ligne",
+      "insights": "Analyses et budgets en un coup d’œil"
+    },
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "forgotPassword": {
+      "link": "Mot de passe oublié ?",
+      "title": "Réinitialiser le mot de passe",
+      "prompt": "Saisissez l’e-mail de votre compte.",
+      "sent": "Si l’adresse est enregistrée, vous recevrez un e-mail avec les instructions.",
+      "submit": "Envoyer les instructions",
+      "sending": "Envoi…",
+      "backToLogin": "Retour à la connexion",
+      "desktopHint": "Ouvrez le lien de l’e-mail et choisissez un nouveau mot de passe dans votre navigateur, puis revenez dans l’app et connectez-vous."
+    },
+    "verifyEmail": {
+      "title": "Vérifiez votre e-mail",
+      "description": "Nous avons envoyé un lien à {{email}}. Ouvrez-le pour activer votre compte : il vous conduit directement dans l’app.",
+      "check": "J’ai vérifié mon e-mail",
+      "checking": "Vérification…",
+      "resend": "Renvoyer",
+      "resendIn": "Renvoyer dans {{seconds}} s",
+      "sending": "Envoi…",
+      "exit": "Se déconnecter",
+      "notVerified": "Votre e-mail n’est pas encore vérifié.",
+      "checkFailed": "Impossible de vérifier. Veuillez réessayer.",
+      "sent": "E-mail de vérification envoyé.",
+      "tooManyRequests": "Trop de tentatives. Patientez avant de réessayer.",
+      "sendFailed": "L’envoi a échoué. Veuillez réessayer plus tard.",
+      "desktopHint": "Après avoir confirmé votre e-mail dans le navigateur, revenez ici et connectez-vous avec votre e-mail et votre mot de passe.",
+      "desktopLogin": "Aller à la connexion",
+      "tryHint": "En attendant, vous pouvez essayer Ducat : vos données restent uniquement sur cet appareil jusqu’à ce que vous confirmiez l’e-mail, vous connectiez et les importiez dans votre compte.",
+      "tryWhileWaiting": "Découvrez Ducat en attendant",
+      "continueTrial": "Poursuivre l’essai"
+    },
+    "resetPassword": {
+      "title": "Nouveau mot de passe",
+      "prompt": "Choisissez un nouveau mot de passe pour votre compte.",
+      "newPassword": "Nouveau mot de passe",
+      "confirmPassword": "Confirmer le mot de passe",
+      "submit": "Enregistrer le mot de passe",
+      "saving": "Enregistrement…",
+      "success": "Mot de passe mis à jour.",
+      "error": "Impossible de mettre à jour le mot de passe. Veuillez réessayer.",
+      "samePassword": "Le nouveau mot de passe doit être différent de l’actuel.",
+      "invalidLink": "Le lien n’est pas valide ou a expiré. Demandez-en un nouveau.",
+      "requestNew": "Demander un nouveau lien"
+    },
+    "unavailable": {
+      "title": "Impossible de joindre le serveur",
+      "description": "Vérifiez votre connexion et réessayez."
+    }
+  },
+  "validation": {
+    "profileNameMin": "Le nom du profil doit contenir au moins 3 caractères",
+    "profileNameMax": "Le nom du profil ne peut pas dépasser 50 caractères",
+    "invalidEmail": "E-mail non valide",
+    "passwordMin": "Le mot de passe doit contenir au moins 8 caractères",
+    "passwordMismatch": "Les mots de passe ne correspondent pas",
+    "invalidTransaction": "Les données de l’opération ne sont pas valides"
+  },
+  "money": {
+    "decimals": "Le montant peut avoir au plus deux décimales",
+    "noDecimals": "Cette devise n’a pas de décimales : saisissez un montant entier",
+    "notFinite": "Le montant doit être un nombre fini",
+    "notPositive": "Le montant doit être supérieur à zéro",
+    "tooLarge": "Le montant dépasse le maximum autorisé",
+    "invalid": "Montant non valide"
+  },
+  "monthSwitcher": {
+    "previous": "Mois précédent",
+    "next": "Mois suivant"
+  },
+  "recurring": {
+    "title": "Récurrentes",
+    "repeats": "Se répète",
+    "repeatsHint": "Vous la retrouverez parmi les opérations récurrentes",
+    "frequencyLabel": "Fréquence",
+    "modeLabel": "Comment l’enregistrer",
+    "frequency": {
+      "weekly": "Semaine",
+      "monthly": "Mois",
+      "yearly": "Année"
+    },
+    "every": {
+      "weekly": "Chaque semaine",
+      "monthly": "Chaque mois",
+      "yearly": "Chaque année"
+    },
+    "mode": {
+      "auto": "L’enregistrer pour moi",
+      "confirm": "Me demander avant"
+    },
+    "modeShort": {
+      "auto": "automatique",
+      "confirm": "demande avant"
+    },
+    "nextOn": "Prochaine : {{date}}",
+    "upcoming": "À venir",
+    "upcomingHint": "7 prochains jours",
+    "manage": "Récurrentes",
+    "register": "Enregistrer",
+    "registered": "{{description}} enregistrée",
+    "skip": "Passer la prochaine",
+    "today": "aujourd’hui",
+    "tomorrow": "demain",
+    "inDays": "dans {{count}} jours",
+    "overdue": "depuis le {{date}}",
+    "fixedExpenses": "Dépenses fixes par mois",
+    "fixedIncome": "Revenus fixes par mois",
+    "all": "Toutes",
+    "paused": "En pause",
+    "pause": "Mettre en pause",
+    "resume": "Reprendre",
+    "delete": "Supprimer la récurrence",
+    "deleteHint": "Les opérations déjà enregistrées sont conservées.",
+    "switchToAuto": "L’enregistrer pour moi",
+    "switchToConfirm": "Me demander avant d’enregistrer",
+    "next": "prochaine {{date}}",
+    "empty": "Aucune opération récurrente.",
+    "emptyHint": "Quand vous ajoutez une opération, activez « Se répète » : loyer, salaire et abonnements s’enregistreront tout seuls.",
+    "addFirst": "Nouvelle opération",
+    "saveError": "Impossible d’enregistrer l’opération récurrente",
+    "autoRegistered_one": "1 opération récurrente enregistrée",
+    "autoRegistered_many": "{{count}} d’opérations récurrentes enregistrées",
+    "autoRegistered_other": "{{count}} opérations récurrentes enregistrées",
+    "back": "Retour",
+    "deleteConfirmTitle": "Supprimer cette règle récurrente ?",
+    "deleteConfirmDescription": "La règle sera supprimée. Les opérations déjà enregistrées restent dans vos données.",
+    "edit": "Modifier la récurrence",
+    "editTitle": "Modifier la récurrence",
+    "editHint": "Les modifications s’appliquent aux opérations futures ; celles déjà enregistrées restent telles quelles.",
+    "editDescriptionRequired": "Saisissez une description",
+    "frequencyChangeUnavailable": "La fréquence de cette règle ne peut pas être modifiée."
+  },
+  "budgets": {
+    "title": "Budgets mensuels",
+    "intro": "Fixez une limite seulement là où vous en avez besoin. La suggestion est votre dépense moyenne des 3 derniers mois.",
+    "average": "Moyenne des 3 derniers mois : {{amount}}",
+    "noAverage": "Aucune dépense au cours des 3 derniers mois",
+    "useSuggestions": "Utiliser les suggestions",
+    "save": "Enregistrer les budgets",
+    "saveError": "Impossible d’enregistrer les budgets",
+    "total": "Budget total",
+    "of": "{{spent}} sur {{limit}}",
+    "over": "Dépassement de {{amount}}",
+    "daysLeft_one": "Il reste 1 jour dans le mois",
+    "daysLeft_many": "Il reste {{count}} de jours dans le mois",
+    "daysLeft_other": "Il reste {{count}} jours dans le mois",
+    "paceWarning": "À ce rythme, dépassement dans {{days}} j",
+    "invite": "Une limite de dépenses par catégorie ?",
+    "inviteAction": "Définir un budget",
+    "limitFor": "Budget mensuel pour {{category}}",
+    "planning": "Planification",
+    "editLimits": "Modifier les limites"
+  },
+  "profilePage": {
+    "title": "Profil et réglages",
+    "account": "Votre compte",
+    "verified": "vérifié ✓",
+    "memberSince": "Avec Ducat depuis {{date}}",
+    "summary": "Votre synthèse",
+    "movements": "Opérations",
+    "months": "Mois suivis",
+    "averageSaving": "Épargne moyenne",
+    "recurringSummary_one": "1 active · {{amount}} par mois",
+    "recurringSummary_many": "{{count}} d’actives · {{amount}} par mois",
+    "recurringSummary_other": "{{count}} actives · {{amount}} par mois",
+    "recurringEmpty": "Aucune pour le moment : activez « Se répète » sur une opération",
+    "budgetSummary": "{{onTrack}} sur {{count}} dans les clous",
+    "budgetEmpty": "Aucune limite définie",
+    "preferences": "Préférences",
+    "data": "Vos données",
+    "security": "Sécurité",
+    "archiveAccess": {
+      "title": "Accès à l’archive",
+      "description": "Après vous être déconnecté, connectez-vous à votre compte et utilisez le code PIN de l’appareil, s’il est configuré, ou le déverrouillage mémorisé. Sur un nouvel appareil, demandez une approbation ou utilisez votre code de récupération. Conservez le code en lieu sûr : vous en aurez besoin si vous perdez l’accès à vos appareils configurés."
+    },
+    "terms": "Conditions",
+    "name": {
+      "title": "Modifier le nom",
+      "hint": "Le nom avec lequel l’aperçu vous salue.",
+      "label": "Nom"
+    },
+    "email": {
+      "title": "Changer d’e-mail",
+      "hint": "Nous enverrons un lien de confirmation à la nouvelle adresse."
+    },
+    "password": {
+      "title": "Changer de mot de passe",
+      "summary": "Nous vous enverrons un lien par e-mail",
+      "hint": "Vous recevrez à {{email}} un lien pour choisir un nouveau mot de passe.",
+      "send": "Envoyer le lien"
+    },
+    "currency": {
+      "title": "Devise",
+      "hint": "Tous les montants sont affichés dans cette devise. Les montants déjà enregistrés ne sont pas convertis.",
+      "search": "Rechercher par nom ou code",
+      "noResults": "Aucune devise ne correspond à « {{query}} »",
+      "confirmTitle": "Passer à {{currency}} ?",
+      "confirmBody": "Les montants déjà enregistrés ne sont pas convertis : {{before}} devient {{after}}.",
+      "confirm": "Changer de devise",
+      "changed": "Les montants sont maintenant en {{currency}}"
+    },
+    "monthStart": {
+      "title": "Début du mois",
+      "hint": "Si vous êtes payé en fin de mois, l’aperçu, les budgets et les comparaisons peuvent aller de paie en paie.",
+      "calendar": "Mois civil",
+      "calendarHint": "Du 1er au dernier jour",
+      "payday": "À partir de la paie",
+      "paydayHint": "Le mois commence toujours le même jour",
+      "dayLabel": "Le mois commence le",
+      "earlier": "Jour précédent",
+      "later": "Jour suivant",
+      "suggestion": "votre salaire arrive en général le {{day}}",
+      "preview": "Période en cours",
+      "previewHint": "Une période porte le nom du mois où elle se termine. Le sélecteur de mois, les budgets et les comparaisons la suivent.",
+      "summaryCalendar": "À partir du 1er",
+      "summaryPayday": "À partir du {{day}} · paie"
+    },
+    "quickAdd": {
+      "title": "Nouvelle opération",
+      "hint": "L’aspect du formulaire quand vous ajoutez une opération.",
+      "startWith": "Commencer par",
+      "last": "Dernier utilisé",
+      "amounts": "Montants rapides",
+      "amountLabel": "Montant rapide {{index}}",
+      "amountsHint": "Montants en {{currency}}. Laissez vide pour en avoir moins.",
+      "summaryLast": "Dernier utilisé · {{amounts}}"
+    },
+    "categories": {
+      "title": "Catégories",
+      "hint": "Les catégories masquées n’apparaissent pas dans le formulaire. Les opérations existantes conservent leur catégorie.",
+      "summary": "{{visible}} visibles · {{hidden}} masquées",
+      "count_one": "1 opération",
+      "count_many": "{{count}} d’opérations",
+      "count_other": "{{count}} opérations",
+      "unused": "jamais utilisée",
+      "show": "Afficher {{category}} dans le formulaire",
+      "drag": "Déplacer {{category}}",
+      "dragHint": "Faites glisser pour changer l’ordre dans le formulaire"
+    },
+    "export": {
+      "title": "Export et sauvegarde",
+      "summary": "CSV, PDF ou sauvegarde complète",
+      "period": "Période",
+      "all": "Tout",
+      "format": "Format",
+      "csvHint": "Pour Excel, Numbers ou votre comptable",
+      "pdfHint": "Synthèse lisible avec graphiques",
+      "contents": "Contenu",
+      "count_one": "1 opération",
+      "count_many": "{{count}} d’opérations",
+      "count_other": "{{count}} opérations",
+      "download": "Télécharger en {{format}}",
+      "error": "L’export a échoué",
+      "loadError": "Impossible de charger les opérations à exporter.",
+      "backupHint": "Toutes les données du compte, à restaurer dans Ducat",
+      "downloadBackup": "Télécharger la sauvegarde"
+    },
+    "backup": {
+      "title": "Sauvegarde complète",
+      "never": "Jamais effectuée",
+      "today": "La dernière, aujourd’hui",
+      "daysAgo_one": "La dernière, hier",
+      "daysAgo_many": "La dernière, il y a {{count}} de jours",
+      "daysAgo_other": "La dernière, il y a {{count}} jours"
+    },
+    "install": {
+      "title": "Installer l’app",
+      "summary": "Ajoutez Ducat à votre écran d’accueil",
+      "iosHint": "Sur iPhone, on l’installe depuis Safari en trois étapes.",
+      "step1": "Touchez le bouton Partager en bas",
+      "step2": "Choisissez « Sur l’écran d’accueil »",
+      "step3": "Confirmez avec « Ajouter »"
+    },
+    "downloadApp": {
+      "title": "Télécharger l’app",
+      "titleFor": "Télécharger pour {{device}}",
+      "summary": "macOS (.dmg), Windows (.exe) et iOS (TestFlight)",
+      "summaryMacos": "App de bureau pour Apple Silicon (.dmg)",
+      "summaryWindows": "Installeur de bureau pour Windows (.exe)",
+      "summaryIos": "App iPhone et iPad sur TestFlight",
+      "description": "Choisissez l’app Ducat pour cet appareil ou pour un autre.",
+      "recommended": "Recommandée pour cet appareil",
+      "otherPlatforms": "Autres plateformes"
+    },
+    "feedback": {
+      "title": "Envoyer un retour",
+      "summary": "Signalez un bug ou proposez une idée",
+      "subject": "Retour",
+      "bodyPrompt": "Dites-nous ce qui s’est passé ou partagez votre idée :"
+    },
+    "import": {
+      "title": "Importer",
+      "summary": "CSV de la banque ou sauvegarde Ducat"
+    },
+    "advanced": "Avancé",
+    "archive": {
+      "title": "Archive chiffrée",
+      "summary": "Code de récupération, clés d’accès et appareils"
+    }
+  },
+  "preferences": {
+    "saveError": "Impossible d’enregistrer les préférences"
+  },
+  "backupRestore": {
+    "title": "Restaurer une sauvegarde",
+    "rowSummary": "Importer une sauvegarde JSON de ce compte",
+    "description": "Ajoute uniquement les opérations et règles récurrentes manquantes. Les enregistrements existants sont conservés. Utilisez une sauvegarde du même compte, jusqu’à 10 Mo.",
+    "file": "Fichier de sauvegarde JSON",
+    "reading": "Vérification de la sauvegarde…",
+    "summary": "{{transactions}} opérations et {{recurring}} règles récurrentes dans la sauvegarde.",
+    "settings": "Restaurer aussi les budgets et les préférences",
+    "settingsHint": "Remplace vos budgets et préférences actuels par ceux de la sauvegarde.",
+    "restore": "Restaurer",
+    "restoring": "Restauration…",
+    "tooLarge": "Le fichier dépasse la limite de 10 Mo.",
+    "wrongAccount": "Cette sauvegarde appartient à un autre compte.",
+    "invalid": "Sauvegarde non valide ou version non prise en charge. Aucune donnée n’a été modifiée.",
+    "failed": "La restauration n’a pas pu être confirmée. Vous pouvez réessayer sans dupliquer d’enregistrements.",
+    "success": "Restauration terminée : {{transactions}} opérations et {{recurring}} règles récurrentes ajoutées.",
+    "onlyAdds": "La restauration ajoute uniquement les opérations manquantes : les existantes ne sont pas touchées."
+  },
+  "planning": {
+    "loadError": "Les budgets, les règles récurrentes ou les préférences sont indisponibles. Réessayez avant de les modifier.",
+    "retry": "Réessayer"
+  },
+  "updater": {
+    "title": "Mises à jour",
+    "rowSummary": "Rechercher les mises à jour de l’app",
+    "checking": "Recherche de mises à jour…",
+    "upToDate": "Vous êtes à jour",
+    "availableTitle": "Mise à jour disponible",
+    "availableDescription": "La version {{version}} est disponible.",
+    "releaseNotes": "Notes de version",
+    "install": "Installer maintenant",
+    "downloadingBody": "Téléchargement de la mise à jour… {{progress}} %",
+    "restart": "Redémarrer maintenant",
+    "error": "Échec de la mise à jour",
+    "manualUpdateShort": "Mise à jour manuelle"
+  },
+  "updates": {
+    "desktopOnly": "Les mises à jour automatiques ne sont disponibles que dans l’app de bureau.",
+    "subtitle": "Recherchez et gérez les mises à jour de l’app.",
+    "currentVersion": "Version installée",
+    "currentVersionLabel": "Vous avez la version {{version}}.",
+    "check": "Rechercher des mises à jour",
+    "settingsTitle": "Mises à jour automatiques",
+    "autoCheck": "Rechercher automatiquement",
+    "autoCheckHint": "Recherche de nouvelles versions en arrière-plan au lancement de l’app.",
+    "frequency": "Fréquence",
+    "frequencyLaunch": "À chaque lancement",
+    "frequencyDaily": "Tous les jours",
+    "frequencyWeekly": "Toutes les semaines",
+    "historyTitle": "Historique des mises à jour",
+    "historyError": "Impossible de charger l’historique des mises à jour.",
+    "historyEmpty": "Aucune mise à jour publiée pour le moment.",
+    "openReleases": "Ouvrir la page des versions",
+    "manualUpdateTitle": "Mise à jour manuelle",
+    "unsupportedInstall": "Cette installation ne prend pas en charge les mises à jour automatiques : téléchargez la nouvelle version depuis la page des versions."
+  },
+  "legal": {
+    "privacyTitle": "Politique de confidentialité",
+    "termsTitle": "Conditions d’utilisation",
+    "updated": "Dernière mise à jour : {{date}}",
+    "back": "Retour à l’app",
+    "contact": "Contact"
+  },
+  "offline": {
+    "syncFailed_one": "Échec de la synchronisation. 1 opération est toujours en attente.",
+    "syncFailed_many": "Échec de la synchronisation. {{count}} d’opérations sont toujours en attente.",
+    "syncFailed_other": "Échec de la synchronisation. {{count}} opérations sont toujours en attente.",
+    "lastSync": "Dernière synchronisation réussie : {{time}}",
+    "title": "Vous êtes hors ligne.",
+    "body": "Vous pouvez continuer à ajouter des opérations : elles se synchroniseront automatiquement dès que vous serez de nouveau en ligne.",
+    "bodyWithPending_one": "1 opération en attente de synchronisation.",
+    "bodyWithPending_many": "{{count}} d’opérations en attente de synchronisation.",
+    "bodyWithPending_other": "{{count}} opérations en attente de synchronisation.",
+    "queueFull": "Trop d’opérations hors ligne en file d’attente. Reconnectez-vous pour les synchroniser.",
+    "syncing_one": "Synchronisation de 1 opération…",
+    "syncing_many": "Synchronisation de {{count}} d’opérations…",
+    "syncing_other": "Synchronisation de {{count}} opérations…",
+    "pendingReady_one": "1 opération hors ligne prête à être synchronisée.",
+    "pendingReady_many": "{{count}} d’opérations hors ligne prêtes à être synchronisées.",
+    "pendingReady_other": "{{count}} opérations hors ligne prêtes à être synchronisées.",
+    "syncNow": "Synchroniser maintenant",
+    "pendingBadge": "En file d’attente"
+  },
+  "privacy": {
+    "hideAmounts": "Masquer les montants",
+    "showAmounts": "Afficher les montants",
+    "biometric": {
+      "title": "Verrouillage avec {{method}}",
+      "summary": "Exiger le déverrouillage à l’ouverture de l’app",
+      "faceId": "Face ID",
+      "touchId": "Touch ID",
+      "device": "code",
+      "systemHint": "Maintenez l’icône de {{app}} sur l’écran d’accueil, puis choisissez Exiger {{method}}.",
+      "promptReason": "Déverrouiller {{app}}",
+      "lockedTitle": "{{app}} est verrouillée",
+      "lockedSubtitle": "Vérifiez votre identité pour voir les soldes et les opérations.",
+      "unlockWith": "Déverrouiller avec {{method}}",
+      "unlocking": "Vérification…"
+    },
+    "quickLogin": {
+      "title": "Connexion rapide avec {{method}}",
+      "summary": "Connectez-vous sans saisir votre mot de passe",
+      "sheetDescription": "Confirmez votre mot de passe : il est enregistré uniquement sur cet appareil et protégé par {{method}}.",
+      "enable": "Activer la connexion rapide",
+      "enabling": "Activation…",
+      "enabled": "Connexion rapide activée.",
+      "disabled": "Connexion rapide désactivée.",
+      "error": "Impossible d’activer la connexion rapide."
+    },
+    "faceId": {
+      "title": "Utiliser {{method}}",
+      "summary": "Déverrouillez l’app et connectez-vous sans mot de passe",
+      "summarySystem": "Connectez-vous sans mot de passe. Pour verrouiller l’app à l’ouverture, maintenez l’icône de {{app}} et choisissez « Exiger {{method}} »."
+    }
+  },
+  "mobileWelcome": {
+    "highlights": "Points forts",
+    "next": "Suivant",
+    "tryDemo": "Essayer la démo sans compte",
+    "slides": {
+      "fast": {
+        "title": "Enregistrez en 3 secondes",
+        "body": "Montant et description : Ducat suggère la catégorie selon vos habitudes."
+      },
+      "plan": {
+        "title": "Budgets et récurrences",
+        "body": "Mois de paie, charges fixes automatiques et limites claires avant de dépasser."
+      },
+      "private": {
+        "title": "Privée, partout",
+        "body": "Sans publicité, avec Face ID, mode confidentialité et saisie des opérations hors ligne."
+      }
+    }
+  },
+  "reminders": {
+    "title": "Rappels des récurrences",
+    "summary": "Alerte avant les règles à confirmer",
+    "denied": "Activez les notifications dans les Réglages d’iOS.",
+    "notifTitle": "À venir : {{description}}",
+    "notifBodyTomorrow": "Demain · {{amount}} à confirmer",
+    "notifBodyToday": "Aujourd’hui · {{amount}} à confirmer"
+  },
+  "shortcuts": {
+    "title": "Raccourcis clavier",
+    "newTransaction": "Nouvelle opération",
+    "search": "Rechercher des opérations",
+    "privacy": "Masquer ou afficher les montants",
+    "navigate": "Changer de section",
+    "saveForm": "Enregistrer dans le formulaire",
+    "help": "Cette aide"
+  },
+  "csvImport": {
+    "currencyCol": "Devise",
+    "unsupportedCurrency": "Ces opérations utilisent une devise autre que {{currency}} et ne seront pas importées.",
+    "retryFailed": "Réessayer ({{count}})",
+    "checking": "Vérification des opérations existantes…",
+    "historyError": "Impossible de vérifier les doublons. Sélectionnez de nouveau le fichier pour réessayer.",
+    "limit": "Seuls les {{count}} premiers enregistrements sont inclus. {{extra}} de plus dépassent la limite.",
+    "outcome": "{{imported}} importées · {{duplicates}} déjà présentes · {{skipped}} ignorées · {{failed}} à réessayer",
+    "record": "Enregistrement {{number}}",
+    "title": "Importer un CSV",
+    "summary": "De la banque ou d’un tableur",
+    "description": "Choisissez un fichier CSV, vérifiez les colonnes et importez sans doublons.",
+    "file": "Fichier CSV",
+    "debit": "Débit / Sortie",
+    "credit": "Crédit / Entrée",
+    "typeCol": "Type",
+    "defaultExpense": "Traiter les montants sans signe comme des dépenses",
+    "tooLarge": "Le fichier dépasse 5 Mo.",
+    "empty": "Aucune ligne à importer.",
+    "invalid": "Impossible de lire le fichier CSV.",
+    "readySummary": "{{ready}} prêtes · {{duplicates}} existantes · {{skipped}} ignorées",
+    "importAction": "Importer {{count}} opérations",
+    "importing": "Importation… {{progress}} %"
+  },
+  "syncStatus": {
+    "syncing": "Synchronisation…",
+    "done": "À jour",
+    "failed": "Échec de la synchronisation"
+  }
+}

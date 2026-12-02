@@ -1,6 +1,6 @@
-{{ if and .Data.lang (eq .Data.lang "en") }}
+{{ $lang := "it" }}{{ if .Data.lang }}{{ if or (eq .Data.lang "en") (eq .Data.lang "es") (eq .Data.lang "fr") (eq .Data.lang "de") (eq .Data.lang "pt") (eq .Data.lang "nl") (eq .Data.lang "pl") (eq .Data.lang "sv") (eq .Data.lang "ro") }}{{ $lang = .Data.lang }}{{ end }}{{ end }}
 <!doctype html>
-<html lang="en">
+<html lang="{{ $lang }}">
 <body style="margin:0;padding:0;background-color:#f4f6fa;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#141924;-webkit-font-smoothing:antialiased">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#f4f6fa;padding:32px 16px">
     <tr>
@@ -20,31 +20,31 @@
           </tr>
           <tr>
             <td style="padding:24px 32px 28px">
-              <h1 style="margin:0 0 12px;font-size:24px;line-height:1.25;font-weight:800;letter-spacing:-0.02em;color:#141924">Welcome to Ducat</h1>
+              <h1 style="margin:0 0 12px;font-size:24px;line-height:1.25;font-weight:800;letter-spacing:-0.02em;color:#141924">{{ if eq $lang "en" }}Welcome to Ducat{{ else if eq $lang "es" }}Te damos la bienvenida a Ducat{{ else if eq $lang "fr" }}Bienvenue sur Ducat{{ else if eq $lang "de" }}Willkommen bei Ducat{{ else if eq $lang "pt" }}Bem-vindo ao Ducat{{ else if eq $lang "nl" }}Welkom bij Ducat{{ else if eq $lang "pl" }}Witaj w Ducat{{ else if eq $lang "sv" }}Välkommen till Ducat{{ else if eq $lang "ro" }}Bun venit în Ducat{{ else }}Benvenuto in Ducat{{ end }}</h1>
               <p style="margin:0 0 24px;font-size:15px;line-height:1.6;color:#475063">
-                Hi{{ if .Data.display_name }} <strong style="color:#141924">{{ .Data.display_name }}</strong>{{ end }}, confirm your email address to activate your account and sync your finances across your devices.
+                {{ if eq $lang "en" }}Hi{{ if .Data.display_name }} <strong style="color:#141924">{{ .Data.display_name }}</strong>{{ end }}, confirm your email address to activate your account and sync your finances across your devices.{{ else if eq $lang "es" }}Hola{{ if .Data.display_name }} <strong style="color:#141924">{{ .Data.display_name }}</strong>{{ end }}, confirma tu dirección de correo electrónico para activar tu cuenta y sincronizar tus movimientos en todos tus dispositivos.{{ else if eq $lang "fr" }}Bonjour{{ if .Data.display_name }} <strong style="color:#141924">{{ .Data.display_name }}</strong>{{ end }}, confirmez votre adresse e-mail pour activer votre compte et synchroniser vos opérations sur tous vos appareils.{{ else if eq $lang "de" }}Hallo{{ if .Data.display_name }} <strong style="color:#141924">{{ .Data.display_name }}</strong>{{ end }}, bestätige deine E-Mail-Adresse, um dein Konto zu aktivieren und deine Buchungen auf allen Geräten zu synchronisieren.{{ else if eq $lang "pt" }}Olá{{ if .Data.display_name }} <strong style="color:#141924">{{ .Data.display_name }}</strong>{{ end }}, confirma o teu endereço de email para ativar a conta e sincronizar os teus movimentos em todos os dispositivos.{{ else if eq $lang "nl" }}Hoi{{ if .Data.display_name }} <strong style="color:#141924">{{ .Data.display_name }}</strong>{{ end }}, bevestig je e-mailadres om je account te activeren en je transacties op al je apparaten te synchroniseren.{{ else if eq $lang "pl" }}Cześć{{ if .Data.display_name }} <strong style="color:#141924">{{ .Data.display_name }}</strong>{{ end }}, potwierdź swój adres e-mail, aby aktywować konto i synchronizować transakcje na wszystkich urządzeniach.{{ else if eq $lang "sv" }}Hej{{ if .Data.display_name }} <strong style="color:#141924">{{ .Data.display_name }}</strong>{{ end }}, bekräfta din e-postadress för att aktivera kontot och synkronisera dina transaktioner på alla dina enheter.{{ else if eq $lang "ro" }}Bună{{ if .Data.display_name }} <strong style="color:#141924">{{ .Data.display_name }}</strong>{{ end }}, confirmă-ți adresa de e-mail pentru a-ți activa contul și a-ți sincroniza tranzacțiile pe toate dispozitivele.{{ else }}Ciao{{ if .Data.display_name }} <strong style="color:#141924">{{ .Data.display_name }}</strong>{{ end }}, conferma il tuo indirizzo email per attivare l’account e sincronizzare i tuoi movimenti su tutti i dispositivi.{{ end }}
               </p>
               <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px">
                 <tr>
                   <td style="border-radius:999px;background-color:#1d4ed8">
-                    <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:13px 26px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:999px">Confirm email</a>
+                    <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:13px 26px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:999px">{{ if eq $lang "en" }}Confirm email{{ else if eq $lang "es" }}Confirmar correo{{ else if eq $lang "fr" }}Confirmer l’e-mail{{ else if eq $lang "de" }}E-Mail bestätigen{{ else if eq $lang "pt" }}Confirmar email{{ else if eq $lang "nl" }}E-mailadres bevestigen{{ else if eq $lang "pl" }}Potwierdź adres e-mail{{ else if eq $lang "sv" }}Bekräfta e-postadress{{ else if eq $lang "ro" }}Confirmă adresa de e-mail{{ else }}Conferma email{{ end }}</a>
                   </td>
                 </tr>
               </table>
               <p style="margin:0 0 12px;font-size:13px;line-height:1.5;color:#667085">
-                If the button does not work, copy and paste this link into your browser:
+                {{ if eq $lang "en" }}If the button does not work, copy and paste this link into your browser:{{ else if eq $lang "es" }}Si el botón no funciona, copia y pega este enlace en tu navegador:{{ else if eq $lang "fr" }}Si le bouton ne fonctionne pas, copiez et collez ce lien dans votre navigateur :{{ else if eq $lang "de" }}Falls die Schaltfläche nicht funktioniert, kopiere diesen Link und füge ihn in deinen Browser ein:{{ else if eq $lang "pt" }}Se o botão não funcionar, copia e cola esta ligação no navegador:{{ else if eq $lang "nl" }}Als de knop niet werkt, kopieer dan deze link en plak hem in je browser:{{ else if eq $lang "pl" }}Jeśli przycisk nie działa, skopiuj ten link i wklej go w przeglądarce:{{ else if eq $lang "sv" }}Om knappen inte fungerar kopierar du länken och klistrar in den i webbläsaren:{{ else if eq $lang "ro" }}Dacă butonul nu funcționează, copiază acest link și lipește-l în browser:{{ else }}Se il pulsante non funziona, copia e incolla questo link nel browser:{{ end }}
               </p>
               <p style="margin:0 0 20px;font-size:12px;line-height:1.5;word-break:break-all;color:#1d4ed8">
                 <a href="{{ .ConfirmationURL }}" style="color:#1d4ed8;text-decoration:underline">{{ .ConfirmationURL }}</a>
               </p>
               <p style="margin:0;font-size:13px;line-height:1.5;color:#667085">
-                If you did not create a Ducat account, you can safely ignore this email.
+                {{ if eq $lang "en" }}If you did not create a Ducat account, you can safely ignore this email.{{ else if eq $lang "es" }}Si no has creado tú esta cuenta, puedes ignorar este correo.{{ else if eq $lang "fr" }}Si vous n’avez pas créé ce compte, vous pouvez ignorer cet e-mail.{{ else if eq $lang "de" }}Wenn du dieses Konto nicht erstellt hast, kannst du diese E-Mail ignorieren.{{ else if eq $lang "pt" }}Se não foste tu a criar esta conta, podes ignorar este email.{{ else if eq $lang "nl" }}Als je dit account niet zelf hebt aangemaakt, kun je deze e-mail negeren.{{ else if eq $lang "pl" }}Jeśli to nie Ty założyłeś(-aś) to konto, zignoruj tę wiadomość.{{ else if eq $lang "sv" }}Om du inte har skapat det här kontot kan du bortse från det här e-postmeddelandet.{{ else if eq $lang "ro" }}Dacă nu tu ai creat acest cont, poți ignora acest e-mail.{{ else }}Se non hai creato tu questo account, puoi ignorare questa email.{{ end }}
               </p>
             </td>
           </tr>
           <tr>
             <td style="padding:16px 32px;background-color:#f8fafd;border-top:1px solid #eef1f7;font-size:12px;color:#667085">
-              Ducat · <a href="https://ducatapp.com" style="color:#475063;text-decoration:none;font-weight:600">ducatapp.com</a> · No ads, your data stays yours.
+              Ducat · <a href="https://ducatapp.com" style="color:#475063;text-decoration:none;font-weight:600">ducatapp.com</a> · {{ if eq $lang "en" }}No ads, your data stays yours.{{ else if eq $lang "es" }}Sin anuncios, tus datos siguen siendo tuyos.{{ else if eq $lang "fr" }}Sans publicité, vos données restent les vôtres.{{ else if eq $lang "de" }}Keine Werbung, deine Daten bleiben deine.{{ else if eq $lang "pt" }}Sem anúncios, os teus dados continuam a ser teus.{{ else if eq $lang "nl" }}Geen advertenties, je gegevens blijven van jou.{{ else if eq $lang "pl" }}Bez reklam, Twoje dane zostają Twoje.{{ else if eq $lang "sv" }}Inga annonser, dina data förblir dina.{{ else if eq $lang "ro" }}Fără reclame, datele tale rămân ale tale.{{ else }}Nessuna pubblicità, i tuoi dati restano tuoi.{{ end }}
             </td>
           </tr>
         </table>
@@ -53,59 +53,3 @@
   </table>
 </body>
 </html>
-{{ else }}
-<!doctype html>
-<html lang="it">
-<body style="margin:0;padding:0;background-color:#f4f6fa;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#141924;-webkit-font-smoothing:antialiased">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#f4f6fa;padding:32px 16px">
-    <tr>
-      <td align="center">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background-color:#ffffff;border:1px solid #e2e6ef;border-radius:20px;overflow:hidden">
-          <tr>
-            <td style="padding:28px 32px 0">
-              <table role="presentation" cellspacing="0" cellpadding="0">
-                <tr>
-                  <td style="vertical-align:middle;padding-right:10px">
-                    <img src="https://ducatapp.com/icon-192.png" alt="Ducat" width="34" height="34" style="display:block;border-radius:9px" />
-                  </td>
-                  <td style="vertical-align:middle;font-size:19px;font-weight:800;letter-spacing:-0.02em;color:#141924">Ducat</td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-          <tr>
-            <td style="padding:24px 32px 28px">
-              <h1 style="margin:0 0 12px;font-size:24px;line-height:1.25;font-weight:800;letter-spacing:-0.02em;color:#141924">Benvenuto in Ducat</h1>
-              <p style="margin:0 0 24px;font-size:15px;line-height:1.6;color:#475063">
-                Ciao{{ if .Data.display_name }} <strong style="color:#141924">{{ .Data.display_name }}</strong>{{ end }}, conferma il tuo indirizzo email per attivare l’account e sincronizzare i tuoi movimenti su tutti i dispositivi.
-              </p>
-              <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px">
-                <tr>
-                  <td style="border-radius:999px;background-color:#1d4ed8">
-                    <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:13px 26px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:999px">Conferma email</a>
-                  </td>
-                </tr>
-              </table>
-              <p style="margin:0 0 12px;font-size:13px;line-height:1.5;color:#667085">
-                Se il pulsante non funziona, copia e incolla questo link nel browser:
-              </p>
-              <p style="margin:0 0 20px;font-size:12px;line-height:1.5;word-break:break-all;color:#1d4ed8">
-                <a href="{{ .ConfirmationURL }}" style="color:#1d4ed8;text-decoration:underline">{{ .ConfirmationURL }}</a>
-              </p>
-              <p style="margin:0;font-size:13px;line-height:1.5;color:#667085">
-                Se non hai creato tu questo account, puoi ignorare questa email.
-              </p>
-            </td>
-          </tr>
-          <tr>
-            <td style="padding:16px 32px;background-color:#f8fafd;border-top:1px solid #eef1f7;font-size:12px;color:#667085">
-              Ducat · <a href="https://ducatapp.com" style="color:#475063;text-decoration:none;font-weight:600">ducatapp.com</a> · Nessuna pubblicità, i tuoi dati restano tuoi.
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-  </table>
-</body>
-</html>
-{{ end }}

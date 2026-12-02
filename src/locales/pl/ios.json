@@ -1,0 +1,30 @@
+{
+  "transactionModal": {
+    "recentCategories": "Ostatnie kategorie",
+    "otherCategories": "Więcej kategorii",
+    "moreDetails": "Więcej szczegółów",
+    "scanReceipt": "Zeskanuj paragon",
+    "receipt": "Paragon",
+    "chooseReceiptPhoto": "Wybierz ze Zdjęć",
+    "receiptScanning": "Odczytywanie paragonu…",
+    "receiptReview": "Sprawdź dane z paragonu przed zapisaniem.",
+    "receiptIncomplete": "Niektóre dane z paragonu są niepewne. Sprawdź kwotę, opis i datę.",
+    "receiptPermission": "Zezwól na dostęp do aparatu w ustawieniach iOS, aby zeskanować paragon.",
+    "receiptError": "Nie udało się odczytać paragonu. Spróbuj ponownie lub wpisz dane ręcznie."
+  },
+  "reminders": {
+    "showDetails": "Pokazuj szczegóły w powiadomieniach",
+    "showDetailsHint": "Dodaj opis i kwotę do powiadomień o terminach płatności.",
+    "privateTitle": "Termin do potwierdzenia",
+    "privateTomorrow": "Jutro mija termin. Otwórz Ducat, aby zobaczyć szczegóły.",
+    "privateToday": "Dzisiaj mija termin. Otwórz Ducat, aby zobaczyć szczegóły.",
+    "occurrenceTitle": "Termin płatności cyklicznej",
+    "occurrenceUnavailable": "Ten termin został zmieniony lub jest już rozliczony.",
+    "occurrenceFuture": "Transakcję możesz zapisać od dnia terminu.",
+    "occurrenceSkip": "Pomiń ten termin",
+    "deviceApproval": "Powiadomienia o zatwierdzaniu urządzeń",
+    "deviceApprovalHint": "Otrzymuj powiadomienie o żądaniach wykrytych przez Ducat podczas korzystania z aplikacji.",
+    "deviceApprovalTitle": "Żądanie zatwierdzenia urządzenia",
+    "deviceApprovalBody": "Urządzenie czeka na zatwierdzenie. Otwórz Ducat, aby przejrzeć żądanie."
+  }
+}
