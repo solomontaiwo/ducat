@@ -108,6 +108,9 @@ const Login = () => {
     // The session arriving cross-fades this page into the app (appEntrance.js).
     armAppEntrance();
     preloadDashboard();
+    // Signed in, the page is on its way out (it may stay on screen a moment
+    // longer, frozen by the cross-fade): it keeps showing its progress.
+    let signedIn = false;
     try {
       const { signIn } = await import("../../services/authService.js");
       const user = await signIn(emailValue, passwordValue);
@@ -117,6 +120,7 @@ const Login = () => {
       }
       blockQuickLoginAutoStart(false);
       await continueAfterSignIn(user, emailValue, passwordValue, source);
+      signedIn = true;
     } catch (err) {
       disarmAppEntrance();
       if (err.code === "auth/email-not-verified") {
@@ -152,8 +156,9 @@ const Login = () => {
       }
       setError(errorMessage);
     } finally {
-      setLoading(false);
+      if (!signedIn) setLoading(false);
     }
+    return signedIn;
   };
 
   const handleSubmit = async (e) => {
@@ -194,10 +199,11 @@ const Login = () => {
       return;
     }
     setQuickSigningIn(true);
+    let signedIn = false;
     try {
-      await signInWith(result.email, result.password, "quick");
+      signedIn = await signInWith(result.email, result.password, "quick");
     } finally {
-      setQuickSigningIn(false);
+      if (!signedIn) setQuickSigningIn(false);
     }
   };
   handleQuickLoginRef.current = handleQuickLogin;
