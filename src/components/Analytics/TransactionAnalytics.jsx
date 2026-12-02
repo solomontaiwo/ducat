@@ -341,14 +341,14 @@ const TransactionAnalytics = () => {
           </div>
         )}
         {period === "custom" && (
-          <div className="flex flex-wrap items-end gap-3">
-            <label className="flex flex-col gap-1.5 text-sm font-semibold">
+          <div className="grid w-full max-w-md grid-cols-2 gap-3">
+            <label className="flex min-w-0 flex-col gap-1.5 text-sm font-semibold">
               {t("analytics.from")}
-              <Input type="date" value={customRange.from} onChange={(event) => setCustomRange((range) => ({ ...range, from: event.target.value }))} className="w-44" />
+              <Input type="date" value={customRange.from} onChange={(event) => setCustomRange((range) => ({ ...range, from: event.target.value }))} className="block min-w-0 max-w-full appearance-none" />
             </label>
-            <label className="flex flex-col gap-1.5 text-sm font-semibold">
+            <label className="flex min-w-0 flex-col gap-1.5 text-sm font-semibold">
               {t("analytics.to")}
-              <Input type="date" value={customRange.to} onChange={(event) => setCustomRange((range) => ({ ...range, to: event.target.value }))} className="w-44" />
+              <Input type="date" value={customRange.to} onChange={(event) => setCustomRange((range) => ({ ...range, to: event.target.value }))} className="block min-w-0 max-w-full appearance-none" />
             </label>
           </div>
         )}

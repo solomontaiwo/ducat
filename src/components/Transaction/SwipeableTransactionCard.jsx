@@ -42,7 +42,10 @@ const SwipeableTransactionCard = ({ transaction, meta, onSelect, onDelete, selec
   );
 
   return (
-    <div className="relative overflow-hidden" data-swipe-ignore="true">
+    // Bleeds over the list's `px-2` so the red action reaches the card edge;
+    // the row keeps its inset through the matching `px-2` padding.
+    <div className="relative -mx-2 overflow-hidden px-2" data-swipe-ignore="true">
+      <span aria-hidden="true" className="swipe-divider pointer-events-none absolute inset-x-2 top-0 z-20 h-px bg-border" />
       <motion.div
         style={{ opacity: deleteOpacity }}
         className="absolute inset-y-0 right-0 flex w-1/2 items-center justify-end bg-destructive pr-5"
