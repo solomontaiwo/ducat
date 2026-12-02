@@ -63,6 +63,56 @@ describe("app identity", () => {
 });
 
 describe("iOS version automation", () => {
+  it("chooses the next number across processed builds and paginated uploads", async () => {
+    const { nextBuildNumber } = await import("../scripts/next-ios-build-number.mjs");
+    const fetchImpl = vi.fn(async (url, options) => {
+      expect(options.headers.Authorization).toBe("Bearer test-token");
+      const request = new URL(url);
+      let body;
+      if (request.pathname === "/v1/apps") {
+        expect(request.searchParams.get("filter[bundleId]")).toBe(capacitor.appId);
+        body = { data: [{ id: "app-id", attributes: { bundleId: capacitor.appId } }] };
+      } else if (request.pathname.endsWith("/buildUploads")) {
+        body = request.searchParams.has("cursor")
+          ? { data: [{ attributes: { cfBundleVersion: "620" } }] }
+          : { data: [{ attributes: { cfBundleVersion: "619" } }], links: { next: "https://api.appstoreconnect.apple.com/v1/apps/app-id/buildUploads?cursor=next" } };
+      } else {
+        body = { data: [{ attributes: { version: "618" } }] };
+      }
+      return { ok: true, json: async () => body };
+    });
+    expect(await nextBuildNumber({ token: "test-token", bundleId: capacitor.appId, fetchImpl })).toBe(621);
+    expect(fetchImpl).toHaveBeenCalledTimes(4);
+  });
+
+  it("fails closed when App Store Connect is unavailable or returns unsupported build numbers", async () => {
+    const { nextBuildNumber } = await import("../scripts/next-ios-build-number.mjs");
+    const options = { token: "test", bundleId: capacitor.appId };
+    await expect(nextBuildNumber({ ...options, fetchImpl: async () => ({ ok: false, status: 403 }) })).rejects.toThrow("HTTP 403");
+    const fetchImpl = async (url) => ({
+      ok: true,
+      json: async () => new URL(url).pathname === "/v1/apps"
+        ? { data: [{ id: "app-id", attributes: { bundleId: capacitor.appId } }] }
+        : { data: [{ attributes: { cfBundleVersion: "1.2", version: "1.2" } }] },
+    });
+    await expect(nextBuildNumber({ ...options, fetchImpl })).rejects.toThrow("not a supported integer");
+  });
+
+  it("keeps the known minimum and rejects pagination outside App Store Connect", async () => {
+    const { nextBuildNumber } = await import("../scripts/next-ios-build-number.mjs");
+    const options = { token: "test", bundleId: capacitor.appId };
+    const fetchImpl = async (url) => ({
+      ok: true,
+      json: async () => new URL(url).pathname === "/v1/apps"
+        ? { data: [{ id: "app-id", attributes: { bundleId: capacitor.appId } }] }
+        : { data: [] },
+    });
+    expect(await nextBuildNumber({ ...options, fetchImpl })).toBe(618);
+    await expect(nextBuildNumber({ ...options, fetchImpl: async () => ({
+      ok: true, json: async () => ({ data: [], links: { next: "https://example.com/next" } }),
+    }) })).rejects.toThrow("Invalid App Store Connect pagination URL");
+  });
+
   it("syncs iOS independently and leaves it unchanged when the desktop version bumps", () => {
     const temp = mkdtempSync(join(tmpdir(), "ducat-versions-"));
     try {

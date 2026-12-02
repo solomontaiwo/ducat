@@ -5,7 +5,7 @@
  * App Store Connect requires CFBundleShortVersionString (MARKETING_VERSION) to
  * match the release and CFBundleVersion (CURRENT_PROJECT_VERSION) to grow with
  * every upload. The marketing version comes from ios/version.json; the build number
- * comes from IOS_BUILD_NUMBER when set (CI uses the commit count) and defaults to
+ * comes from IOS_BUILD_NUMBER when set (CI queries App Store Connect) and defaults to
  * the previous value locally.
  *
  * Usage:
