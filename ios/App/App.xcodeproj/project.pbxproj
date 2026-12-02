@@ -20,7 +20,7 @@
 		E1B0000000000000000000B2 /* BiometricAuthPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A0000000000000000000A3 /* BiometricAuthPlugin.swift */; };
 		E1B0000000000000000000B3 /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A0000000000000000000A4 /* MainViewController.swift */; };
 		E1B0000000000000000000B4 /* NativeFeaturesPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A0000000000000000000A5 /* NativeFeaturesPlugin.swift */; };
-		E1B0000000000000000000B6 /* VerticalBarNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A0000000000000000000A7 /* VerticalBarNavigation.swift */; };
+		E1B0000000000000000000B6 /* NativeTabBarNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A0000000000000000000A7 /* NativeTabBarNavigation.swift */; };
 		E1B0000000000000000000B8 /* NativeRefreshPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A0000000000000000000AB /* NativeRefreshPlugin.swift */; };
 		E1B0000000000000000000B9 /* VaultPasskeyPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A0000000000000000000AC /* VaultPasskeyPlugin.swift */; };
 		E1B0000000000000000000BA /* SavedLoginPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A0000000000000000000AD /* SavedLoginPlugin.swift */; };
@@ -45,7 +45,7 @@
 		E1A0000000000000000000A3 /* BiometricAuthPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BiometricAuthPlugin.swift; sourceTree = "<group>"; };
 		E1A0000000000000000000A4 /* MainViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewController.swift; sourceTree = "<group>"; };
 		E1A0000000000000000000A5 /* NativeFeaturesPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeFeaturesPlugin.swift; sourceTree = "<group>"; };
-		E1A0000000000000000000A7 /* VerticalBarNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VerticalBarNavigation.swift; sourceTree = "<group>"; };
+		E1A0000000000000000000A7 /* NativeTabBarNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeTabBarNavigation.swift; sourceTree = "<group>"; };
 		E1A0000000000000000000AB /* NativeRefreshPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeRefreshPlugin.swift; sourceTree = "<group>"; };
 		E1A0000000000000000000AC /* VaultPasskeyPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultPasskeyPlugin.swift; sourceTree = "<group>"; };
 		E1A0000000000000000000AD /* SavedLoginPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedLoginPlugin.swift; sourceTree = "<group>"; };
@@ -98,7 +98,7 @@
 				E1A0000000000000000000A4 /* MainViewController.swift */,
 				E1A0000000000000000000A3 /* BiometricAuthPlugin.swift */,
 				E1A0000000000000000000A5 /* NativeFeaturesPlugin.swift */,
-				E1A0000000000000000000A7 /* VerticalBarNavigation.swift */,
+				E1A0000000000000000000A7 /* NativeTabBarNavigation.swift */,
 				E1A0000000000000000000AB /* NativeRefreshPlugin.swift */,
 				E1A0000000000000000000AC /* VaultPasskeyPlugin.swift */,
 				E1A0000000000000000000AD /* SavedLoginPlugin.swift */,
@@ -215,7 +215,7 @@
 				E1B0000000000000000000B2 /* BiometricAuthPlugin.swift in Sources */,
 				E1B0000000000000000000B3 /* MainViewController.swift in Sources */,
 				E1B0000000000000000000B4 /* NativeFeaturesPlugin.swift in Sources */,
-				E1B0000000000000000000B6 /* VerticalBarNavigation.swift in Sources */,
+				E1B0000000000000000000B6 /* NativeTabBarNavigation.swift in Sources */,
 				E1B0000000000000000000B8 /* NativeRefreshPlugin.swift in Sources */,
 				E1B0000000000000000000B9 /* VaultPasskeyPlugin.swift in Sources */,
 				E1B0000000000000000000BA /* SavedLoginPlugin.swift in Sources */,

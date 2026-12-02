@@ -1,17 +1,19 @@
 import UIKit
 import Capacitor
 
-/// Native navigation for the iPhone Duo outer screen.
+/// Native tab bar that replaces the web app's own navigation on iPhone.
 ///
-/// From iOS 27.1 the system can host bar content (tab bar, toolbar items) in a
-/// "vertical bar" next to the vertical status bar. A web tab bar cannot go
-/// there, so when the system reports a vertical bar the app shows a native
-/// tab bar instead and the web app hides its own. Everywhere else (other
-/// iPhones, iPad, the Duo inner screen, the web and desktop builds) nothing
-/// changes: the controller is only installed once a vertical bar appears, and
-/// it keeps its tab bar hidden while there is none.
-@available(iOS 27.1, *)
-final class VerticalBarTabController: UITabBarController, UITabBarControllerDelegate {
+/// UIKit decides where the bar goes:
+/// - iPhone, iOS 27 and later: the Liquid Glass tab bar at the bottom, with the
+///   "new movement" action as the prominent tab (its own round button beside
+///   the bar). Profile stays in the page header, as in the web bar.
+/// - iPhone Duo outer screen (iOS 27.1 and later): the "vertical bar" next to
+///   the vertical status bar, where a web tab bar cannot go. Profile is a
+///   fourth tab there, because the page header has no room for it.
+/// Everywhere else (older iOS, iPad, Mac, the web and desktop builds) the web
+/// app keeps its own navigation.
+@available(iOS 27.0, *)
+final class NativeTabBarController: UITabBarController, UITabBarControllerDelegate {
     private struct Destination {
         let identifier: String
         let path: String
@@ -23,13 +25,26 @@ final class VerticalBarTabController: UITabBarController, UITabBarControllerDele
         Destination(identifier: "dashboard", path: "/dashboard", title: "Overview", symbol: "house"),
         Destination(identifier: "transactions", path: "/transactions", title: "Transactions", symbol: "list.bullet"),
         Destination(identifier: "analytics", path: "/analytics", title: "Insights", symbol: "chart.bar"),
-        Destination(identifier: "profile", path: "/profile", title: "Profile and settings", symbol: "gearshape"),
     ]
+    private static let profileIdentifier = "profile"
     private static let addIdentifier = "add"
 
-    /// Debug builds only: launch with `-DucatForceVerticalBar YES` to install
-    /// and show the native tab bar on any simulator, without a vertical bar.
-    static var debugForced: Bool {
+    /// The app's primary blue (`--primary` in main.css), for the selected tab
+    /// and the tint of the prominent "+" tab.
+    private static let tint = UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0.312, green: 0.564, blue: 0.968, alpha: 1)
+            : UIColor(red: 0.140, green: 0.387, blue: 0.920, alpha: 1)
+    }
+
+    /// The bottom tab bar is for iPhone only; on iPad the web sidebar stays.
+    static var supportsBottomBar: Bool {
+        UIDevice.current.userInterfaceIdiom == .phone && !ProcessInfo.processInfo.isiOSAppOnMac
+    }
+
+    /// Debug builds only: launch with `-DucatForceVerticalBar YES` to get the
+    /// vertical bar layout (Profile as a tab) on any simulator.
+    static var debugForcedVerticalBar: Bool {
         #if DEBUG
         return UserDefaults.standard.bool(forKey: "DucatForceVerticalBar")
             || ProcessInfo.processInfo.arguments.contains("-DucatForceVerticalBar")
@@ -41,17 +56,19 @@ final class VerticalBarTabController: UITabBarController, UITabBarControllerDele
     /// The Capacitor bridge: one WebView, moved into the host of the selected tab.
     private let content: UIViewController
     private var hosts: [String: UIViewController] = [:]
+    private let destinationTabs: [UITab]
+    private let profileTab: UITab
+    private let addTab: UITab
     private var webWantsBar = false
     /// The web app shows its own sidebar (wide layout, e.g. the Duo inner
     /// screen in landscape): the native tab bar stays hidden so there is a
-    /// single navigation. The vertical bar itself stays on, keeping the status
-    /// bar in the side column instead of a full-width strip at the top.
+    /// single navigation.
     private var webUsesSidebar = false
 
     init(content: UIViewController) {
         self.content = content
-        super.init(nibName: nil, bundle: nil)
-        var tabs = Self.destinations.map { destination -> UITab in
+        var hosts: [String: UIViewController] = [:]
+        destinationTabs = Self.destinations.map { destination -> UITab in
             let host = UIViewController()
             host.view.backgroundColor = .systemBackground
             hosts[destination.identifier] = host
@@ -61,12 +78,17 @@ final class VerticalBarTabController: UITabBarController, UITabBarControllerDele
                 identifier: destination.identifier
             ) { _ in host }
         }
-        // Never selected: tapping it opens the new-transaction form in the web app.
+        // Never selected: tapping these asks the web app to open the page or form.
+        let profileHost = UIViewController()
+        profileTab = UITab(title: "Profile and settings", image: UIImage(systemName: "gearshape"), identifier: Self.profileIdentifier) { _ in profileHost }
         let addHost = UIViewController()
-        tabs.append(UITab(title: "Add", image: UIImage(systemName: "plus"), identifier: Self.addIdentifier) { _ in addHost })
-        self.tabs = tabs
-        self.selectedTab = tabs.first
+        addTab = UITab(title: "Add", image: UIImage(systemName: "plus"), identifier: Self.addIdentifier) { _ in addHost }
+        self.hosts = hosts
+        super.init(nibName: nil, bundle: nil)
+        self.tabs = destinationTabs + [addTab]
+        self.selectedTab = destinationTabs.first
         self.prominentTabIdentifier = Self.addIdentifier
+        self.tabBarMinimizeBehavior = .never
         self.delegate = self
         self.isTabBarHidden = true
     }
@@ -79,9 +101,12 @@ final class VerticalBarTabController: UITabBarController, UITabBarControllerDele
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
+        view.tintColor = Self.tint
         attachContentToSelectedTab()
-        registerForTraitChanges(UITraitCollection.systemTraitsAffectingVerticalBarEdge) { (controller: VerticalBarTabController, _) in
-            controller.refreshVisibility()
+        if #available(iOS 27.1, *) {
+            registerForTraitChanges(UITraitCollection.systemTraitsAffectingVerticalBarEdge) { (controller: NativeTabBarController, _) in
+                controller.refreshVisibility()
+            }
         }
         refreshVisibility()
     }
@@ -106,26 +131,33 @@ final class VerticalBarTabController: UITabBarController, UITabBarControllerDele
 
     // MARK: - Web app state
 
-    var hasVerticalBar: Bool { traitCollection.verticalBarEdge != .unspecified || Self.debugForced }
+    var hasVerticalBar: Bool {
+        if #available(iOS 27.1, *), traitCollection.verticalBarEdge != .unspecified { return true }
+        return Self.debugForcedVerticalBar
+    }
+
+    /// Whether this bar replaces the web one: always on iPhone, elsewhere only
+    /// while the system offers a vertical bar.
+    private var replacesWebNavigation: Bool { Self.supportsBottomBar || hasVerticalBar }
 
     /// Applies the state sent by the web app: whether its navigation is showing
     /// (signed in or demo, no modal open), the current page,
     /// whether a movement can be added, and the translated labels.
     func apply(visible: Bool, path: String?, addEnabled: Bool, sidebar: Bool, profileMode: String, labels: [String: String]) {
-        for tab in tabs {
+        for tab in destinationTabs + [profileTab, addTab] {
             if let label = labels[tab.identifier], !label.isEmpty, tab.title != label { tab.title = label }
         }
-        tabs.first { $0.identifier == Self.addIdentifier }?.isEnabled = addEnabled
+        addTab.isEnabled = addEnabled
         let profileSymbol: String
         switch profileMode {
         case "register": profileSymbol = "person.badge.plus"
         case "verifyEmail": profileSymbol = "envelope"
         default: profileSymbol = "gearshape"
         }
-        tabs.first { $0.identifier == "profile" }?.image = UIImage(systemName: profileSymbol)
+        profileTab.image = UIImage(systemName: profileSymbol)
         if let path, let destination = Self.destinations.first(where: { $0.path == path }),
            selectedTab?.identifier != destination.identifier,
-           let tab = tabs.first(where: { $0.identifier == destination.identifier }),
+           let tab = destinationTabs.first(where: { $0.identifier == destination.identifier }),
            let host = hosts[destination.identifier] {
             // Programmatic selection does not call the delegate, so the web app
             // is not asked to navigate again.
@@ -138,9 +170,22 @@ final class VerticalBarTabController: UITabBarController, UITabBarControllerDele
     }
 
     private func refreshVisibility() {
-        let show = hasVerticalBar && webWantsBar && !webUsesSidebar
+        refreshTabs()
+        let show = replacesWebNavigation && webWantsBar && !webUsesSidebar
         if isTabBarHidden == show { setTabBarHidden(!show, animated: viewIfLoaded?.window != nil) }
-        NativeNavigationPlugin.updateAvailability(hasVerticalBar)
+        NativeNavigationPlugin.updateAvailability(replacesWebNavigation, profileNavigation: hasVerticalBar)
+    }
+
+    /// Profile is a tab only in the vertical bar; at the bottom it stays in the header.
+    private func refreshTabs() {
+        let wanted = destinationTabs + (hasVerticalBar ? [profileTab] : []) + [addTab]
+        guard tabs.map(\.identifier) != wanted.map(\.identifier) else { return }
+        let selected = selectedTab?.identifier
+        setTabs(wanted, animated: false)
+        if let selected, let tab = destinationTabs.first(where: { $0.identifier == selected }) {
+            selectedTab = tab
+        }
+        attachContentToSelectedTab()
     }
 
     // MARK: - Tab selection
@@ -150,7 +195,7 @@ final class VerticalBarTabController: UITabBarController, UITabBarControllerDele
             NativeNavigationPlugin.emit("addRequested", [:])
             return false
         }
-        if tab.identifier == "profile" {
+        if tab.identifier == Self.profileIdentifier {
             NativeNavigationPlugin.emit("profileRequested", [:])
             return false
         }
@@ -206,10 +251,11 @@ public class NativeNavigationPlugin: CAPPlugin, CAPBridgedPlugin {
     ]
 
     private static weak var sharedInstance: NativeNavigationPlugin?
-    /// The installed `VerticalBarTabController`, typed loosely because the
-    /// class only exists on iOS 27.1 and later.
+    /// The installed `NativeTabBarController`, typed loosely because the
+    /// class only exists on iOS 27 and later.
     static weak var controller: UIViewController?
     private static var available = false
+    private static var profileNavigation = false
 
     override public func load() {
         Self.sharedInstance = self
@@ -221,15 +267,16 @@ public class NativeNavigationPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
-    static func updateAvailability(_ value: Bool) {
-        guard available != value else { return }
+    static func updateAvailability(_ value: Bool, profileNavigation profile: Bool) {
+        guard available != value || profileNavigation != profile else { return }
         available = value
-        emit("stateChanged", ["available": value, "profileNavigation": true])
+        profileNavigation = profile
+        emit("stateChanged", ["available": value, "profileNavigation": profile])
     }
 
     @objc func getState(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
-            call.resolve(["available": Self.available, "profileNavigation": true])
+            call.resolve(["available": Self.available, "profileNavigation": Self.profileNavigation])
         }
     }
 
@@ -241,7 +288,7 @@ public class NativeNavigationPlugin: CAPPlugin, CAPBridgedPlugin {
         let profileMode = call.getString("profileMode") ?? "account"
         let labels = (call.getObject("labels") ?? [:]).compactMapValues { $0 as? String }
         DispatchQueue.main.async {
-            if #available(iOS 27.1, *), let controller = Self.controller as? VerticalBarTabController {
+            if #available(iOS 27.0, *), let controller = Self.controller as? NativeTabBarController {
                 controller.apply(visible: visible, path: path, addEnabled: addEnabled, sidebar: sidebar, profileMode: profileMode, labels: labels)
             }
             call.resolve()

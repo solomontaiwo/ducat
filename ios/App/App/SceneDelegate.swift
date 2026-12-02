@@ -14,7 +14,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window?.rootViewController = MainViewController()
         window?.makeKeyAndVisible()
 
-        if !ProcessInfo.processInfo.isiOSAppOnMac, #available(iOS 27.1, *) {
+        if #available(iOS 27.0, *), NativeTabBarController.supportsBottomBar {
+            installNativeTabBar()
+        } else if !ProcessInfo.processInfo.isiOSAppOnMac, #available(iOS 27.1, *) {
             observeVerticalBar(in: windowScene)
         }
 
@@ -50,8 +52,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         }
     }
 
-    /// Installs the native tab bar the first time the system offers a vertical
-    /// bar (iPhone Duo outer screen). Devices without one never get it.
+    /// On devices without a bottom tab bar (not an iPhone), installs the native
+    /// tab bar the first time the system offers a vertical bar. Devices without
+    /// one never get it.
     @available(iOS 27.1, *)
     private func observeVerticalBar(in windowScene: UIWindowScene) {
         installVerticalBarNavigationIfNeeded(windowScene)
@@ -65,16 +68,25 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     @available(iOS 27.1, *)
     private func installVerticalBarNavigationIfNeeded(_ windowScene: UIWindowScene) {
-        guard NativeNavigationPlugin.controller == nil,
-              windowScene.traitCollection.verticalBarEdge != .unspecified || VerticalBarTabController.debugForced,
-              let window, let main = window.rootViewController as? MainViewController else { return }
-        let tabController = VerticalBarTabController(content: main)
-        NativeNavigationPlugin.controller = tabController
-        window.rootViewController = tabController
-        if let registration = verticalBarRegistration as? any UITraitChangeRegistration {
+        guard windowScene.traitCollection.verticalBarEdge != .unspecified || NativeTabBarController.debugForcedVerticalBar else { return }
+        installNativeTabBar()
+        if NativeNavigationPlugin.controller != nil, let registration = verticalBarRegistration as? any UITraitChangeRegistration {
             windowScene.unregisterForTraitChanges(registration)
             verticalBarRegistration = nil
         }
+    }
+
+    /// Wraps the Capacitor view controller in the native tab bar controller.
+    @available(iOS 27.0, *)
+    private func installNativeTabBar() {
+        guard NativeNavigationPlugin.controller == nil,
+              let window, let main = window.rootViewController as? MainViewController else { return }
+        // UITabBarController loads its view in init and adopts `main` as a child
+        // right away, which UIKit refuses while `main` is still the window's root.
+        window.rootViewController = nil
+        let tabController = NativeTabBarController(content: main)
+        NativeNavigationPlugin.controller = tabController
+        window.rootViewController = tabController
     }
 
     func sceneWillResignActive(_ scene: UIScene) {
