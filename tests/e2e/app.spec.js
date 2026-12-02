@@ -359,6 +359,12 @@ test("activates an archive with a device PIN and resumes or recovers on demand",
   };
   const unlock = (tab) => tab.getByRole("button", { name: /^sblocca$/i }).click();
   const ready = (tab) => expect(tab.getByRole("button", { name: ADD_BUTTON }).first()).toBeVisible();
+  // Approving a device lives in the profile's "Encrypted archive" sheet.
+  const openApproveDevice = async () => {
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await page.getByTestId("row-archive").click();
+    await page.getByTestId("row-approve-device").click();
+  };
 
   await fixture.prepare(page);
   await page.goto("transactions");
@@ -425,7 +431,7 @@ test("activates an archive with a device PIN and resumes or recovers on demand",
     await page.getByLabel("PIN del dispositivo", { exact: true }).fill("135791");
     await page.getByLabel("Ricorda lo sblocco su questo dispositivo").uncheck();
     await unlock(page);
-    await page.getByRole("button", { name: "Approva un dispositivo", exact: true }).click();
+    await openApproveDevice();
     const source = page.getByRole("dialog");
     const codeInput = source.getByLabel("Codice di abbinamento");
     const approve = source.getByRole("button", { name: "Approva un dispositivo" });
@@ -445,7 +451,7 @@ test("activates an archive with a device PIN and resumes or recovers on demand",
     await expect(request.getByRole("status")).toContainText("In attesa di approvazione");
     const renewedCode = await request.getByTestId("pairing-request-code").innerText();
     await page.evaluate(() => window.dispatchEvent(new Event("focus")));
-    await page.getByRole("button", { name: "Approva un dispositivo", exact: true }).click();
+    await openApproveDevice();
     await source.getByLabel("Codice di abbinamento").fill(renewedCode);
     await source.getByRole("button", { name: "Approva un dispositivo" }).click();
     await expect(source.getByText("Dispositivo approvato. Sul nuovo dispositivo scegli un PIN per l’archivio.")).toBeVisible();
