@@ -117,5 +117,13 @@
     "error": "The demo could not be prepared on this device. Please try again."
   },
   "applied": "Your Ducat is ready: the choices you made at the start are in your account.",
-  "applyFailed": "The initial setup could not be completed. We will try again next time you open Ducat."
+  "applyFailed": "The initial setup could not be completed. We will try again next time you open Ducat.",
+  "landing": {
+    "eyebrow": "Try it here, right now",
+    "title": "Log your first expense",
+    "body": "No account, nothing to install: type what you paid for and Ducat picks the category. Try an example:",
+    "continue": "Continue from here",
+    "continueHint": "Your expense stays saved: set up your month in a minute.",
+    "sample": "Sample figures: you set your own next."
+  }
 }

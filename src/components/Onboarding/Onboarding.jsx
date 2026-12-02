@@ -6,10 +6,6 @@ import { FiChevronLeft } from "react-icons/fi";
 import { useNavigate } from "../../router/RouterProvider";
 import { useUnifiedTransactions } from "../../context/UnifiedTransactionProvider.jsx";
 import { Button } from "../ui/button";
-import formatCurrency, { moneyLocale } from "../../utils/formatCurrency.jsx";
-import { currencyFractionDigits, isSupportedCurrency } from "../../utils/currency.js";
-import { deviceCurrency } from "../../utils/currencyRegions.js";
-import { minorToMajor } from "../../utils/money.js";
 import { MOBILE, DESKTOP, runtime } from "../../platform/index.js";
 import { hapticTap } from "../../platform/haptics.js";
 import {
@@ -17,7 +13,7 @@ import {
   readOnboardingDraft, saveOnboardingDraft, savePendingSetup,
 } from "../../utils/onboardingSetup.js";
 import { ExpenseStep, FixedStep, MonthStep, PrivacyStep, ReadyStep, WelcomeStep } from "./OnboardingSteps.jsx";
-import { fixedName } from "./onboardingModel.js";
+import { fixedName, onboardingCurrency, prefersReducedMotion, useMoney } from "./onboardingModel.js";
 
 const STEPS = [WelcomeStep, ExpenseStep, MonthStep, FixedStep, PrivacyStep, ReadyStep];
 const LAST = STEPS.length - 1;
@@ -44,7 +40,6 @@ const restoreDraft = (currency) => {
   };
 };
 
-const prefersReducedMotion = () => typeof window !== "undefined" && Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
 const isEditable = (element) => Boolean(element && (element.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(element.tagName)));
 
 /** Name of the biometric unlock the illustration mentions, when there is one. */
@@ -76,10 +71,7 @@ const Onboarding = () => {
   const { t } = useTranslation("onboarding");
   const navigate = useNavigate();
   const { startDemo } = useUnifiedTransactions();
-  const currency = useMemo(() => {
-    const code = deviceCurrency();
-    return isSupportedCurrency(code) ? code : "EUR";
-  }, []);
+  const currency = useMemo(onboardingCurrency, []);
   const today = useMemo(() => new Date(), []);
   const [state, setState] = useState(() => restoreDraft(currency) || {
     step: 0,
@@ -161,14 +153,7 @@ const Onboarding = () => {
     goTo(state.step + (dx < 0 ? 1 : -1));
   };
 
-  const money = useCallback((minor) => formatCurrency(minorToMajor(minor), undefined, currency), [currency]);
-  const signed = useCallback((minor) => `${minor < 0 ? "−" : "+"}${money(Math.abs(minor))}`, [money]);
-  const shortDate = useCallback((date) => new Intl.DateTimeFormat(moneyLocale(), { day: "numeric", month: "short" }).format(date), []);
-  const formatInput = useCallback((minor) => {
-    const digits = currencyFractionDigits(currency);
-    return new Intl.NumberFormat(moneyLocale(), { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false })
-      .format(minorToMajor(minor));
-  }, [currency]);
+  const { money, signed, shortDate, formatInput } = useMoney(currency);
 
   const finalSetup = () => ({
     currency,

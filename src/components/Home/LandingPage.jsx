@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { FiAward, FiCalendar, FiCheck, FiChevronDown, FiDownload, FiExternalLink, FiFileText, FiMinus, FiMonitor, FiMoon, FiSearch, FiShield, FiSmartphone } from "react-icons/fi";
@@ -10,6 +10,10 @@ import { useAppDownloads } from "../../utils/appDownloads.js";
 import { useInstallPrompt } from "../../utils/installPrompt.js";
 import { cn } from "../../lib/utils.js";
 import { normalizeLanguage, supportAnchor } from "../../utils/language.js";
+import lazyWithRetry from "../../utils/lazyWithRetry.js";
+
+// The interactive first expense: its own chunk, with the onboarding texts.
+const LandingTry = lazyWithRetry(() => import("./LandingTry.jsx"));
 
 const logo = `${import.meta.env.BASE_URL}icon-192.png`;
 
@@ -172,6 +176,10 @@ const LandingPage = () => {
             <ProductPreview />
           </div>
         </section>
+
+        <Suspense fallback={<div className="min-h-[38rem] lg:min-h-[30rem]" aria-hidden="true" />}>
+          <LandingTry />
+        </Suspense>
 
         <section id="how" className="scroll-mt-24 space-y-6" aria-labelledby="how-title">
           <h2 id="how-title" className="text-3xl font-extrabold sm:text-4xl">{t("landing.how.title")}</h2>

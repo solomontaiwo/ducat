@@ -37,6 +37,7 @@ vi.mock("../src/utils/currencyRegions.js", () => ({ deviceCurrency: () => "EUR" 
 
 import Home from "../src/components/Home/Home.jsx";
 import Onboarding from "../src/components/Onboarding/Onboarding.jsx";
+import LandingTry from "../src/components/Home/LandingTry.jsx";
 
 const reducedMotion = (matches) => {
   window.matchMedia = vi.fn((query) => ({
@@ -331,5 +332,67 @@ describe("Onboarding exits", () => {
       currency: "EUR", payday: 27, incomeMinor: 200000, salaryLabel: "categories.stipendio",
       fixed: [{ key: "rent", description: "fixed.presets.rent", category: "casa", amountMinor: 65000, day: 5 }],
     });
+  });
+});
+
+describe("First expense on the landing page", () => {
+  const logExpense = () => {
+    fireEvent.change(screen.getByRole("textbox", { name: "expense.description" }), { target: { value: "Esselunga" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "expense.amount" }), { target: { value: "42,30" } });
+    fireEvent.click(screen.getByRole("button", { name: "expense.save" }));
+  };
+
+  it("saves the expense in the onboarding draft and continues from the month", () => {
+    render(<LandingTry />);
+    expect(screen.getByRole("heading", { level: 2, name: "landing.title" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "landing.continue" })).not.toBeInTheDocument();
+
+    logExpense();
+    expect(screen.getByRole("status")).toHaveTextContent("expense.savedStatus:categories.supermercato");
+    expect(mocks.hapticSuccess).toHaveBeenCalledOnce();
+    // The month reacts: what is left drops by the expense.
+    expect(screen.getByText("−42,30 €", { selector: "b" })).toBeInTheDocument();
+    expect(draft()).toMatchObject({
+      currency: "EUR", step: 0, transaction: { description: "Esselunga", amountMinor: 4230, category: "supermercato" },
+    });
+    expect(localStorage.getItem("ducat-demo-transactions")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "landing.continue" }));
+    expect(draft().step).toBe(2);
+    expect(mocks.navigate).toHaveBeenCalledWith("/welcome");
+  });
+
+  it("keeps what the onboarding draft already holds", () => {
+    localStorage.setItem("ducat-onboarding-draft", JSON.stringify({
+      v: 1, updatedAt: Date.now(), currency: "EUR", step: 4, payday: 10,
+      transaction: { id: "tx-old", description: "Bar", amountMinor: 250, category: "alimentazione" },
+    }));
+    render(<LandingTry />);
+    expect(screen.getByRole("button", { name: "expense.saved" })).toBeDisabled();
+    expect(screen.getByText("Bar")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "landing.continue" }));
+    expect(draft()).toMatchObject({ step: 4, payday: 10, transaction: { id: "tx-old" } });
+  });
+
+  it("ignores a draft made in another currency", () => {
+    localStorage.setItem("ducat-onboarding-draft", JSON.stringify({
+      v: 1, updatedAt: Date.now(), currency: "USD", step: 3,
+      transaction: { id: "tx-usd", description: "Taxi", amountMinor: 900, category: "trasporti" },
+    }));
+    render(<LandingTry />);
+    expect(screen.getByText("expense.empty")).toBeInTheDocument();
+    logExpense();
+    expect(draft()).toMatchObject({ currency: "EUR", step: 0, transaction: { description: "Esselunga" } });
+  });
+
+  it("opens the onboarding on the saved expense", () => {
+    render(<LandingTry />);
+    logExpense();
+    fireEvent.click(screen.getByRole("button", { name: "landing.continue" }));
+    cleanup();
+    render(<Onboarding />);
+    expect(heading()).toHaveTextContent("month.title");
+    fireEvent.click(screen.getByRole("button", { name: "back" }));
+    expect(screen.getByRole("button", { name: "expense.saved" })).toBeDisabled();
   });
 });

@@ -117,5 +117,13 @@
     "error": "De demo kon op dit apparaat niet worden voorbereid. Probeer het opnieuw."
   },
   "applied": "Je Ducat staat klaar: je keuzes van het begin staan in je account.",
-  "applyFailed": "De eerste instelling kon niet worden afgerond. We proberen het opnieuw als je Ducat weer opent."
+  "applyFailed": "De eerste instelling kon niet worden afgerond. We proberen het opnieuw als je Ducat weer opent.",
+  "landing": {
+    "eyebrow": "Probeer het hier, nu meteen",
+    "title": "Registreer je eerste uitgave",
+    "body": "Geen account, niets te installeren: typ waarvoor je hebt betaald en Ducat kiest de categorie. Probeer een voorbeeld:",
+    "continue": "Hier verdergaan",
+    "continueHint": "Je uitgave blijft bewaard: stel je maand in een minuut in.",
+    "sample": "Voorbeeldbedragen: je eigen vul je daarna in."
+  }
 }

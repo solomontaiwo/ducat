@@ -119,5 +119,13 @@
     "error": "Demo-ul nu a putut fi pregătit pe acest dispozitiv. Încearcă din nou."
   },
   "applied": "Ducat-ul tău e gata: alegerile făcute la început sunt acum în cont.",
-  "applyFailed": "Configurarea inițială nu a putut fi finalizată. Vom încerca din nou data viitoare când deschizi Ducat."
+  "applyFailed": "Configurarea inițială nu a putut fi finalizată. Vom încerca din nou data viitoare când deschizi Ducat.",
+  "landing": {
+    "eyebrow": "Încearcă aici, acum",
+    "title": "Înregistrează prima cheltuială",
+    "body": "Fără cont și fără instalare: scrie ce ai plătit, iar Ducat alege categoria. Încearcă un exemplu:",
+    "continue": "Continuă de aici",
+    "continueHint": "Cheltuiala rămâne salvată: îți configurezi luna într-un minut.",
+    "sample": "Sume de exemplu: pe ale tale le introduci după."
+  }
 }

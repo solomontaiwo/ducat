@@ -111,6 +111,35 @@ test("the onboarding from the landing page sets up the demo with the person's ch
   expect(pageErrors).toEqual([]);
 });
 
+test("the landing page lets visitors log a first expense and carry it into the onboarding", async ({ page }) => {
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  await page.goto(".");
+  const section = page.getByRole("region", { name: "Registra la tua prima spesa" });
+  await section.scrollIntoViewIfNeeded();
+  await expect(section.getByText("Il tuo primo movimento apparirà qui")).toBeVisible();
+  await section.getByRole("button", { name: "Pizzeria" }).click();
+  await expect(section.getByRole("textbox", { name: "Cosa hai pagato?" })).toHaveValue("Pizzeria");
+  await expect(section.getByRole("textbox", { name: "Importo" })).toHaveValue("12,50");
+  await expect(section.getByRole("combobox", { name: "Categoria" })).toHaveValue("alimentazione");
+  await section.getByRole("button", { name: "Salva" }).click();
+  await expect(section.getByRole("button", { name: "Salvata" })).toBeDisabled();
+  await expect(section.getByText("2.487,50 €")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  const results = await new AxeBuilder({ page }).include("#try").analyze();
+  expect(results.violations.filter((violation) => ["critical", "serious"].includes(violation.impact))).toEqual([]);
+
+  await section.getByRole("button", { name: "Continua da qui" }).click();
+  await expect(page).toHaveURL(/\/welcome$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Il mese parte dallo stipendio" })).toBeVisible();
+  await page.getByRole("button", { name: "Indietro" }).click();
+  await expect(page.getByRole("button", { name: "Salvata" })).toBeDisabled();
+  await expect(page.getByRole("textbox", { name: "Cosa hai pagato?" })).toHaveValue("Pizzeria");
+  // Nothing reaches the demo until the person chooses to continue without an account.
+  expect(await page.evaluate(() => localStorage.getItem("ducat-demo-transactions"))).toBeNull();
+  expect(pageErrors).toEqual([]);
+});
+
 test("unsafe deep links fall back to home", async ({ page }) => {
   await page.goto("does-not-exist");
   await expect(page).toHaveURL(/\/$/);

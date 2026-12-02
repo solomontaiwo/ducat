@@ -117,5 +117,13 @@
     "error": "Demon kunde inte förberedas på den här enheten. Försök igen."
   },
   "applied": "Din Ducat är klar: valen du gjorde i början finns nu i ditt konto.",
-  "applyFailed": "Den första inställningen kunde inte slutföras. Vi försöker igen nästa gång du öppnar Ducat."
+  "applyFailed": "Den första inställningen kunde inte slutföras. Vi försöker igen nästa gång du öppnar Ducat.",
+  "landing": {
+    "eyebrow": "Testa här, direkt",
+    "title": "Registrera din första utgift",
+    "body": "Inget konto, inget att installera: skriv vad du betalade för så väljer Ducat kategori. Testa med ett exempel:",
+    "continue": "Fortsätt härifrån",
+    "continueHint": "Utgiften sparas: ställ in din månad på en minut.",
+    "sample": "Exempelbelopp: dina egna anger du sedan."
+  }
 }

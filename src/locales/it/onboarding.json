@@ -117,5 +117,13 @@
     "error": "Non è stato possibile preparare la demo su questo dispositivo. Riprova."
   },
   "applied": "Il tuo Ducat è pronto: le scelte fatte all’inizio sono nel tuo account.",
-  "applyFailed": "Non è stato possibile completare la configurazione iniziale. Riproveremo al prossimo avvio."
+  "applyFailed": "Non è stato possibile completare la configurazione iniziale. Riproveremo al prossimo avvio.",
+  "landing": {
+    "eyebrow": "Provalo qui, adesso",
+    "title": "Registra la tua prima spesa",
+    "body": "Niente account e niente installazione: scrivi cosa hai pagato e Ducat sceglie la categoria. Prova con un esempio:",
+    "continue": "Continua da qui",
+    "continueHint": "La spesa resta salvata: imposti il tuo mese in un minuto.",
+    "sample": "Cifre di esempio: le tue le imposti dopo."
+  }
 }

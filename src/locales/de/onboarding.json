@@ -117,5 +117,13 @@
     "error": "Die Demo konnte auf diesem Gerät nicht vorbereitet werden. Versuche es erneut."
   },
   "applied": "Dein Ducat ist bereit: Deine Auswahl vom Start ist jetzt in deinem Konto.",
-  "applyFailed": "Die Ersteinrichtung konnte nicht abgeschlossen werden. Wir versuchen es beim nächsten Öffnen erneut."
+  "applyFailed": "Die Ersteinrichtung konnte nicht abgeschlossen werden. Wir versuchen es beim nächsten Öffnen erneut.",
+  "landing": {
+    "eyebrow": "Hier ausprobieren, jetzt gleich",
+    "title": "Erfasse deine erste Ausgabe",
+    "body": "Kein Konto, keine Installation: Schreib, wofür du bezahlt hast, und Ducat wählt die Kategorie. Probier ein Beispiel:",
+    "continue": "Hier weitermachen",
+    "continueHint": "Die Ausgabe bleibt gespeichert: Richte deinen Monat in einer Minute ein.",
+    "sample": "Beispielzahlen: Deine eigenen trägst du danach ein."
+  }
 }

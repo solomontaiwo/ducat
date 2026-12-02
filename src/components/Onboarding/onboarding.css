@@ -490,6 +490,28 @@
   .ob-hero-value { font-size: 2.125rem; }
 }
 
+/* ---------- landing page ---------- */
+/* The first-expense step on the website: words and examples beside the live cards. */
+.ob-embed { display: grid; align-items: center; gap: 1.75rem; }
+@media (min-width: 1024px) {
+  .ob-embed { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 3rem; }
+}
+.ob-embed-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
+.ob-embed-copy h2 {
+  font-family: "Bricolage Grotesque Variable", "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(1.875rem, 4vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.ob-embed-copy > p { max-width: 34rem; font-size: 1.0625rem; line-height: 1.5; color: hsl(var(--muted-foreground)); }
+.ob-embed-copy > p.ob-eyebrow { font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: hsl(var(--primary)); }
+.ob-embed-next { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; padding-top: 0.25rem; animation: ob-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.ob-embed-next small { font-size: 0.875rem; color: hsl(var(--muted-foreground)); }
+.ob-embed-vis { display: grid; width: 100%; max-width: 30rem; gap: 0.75rem; justify-self: center; }
+.ob-embed-sample { display: block; margin-top: 0.75rem; font-size: 0.75rem; color: hsl(var(--hero-muted)); }
+
 @media (prefers-reduced-motion: reduce) {
-  .ob *, .ob *::before, .ob *::after { animation: none !important; transition-duration: 0.01ms !important; }
+  .ob *, .ob *::before, .ob *::after,
+  .ob-embed *, .ob-embed *::before, .ob-embed *::after { animation: none !important; transition-duration: 0.01ms !important; }
 }

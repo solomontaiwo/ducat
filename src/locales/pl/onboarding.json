@@ -121,5 +121,13 @@
     "error": "Nie udało się przygotować wersji demo na tym urządzeniu. Spróbuj ponownie."
   },
   "applied": "Twój Ducat jest gotowy: wybory z początku są już na Twoim koncie.",
-  "applyFailed": "Nie udało się dokończyć początkowej konfiguracji. Spróbujemy ponownie przy następnym uruchomieniu."
+  "applyFailed": "Nie udało się dokończyć początkowej konfiguracji. Spróbujemy ponownie przy następnym uruchomieniu.",
+  "landing": {
+    "eyebrow": "Wypróbuj tutaj, od razu",
+    "title": "Zapisz pierwszy wydatek",
+    "body": "Bez konta i bez instalacji: wpisz, za co płacisz, a Ducat wybierze kategorię. Spróbuj z przykładem:",
+    "continue": "Kontynuuj stąd",
+    "continueHint": "Wydatek zostaje zapisany: ustaw swój miesiąc w minutę.",
+    "sample": "Przykładowe kwoty: własne wpiszesz później."
+  }
 }

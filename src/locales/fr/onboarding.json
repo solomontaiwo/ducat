@@ -117,5 +117,13 @@
     "error": "Impossible de préparer la démo sur cet appareil. Réessayez."
   },
   "applied": "Votre Ducat est prêt : les choix faits au départ sont dans votre compte.",
-  "applyFailed": "La configuration initiale n’a pas pu être terminée. Nous réessaierons à la prochaine ouverture."
+  "applyFailed": "La configuration initiale n’a pas pu être terminée. Nous réessaierons à la prochaine ouverture.",
+  "landing": {
+    "eyebrow": "Essayez ici, tout de suite",
+    "title": "Enregistrez votre première dépense",
+    "body": "Sans compte ni installation : écrivez ce que vous avez payé et Ducat choisit la catégorie. Essayez avec un exemple :",
+    "continue": "Continuer à partir d’ici",
+    "continueHint": "La dépense reste enregistrée : configurez votre mois en une minute.",
+    "sample": "Chiffres d’exemple : vous saisirez les vôtres ensuite."
+  }
 }

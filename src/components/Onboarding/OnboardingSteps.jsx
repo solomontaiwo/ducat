@@ -2,16 +2,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { startOfDay } from "date-fns";
 import {
-  FiBriefcase, FiCheck, FiCoffee, FiLock, FiPlus, FiRepeat, FiShoppingCart, FiUnlock, FiZap,
+  FiBriefcase, FiCheck, FiCoffee, FiLock, FiPlus, FiRepeat, FiShoppingCart, FiUnlock,
 } from "react-icons/fi";
-import { Button } from "../ui/button";
 import AnimatedNumber from "../ui/AnimatedNumber.jsx";
 import { cn } from "../../lib/utils.js";
 import { getCategoryIcon } from "../../utils/categoryIcons.jsx";
-import { suggestCategory } from "../../utils/categorySuggest.js";
-import { currencyFractionDigits, currencySymbol } from "../../utils/currency.js";
-import { moneyLocale } from "../../utils/formatCurrency.jsx";
-import { parseMoneyToMinor } from "../../utils/money.js";
 import { hapticSuccess, hapticTap } from "../../platform/haptics.js";
 import { MAX_DEMO_TRANSACTIONS } from "../../context/DemoProvider.jsx";
 import {
@@ -19,11 +14,11 @@ import {
 } from "../../utils/onboardingSetup.js";
 import FixedCostSheet from "./FixedCostSheet.jsx";
 import { Burst, Coin, FaceGlyph, Ribbon, Scramble, StepHeading } from "./OnboardingParts.jsx";
-import { EXPENSE_CATEGORIES, PRESET_ICONS, contextShape, fixedIcon, fixedName } from "./onboardingModel.js";
+import { ExampleChips, ExpenseForm, TodayCard } from "./FirstExpense.jsx";
+import useFirstExpense from "./useFirstExpense.js";
+import { PRESET_ICONS, categoryLabel, contextShape, fixedIcon, fixedName } from "./onboardingModel.js";
 
 const logo = `${import.meta.env.BASE_URL}icon-192.png`;
-
-const categoryLabel = (t, category) => t(`categories.${category}`, { ns: "translation" });
 
 /** The two halves of a step: the live picture and the words with their controls. */
 const Step = ({ ctx, vis, copy, visLabel, visClassName }) => (
@@ -108,172 +103,28 @@ WelcomeStep.propTypes = { ctx: contextShape.isRequired };
 
 /* ---------------------------------------------------------- first expense */
 
-const EXAMPLES = [
-  { key: "groceries", amount: 42.3 },
-  { key: "dinner", amount: 12.5 },
-  { key: "train", amount: 19.9 },
-];
-
 export const ExpenseStep = ({ ctx }) => {
   const { t, state, update, money, signed, currency, formatInput, reduceMotion } = ctx;
-  const saved = state.transaction;
-  const [description, setDescription] = useState(saved?.description || "");
-  const [amountText, setAmountText] = useState(saved ? formatInput(saved.amountMinor) : "");
-  const [manualCategory, setManualCategory] = useState(saved?.category || null);
-  const [isSaved, setIsSaved] = useState(Boolean(saved));
-  const [status, setStatus] = useState("");
-  const typingRef = useRef(0);
-  const timerRef = useRef(null);
-
-  useEffect(() => () => {
-    typingRef.current += 1;
-    clearTimeout(timerRef.current);
-  }, []);
-
-  const suggestion = useMemo(() => {
-    if (description.trim().length < 3) return null;
-    return suggestCategory(description, { type: "expense", categories: EXPENSE_CATEGORIES })?.category || "altro";
-  }, [description]);
-  const category = manualCategory || suggestion;
-  const amountMinor = useMemo(() => {
-    try {
-      return parseMoneyToMinor(amountText, { maxDecimals: currencyFractionDigits(currency) });
-    } catch {
-      return null;
-    }
-  }, [amountText, currency]);
-  const canSave = !isSaved && Boolean(description.trim() && amountMinor && category);
-  const CategoryIcon = category ? getCategoryIcon(category, "expense") : FiZap;
-
-  const edited = () => {
-    setIsSaved(false);
-    setStatus("");
-  };
-
-  const runExample = (example) => {
-    hapticTap();
-    const run = typingRef.current + 1;
-    typingRef.current = run;
-    clearTimeout(timerRef.current);
-    setManualCategory(null);
-    edited();
-    const text = t(`expense.examples.${example.key}`);
-    const amount = formatInput(suggestedAmountMinor(example.amount, currency));
-    if (reduceMotion) {
-      setDescription(text);
-      setAmountText(amount);
-      return;
-    }
-    setDescription("");
-    setAmountText("");
-    let index = 0;
-    const tick = () => {
-      if (typingRef.current !== run) return;
-      index += 1;
-      setDescription(text.slice(0, index));
-      if (index < text.length) timerRef.current = setTimeout(tick, 45);
-      else setAmountText(amount);
-    };
-    timerRef.current = setTimeout(tick, 45);
-  };
-
-  const save = (event) => {
-    event.preventDefault();
-    if (!canSave) return;
-    update({
-      transaction: {
-        id: saved?.id || crypto.randomUUID(),
-        description: description.trim(),
-        amountMinor,
-        category,
-      },
-    });
-    setIsSaved(true);
-    setStatus(t("expense.savedStatus", { category: categoryLabel(t, category) }));
-    hapticSuccess();
-  };
-
-  const SavedIcon = saved ? getCategoryIcon(saved.category, "expense") : null;
+  const entry = useFirstExpense({
+    t, currency, formatInput, reduceMotion,
+    saved: state.transaction,
+    onSave: (transaction) => update({ transaction }),
+  });
 
   return (
     <Step
       ctx={ctx}
       vis={(
         <>
-          <form className="ob-card p-4" onSubmit={save}>
-            <label className="ob-amount">
-              <span aria-hidden="true">−</span>
-              <input
-                value={amountText}
-                onChange={(event) => { setAmountText(event.target.value); edited(); }}
-                inputMode="decimal"
-                placeholder={formatInput(0)}
-                aria-label={t("expense.amount")}
-                autoComplete="off"
-              />
-              <span aria-hidden="true">{currencySymbol(currency, moneyLocale())}</span>
-            </label>
-            <input
-              className="ob-field"
-              value={description}
-              onChange={(event) => { setDescription(event.target.value); edited(); }}
-              placeholder={t("expense.description")}
-              aria-label={t("expense.description")}
-              autoComplete="off"
-              enterKeyHint="done"
-              maxLength={200}
-            />
-            <div className="ob-category" data-state={category ? "on" : "empty"}>
-              <span key={category || "none"} className="ob-badge"><CategoryIcon className="h-4 w-4" aria-hidden="true" /></span>
-              <span>{category ? categoryLabel(t, category) : t("expense.categoryPending")}</span>
-              {category && !manualCategory && (
-                <em><FiZap className="h-3 w-3" aria-hidden="true" />{t("expense.suggested")}</em>
-              )}
-              <select
-                value={category || ""}
-                onChange={(event) => { setManualCategory(event.target.value || null); edited(); }}
-                aria-label={t("expense.category")}
-              >
-                {!category && <option value="">{t("expense.categoryPending")}</option>}
-                {EXPENSE_CATEGORIES.map((value) => <option key={value} value={value}>{categoryLabel(t, value)}</option>)}
-              </select>
-            </div>
-            <Button type="submit" className="ob-save gap-2" disabled={!canSave} data-saved={isSaved}>
-              {isSaved ? <><FiCheck className="h-4 w-4" aria-hidden="true" />{t("expense.saved")}</> : t("expense.save")}
-            </Button>
-            <p role="status" className="sr-only">{status}</p>
-          </form>
-          <div className="ob-card px-3.5 py-3">
-            <div className="mb-1.5 flex justify-between text-sm text-muted-foreground">
-              <b className="text-foreground">{t("expense.today")}</b>
-              <span className="tabular-nums">{saved ? signed(-saved.amountMinor) : money(0)}</span>
-            </div>
-            {saved ? (
-              <div key={`${saved.description}-${saved.amountMinor}-${saved.category}`} className="ob-row ob-row-new">
-                <span className="ob-badge"><SavedIcon className="h-4 w-4" aria-hidden="true" /></span>
-                <span className="ob-row-text">
-                  <b>{saved.description}</b>
-                  <small>{categoryLabel(t, saved.category)} · {t("expense.now")}</small>
-                </span>
-                <span className="ob-row-amount">{signed(-saved.amountMinor)}</span>
-              </div>
-            ) : (
-              <div className="ob-ghost">{t("expense.empty")}</div>
-            )}
-          </div>
+          <ExpenseForm entry={entry} t={t} currency={currency} formatInput={formatInput} />
+          <TodayCard saved={state.transaction} t={t} money={money} signed={signed} />
         </>
       )}
       copy={(
         <>
           <StepHeading ctx={ctx}>{t("expense.title")}</StepHeading>
           <p>{t("expense.body")}</p>
-          <div className="flex flex-wrap gap-2">
-            {EXAMPLES.map((example) => (
-              <button key={example.key} type="button" className="ob-chip" onClick={() => runExample(example)}>
-                {t(`expense.examples.${example.key}`)}
-              </button>
-            ))}
-          </div>
+          <ExampleChips entry={entry} t={t} />
         </>
       )}
     />

@@ -117,5 +117,13 @@
     "error": "No se ha podido preparar la demo en este dispositivo. Inténtalo de nuevo."
   },
   "applied": "Tu Ducat está listo: lo que elegiste al principio ya está en tu cuenta.",
-  "applyFailed": "No se ha podido completar la configuración inicial. Lo intentaremos de nuevo la próxima vez que abras Ducat."
+  "applyFailed": "No se ha podido completar la configuración inicial. Lo intentaremos de nuevo la próxima vez que abras Ducat.",
+  "landing": {
+    "eyebrow": "Pruébalo aquí, ahora",
+    "title": "Registra tu primer gasto",
+    "body": "Sin cuenta y sin instalar nada: escribe qué has pagado y Ducat elige la categoría. Prueba con un ejemplo:",
+    "continue": "Continuar desde aquí",
+    "continueHint": "El gasto queda guardado: configura tu mes en un minuto.",
+    "sample": "Cifras de ejemplo: las tuyas las pones después."
+  }
 }
