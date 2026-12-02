@@ -33,6 +33,7 @@ import { handleRadioKeyDown } from "../../utils/radioGroup.js";
 import TransactionRow from "../Transaction/TransactionRow.jsx";
 import { Link, useOptionalLocation, useOptionalNavigate, useRouteActive } from "../../router/RouterProvider";
 import { usePlanning } from "../../context/PlanningProvider.jsx";
+import { usePrivacy } from "../../context/PrivacyProvider.jsx";
 import HeaderProfileButton from "../Layout/HeaderProfileButton.jsx";
 import PullToRefresh from "../ui/PullToRefresh.jsx";
 import Sheet from "../ui/sheet";
@@ -106,6 +107,7 @@ const TransactionAnalytics = () => {
   const { currentUser } = useAuth();
   const { expenseCategories, incomeCategories } = useCategories();
   const { t, i18n } = useTranslation();
+  const { hideAmounts } = usePrivacy();
   const notification = useNotification();
   const navigate = useOptionalNavigate();
   const location = useOptionalLocation();
@@ -485,7 +487,9 @@ const TransactionAnalytics = () => {
                   <CartesianGrid vertical={false} stroke={chart.grid} />
                   <XAxis dataKey="label" tick={{ fill: chart.axis, fontSize: 12, fontWeight: 600 }} axisLine={false} tickLine={false} />
                   <YAxis
-                    tickFormatter={(value) => formatCompactCurrency(value, i18n.language)}
+                    // Privacy mode hides the scale too: WebKit does not blur SVG text
+                    // with a CSS filter, so the labels themselves are masked.
+                    tickFormatter={(value) => (hideAmounts ? "•••" : formatCompactCurrency(value, i18n.language))}
                     tick={{ fill: chart.axis, fontSize: 11 }}
                     axisLine={false}
                     tickLine={false}

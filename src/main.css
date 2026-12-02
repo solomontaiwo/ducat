@@ -568,7 +568,8 @@
   /* Privacy mode: softly masks balances and amounts when viewed in public. */
   .privacy-masked .amount,
   .privacy-masked [data-amount="true"],
-  .privacy-masked .recharts-yAxis {
+  .privacy-masked .recharts-yAxis,
+  .privacy-masked .recharts-yAxis-tick-labels {
     filter: blur(8px);
     user-select: none;
     transition: filter 150ms ease;
