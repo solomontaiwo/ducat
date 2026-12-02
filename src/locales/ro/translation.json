@@ -521,6 +521,7 @@
     "backToHome": "Înapoi la pagina principală",
     "quick": {
       "button": "Autentifică-te cu {{method}}",
+      "signingIn": "Se conectează…",
       "or": "sau",
       "usePassword": "Autentifică-te cu parola",
       "account": "Cont salvat: {{email}}",

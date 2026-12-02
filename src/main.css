@@ -663,13 +663,176 @@
 }
 
 /*
+ * Motion tokens. Every animation takes its curve and duration from here, and
+ * `data-motion` on <html> (src/platform/motion.js) swaps them for the feel of
+ * the platform: soft UIKit-like deceleration on iOS and macOS, Fluent 2 curves
+ * and durations on Windows, a neutral expo curve on the web.
+ */
+:root {
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --motion-tab: 140ms;
+  --motion-short: 180ms;
+  --motion-medium: 200ms;
+  --motion-exit: 150ms;
+  --motion-sheet: 280ms;
+  --motion-long: 450ms;
+  --motion-reveal: 520ms;
+}
+:root[data-motion="apple"] {
+  --ease-enter: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-exit: cubic-bezier(0.32, 0, 0.67, 0);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --motion-tab: 180ms;
+  --motion-short: 220ms;
+  --motion-medium: 280ms;
+  --motion-exit: 180ms;
+  --motion-sheet: 380ms;
+  --motion-long: 500ms;
+  --motion-reveal: 560ms;
+}
+:root[data-motion="fluent"] {
+  --ease-enter: cubic-bezier(0.1, 0.9, 0.2, 1);
+  --ease-exit: cubic-bezier(0.7, 0, 1, 0.5);
+  --ease-sheet: cubic-bezier(0.1, 0.9, 0.2, 1);
+  --motion-tab: 150ms;
+  --motion-short: 150ms;
+  --motion-medium: 200ms;
+  --motion-exit: 100ms;
+  --motion-sheet: 300ms;
+  --motion-long: 400ms;
+  --motion-reveal: 400ms;
+}
+
+/*
  * Switching between the main tabs: a short cross-fade (View Transitions), so
  * the content does not jump from one frame to the next. Off with reduced motion.
  */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 140ms;
+  animation-duration: var(--motion-tab);
   animation-timing-function: ease-out;
+}
+
+/*
+ * Entering the app (after signing in, or after Face ID / Touch ID unlocks it):
+ * the lock screen dissolves and grows towards the viewer while the app settles
+ * into place from slightly further away, as when iOS opens an app. Only
+ * opacity, transform and filter are animated, and fill-mode `backwards` leaves
+ * no transform behind, so fixed elements inside the page are not affected
+ * once the animation ends.
+ */
+.app-lock.is-leaving {
+  pointer-events: none;
+  animation: app-lock-out var(--motion-reveal) var(--ease-enter) forwards;
+}
+.app-lock.is-leaving .app-lock-content {
+  animation: app-lock-content-out var(--motion-reveal) var(--ease-enter) forwards;
+}
+.app-lock-content {
+  animation: app-lock-content-in var(--motion-long) var(--ease-enter) backwards;
+}
+.app-lock-icon {
+  display: inline-flex;
+  animation: app-lock-icon-in var(--motion-medium) var(--ease-enter) backwards;
+}
+.app-shell-reveal {
+  animation: app-shell-fade var(--motion-reveal) var(--ease-enter) backwards;
+}
+.app-shell-reveal .app-main {
+  transform-origin: 50% 30vh;
+  animation: app-shell-zoom var(--motion-reveal) var(--ease-enter) backwards;
+}
+.app-shell-reveal[data-reveal="unlock"] .app-main {
+  animation-name: app-shell-zoom-unlock;
+}
+@keyframes app-lock-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes app-lock-content-out {
+  from { opacity: 1; transform: none; filter: none; }
+  to { opacity: 0; transform: scale(1.12); filter: blur(8px); }
+}
+@keyframes app-lock-content-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes app-lock-icon-in {
+  from { opacity: 0; transform: scale(0.4) rotate(-20deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes app-shell-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes app-shell-zoom {
+  from { transform: translateY(14px) scale(0.97); }
+  to { transform: none; }
+}
+@keyframes app-shell-zoom-unlock {
+  from { transform: scale(0.94); filter: blur(6px); }
+  to { transform: none; filter: none; }
+}
+
+/*
+ * Sign-in page to app (src/utils/appEntrance.js): the sign-in page recedes
+ * and dissolves while the app comes forward, on the platform curve.
+ */
+:root[data-transition="enter-app"]::view-transition-old(root) {
+  animation: vt-auth-out var(--motion-reveal) var(--ease-enter) both;
+}
+:root[data-transition="enter-app"]::view-transition-new(root) {
+  animation: vt-app-in var(--motion-reveal) var(--ease-enter) both;
+}
+@keyframes vt-auth-out {
+  from { opacity: 1; transform: none; filter: none; }
+  to { opacity: 0; transform: scale(1.06); filter: blur(6px); }
+}
+@keyframes vt-app-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Sign-in with Face ID / Touch ID: the button turns into a progress state. */
+.auth-spinner {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 9999px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: sync-spin 0.7s linear infinite, app-lock-icon-in var(--motion-medium) var(--ease-enter) backwards;
+}
+.auth-label-swap {
+  animation: auth-label-swap var(--motion-medium) var(--ease-enter) backwards;
+}
+@keyframes auth-label-swap {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* A full-page loader that only shows up when loading takes a while: quick
+   loads (such as the moment between signing in and the app) never flash it. */
+.page-loader {
+  animation: page-loader-in var(--motion-medium) ease-out 300ms backwards;
+}
+@keyframes page-loader-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-lock.is-leaving,
+  .app-lock.is-leaving .app-lock-content,
+  .app-lock-content,
+  .app-lock-icon,
+  .app-shell-reveal,
+  .app-shell-reveal .app-main,
+  .auth-label-swap,
+  .page-loader {
+    animation: none;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
@@ -692,7 +855,7 @@
   justify-content: center;
   pointer-events: none;
 }
-.sync-status.is-entering { animation: sync-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.sync-status.is-entering { animation: sync-in var(--motion-medium) var(--ease-enter) both; }
 .sync-status.is-leaving { animation: sync-out 300ms ease-in both; }
 .sync-line {
   position: absolute;
@@ -904,32 +1067,32 @@ body::-webkit-scrollbar-thumb {
   to { transform: translateY(100%); }
 }
 
-.animate-page-in { animation: page-in 180ms ease-out both; }
-.animate-toast-in { animation: toast-in 180ms ease-out both; }
-.animate-toast-out { animation: toast-out 150ms ease-in both; }
+.animate-page-in { animation: page-in var(--motion-short) var(--ease-enter) both; }
+.animate-toast-in { animation: toast-in var(--motion-medium) var(--ease-enter) both; }
+.animate-toast-out { animation: toast-out var(--motion-exit) var(--ease-exit) both; }
 
 .dialog-overlay[data-state="open"] {
-  animation: dialog-overlay-in 200ms ease-out both;
+  animation: dialog-overlay-in var(--motion-medium) ease-out both;
 }
 
 .dialog-overlay[data-state="closed"] {
-  animation: dialog-overlay-out 180ms ease-in both;
+  animation: dialog-overlay-out var(--motion-exit) ease-in both;
 }
 
 .dialog-motion-center[data-state="open"] {
-  animation: dialog-pop-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: dialog-pop-in var(--motion-medium) var(--ease-enter) both;
 }
 
 .dialog-motion-center[data-state="closed"] {
-  animation: dialog-pop-out 150ms cubic-bezier(0.4, 0, 1, 1) both;
+  animation: dialog-pop-out var(--motion-exit) var(--ease-exit) both;
 }
 
 .dialog-motion-sheet[data-state="open"] {
-  animation: dialog-sheet-in 280ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  animation: dialog-sheet-in var(--motion-sheet) var(--ease-sheet) both;
 }
 
 .dialog-motion-sheet[data-state="closed"] {
-  animation: dialog-sheet-out 200ms cubic-bezier(0.32, 0, 0.67, 0) both;
+  animation: dialog-sheet-out var(--motion-medium) var(--ease-exit) both;
 }
 
 @media (max-width: 639.98px) {
@@ -954,17 +1117,17 @@ body::-webkit-scrollbar-thumb {
 
 @media (min-width: 640px) {
   .dialog-motion-sheet[data-state="open"] {
-    animation: dialog-pop-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: dialog-pop-in var(--motion-medium) var(--ease-enter) both;
   }
 
   .dialog-motion-sheet[data-state="closed"] {
-    animation: dialog-pop-out 150ms cubic-bezier(0.4, 0, 1, 1) both;
+    animation: dialog-pop-out var(--motion-exit) var(--ease-exit) both;
   }
 }
 
 /* Sign-in and sign-up card: rises and fades in once. */
 .auth-card-in {
-  animation: auth-card-in 450ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: auth-card-in var(--motion-long) var(--ease-enter) both;
 }
 @keyframes auth-card-in {
   from { opacity: 0; transform: translateY(16px); }

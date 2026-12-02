@@ -8,6 +8,7 @@ import { toEmailLanguage } from "../utils/emailLanguage.js";
 import { setBiometricLockEnabled } from "../platform/biometricLock.js";
 import { blockQuickLoginAutoStart } from "../utils/quickLoginOffer.js";
 import { clearOfflineForUser } from "../utils/offlineCache.js";
+import { runAppEntrance } from "../utils/appEntrance.js";
 
 const AuthContext = createContext();
 const PENDING_KEY = "ducat-pending-verification";
@@ -88,7 +89,9 @@ export const AuthProvider = ({ children }) => {
     // one so effects that depend on the user do not restart.
     if (sameUser(sessionUserRef.current, user)) return sessionUserRef.current;
     sessionUserRef.current = user;
-    setSessionUser(user);
+    // Signing in from the sign-in page: cross-fade into the app (appEntrance.js).
+    if (user) runAppEntrance(() => setSessionUser(user));
+    else setSessionUser(user);
     if (user) {
       pendingCredentialsRef.current = null;
       removeLocalValue(PENDING_KEY);

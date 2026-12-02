@@ -520,6 +520,7 @@
     "backToHome": "Zurück zur Startseite",
     "quick": {
       "button": "Mit {{method}} anmelden",
+      "signingIn": "Anmeldung läuft …",
       "or": "oder",
       "usePassword": "Mit Passwort anmelden",
       "account": "Gespeichertes Konto: {{email}}",

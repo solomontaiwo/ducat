@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import lazyWithRetry from "../utils/lazyWithRetry.js";
+import { signalPageReady } from "../utils/appEntrance.js";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../context/AuthProvider";
 import { useUnifiedTransactions } from "../context/UnifiedTransactionProvider";
@@ -35,7 +36,7 @@ const pages = Object.fromEntries(
 const PageLoader = () => {
   const { t } = useTranslation();
   return (
-    <div className="flex min-h-[40vh] items-center justify-center bg-transparent" role="status" aria-label={t("common.loadingPage")}>
+    <div className="page-loader flex min-h-[40vh] items-center justify-center bg-transparent" role="status" aria-label={t("common.loadingPage")}>
       <div className="h-10 w-10 animate-spin rounded-full border-2 border-primary border-t-transparent" />
     </div>
   );
@@ -49,6 +50,10 @@ const PageLoader = () => {
  * onto a spinner while the page's code is still being fetched.
  */
 const ReadySignal = () => {
+  // Every page, not only the first one: the cross-fade from the sign-in page
+  // waits for this. A passive effect, not a frame callback, because the
+  // browser renders no frames while a View Transition waits for its update.
+  useEffect(() => { signalPageReady(); }, []);
   useEffect(() => {
     if (window.__ducatReady) return undefined;
     const frame = window.requestAnimationFrame(() => {

@@ -520,6 +520,7 @@
     "backToHome": "Back to Home",
     "quick": {
       "button": "Sign in with {{method}}",
+      "signingIn": "Signing in…",
       "or": "or",
       "usePassword": "Sign in with your password",
       "account": "Saved account: {{email}}",

@@ -16,6 +16,7 @@ import './utils/installPrompt';
 import ErrorBoundary from "./components/ErrorBoundary";
 import { installGlobalErrorReporting } from "./utils/errorReporting";
 import { isWeb } from "./platform/index.js";
+import { applyMotionStyle } from "./platform/motion.js";
 import { reloadOnceForChunkError } from "./utils/lazyWithRetry.js";
 
 installGlobalErrorReporting();
@@ -25,6 +26,8 @@ installGlobalErrorReporting();
 window.addEventListener("vite:preloadError", (event) => {
   if (reloadOnceForChunkError()) event.preventDefault();
 });
+
+applyMotionStyle();
 
 if (import.meta.env.MODE === "desktop" && navigator.platform.startsWith("Mac")) {
   document.documentElement.dataset.host = "macos";

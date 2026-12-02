@@ -522,6 +522,7 @@
     "backToHome": "Wróć na stronę główną",
     "quick": {
       "button": "Zaloguj się przez: {{method}}",
+      "signingIn": "Logowanie…",
       "or": "lub",
       "usePassword": "Zaloguj się hasłem",
       "account": "Zapisane konto: {{email}}",

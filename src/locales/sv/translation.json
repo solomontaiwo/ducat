@@ -520,6 +520,7 @@
     "backToHome": "Tillbaka till startsidan",
     "quick": {
       "button": "Logga in med {{method}}",
+      "signingIn": "Loggar in …",
       "or": "eller",
       "usePassword": "Logga in med ditt lösenord",
       "account": "Sparat konto: {{email}}",

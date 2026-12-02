@@ -10,11 +10,15 @@ import AuthShell from "./AuthShell.jsx";
 import PasswordField from "./PasswordField.jsx";
 import { APP_NAME } from "../../utils/brand.js";
 import { blockQuickLoginAutoStart, isQuickLoginAutoStartBlocked, setPendingQuickLogin } from "../../utils/quickLoginOffer.js";
+import { armAppEntrance, disarmAppEntrance } from "../../utils/appEntrance.js";
 
 // I moduli nativi si caricano solo nell'app iOS: sul web restano fuori dal bundle iniziale.
 const isMobileShell = () => import.meta.env.MODE === "mobile";
 const loadSavedLogin = () => import("../../platform/savedLogin.js");
 const loadBiometrics = () => import("../../platform/biometrics.js");
+// The first page after signing in: fetched while Face ID or the network is
+// busy, so the cross-fade into the app does not wait for its code.
+const preloadDashboard = () => { import("../Dashboard/Dashboard").catch(() => {}); };
 
 const methodKey = (biometryType) => (biometryType === "touchID"
   ? "privacy.biometric.touchId"
@@ -39,6 +43,8 @@ const Login = () => {
   const [checked, setChecked] = useState(() => !isMobileShell());
   // Con l'accesso rapido attivo la password è il ripiego: si apre da un link o se la biometria non funziona.
   const [showPassword, setShowPassword] = useState(false);
+  // Face ID / Touch ID went through and the saved account is signing in.
+  const [quickSigningIn, setQuickSigningIn] = useState(false);
   const method = t(methodKey(biometryType));
 
   // Nell'app iOS: c'è già un accesso rapido salvato su questo dispositivo?
@@ -95,6 +101,9 @@ const Login = () => {
     setLoading(true);
     setError("");
 
+    // The session arriving cross-fades this page into the app (appEntrance.js).
+    armAppEntrance();
+    preloadDashboard();
     try {
       const { signIn } = await import("../../services/authService.js");
       const user = await signIn(emailValue, passwordValue);
@@ -105,6 +114,7 @@ const Login = () => {
       blockQuickLoginAutoStart(false);
       await continueAfterSignIn(emailValue, passwordValue, source);
     } catch (err) {
+      disarmAppEntrance();
       if (err.code === "auth/email-not-verified") {
         markPendingVerification(emailValue, passwordValue);
         navigate("/verify-email", { replace: true });
@@ -166,6 +176,7 @@ const Login = () => {
     if (loading) return;
     setLoading(true);
     setError("");
+    preloadDashboard();
     const saved = await loadSavedLogin();
     const result = await saved.unlockQuickLogin(t("login.quick.reason", { app: APP_NAME }));
     if (result.errorCode) {
@@ -178,7 +189,12 @@ const Login = () => {
       }
       return;
     }
-    await signInWith(result.email, result.password, "quick");
+    setQuickSigningIn(true);
+    try {
+      await signInWith(result.email, result.password, "quick");
+    } finally {
+      setQuickSigningIn(false);
+    }
   };
   handleQuickLoginRef.current = handleQuickLogin;
 
@@ -207,8 +223,14 @@ const Login = () => {
         <>
           <div className="space-y-2">
             <Button type="button" variant={biometricFirst ? "default" : "outline"} className="w-full gap-2" size="lg" disabled={loading} onClick={handleQuickLogin}>
-              <FiShield className="h-4 w-4" aria-hidden="true" />
-              {t("login.quick.button", { method })}
+              {quickSigningIn ? (
+                <span className="auth-spinner" aria-hidden="true" />
+              ) : (
+                <FiShield className="h-4 w-4" aria-hidden="true" />
+              )}
+              <span key={quickSigningIn ? "signing" : "idle"} className="auth-label-swap">
+                {quickSigningIn ? t("login.quick.signingIn") : t("login.quick.button", { method })}
+              </span>
             </Button>
             {quick.email && (
               <p className="text-center text-xs text-muted-foreground">{t("login.quick.account", { email: quick.email })}</p>
