@@ -10,10 +10,22 @@ export const DEMO_TRANSACTIONS_KEY = "ducat-demo-transactions";
 export const DEMO_RECURRING_KEY = "ducat-demo-recurring";
 export const DEMO_BUDGETS_KEY = "ducat-demo-budgets";
 export const DEMO_PREFERENCES_KEY = "ducat-demo-preferences";
+// The email signed up on this device: only that new account is offered the
+// trial's movements. Signing in to an existing account never is.
+export const DEMO_IMPORT_OWNER_KEY = "ducat-demo-import-owner";
 
 const DEMO_KEYS = [
-  DEMO_FLAG_KEY, DEMO_TRANSACTIONS_KEY, DEMO_RECURRING_KEY, DEMO_BUDGETS_KEY, DEMO_PREFERENCES_KEY,
+  DEMO_FLAG_KEY, DEMO_TRANSACTIONS_KEY, DEMO_RECURRING_KEY, DEMO_BUDGETS_KEY, DEMO_PREFERENCES_KEY, DEMO_IMPORT_OWNER_KEY,
 ];
+
+const normalizeEmail = (email) => String(email || "").trim().toLowerCase();
+
+/** Records that the trial on this device belongs to the account just signed up. */
+export const markDemoForSignUp = (email) => writeLocalValue(DEMO_IMPORT_OWNER_KEY, normalizeEmail(email));
+
+/** Whether `email` signed up on this device, so its trial may be imported. */
+export const isDemoForAccount = (email) => Boolean(normalizeEmail(email))
+  && readLocalValue(DEMO_IMPORT_OWNER_KEY) === normalizeEmail(email);
 
 /** Movements the user entered in the demo; the seeded examples are left out. */
 export const readImportableDemoTransactions = () => {
