@@ -864,7 +864,7 @@ dependencies = [
 
 [[package]]
 name = "ducat"
-version = "4.0.129"
+version = "4.0.130"
 dependencies = [
  "base64 0.23.1",
  "log",
