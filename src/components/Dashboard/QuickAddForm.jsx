@@ -93,7 +93,7 @@ const QuickAddForm = ({ visible = false }) => {
       </label>
       <label className="min-w-0">
         <span className="sr-only">{t("transactionModal.date")}</span>
-        <Input type="date" value={date} onChange={(event) => event.target.value && setField("date", event.target.value)} className="min-w-0 max-w-full appearance-none" disabled={disabled} />
+        <Input type="date" value={date} onChange={(event) => event.target.value && setField("date", event.target.value)} className="block min-w-0 max-w-full appearance-none whitespace-nowrap" disabled={disabled} />
       </label>
       <Button type="submit" disabled={disabled || submitting || !amount}>{t("dashboard.quickAddSubmit")}</Button>
     </form>

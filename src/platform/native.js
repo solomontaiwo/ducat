@@ -81,6 +81,7 @@ export const startNativeShell = async ({ onActive, onInactive } = {}) => {
     let keyboardHeight = 0;
     let settled = false;
     let fullHeight = window.innerHeight;
+    let lastWidth = window.innerWidth;
     const applyInset = () => {
       const shrunk = Math.max(0, fullHeight - window.innerHeight);
       const inset = keyboardHeight > 0 ? Math.max(0, keyboardHeight - shrunk) : 0;
@@ -89,7 +90,10 @@ export const startNativeShell = async ({ onActive, onInactive } = {}) => {
       revealFocusedField();
     };
     const onWillShow = (event) => {
-      if (!keyboardHeight) fullHeight = window.innerHeight;
+      if (!keyboardHeight) {
+        fullHeight = window.innerHeight;
+        lastWidth = window.innerWidth;
+      }
       keyboardHeight = Number(event?.keyboardHeight) || keyboardHeight;
       root.dataset.keyboard = "open";
     };
@@ -103,12 +107,21 @@ export const startNativeShell = async ({ onActive, onInactive } = {}) => {
     const onHide = () => {
       keyboardHeight = 0;
       settled = false;
+      fullHeight = window.innerHeight;
+      lastWidth = window.innerWidth;
       delete root.dataset.keyboard;
       root.style.setProperty("--keyboard-inset", "0px");
     };
     const onResize = () => {
-      if (!keyboardHeight) fullHeight = window.innerHeight;
-      else if (settled) applyInset();
+      // Width change while keyboard is open means rotation or Duo fold/unfold:
+      // the pre-transition fullHeight is no longer valid.
+      if (!keyboardHeight || window.innerWidth !== lastWidth) {
+        fullHeight = window.innerHeight;
+        lastWidth = window.innerWidth;
+        if (keyboardHeight) root.style.setProperty("--keyboard-inset", "0px");
+      } else if (settled) {
+        applyInset();
+      }
     };
     window.addEventListener("keyboardWillShow", onWillShow);
     window.addEventListener("keyboardDidShow", onDidShow);

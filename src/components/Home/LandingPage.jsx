@@ -118,7 +118,7 @@ const LandingPage = () => {
         <Button className="hidden rounded-full md:inline-flex" onClick={() => navigate("/register")}>{t("landing.register")}</Button>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 space-y-20 px-5 pb-12 pt-10 sm:space-y-28 lg:pt-16">
+      <div className="mx-auto w-full max-w-6xl flex-1 space-y-20 px-5 pb-12 pt-10 sm:space-y-28 lg:pt-16">
         <section className="grid grid-cols-1 items-center gap-9 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-10">
           <div className="animate-page-in space-y-6">
             <p className="inline-flex rounded-full border border-white/80 bg-card/70 px-3.5 py-1.5 text-[13px] font-bold text-accent-foreground backdrop-blur dark:border-white/10">
@@ -399,7 +399,7 @@ const LandingPage = () => {
             </p>
           </div>
         </section>
-      </main>
+      </div>
 
       <footer className="mx-auto flex w-full max-w-6xl flex-wrap justify-between gap-4 border-t border-border/70 px-5 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] pt-6 text-sm text-muted-foreground">
         <span>© {t("appName")}</span>

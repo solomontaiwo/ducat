@@ -31,12 +31,18 @@
   <title>Ducat</title>
 
   <!-- Applica il tema prima del caricamento di React senza script inline. -->
-  <script type="module" src="/src/theme-init.js"></script>
+  <script src="/theme-init.js"></script>
 
   <style>
     /* Pre-React background matching Tailwind's --background values to prevent flash */
     :root {
       background-color: #f5f6f8; /* hsl(220 20% 97%) - light theme */
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not(.light) {
+        background-color: #0b0d13;
+      }
     }
 
     .dark {

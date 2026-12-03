@@ -167,8 +167,22 @@ export const transactionRecord = (id, userId, fields) => {
   return vaultRecord(TABLE, id, { id, user_id: userId, schema_version: 2, created_at: timestamp, updated_at: timestamp, ...fields });
 };
 
+let cachedVaultNormalized = { vault: null, revision: -1, rows: null };
+
+const readNormalizedVaultRows = (vault, list, onInvalid) => {
+  const rev = typeof vault.revision === "function" ? vault.revision() : -1;
+  if (!onInvalid && rev >= 0 && cachedVaultNormalized.vault === vault && cachedVaultNormalized.revision === rev && cachedVaultNormalized.rows) {
+    return cachedVaultNormalized.rows;
+  }
+  const normalized = normalizeRows(list(TABLE), onInvalid);
+  if (!onInvalid && rev >= 0) {
+    cachedVaultNormalized = { vault, revision: rev, rows: normalized };
+  }
+  return normalized;
+};
+
 const readVaultTransactions = (vault, options) => vault.read(({ list }) =>
-  filterOfflineTransactions(normalizeRows(list(TABLE), options?.onInvalid), [], options), options?.forceRefresh);
+  filterOfflineTransactions(readNormalizedVaultRows(vault, list, options?.onInvalid), [], options), options?.forceRefresh);
 
 export const TransactionService = {
   /** The most recently created transactions, kept current while subscribed. */

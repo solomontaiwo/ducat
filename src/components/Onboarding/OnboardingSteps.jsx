@@ -159,7 +159,7 @@ export const MonthStep = ({ ctx }) => {
     else list.scrollLeft = left;
   }, [state.payday, reduceMotion]);
 
-  const fill = `${((state.incomeMinor - range.min) / (range.max - range.min)) * 100}%`;
+  const fill = `${Math.max(0, Math.min(100, ((state.incomeMinor - range.min) / (range.max - range.min)) * 100))}%`;
 
   return (
     <Step
@@ -169,8 +169,8 @@ export const MonthStep = ({ ctx }) => {
           <div className="ob-hero-label">{t("welcome.left")}</div>
           <div className="ob-hero-value"><AnimatedNumber value={summary.leftMinor} format={(value) => money(Math.round(value))} /></div>
           <div className="ob-hero-row">
-            <div><small>{t("welcome.income")}</small><b>{signed(state.incomeMinor)}</b></div>
-            <div><small>{t("welcome.expenses")}</small><b>{signed(-summary.spentMinor)}</b></div>
+            <div><small>{t("welcome.income")}</small><b>{state.incomeMinor > 0 ? signed(state.incomeMinor) : money(0)}</b></div>
+            <div><small>{t("welcome.expenses")}</small><b>{summary.spentMinor > 0 ? signed(-summary.spentMinor) : money(0)}</b></div>
           </div>
           <Ribbon cycle={summary.cycle} shortDate={shortDate} todayLabel={t("month.today", { date: shortDate(today) })} />
         </div>

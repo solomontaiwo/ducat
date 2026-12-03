@@ -24,8 +24,9 @@ public class ReceiptScannerPlugin: CAPPlugin, CAPBridgedPlugin, VNDocumentCamera
     }
 
     private var presenter: UIViewController? {
-        guard let controller = bridge?.viewController, controller.viewIfLoaded?.window != nil,
-              controller.presentedViewController == nil else { return nil }
+        guard let controller = bridge?.viewController, let window = controller.viewIfLoaded?.window,
+              controller.presentedViewController == nil,
+              window.rootViewController?.presentedViewController == nil else { return nil }
         return controller
     }
 
@@ -159,7 +160,10 @@ public class ReceiptScannerPlugin: CAPPlugin, CAPBridgedPlugin, VNDocumentCamera
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
         let supported = try request.supportedRecognitionLanguages()
-        let languages = ["it-IT", "en-US"].filter { supported.contains($0) }
+        let appLanguages = ["it-IT", "en-US", "de-DE", "fr-FR", "es-ES", "pt-PT", "nl-NL", "pl-PL", "sv-SE", "ro-RO"]
+        let preferred = Locale.preferredLanguages + appLanguages
+        var seen = Set<String>()
+        let languages = preferred.filter { supported.contains($0) && seen.insert($0).inserted }
         if !languages.isEmpty { request.recognitionLanguages = languages }
         request.usesLanguageCorrection = true
         try VNImageRequestHandler(cgImage: image, orientation: orientation).perform([request])

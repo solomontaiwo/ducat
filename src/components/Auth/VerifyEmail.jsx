@@ -89,7 +89,7 @@ const VerifyEmail = () => {
   };
 
   return (
-    <div className="min-h-[100dvh] flex items-center justify-center bg-background px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-[calc(env(safe-area-inset-top)+1rem)]">
+    <div className="flex min-h-[100dvh] items-center justify-center bg-background pb-[calc(env(safe-area-inset-bottom)+1rem)] pl-[max(1rem,calc(env(safe-area-inset-left)+0.5rem))] pr-[max(1rem,calc(env(safe-area-inset-right)+0.5rem))] pt-[calc(env(safe-area-inset-top)+1rem)]">
       <Card className="w-full max-w-lg">
         <CardHeader>
           <CardTitle>{t("auth.verifyEmail.title")}</CardTitle>

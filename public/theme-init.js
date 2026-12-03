@@ -1,0 +1,18 @@
+(() => {
+  const setThemeMeta = () => {
+    let savedTheme = "system";
+    try {
+      savedTheme = localStorage.getItem("theme") || "system";
+    } catch {
+      // Storage can be unavailable in restrictive/private browsing contexts.
+    }
+    const systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const isDarkMode = savedTheme === "dark" || (savedTheme === "system" && systemPrefersDark);
+    document.documentElement.classList.toggle("dark", isDarkMode);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", isDarkMode ? "#0b0d13" : "#f5f6f8");
+  };
+
+  setThemeMeta();
+  window.addEventListener("storage", setThemeMeta);
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", setThemeMeta);
+})();

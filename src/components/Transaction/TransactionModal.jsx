@@ -33,7 +33,10 @@ const TransactionModal = ({ show, onClose, onSubmit, onDelete, transaction, init
   const closeTimerRef = useRef(null);
 
   useEffect(() => {
-    if (!isMobile() || document.documentElement.dataset.host === "macos") return undefined;
+    if (!show || !isMobile() || document.documentElement.dataset.host === "macos") {
+      keyboardVisibleRef.current = false;
+      return undefined;
+    }
     const onKeyboardShow = () => { keyboardVisibleRef.current = true; };
     const onKeyboardHide = () => {
       keyboardVisibleRef.current = false;
@@ -46,8 +49,9 @@ const TransactionModal = ({ show, onClose, onSubmit, onDelete, transaction, init
       window.removeEventListener("keyboardDidHide", onKeyboardHide);
       clearTimeout(closeTimerRef.current);
       pendingCloseRef.current = null;
+      keyboardVisibleRef.current = false;
     };
-  }, []);
+  }, [show]);
 
   const closeDialog = useCallback(() => {
     if (pendingCloseRef.current) return;
@@ -78,6 +82,7 @@ const TransactionModal = ({ show, onClose, onSubmit, onDelete, transaction, init
   }, []);
 
   const handleSubmit = useCallback(async (payload) => {
+    if (pendingCloseRef.current) return false;
     const success = onSubmit
       ? await onSubmit(payload)
       : isEdit
@@ -93,7 +98,7 @@ const TransactionModal = ({ show, onClose, onSubmit, onDelete, transaction, init
         ref={contentRef}
         variant="sheet"
         onOpenAutoFocus={focusDialog}
-        className="transaction-dialog flex h-full flex-col overflow-hidden p-0 sm:h-fit split-dialog:max-w-4xl"
+        className="transaction-dialog flex flex-col overflow-hidden p-0 sm:h-fit split-dialog:max-w-4xl"
       >
         <DialogHeader className="shrink-0 px-5 pb-4 pt-5 text-left short:pb-2 short:pt-3">
           <DialogTitle className="pr-10 text-xl">

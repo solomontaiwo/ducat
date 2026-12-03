@@ -117,20 +117,27 @@ const TransactionList = () => {
   const hasCustomDates = isDateKey(customFrom) || isDateKey(customTo);
   const { startDate, endDate } = useMemo(() => {
     if (hasCustomDates) {
-      const start = isDateKey(customFrom) ? dateKeyToDate(customFrom) : null;
-      const end = isDateKey(customTo) ? new Date(dateKeyToDate(customTo).setHours(23, 59, 59, 999)) : null;
-      if (start && end && start > end) return { startDate: end, endDate: start };
+      let fromKey = isDateKey(customFrom) ? customFrom : null;
+      let toKey = isDateKey(customTo) ? customTo : null;
+      if (fromKey && toKey && fromKey > toKey) [fromKey, toKey] = [toKey, fromKey];
+      const start = fromKey ? new Date(dateKeyToDate(fromKey).setHours(0, 0, 0, 0)) : null;
+      const end = toKey ? new Date(dateKeyToDate(toKey).setHours(23, 59, 59, 999)) : null;
       return { startDate: start, endDate: end };
     }
     if (allTime) return { startDate: null, endDate: null };
     return { startDate: monthRange.startDate, endDate: monthRange.endDate };
   }, [hasCustomDates, customFrom, customTo, allTime, monthRange.startDate, monthRange.endDate]);
 
-  const getCategoryLabel = useCallback((category) => {
-    const categoryData = [...expenseCategories, ...incomeCategories].find((c) => c.value === category);
-    if (categoryData) return categoryData.label;
-    return t(`categories.${category}`, { defaultValue: category });
-  }, [expenseCategories, incomeCategories, t]);
+  const categoryLabels = useMemo(() => {
+    const map = new Map();
+    for (const c of expenseCategories) map.set(c.value, c.label);
+    for (const c of incomeCategories) map.set(c.value, c.label);
+    return map;
+  }, [expenseCategories, incomeCategories]);
+
+  const getCategoryLabel = useCallback((category) => (
+    categoryLabels.get(category) ?? t(`categories.${category}`, { defaultValue: category })
+  ), [categoryLabels, t]);
 
   // Refresh the full-history search snapshot after every transaction revision.
   const userId = currentUser?.uid;
@@ -358,7 +365,7 @@ const TransactionList = () => {
 
   const loading = authLoading || (isLoadingInitial && allLoadedTransactions.length === 0 && transactions.length === 0);
 
-  const formatGroupDate = (date) => formatGroupDateLabel(date, i18n.language, t);
+  const formatGroupDate = useCallback((date) => formatGroupDateLabel(date, i18n.language, t), [i18n.language, t]);
 
   const handleDeleteClick = useCallback((transactionId) => {
     setDeleteConfirm(transactionId);
@@ -498,19 +505,23 @@ const TransactionList = () => {
   const handleBulkCategory = useCallback(async (nextCategory) => {
     if (!nextCategory || !selectedItems.length || bulkBusy || hasMixedBulkTypes) return;
     setBulkBusy(true);
+    let failed = 0;
     try {
       for (const item of selectedItems) {
         const ok = await updateTransaction(item.id, { category: nextCategory }, { silent: true });
         if (ok) {
           setAllLoadedTransactions((prev) => prev.map((row) => (row.id === item.id ? { ...row, category: nextCategory } : row)));
           setHistoryIndex((prev) => prev && prev.map((row) => (row.id === item.id ? { ...row, category: nextCategory } : row)));
+        } else {
+          failed += 1;
         }
       }
+      if (failed > 0) notification.error(t("notifications.updateError"));
       exitSelection();
     } finally {
       setBulkBusy(false);
     }
-  }, [selectedItems, bulkBusy, hasMixedBulkTypes, updateTransaction, exitSelection, setHistoryIndex]);
+  }, [selectedItems, bulkBusy, hasMixedBulkTypes, updateTransaction, exitSelection, setHistoryIndex, notification, t]);
 
   const confirmBulkDelete = useCallback(() => {
     const ids = selectedItems.map((item) => item.id);
@@ -595,6 +606,12 @@ const TransactionList = () => {
     setReloadKey((value) => value + 1);
   }, [isDemo, currentUser, syncOfflineQueue]);
 
+  const groupedTransactions = useMemo(() => (
+    isSearching
+      ? groupTransactionsByMonth(filteredTransactions, i18n.language)
+      : groupTransactionsByDate(filteredTransactions, formatGroupDate)
+  ), [isSearching, filteredTransactions, i18n.language, formatGroupDate]);
+
   if (loading) {
     return (
       <div className="page-shell">
@@ -621,9 +638,6 @@ const TransactionList = () => {
     );
   }
 
-  const groupedTransactions = isSearching
-    ? groupTransactionsByMonth(filteredTransactions, i18n.language)
-    : groupTransactionsByDate(filteredTransactions, formatGroupDate);
   const isAmountSorted = sortBy !== "date-desc";
   const hasAdvancedActive = hasCustomDates || hasAmountFilter;
   const hasFilters = searchTerm || selectedCategory !== "all" || selectedType !== "all" || isAmountSorted || hasAdvancedActive;

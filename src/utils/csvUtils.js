@@ -1,4 +1,4 @@
-const FORMULA_PREFIX = /^[=+\-@\t\r]/;
+const FORMULA_PREFIX = /^\s*[=+\-@\t\r\n|]/;
 
 export const neutralizeSpreadsheetFormula = (value) => {
   const text = value == null ? "" : String(value);

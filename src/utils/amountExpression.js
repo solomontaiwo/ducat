@@ -39,12 +39,14 @@ const tokenize = (input) => {
       let start = index;
       while (index < normalized.length && /[0-9.,]/.test(normalized[index])) index += 1;
       const slice = normalized.slice(start, index);
-      // Accept "12,50", "12.50" or "1.234,56"
+      // Accept "12,50", "12.50", "1.500", "1,500" or "1.234,56"
       let numeric;
       if (/^\d{1,3}(?:[.,]\d{3})+[.,]\d{1,2}$/.test(slice)) {
         const dec = slice.match(/[.,](\d{1,2})$/);
         const digits = slice.replace(/[.,]/g, "");
         numeric = Number(`${digits.slice(0, -dec[1].length)}.${dec[1]}`);
+      } else if (/^\d{1,3}(?:\.\d{3})+$/.test(slice) || /^\d{1,3}(?:,\d{3})+$/.test(slice)) {
+        numeric = Number(slice.replace(/[.,]/g, ""));
       } else if (/^\d+(?:[.,]\d*)?$/.test(slice) || /^[.,]\d+$/.test(slice)) {
         numeric = Number(slice.replace(",", "."));
       } else {
@@ -72,6 +74,8 @@ export const evaluateAmountExpression = (raw, digits = accountFractionDigits()) 
   if (!tokens || !tokens.length) return null;
 
   let pos = 0;
+  let depth = 0;
+  const MAX_DEPTH = 32;
   const peek = () => tokens[pos];
   const consume = () => tokens[pos++];
 
@@ -83,8 +87,11 @@ export const evaluateAmountExpression = (raw, digits = accountFractionDigits()) 
       return token.value;
     }
     if (token.type === "op" && token.value === "(") {
+      if (depth >= MAX_DEPTH) return Number.NaN;
+      depth += 1;
       consume();
       const inner = parseExpr();
+      depth -= 1;
       if (peek()?.value !== ")") return Number.NaN;
       consume();
       return inner;

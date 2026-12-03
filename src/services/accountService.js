@@ -45,8 +45,8 @@ export const deleteCurrentAccount = async (password) => {
   clearOffline();
   clearAllOfflineQueues();
   setBiometricLockEnabled(false);
-  await disableQuickLogin();
-  await Promise.all([
+  await Promise.allSettled([
+    disableQuickLogin(),
     clearRecurringReminders(),
     setRecurringReminderDetails(false),
     setDeviceApprovalNotificationsEnabled(user?.uid, false),

@@ -28,17 +28,32 @@ const toNumber = (value) => {
 
 const currencyOf = (currency) => (typeof currency === "string" ? currency : getAccountCurrency());
 
-const formatWith = (value, locale, currency, fractionDigits, currencyDisplay = "narrowSymbol") => toNumber(value).toLocaleString(locale, {
-  style: "currency",
-  currency,
-  // "$" rather than "US$": an account has a single currency, so the short
-  // symbol is never ambiguous.
-  currencyDisplay,
-  minimumFractionDigits: fractionDigits,
-  maximumFractionDigits: fractionDigits,
-  // Italian locale data skips the separator for 4-digit numbers ("7444,00 €").
-  useGrouping: "always",
-});
+const formatterCache = new Map();
+
+const getFormatter = (locale, currency, fractionDigits, currencyDisplay) => {
+  const key = `${locale}|${currency}|${fractionDigits}|${currencyDisplay}`;
+  let formatter = formatterCache.get(key);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(locale, {
+      style: "currency",
+      currency,
+      // "$" rather than "US$": an account has a single currency, so the short
+      // symbol is never ambiguous.
+      currencyDisplay,
+      minimumFractionDigits: fractionDigits,
+      maximumFractionDigits: fractionDigits,
+      // Italian locale data skips the separator for 4-digit numbers ("7444,00 €").
+      useGrouping: "always",
+    });
+    if (formatterCache.size > 64) formatterCache.clear();
+    formatterCache.set(key, formatter);
+  }
+  return formatter;
+};
+
+const formatWith = (value, locale, currency, fractionDigits, currencyDisplay = "narrowSymbol") => (
+  getFormatter(locale, currency, fractionDigits, currencyDisplay).format(toNumber(value))
+);
 
 const formatCurrency = (value, locale, currency) => {
   const code = currencyOf(currency);

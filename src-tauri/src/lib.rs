@@ -50,7 +50,7 @@ fn restore_window_state(window: &tauri::WebviewWindow, path: &PathBuf) {
 
 fn save_window_state(window: &tauri::WebviewWindow, path: &PathBuf) {
     let maximized = window.is_maximized().unwrap_or(false);
-    let Ok(size) = window.outer_size() else { return };
+    let Ok(size) = window.inner_size() else { return };
     let Ok(pos) = window.outer_position() else { return };
     if size.width < 360 || size.height < 600 {
         return;
@@ -244,14 +244,24 @@ pub fn run() {
                     restore_window_state(&window, &path);
                     let win_for_save = window.clone();
                     let path_for_save = path.clone();
+                    let last_saved = std::sync::Mutex::new(std::time::Instant::now() - std::time::Duration::from_secs(1));
                     window.on_window_event(move |event| {
-                        if matches!(
-                            event,
-                            WindowEvent::CloseRequested { .. }
-                                | WindowEvent::Resized(_)
-                                | WindowEvent::Moved(_)
-                        ) {
-                            save_window_state(&win_for_save, &path_for_save);
+                        let is_close = matches!(event, WindowEvent::CloseRequested { .. });
+                        if is_close || matches!(event, WindowEvent::Resized(_) | WindowEvent::Moved(_)) {
+                            let should_write = is_close || last_saved
+                                .lock()
+                                .map(|mut t| {
+                                    if t.elapsed() >= std::time::Duration::from_millis(400) {
+                                        *t = std::time::Instant::now();
+                                        true
+                                    } else {
+                                        false
+                                    }
+                                })
+                                .unwrap_or(true);
+                            if should_write {
+                                save_window_state(&win_for_save, &path_for_save);
+                            }
                         }
                     });
                 }

@@ -107,13 +107,13 @@ const useAccountSummary = () => {
           expenseMinor = transactions.filter((item) => item.type === "expense").reduce((sum, item) => sum + item.amountMinor, 0);
           firstDate = transactions.reduce((min, item) => (!min || item.date < min ? item.date : min), null);
         } else {
-          const [total, totals, first] = await Promise.all([getTotalTransactionCount({}), getTransactionTotals({}), getFirstTransactionDate()]);
-          count = total;
+          const [totals, first] = await Promise.all([getTransactionTotals({}), getFirstTransactionDate()]);
+          count = totals.count;
           incomeMinor = totals.incomeMinor;
           expenseMinor = totals.expenseMinor;
           firstDate = first;
         }
-        const months = firstDate ? differenceInCalendarMonths(new Date(), firstDate) + 1 : 0;
+        const months = firstDate ? Math.max(1, differenceInCalendarMonths(new Date(), firstDate) + 1) : 0;
         if (!cancelled) {
           setSummary({ count, months, firstDate, averageSaving: months ? minorToMajor(Math.round((incomeMinor - expenseMinor) / months)) : 0 });
         }
@@ -664,7 +664,7 @@ const Profile = () => {
           </div>
           <p className="flex justify-center gap-3 text-xs text-muted-foreground">
             <FiLock className="h-3.5 w-3.5" aria-hidden="true" />
-            <Link to="/privacy" className="hover:underline">Privacy</Link>
+            <Link to="/privacy" className="hover:underline">{t("landing.footer.privacy", { defaultValue: "Privacy" })}</Link>
             <span aria-hidden="true">·</span>
             <Link to="/terms" className="hover:underline">{t("profilePage.terms")}</Link>
           </p>

@@ -6,8 +6,9 @@ import { AUTH_STORAGE_KEY, noVaultKey } from "../utils/authStorageKey.js";
 import i18n from "../utils/i18n.jsx";
 import { toEmailLanguage } from "../utils/emailLanguage.js";
 import { setBiometricLockEnabled } from "../platform/biometricLock.js";
-import { blockQuickLoginAutoStart } from "../utils/quickLoginOffer.js";
+import { blockQuickLoginAutoStart, setPendingQuickLogin } from "../utils/quickLoginOffer.js";
 import { clearOfflineForUser } from "../utils/offlineCache.js";
+import { DEMO_FLAG_KEY } from "../utils/demoStorage.js";
 import { runAppEntrance } from "../utils/appEntrance.js";
 
 const AuthContext = createContext();
@@ -125,7 +126,9 @@ export const AuthProvider = ({ children }) => {
     removeLocalValue(PENDING_KEY);
     setPendingEmail(null);
     setBiometricLockEnabled(false);
+    setPendingQuickLogin(null);
     blockQuickLoginAutoStart();
+    removeLocalValue(DEMO_FLAG_KEY);
     if (import.meta.env.MODE === "mobile") {
       try {
         const { clearRecurringReminders, setDeviceApprovalNotificationsEnabled, setRecurringReminderDetails } = await import("../platform/reminders.js");
@@ -142,6 +145,8 @@ export const AuthProvider = ({ children }) => {
       removeLocalValue(`${PROFILE_NAME_KEY}${uid}`);
       removeLocalValue(noVaultKey(uid));
       clearOfflineForUser(uid);
+      removeLocalValue(`ducat-offline-queue:${uid}`);
+      removeLocalValue(`ducat-offline-mutations:${uid}`);
     }
     try {
       const { TransactionService } = await import("../services/transactionService.jsx");
@@ -155,7 +160,10 @@ export const AuthProvider = ({ children }) => {
       await signOut();
       if (uid) {
         await import("../utils/vaultDeviceUnlock.js")
-          .then(({ clearPairedVaultSession }) => clearPairedVaultSession(uid))
+          .then(({ clearPairedVaultSession, clearVaultDeviceSession }) => Promise.allSettled([
+            clearPairedVaultSession(uid),
+            clearVaultDeviceSession(uid),
+          ]))
           .catch(() => {});
       }
     } catch (error) {

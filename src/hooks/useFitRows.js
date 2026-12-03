@@ -28,10 +28,13 @@ export const useFitRows = ({ enabled, rowHeight, minRows = 1 }) => {
       setAvailable(0);
       return;
     }
+    // Hidden kept-alive tab: skip measuring so scrollTop of another tab does not corrupt height.
+    if (element.closest("[hidden]")) return;
+    const rect = element.getBoundingClientRect();
     const card = element.closest("section");
     const page = element.closest(".app-main");
     const scrollTop = document.scrollingElement?.scrollTop || 0;
-    const top = element.getBoundingClientRect().top + scrollTop;
+    const top = rect.top + scrollTop;
     const next = Math.floor(window.innerHeight - top - px(card, "paddingBottom") - px(page, "paddingBottom"));
     setAvailable((previous) => (Math.abs(previous - next) > 1 ? next : previous));
   }, [enabled]);
@@ -39,19 +42,25 @@ export const useFitRows = ({ enabled, rowHeight, minRows = 1 }) => {
   useLayoutEffect(() => {
     measure();
     if (!enabled) return undefined;
+    let frame = 0;
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+    };
     // The list's top moves when the cards above it load or reflow; its own
     // height never feeds back into that position.
-    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(measure) : null;
+    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(schedule) : null;
     const grid = ref.current?.closest(".dashboard-summary");
     if (observer && grid) [...grid.children].forEach((child) => observer.observe(child));
     // Elsewhere, content loading above it changes the height of the page.
     else if (observer) observer.observe(document.body);
-    window.addEventListener("resize", measure);
-    window.addEventListener("orientationchange", measure);
+    window.addEventListener("resize", schedule);
+    window.addEventListener("orientationchange", schedule);
     return () => {
+      cancelAnimationFrame(frame);
       observer?.disconnect();
-      window.removeEventListener("resize", measure);
-      window.removeEventListener("orientationchange", measure);
+      window.removeEventListener("resize", schedule);
+      window.removeEventListener("orientationchange", schedule);
     };
   }, [enabled, measure]);
 

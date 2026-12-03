@@ -10,7 +10,7 @@ import { useNavigate } from "../../router/RouterProvider";
 import { CategoryBadge } from "../Transaction/TransactionRow.jsx";
 import { Button } from "../ui/button";
 import formatCurrency, { moneyLocale } from "../../utils/formatCurrency.jsx";
-import { currencySymbol } from "../../utils/currency.js";
+import { currencyFractionDigits, currencySymbol } from "../../utils/currency.js";
 import { useAccountCurrency } from "../../hooks/useAccountCurrency.js";
 import { minorToMajor, parseMoneyToMinor } from "../../utils/money.js";
 import { AVERAGE_MONTHS, averageByCategory, averageRange, budgetRows, suggestLimitMinor } from "../../utils/budgets.js";
@@ -21,9 +21,11 @@ import { useTransactionRange } from "../../hooks/useTransactionRange.js";
 import { calculateStats } from "../../utils/statsUtils.jsx";
 import { todayDateKey } from "../../utils/dateUtils.js";
 
-const toInput = (minor, language) => {
+const toInput = (minor, language, currency) => {
   if (!minor) return "";
-  const raw = String(minorToMajor(minor));
+  const major = minorToMajor(minor);
+  const digits = currency ? currencyFractionDigits(currency) : 2;
+  const raw = String(digits === 0 ? Math.round(major) : major);
   return normalizeLanguage(language) === "en" ? raw : raw.replace(".", ",");
 };
 
@@ -58,8 +60,8 @@ const BudgetsPage = () => {
   const [touched, setTouched] = useState(false);
 
   useEffect(() => {
-    if (ready && !touched) setValues(Object.fromEntries(Object.entries(budgets).map(([category, minor]) => [category, toInput(minor, i18n.language)])));
-  }, [budgets, touched, ready, i18n.language]);
+    if (ready && !touched) setValues(Object.fromEntries(Object.entries(budgets).map(([category, minor]) => [category, toInput(minor, i18n.language, currency)])));
+  }, [budgets, touched, ready, i18n.language, currency]);
 
   useEffect(() => {
     let cancelled = false;
@@ -97,7 +99,7 @@ const BudgetsPage = () => {
       const next = { ...current };
       categories.forEach(({ value }) => {
         const suggestion = suggestLimitMinor(averages[value]);
-        if (!next[value] && suggestion) next[value] = toInput(suggestion, i18n.language);
+        if (!next[value] && suggestion) next[value] = toInput(suggestion, i18n.language, currency);
       });
       return next;
     });
@@ -108,7 +110,7 @@ const BudgetsPage = () => {
     for (const [category, value] of Object.entries(values)) {
       if (!value) continue;
       try {
-        const minor = parseMoneyToMinor(value.replace(",", "."));
+        const minor = parseMoneyToMinor(value, { allowZero: true });
         if (minor > 0) limits[category] = minor;
       } catch {
         notification.error(t("transaction.invalidAmount"));
@@ -190,7 +192,7 @@ const BudgetsPage = () => {
       </ul>
       </div>
 
-      <div data-testid="budget-actions" className="sticky bottom-[calc(var(--mobile-nav-height,76px)+env(safe-area-inset-bottom)+0.75rem)] z-20 rounded-2xl bg-background/95 p-2 shadow-lg md:static md:bg-transparent md:p-0 md:shadow-none">
+      <div data-testid="budget-actions" className="sticky bottom-[calc(var(--mobile-nav-height,76px)+var(--keyboard-inset,0px)+env(safe-area-inset-bottom)+0.75rem)] z-20 rounded-2xl bg-background/95 p-2 shadow-lg sm:ml-auto sm:w-fit sm:rounded-full sm:bg-transparent sm:p-0 sm:shadow-none md:static">
         <div className="grid grid-cols-1 gap-2 sm:ml-auto sm:w-fit sm:grid-flow-col sm:auto-cols-fr sm:grid-cols-none">
           {hasSuggestions && (
             <Button size="lg" variant="outline" className="order-2 sm:order-none" onClick={applySuggestions} disabled={!ready || saving}>{t("budgets.useSuggestions")}</Button>

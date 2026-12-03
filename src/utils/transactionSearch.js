@@ -12,13 +12,15 @@ const fold = (text = "") => String(text)
 /** Minimum length before a search runs across the whole history. */
 export const MIN_SEARCH_LENGTH = 2;
 
+export const prepareSearchNeedle = (term) => fold(term).trim();
+
 /**
  * Matches a search term against description, category (key and translated
  * label) and amount. Accent- and case-insensitive; "21" or "21,5" match the
  * amount 21,50.
  */
-export const matchesSearch = (transaction, term, getCategoryLabel) => {
-  const needle = fold(term).trim();
+export const matchesSearch = (transaction, term, getCategoryLabel, preparedNeedle = null) => {
+  const needle = preparedNeedle ?? prepareSearchNeedle(term);
   if (!needle) return true;
   if (fold(transaction.description).includes(needle)) return true;
   if (fold(transaction.category).includes(needle)) return true;

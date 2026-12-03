@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import Skeleton from "react-loading-skeleton";
@@ -10,11 +11,13 @@ import { useEnteringIds } from "../../hooks/useEnteringIds.js";
 
 const RecentTransactions = ({ transactions = [], loading = false, onSelect, onAddFirst, emptyLabel, limit = 5, resetKey = "" }) => {
   const { t, i18n } = useTranslation();
-  const recent = [...transactions].sort((first, second) => {
-    const dateDifference = new Date(second.date) - new Date(first.date);
-    const creationDifference = (new Date(second.createdAt).getTime() || 0) - (new Date(first.createdAt).getTime() || 0);
+  const recent = useMemo(() => [...transactions].sort((first, second) => {
+    const dateDifference = (second.date?.getTime?.() || new Date(second.date).getTime() || 0)
+      - (first.date?.getTime?.() || new Date(first.date).getTime() || 0);
+    const creationDifference = (second.createdAt?.getTime?.() || new Date(second.createdAt).getTime() || 0)
+      - (first.createdAt?.getTime?.() || new Date(first.createdAt).getTime() || 0);
     return dateDifference || creationDifference || compareTransactions(first, second);
-  }).slice(0, limit);
+  }).slice(0, limit), [transactions, limit]);
 
   const entering = useEnteringIds(loading ? [] : recent.map((item) => item.id), resetKey);
 

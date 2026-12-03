@@ -4,6 +4,7 @@ import Sheet from "../ui/sheet.jsx";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
+import { Select } from "../ui/select";
 import { suggestCategory } from "../../utils/categorySuggest.js";
 import { currencyFractionDigits } from "../../utils/currency.js";
 import { parseMoneyToMinor } from "../../utils/money.js";
@@ -107,14 +108,13 @@ const FixedCostSheet = ({ ctx, item, onClose, onSave, onRemove }) => {
         </div>
         <div className="space-y-2">
           <Label htmlFor="ob-fixed-day">{t("fixed.day")}</Label>
-          <select
+          <Select
             id="ob-fixed-day"
             value={day}
             onChange={(event) => setDay(Number(event.target.value))}
-            className="h-11 w-full rounded-xl border border-input bg-card px-3 text-base"
           >
             {DAYS.map((value) => <option key={value} value={value}>{t("fixed.dayShort", { day: value })}</option>)}
-          </select>
+          </Select>
         </div>
       </form>
     </Sheet>

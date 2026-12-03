@@ -1,3 +1,4 @@
+import { memo } from "react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { FiCalendar, FiClock } from "react-icons/fi";
@@ -92,4 +93,4 @@ TransactionRow.propTypes = {
   className: PropTypes.string,
 };
 
-export default TransactionRow;
+export default memo(TransactionRow);

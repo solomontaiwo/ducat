@@ -462,7 +462,7 @@ const AccountTransactionWrapper = ({ children, stopDemo }) => {
       return true;
     } catch (error) {
       console.error("Error deleting transaction:", error);
-      notification.error(t('notifications.deleteError'));
+      if (!silent) notification.error(t('notifications.deleteError'));
       return false;
     } finally {
       endProcessing();

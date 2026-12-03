@@ -103,13 +103,13 @@ const Toast = ({ toast, onDismiss }) => {
         type="button"
         onClick={requestClose}
         aria-label={t("notifications.close", { defaultValue: "Chiudi notifica" })}
-        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground"
+        className="-mr-1 -mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground"
       >
         <FiX className="h-4 w-4" aria-hidden="true" />
       </button>
       <span
-        className={cn("absolute bottom-0 left-0 h-[3px] rounded-r-[3px]", meta.bar)}
-        style={{ width: `${progress}%`, transition: "width 100ms linear" }}
+        className={cn("absolute bottom-0 left-0 h-[3px] w-full origin-left rounded-r-[3px]", meta.bar)}
+        style={{ transform: `scaleX(${Math.max(0, Math.min(1, progress / 100))})`, transition: "transform 100ms linear" }}
         aria-hidden="true"
       />
     </div>
@@ -184,7 +184,7 @@ export const NotificationProvider = ({ children }) => {
     <NotificationContext.Provider value={api}>
       {children}
       <div
-        className="toast-region pointer-events-none fixed top-[calc(env(safe-area-inset-top)+4.5rem)] z-50 flex w-80 -translate-x-1/2 flex-col gap-2 md:top-6"
+        className="toast-region pointer-events-none fixed top-[calc(env(safe-area-inset-top)+4.5rem)] z-[70] flex w-80 -translate-x-1/2 flex-col gap-2 md:top-[max(1.5rem,calc(env(safe-area-inset-top)+0.75rem))]"
         aria-live="polite"
         aria-atomic="false"
       >

@@ -478,7 +478,7 @@ const VaultAccess = ({ uid, email, logout, children }) => {
   const offerRecovery = devicePinArchive && account.active && recovering && !paired;
   const description = canUseDevice && !paired ? "deviceDescription" : setup ? "setupDescription" : devicePinArchive ? accessDescription : legacyDescription;
   return (
-    <main className="flex min-h-[100dvh] items-center justify-center bg-background p-4">
+    <main className="flex min-h-[100dvh] items-center justify-center bg-background pb-[calc(env(safe-area-inset-bottom)+var(--keyboard-inset,0px)+1rem)] pl-[max(1rem,calc(env(safe-area-inset-left)+0.5rem))] pr-[max(1rem,calc(env(safe-area-inset-right)+0.5rem))] pt-[calc(env(safe-area-inset-top)+1rem)]">
       <div className="surface w-full max-w-md space-y-4 rounded-3xl p-6 sm:p-8">
         <h1 className="text-2xl font-extrabold">{t(setup ? "vault.setup" : "vault.title")}</h1>
         {account !== undefined && <p className="text-sm text-muted-foreground">{t(description === "passkeyDescription" ? "recovery:access.passkeyDescription" : `vault.${description}`)}</p>}

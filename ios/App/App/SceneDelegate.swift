@@ -122,6 +122,10 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     private func hidePrivacyOverlay() {
         guard let blur = privacyBlurView else { return }
         privacyBlurView = nil
+        if UIAccessibility.isReduceMotionEnabled {
+            blur.removeFromSuperview()
+            return
+        }
         UIView.animate(withDuration: 0.16, animations: {
             blur.alpha = 0
         }, completion: { _ in

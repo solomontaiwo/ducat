@@ -9,6 +9,7 @@ import { supabase, unwrap } from "../utils/supabaseClient.js";
 import { readVaultLocal, storeVaultLocal, clearVaultLocal } from "../utils/vaultStorage.js";
 import { vaultBinding } from "../utils/vaultCrypto.js";
 import { clearOfflineForUser } from "../utils/offlineCache.js";
+import { removeLocalValue } from "../utils/storage.js";
 import { archiveKeychain } from "../platform/authStorage.js";
 import { runtime, WEB } from "../platform/index.js";
 import { emitLocalChange, onLocalChange } from "./changeEvents.js";
@@ -120,6 +121,8 @@ export const forgetVaultOnDevice = async (uid) => {
   if (currentVault(uid)) setCurrentVault(null);
   await Promise.allSettled([clearVaultLocal(uid), archiveKeychain.remove(uid)]);
   clearOfflineForUser(uid);
+  removeLocalValue(`ducat-offline-queue:${uid}`);
+  removeLocalValue(`ducat-offline-mutations:${uid}`);
 };
 
 export const listVaultDevices = async (vault) => {

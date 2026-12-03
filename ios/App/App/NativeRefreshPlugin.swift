@@ -69,11 +69,15 @@ public class NativeRefreshPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     private func detach(from scrollView: UIScrollView) {
+        if liftObserver.view === scrollView {
+            scrollView.removeGestureRecognizer(liftObserver)
+        }
         guard let control, scrollView.refreshControl === control else { return }
         refreshPending = false
         if control.isRefreshing { control.endRefreshing() }
         control.reveal()
         scrollView.refreshControl = nil
+        scrollView.alwaysBounceVertical = false
     }
 
     /// The pull crossed the threshold (with the haptic). The control is reset
