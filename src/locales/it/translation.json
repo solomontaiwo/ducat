@@ -162,7 +162,8 @@
     "add": "Nuovo movimento",
     "mainNavigation": "Navigazione principale",
     "demoBadge": "Demo: {{count}} di {{max}} movimenti",
-    "profileAndSettings": "Profilo e impostazioni"
+    "profileAndSettings": "Profilo e impostazioni",
+    "hideKeyboard": "Nascondi tastiera"
   },
   "landing": {
     "badge": "Nessuna pubblicità · i tuoi dati restano tuoi",

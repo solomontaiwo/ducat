@@ -162,7 +162,8 @@
     "add": "Nouvelle opération",
     "mainNavigation": "Navigation principale",
     "demoBadge": "Démo : {{count}} opérations sur {{max}}",
-    "profileAndSettings": "Profil et réglages"
+    "profileAndSettings": "Profil et réglages",
+    "hideKeyboard": "Masquer le clavier"
   },
   "landing": {
     "badge": "Sans publicité · vos données restent à vous",

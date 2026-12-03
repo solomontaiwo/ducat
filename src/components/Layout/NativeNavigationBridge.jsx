@@ -58,6 +58,7 @@ const NativeNavigationBridge = ({ onAvailabilityChange, visible, layout, path, a
         analytics: t("navbar.analytics"),
         profile: t(profilePath === "/profile" ? "navbar.profileAndSettings" : profilePath === "/verify-email" ? "demo.confirmEmail" : "navbar.register"),
         add: t("navbar.add"),
+        hideKeyboard: t("navbar.hideKeyboard"),
       },
     };
     lastStateRef.current = state;

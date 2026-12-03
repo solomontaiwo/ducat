@@ -162,7 +162,8 @@
     "add": "New transaction",
     "mainNavigation": "Main navigation",
     "demoBadge": "Demo: {{count}} of {{max}} transactions",
-    "profileAndSettings": "Profile and settings"
+    "profileAndSettings": "Profile and settings",
+    "hideKeyboard": "Hide keyboard"
   },
   "landing": {
     "badge": "No ads · your data stays yours",

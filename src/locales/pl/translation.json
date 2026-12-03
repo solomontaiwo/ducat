@@ -162,7 +162,8 @@
     "add": "Nowa transakcja",
     "mainNavigation": "Główna nawigacja",
     "demoBadge": "Demo: {{count}} z {{max}} transakcji",
-    "profileAndSettings": "Profil i ustawienia"
+    "profileAndSettings": "Profil i ustawienia",
+    "hideKeyboard": "Ukryj klawiaturę"
   },
   "landing": {
     "badge": "Bez reklam · Twoje dane zostają Twoje",
