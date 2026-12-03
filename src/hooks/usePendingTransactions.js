@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { minorToMajor } from "../utils/money.js";
+import { dateKeyToDate } from "../utils/dateUtils.js";
 
 const loadOfflineQueue = () => import("../utils/offlineQueue.js");
 
@@ -18,7 +19,8 @@ export const usePendingTransactions = (serverTransactions, pendingTransactions, 
       const patch = updates.get(row.id);
       if (!patch) return [row];
       const nextMinor = patch.amountMinor ?? row.amountMinor;
-      return [{ ...row, ...patch, amountMinor: nextMinor, amount: minorToMajor(nextMinor), pendingSync: true }];
+      const nextDate = patch.dateKey ? dateKeyToDate(patch.dateKey) : row.date;
+      return [{ ...row, ...patch, date: nextDate, amountMinor: nextMinor, amount: minorToMajor(nextMinor), pendingSync: true }];
     });
   }, [pendingMutations, serverTransactions]);
 

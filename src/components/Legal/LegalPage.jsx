@@ -59,7 +59,7 @@ const LegalPage = () => {
   const [loaded, setLoaded] = useState({ language, documents: bundledLegal(language) });
 
   useEffect(() => {
-    if (bundledLegal(language) || loaded.language === language) return undefined;
+    if (bundledLegal(language) || (loaded.language === language && loaded.documents)) return undefined;
     let cancelled = false;
     loadLegal(language)
       .then((documents) => { if (!cancelled) setLoaded({ language, documents }); })
@@ -73,7 +73,7 @@ const LegalPage = () => {
   const sections = isPrivacy ? documents.privacy : documents.terms;
 
   return (
-    <main className="min-h-[100dvh] bg-background px-4 pb-[calc(env(safe-area-inset-bottom)+2.5rem)] pt-[calc(env(safe-area-inset-top)+2.5rem)] text-foreground">
+    <div className="min-h-[100dvh] bg-background pb-[calc(env(safe-area-inset-bottom)+2.5rem)] pl-[max(1rem,calc(env(safe-area-inset-left)+0.5rem))] pr-[max(1rem,calc(env(safe-area-inset-right)+0.5rem))] pt-[calc(env(safe-area-inset-top)+2.5rem)] text-foreground">
       <Card className="mx-auto max-w-3xl">
         <CardHeader className="space-y-1">
           <CardTitle>{t(isPrivacy ? "legal.privacyTitle" : "legal.termsTitle")}</CardTitle>
@@ -94,7 +94,7 @@ const LegalPage = () => {
           </div>
         </CardContent>
       </Card>
-    </main>
+    </div>
   );
 };
 

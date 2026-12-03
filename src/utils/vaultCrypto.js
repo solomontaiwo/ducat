@@ -41,7 +41,7 @@ const deriveUnlockKey = async (credential, salt) => {
 };
 
 const recoveryKey = (code) => {
-  const normalized = code.replace(/[\s-]/g, "").toLowerCase();
+  const normalized = code.replace(/[\s\-\u2010-\u2015\u2212]/g, "").toLowerCase();
   if (!/^[0-9a-f]{64}$/.test(normalized)) throw new Error("Invalid recovery code");
   return aes(Uint8Array.from(normalized.match(/../g), (byte) => parseInt(byte, 16)));
 };

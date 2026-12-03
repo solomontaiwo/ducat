@@ -237,7 +237,11 @@ export function PasskeysSheet({ uid, onClose }) {
     setBusy(true);
     setError(null);
     try {
-      await removeVaultPasskey(vault, id);
+      const removed = await removeVaultPasskey(vault, id);
+      if (!removed) {
+        setError("failed");
+        return false;
+      }
       forgetPasskey(id);
       notification.success(t("recovery:passkeys.removed"));
       return true;
@@ -299,7 +303,11 @@ export function DevicesSheet({ uid, onClose }) {
     setBusy(true);
     setError(false);
     try {
-      await removeVaultDevice(vault, id);
+      const removed = await removeVaultDevice(vault, id);
+      if (!removed) {
+        setError(true);
+        return false;
+      }
       notification.success(t("recovery:devices.removed"));
       return true;
     } catch {

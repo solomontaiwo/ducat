@@ -27,6 +27,13 @@ class MainViewController: CAPBridgeViewController {
     private var fallbackBottomConstraint: NSLayoutConstraint?
     private var lastAppliedMetrics: TopCornerBarMetrics?
     private var topBarRegionObserver: UIView?
+    private var keyboardGuideObserver: NSObjectProtocol?
+
+    deinit {
+        if let keyboardGuideObserver {
+            NotificationCenter.default.removeObserver(keyboardGuideObserver)
+        }
+    }
 
     override open func instanceDescriptor() -> InstanceDescriptor {
         let descriptor = super.instanceDescriptor()
@@ -103,6 +110,15 @@ class MainViewController: CAPBridgeViewController {
             fallbackBottomConstraint = webView.bottomAnchor.constraint(equalTo: container.bottomAnchor)
             keyboardBottomConstraint?.isActive = true
             followKeyboardGuideIfUsable()
+            if keyboardGuideObserver == nil {
+                keyboardGuideObserver = NotificationCenter.default.addObserver(
+                    forName: UIResponder.keyboardWillChangeFrameNotification,
+                    object: nil,
+                    queue: .main
+                ) { [weak self] _ in
+                    MainActor.assumeIsolated { self?.followKeyboardGuideIfUsable() }
+                }
+            }
         }
         if ProcessInfo.processInfo.isiOSAppOnMac {
             disableKeyboardResizeOnMac()
@@ -125,7 +141,8 @@ class MainViewController: CAPBridgeViewController {
         guard let keyboard = keyboardBottomConstraint, let fallback = fallbackBottomConstraint,
               let container = webView?.superview else { return }
         let frame = container.keyboardLayoutGuide.layoutFrame
-        let usable = frame.width > 0 && frame.minY > 0
+        let maxY = container.bounds.height
+        let usable = frame.width > 0 && frame.minY >= 120 && (maxY <= 0 || frame.minY <= maxY + 1)
         guard keyboard.isActive != usable else { return }
         NSLayoutConstraint.deactivate([usable ? fallback : keyboard])
         NSLayoutConstraint.activate([usable ? keyboard : fallback])

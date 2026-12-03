@@ -79,7 +79,7 @@ const AppLockOverlay = ({ held = false, leaving = false, onExited }) => {
       aria-modal="true"
       aria-labelledby="app-lock-title"
       aria-hidden={opened || undefined}
-      className={`app-lock fixed inset-0 z-[100] flex flex-col items-center justify-center bg-background px-6 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] text-center${opened ? " is-leaving" : ""}`}
+      className={`app-lock pointer-events-auto fixed inset-0 z-[100] flex flex-col items-center justify-center bg-background pb-[env(safe-area-inset-bottom)] pl-[max(1.5rem,calc(env(safe-area-inset-left)+1rem))] pr-[max(1.5rem,calc(env(safe-area-inset-right)+1rem))] pt-[env(safe-area-inset-top)] text-center${opened ? " is-leaving" : ""}`}
       onAnimationEnd={(event) => {
         if (opened && event.target === event.currentTarget) finishExit();
       }}

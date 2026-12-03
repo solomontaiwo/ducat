@@ -303,7 +303,7 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         let frame = keyboardDismissButtonFrame()
         if let frame { button.frame = frame }
         let show = frame != nil
-        view.bringSubviewToFront(button)
+        if show { view.bringSubviewToFront(button) }
         guard show == button.isHidden || button.alpha != (show ? 1 : 0) else { return }
         if show { button.isHidden = false }
         let changes = { button.alpha = show ? 1 : 0 }
@@ -322,7 +322,13 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
     private func keyboardDismissButtonFrame() -> CGRect? {
         guard hasVerticalBar, let keyboard = keyboardFrameInView else { return nil }
         let insets = view.safeAreaInsets
-        let onRight = insets.right >= insets.left
+        let onRight: Bool
+        if #available(iOS 27.1, *), traitCollection.verticalBarEdge != .unspecified {
+            let isRTL = traitCollection.layoutDirection == .rightToLeft
+            onRight = (traitCollection.verticalBarEdge == .trailing) != isRTL
+        } else {
+            onRight = insets.right >= insets.left
+        }
         let columnWidth = onRight ? insets.right : insets.left
         let size = Self.keyboardButtonSize
         let spacing = Self.keyboardButtonSpacing

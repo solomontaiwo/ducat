@@ -34,8 +34,12 @@ export const nativeAuthStorage = {
         if (value != null) return value;
         const legacy = await Preferences.get({ key });
         if (legacy?.value != null) {
-          await plugin.setSecret({ key, value: legacy.value }).catch(() => {});
-          await Preferences.remove({ key }).catch(() => {});
+          try {
+            await plugin.setSecret({ key, value: legacy.value });
+            await Preferences.remove({ key }).catch(() => {});
+          } catch {
+            // Keep legacy entry in Preferences if Keychain is temporarily unavailable.
+          }
           return legacy.value;
         }
         return null;

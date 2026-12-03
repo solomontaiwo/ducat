@@ -32,7 +32,11 @@ export default defineConfig(({ mode }) => {
       apply: 'build',
       generateBundle(_, bundle) {
         const files = Object.keys(bundle)
-          .filter((file) => file.startsWith('assets/') && /\.(js|css|woff2)$/.test(file))
+          .filter((file) => (
+            file.startsWith('assets/')
+            && /\.(js|css|woff2)$/.test(file)
+            && !/(html2canvas|purify\.es|index\.es-|vietnamese)/.test(file)
+          ))
           .sort()
         this.emitFile({ type: 'asset', fileName: 'sw-assets.json', source: JSON.stringify(files) })
       },

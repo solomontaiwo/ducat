@@ -33,8 +33,8 @@ const detectDelimiter = (sampleLine) => {
 
 /** RFC-4180 CSV parser supporting `,`, `;` and tab delimiters, BOM and quoted newlines. */
 export const parseCsvText = (rawText) => {
-  const text = String(rawText || "").replace(/^\uFEFF/, "").trim();
-  if (!text) return { headers: [], rows: [], delimiter: "," };
+  const text = String(rawText || "").replace(/^\uFEFF/, "").replace(/^(?:\r?\n)+|(?:\r?\n)+$/g, "");
+  if (!text.trim()) return { headers: [], rows: [], delimiter: "," };
 
   const firstLine = text.split(/\r?\n/, 1)[0] || "";
   const delimiter = detectDelimiter(firstLine);
@@ -58,7 +58,7 @@ export const parseCsvText = (rawText) => {
       }
       continue;
     }
-    if (ch === '"') {
+    if (ch === '"' && cell.length === 0) {
       inQuotes = true;
     } else if (ch === delimiter) {
       row.push(cell.trim());
@@ -95,10 +95,15 @@ export const parseCsvText = (rawText) => {
 /** Automatically guesses column indices from Italian or English CSV headers. */
 export const detectCsvColumns = (headers = []) => {
   const normalized = headers.map((h) => String(h || "").toLowerCase().trim());
-  const pick = (hints, exclude = new Set()) => {
+  const pick = (hints, exclude = new Set(), filter = null) => {
+    // Prefer exact header matches before substring matches so e.g. "Valuta" beats "Data valuta".
     for (const hint of hints) {
-      const idx = normalized.findIndex((header, index) => !exclude.has(index) && (header === hint || header.includes(hint)));
-      if (idx >= 0) return idx;
+      const exact = normalized.findIndex((header, index) => !exclude.has(index) && (!filter || filter(header)) && header === hint);
+      if (exact >= 0) return exact;
+    }
+    for (const hint of hints) {
+      const partial = normalized.findIndex((header, index) => !exclude.has(index) && (!filter || filter(header)) && header.includes(hint));
+      if (partial >= 0) return partial;
     }
     return -1;
   };
@@ -118,7 +123,7 @@ export const detectCsvColumns = (headers = []) => {
   if (category >= 0) used.add(category);
   const type = pick(HEADER_HINTS.type, used);
   if (type >= 0) used.add(type);
-  const currency = pick(HEADER_HINTS.currency, used);
+  const currency = pick(HEADER_HINTS.currency, used, (header) => !/\b(data|date)\b/.test(header));
 
   return { date, description, amount, debit, credit, category, type, currency };
 };
@@ -231,8 +236,18 @@ const normalizeCategoryValue = (raw, list) => {
 
 const normalizeTypeHint = (raw) => {
   const value = String(raw || "").trim().toLowerCase();
-  if (["entrata", "entrate", "income", "credit", "avere", "+"].includes(value)) return "income";
-  if (["uscita", "uscite", "spesa", "expense", "debit", "dare", "-"].includes(value)) return "expense";
+  if ([
+    "entrata", "entrate", "income", "credit", "avere", "+",
+    "ingreso", "ingresos", "revenu", "revenus", "einnahme", "einnahmen",
+    "receita", "receitas", "inkomst", "inkomsten", "przychód", "przychod",
+    "inkomst", "intäkt", "venit", "venituri",
+  ].includes(value)) return "income";
+  if ([
+    "uscita", "uscite", "spesa", "expense", "debit", "dare", "-",
+    "gasto", "gastos", "dépense", "depense", "dépenses", "ausgabe", "ausgaben",
+    "despesa", "despesas", "uitgave", "uitgaven", "wydatek", "wydatki",
+    "utgift", "utgifter", "cheltuială", "cheltuiala", "cheltuieli",
+  ].includes(value)) return "expense";
   return null;
 };
 
@@ -293,7 +308,7 @@ export const mapCsvRowsToTransactions = (
           resolvedType = typeHint;
         } else if (/^[-−(]/.test(String(row[mapping.amount]).trim()) || /[-−]$/.test(String(row[mapping.amount]).trim())) {
           resolvedType = "expense";
-        } else if (String(row[mapping.amount]).trim().startsWith("+")) {
+        } else if (/(?:^|[^\d.,])[+]/.test(String(row[mapping.amount]).trim())) {
           resolvedType = "income";
         } else {
           resolvedType = defaultNegative ? "expense" : amountInfo.sign;

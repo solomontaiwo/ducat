@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { FiRefreshCw } from "react-icons/fi";
 import { useUpdaterContext } from "../../context/UpdaterProvider";
+import { isStoreBuild } from "../../platform/index.js";
 import { SettingsRow } from "../Profile/SettingsList";
 
 /**
@@ -10,7 +11,7 @@ const UpdateChecker = () => {
   const { t } = useTranslation();
   const updater = useUpdaterContext();
 
-  if (!updater?.desktop || updater.detectingSupport) return null;
+  if (!updater?.desktop || updater.detectingSupport || isStoreBuild()) return null;
 
   return (
     <SettingsRow

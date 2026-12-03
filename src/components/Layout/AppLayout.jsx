@@ -151,17 +151,17 @@ const AppLayout = ({ children }) => {
 
   // Open prefilled transaction modal from iOS Quick Actions / Shortcuts (`?quickAdd=1&...`).
   useEffect(() => {
-    if (!showNavigation || addDisabled || !location.search?.includes("quickAdd=")) return;
+    if (!showNavigation || locked || addDisabled || !location.search?.includes("quickAdd=")) return;
     let cancelled = false;
     import("../../utils/quickAddDraft.js").then(({ parseQuickAddSearch }) => {
       if (cancelled) return;
       const draft = parseQuickAddSearch(location.search);
       if (!draft) return;
       openAddTransaction(draft);
-      window.history.replaceState(window.history.state, "", location.pathname);
-    });
+      navigate(location.pathname, { replace: true });
+    }).catch(() => {});
     return () => { cancelled = true; };
-  }, [showNavigation, addDisabled, location.search, location.pathname, openAddTransaction]);
+  }, [showNavigation, locked, addDisabled, location.search, location.pathname, openAddTransaction, navigate]);
 
   // Global desktop keyboard shortcuts (`N`/`⌘N`, `/`/`⌘K`, `P`/`⌘⇧P`, `1-6`, `⌘,`, `?`).
   useEffect(() => {
@@ -201,7 +201,7 @@ const AppLayout = ({ children }) => {
     let unlisten = null;
     import("@tauri-apps/api/event").then(async ({ listen }) => {
       if (cancelled) return;
-      unlisten = await listen("ducat:menu-action", ({ payload }) => {
+      const dispose = await listen("ducat:menu-action", ({ payload }) => {
         if (payload === "new-transaction") openAddTransaction();
         else if (payload === "focus-search") {
           if (location.pathname !== "/transactions") navigate("/transactions");
@@ -214,6 +214,11 @@ const AppLayout = ({ children }) => {
         else if (payload === "nav-recurring") navigate("/recurring");
         else if (payload === "nav-budgets") navigate("/budgets");
       });
+      if (cancelled) {
+        dispose();
+      } else {
+        unlisten = dispose;
+      }
     }).catch(() => {});
     return () => {
       cancelled = true;

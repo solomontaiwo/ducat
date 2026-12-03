@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { memo, useRef } from "react";
 import PropTypes from "prop-types";
 import { animate, motion, useMotionValue, useTransform } from "framer-motion";
 import { useDrag } from "@use-gesture/react";
@@ -11,8 +11,7 @@ const SWIPE_VELOCITY_THRESHOLD = 0.5;
 const SNAP_ANIMATION = { type: "spring", stiffness: 500, damping: 40 };
 const coarsePointer = () => typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches;
 
-/** A list row that opens on tap and asks for deletion when swiped left (touch only). */
-const SwipeableTransactionCard = ({ transaction, meta, onSelect, onDelete, selected = false }) => {
+const TouchSwipeableCard = ({ transaction, meta, onSelect, onDelete, selected = false }) => {
   const x = useMotionValue(0);
   const deleteOpacity = useTransform(x, [-SWIPE_DELETE_THRESHOLD, -16], [1, 0]);
   const crossedRef = useRef(false);
@@ -38,7 +37,7 @@ const SwipeableTransactionCard = ({ transaction, meta, onSelect, onDelete, selec
         animate(x, 0, SNAP_ANIMATION);
       }
     },
-    { axis: "x", filterTaps: true, enabled: coarsePointer() }
+    { axis: "x", filterTaps: true, enabled: true }
   );
 
   return (
@@ -60,7 +59,22 @@ const SwipeableTransactionCard = ({ transaction, meta, onSelect, onDelete, selec
   );
 };
 
-SwipeableTransactionCard.propTypes = {
+/** A list row that opens on tap and asks for deletion when swiped left (touch only). */
+const SwipeableTransactionCard = (props) => {
+  if (!coarsePointer()) {
+    return (
+      <div className="relative -mx-2 overflow-hidden px-2" data-swipe-ignore="true">
+        <span aria-hidden="true" className="swipe-divider pointer-events-none absolute inset-x-2 top-0 z-20 h-px bg-border" />
+        <div className="relative z-10 bg-card">
+          <TransactionRow transaction={props.transaction} meta={props.meta} onSelect={props.onSelect} selected={props.selected} className="px-2" />
+        </div>
+      </div>
+    );
+  }
+  return <TouchSwipeableCard {...props} />;
+};
+
+TouchSwipeableCard.propTypes = {
   transaction: PropTypes.shape({
     id: PropTypes.string.isRequired,
     description: PropTypes.string.isRequired,
@@ -75,4 +89,6 @@ SwipeableTransactionCard.propTypes = {
   selected: PropTypes.bool,
 };
 
-export default SwipeableTransactionCard;
+SwipeableTransactionCard.propTypes = TouchSwipeableCard.propTypes;
+
+export default memo(SwipeableTransactionCard);

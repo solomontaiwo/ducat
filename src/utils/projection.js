@@ -1,7 +1,7 @@
 import { differenceInCalendarDays, endOfDay, startOfDay } from "date-fns";
 import { coerceDateKey, todayDateKey } from "./dateUtils.js";
 import { getTransactionAmountMinor, minorToMajor } from "./money.js";
-import { nextOccurrence, occurrenceDateKey, occurrenceRequestId } from "./recurrence.js";
+import { firstIndexFrom, nextOccurrence, occurrenceDateKey, occurrenceRequestId } from "./recurrence.js";
 
 const MAX_OCCURRENCES_PER_RULE = 12;
 
@@ -10,7 +10,8 @@ const sumRemainingRecurringMinor = (recurring, afterKey, upToKey, scheduled) => 
   let expenseMinor = 0;
   for (const rule of recurring || []) {
     if (!rule || rule.paused || !rule.anchorDateKey) continue;
-    let index = nextOccurrence(rule).index;
+    const next = nextOccurrence(rule);
+    const index = next.dateKey <= afterKey ? firstIndexFrom(rule, afterKey) : next.index;
     for (let step = 0; step < MAX_OCCURRENCES_PER_RULE; step += 1) {
       const dateKey = occurrenceDateKey(rule.anchorDateKey, rule.frequency, index + step);
       if (dateKey > upToKey) break;

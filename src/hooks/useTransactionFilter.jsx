@@ -1,13 +1,17 @@
 import { useMemo, useState } from 'react';
 import { isWithinInterval } from 'date-fns';
 import { transactionComparator } from '../utils/transactionOrder.js';
-import { matchesSearch, MIN_SEARCH_LENGTH } from '../utils/transactionSearch.js';
+import { matchesSearch, MIN_SEARCH_LENGTH, prepareSearchNeedle } from '../utils/transactionSearch.js';
+import { minorToMajor, parseMoneyToMinor } from '../utils/money.js';
 
 const parseAmountBound = (raw) => {
-  const trimmed = String(raw || "").trim().replace(",", ".");
+  const trimmed = String(raw || "").trim();
   if (!trimmed) return null;
-  const num = Number(trimmed);
-  return Number.isFinite(num) && num >= 0 ? num : null;
+  try {
+    return minorToMajor(parseMoneyToMinor(trimmed, { allowZero: true }));
+  } catch {
+    return null;
+  }
 };
 
 /**
@@ -30,25 +34,32 @@ export const useTransactionFilter = (
 
   const isSearching = searchTerm.trim().length >= MIN_SEARCH_LENGTH;
 
+  const startDate = dateRange?.startDate ?? null;
+  const endDate = dateRange?.endDate ?? null;
+  const startMs = startDate?.getTime() ?? null;
+  const endMs = endDate?.getTime() ?? null;
+
   const filteredTransactions = useMemo(() => {
     const source = searchTerm.trim() && searchSource ? searchSource : transactions;
     if (!source || source.length === 0) return [];
 
-    const { startDate, endDate } = dateRange;
+    const start = startMs !== null ? new Date(startMs) : null;
+    const end = endMs !== null ? new Date(endMs) : null;
     const min = parseAmountBound(minAmount);
     const max = parseAmountBound(maxAmount);
+    const preparedNeedle = searchTerm.trim() ? prepareSearchNeedle(searchTerm) : "";
     const filtered = source.filter((transaction) => {
-      if (!isSearching && (startDate || endDate)) {
+      if (!isSearching && (start || end)) {
         if (!transaction.date) return false;
-        if (startDate && endDate) {
-          if (!isWithinInterval(transaction.date, { start: startDate, end: endDate })) return false;
-        } else if (startDate && transaction.date < startDate) {
+        if (start && end) {
+          if (!isWithinInterval(transaction.date, { start, end })) return false;
+        } else if (start && transaction.date < start) {
           return false;
-        } else if (endDate && transaction.date > endDate) {
+        } else if (end && transaction.date > end) {
           return false;
         }
       }
-      if (searchTerm.trim() && !matchesSearch(transaction, searchTerm, getCategoryLabel)) return false;
+      if (preparedNeedle && !matchesSearch(transaction, searchTerm, getCategoryLabel, preparedNeedle)) return false;
       if (selectedCategory !== "all" && transaction.category !== selectedCategory) return false;
       if (selectedType !== "all" && transaction.type !== selectedType) return false;
       if (min !== null && transaction.amount < min) return false;
@@ -57,7 +68,7 @@ export const useTransactionFilter = (
     });
 
     return filtered.sort(transactionComparator(sortBy));
-  }, [transactions, searchSource, isSearching, dateRange, searchTerm, selectedCategory, selectedType, sortBy, minAmount, maxAmount, getCategoryLabel]);
+  }, [transactions, searchSource, isSearching, startMs, endMs, searchTerm, selectedCategory, selectedType, sortBy, minAmount, maxAmount, getCategoryLabel]);
 
   return {
     filteredTransactions,

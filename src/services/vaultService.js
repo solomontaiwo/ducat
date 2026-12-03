@@ -98,6 +98,8 @@ export const openVault = async (uid, key) => {
   let lastSync = 0;
   // True while the refresh deferred after a fast unlock is still running.
   let refreshing = false;
+  const watchers = new Set();
+  let stopSharedWatch = null;
   const encrypted = new Map();
   const records = new Map();
   const byKind = new Map();
@@ -170,11 +172,12 @@ export const openVault = async (uid, key) => {
           let rows;
           const changes = [];
           do {
-            rows = await call("read_vault_changes", { p_user: uid, p_after: after, p_id: id, p_through: through });
+            const pageCall = call("read_vault_changes", { p_user: uid, p_after: after, p_id: id, p_through: through });
+            rows = await (useLocal ? withTimeout(pageCall, NETWORK_TIMEOUT_MS) : pageCall);
             changes.push(...await Promise.all(rows.map(async (row) => [row, await recoverRecord(row)])));
             if (rows.length) ({ revision: after, id } = rows.at(-1));
           } while (rows.length === PAGE_SIZE);
-          const latest = await readAccount(uid);
+          const latest = await (useLocal ? withTimeout(readAccount(uid), NETWORK_TIMEOUT_MS) : readAccount(uid));
           if (latest?.revision !== through || latest.active !== account.active) continue;
           requireOpen();
           applyRows(changes);
@@ -219,7 +222,15 @@ export const openVault = async (uid, key) => {
   return {
     uid,
     isOpen: () => !closed,
-    close() { closed = true; pairingKey.fill(0); clearRecords(); },
+    revision: () => revision,
+    close() {
+      closed = true;
+      pairingKey.fill(0);
+      clearRecords();
+      watchers.clear();
+      stopSharedWatch?.();
+      stopSharedWatch = null;
+    },
     canPair: () => !closed && keyVersion === 2,
     pairDevice: (id, receiver) => run(async () => {
       if (keyVersion !== 2) throw new Error("Pairing unavailable");
@@ -334,12 +345,25 @@ export const openVault = async (uid, key) => {
       throw new Error("Archive changed on another device. Retry the operation.");
     }),
     watch: (reload) => {
-      let first = true;
-      return watchVaultAccount(uid, () => {
-        if (first) first = false;
-        else lastSync = 0;
+      watchers.add(reload);
+      if (!stopSharedWatch) {
+        let first = true;
+        stopSharedWatch = watchVaultAccount(uid, () => {
+          if (first) first = false;
+          else lastSync = 0;
+          watchers.forEach((listener) => listener());
+        });
+      } else {
+        // Already watching: trigger initial read for the newly attached subscriber.
         reload();
-      });
+      }
+      return () => {
+        watchers.delete(reload);
+        if (watchers.size === 0 && stopSharedWatch) {
+          stopSharedWatch();
+          stopSharedWatch = null;
+        }
+      };
     },
     seal: (...args) => { requireOpen(); return cryptography.seal(...args); },
     open: (...args) => { requireOpen(); return cryptography.open(...args); },

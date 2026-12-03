@@ -318,7 +318,12 @@ export const flushOfflineMutations = async (userId, { update, remove }, onRemain
   for (const entry of queued) {
     try {
       if (entry.op === "update") {
-        await update(entry.id, entry.patch);
+        try {
+          await update(entry.id, entry.patch);
+        } catch (error) {
+          // Record was deleted on another device: discard stale update instead of wedging the queue.
+          if (error?.code !== "permission-denied") throw error;
+        }
       } else if (entry.op === "delete") {
         try {
           await remove(entry.id);

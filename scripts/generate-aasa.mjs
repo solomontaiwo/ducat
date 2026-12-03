@@ -24,9 +24,10 @@ const PATHS = [
   "/transactions",
   "/analytics",
   "/profile",
+  "/recurring",
+  "/budgets",
   "/reset-password",
   "/verify-email",
-  "/*",
 ];
 
 export const buildAasa = ({ teamId, bundleId }) => ({

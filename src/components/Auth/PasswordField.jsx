@@ -35,7 +35,7 @@ const PasswordField = ({ id, label, labelAction, value, onChange, autoComplete, 
         <button
           type="button"
           onClick={() => setVisible((current) => !current)}
-          className="text-muted-foreground"
+          className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:text-foreground"
           aria-label={visible ? t("auth.hidePassword") : t("auth.showPassword")}
           aria-pressed={visible}
         >

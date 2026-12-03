@@ -21,7 +21,10 @@ const QuickLoginOfferHost = () => {
 
   // La proposta è per chi ha appena fatto l'accesso: si attende l'account verificato
   // e che l'eventuale blocco dell'app sia stato superato.
-  if (!pending || !currentUser?.emailVerified || locked) return null;
+  if (
+    !pending || !currentUser?.emailVerified || locked
+    || pending.email?.toLowerCase() !== currentUser.email?.toLowerCase()
+  ) return null;
 
   const method = t(
     biometricType === "touchID"

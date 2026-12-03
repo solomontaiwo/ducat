@@ -12,6 +12,9 @@ const saveShell = async (response) => {
   if (!response.ok || new URL(response.url).origin !== self.location.origin || !response.headers.get("content-type")?.includes("text/html")) return response;
   const html = await response.clone().text();
   const urls = [...html.matchAll(/(?:src|href)="(\/assets\/[^"?#]+)"/g)].map((match) => match[1]);
+  // Static pages outside the SPA (e.g. /support/) have no /assets/ bundle tags
+  // and must never overwrite the cached application shell.
+  if (!urls.length) return response;
   const cache = await caches.open(CACHE_NAME);
   try {
     await Promise.all(urls.map(async (url) => {
@@ -27,17 +30,20 @@ const saveShell = async (response) => {
   return response;
 };
 
-/** Downloads the chunks of every page, so pages never opened still load offline. */
+/** Downloads the chunks of every page in bounded batches so install does not saturate the connection. */
 const precacheAssets = async () => {
   const response = await fetch(ASSET_LIST, { cache: "no-store" });
   if (!response.ok) return null;
   const urls = (await response.json()).map((path) => `/${path}`);
   const cache = await caches.open(CACHE_NAME);
-  await Promise.allSettled(urls.map(async (url) => {
-    if (await cache.match(url)) return;
-    const asset = await fetch(url);
-    if (asset.ok) await cache.put(url, asset);
-  }));
+  const CONCURRENCY = 8;
+  for (let offset = 0; offset < urls.length; offset += CONCURRENCY) {
+    await Promise.allSettled(urls.slice(offset, offset + CONCURRENCY).map(async (url) => {
+      if (await cache.match(url)) return;
+      const asset = await fetch(url);
+      if (asset.ok) await cache.put(url, asset);
+    }));
+  }
   return new Set(urls);
 };
 
@@ -59,7 +65,7 @@ const syncAssets = async () => {
 
 const warmCache = async () => {
   await fetch("/").then(saveShell).catch(() => {});
-  await syncAssets();
+  await precacheAssets().catch(() => null);
   const cache = await caches.open(CACHE_NAME);
   await Promise.allSettled([...STATIC_FILES].map((url) => cache.add(url)));
 };

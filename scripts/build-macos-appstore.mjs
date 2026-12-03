@@ -95,7 +95,7 @@ const build = () => {
     "--target", TARGET,
     "--bundles", "app",
     "--config", "src-tauri/tauri.mas.conf.json",
-  ]);
+  ], { env: { ...process.env, VITE_APP_STORE: "1" } });
 };
 
 const signApp = ({ signingIdentity, profile, applicationId }) => {

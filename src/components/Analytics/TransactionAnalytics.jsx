@@ -122,7 +122,17 @@ const TransactionAnalytics = () => {
 
   const initialPreference = useMemo(readPeriodPreference, []);
   const [period, setPeriod] = useState(initialPreference.period);
-  const [customRange, setCustomRange] = useState(initialPreference.customRange || { from: "", to: "" });
+  const [customRange, setCustomRange] = useState(() => {
+    const saved = initialPreference.customRange || { from: "", to: "" };
+    if (initialPreference.period === "custom" && (!saved.from || !saved.to)) {
+      const range = getPeriodRange("custom", saved, startDay);
+      return {
+        from: saved.from || format(range.start, "yyyy-MM-dd"),
+        to: saved.to || format(range.end, "yyyy-MM-dd"),
+      };
+    }
+    return saved;
+  });
   // The month is the one chosen on the overview, and the other way round.
   const monthRange = useMonthRange(null, { shared: true });
   const { setMonth } = monthRange;
@@ -169,8 +179,8 @@ const TransactionAnalytics = () => {
   );
 
   const extendedStats = useMemo(() => buildExtendedStats({
-    analyticsData, startDate, endDate, stats, expenseCategories, incomeCategories, t, startDay,
-  }), [analyticsData, startDate, endDate, stats, expenseCategories, incomeCategories, t, startDay]);
+    analyticsData, startDate, endDate: effectiveEnd, stats, expenseCategories, incomeCategories, t, startDay,
+  }), [analyticsData, startDate, effectiveEnd, stats, expenseCategories, incomeCategories, t, startDay]);
 
   const categoryList = useMemo(() => withChartColors(
     categoryType === "expense" ? extendedStats.topExpenseCategories : extendedStats.topIncomeCategories,
@@ -306,7 +316,23 @@ const TransactionAnalytics = () => {
           data-swipe-ignore="true"
         >
           {PERIODS.map((value) => (
-            <button key={value} type="button" role="radio" aria-checked={period === value} className="chip" onClick={() => setPeriod(value)}>
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              aria-checked={period === value}
+              className="chip"
+              onClick={() => {
+                if (value === "custom" && (!customRange.from || !customRange.to)) {
+                  const fallback = getPeriodRange("custom", customRange, startDay);
+                  setCustomRange({
+                    from: customRange.from || format(fallback.start, "yyyy-MM-dd"),
+                    to: customRange.to || format(fallback.end, "yyyy-MM-dd"),
+                  });
+                }
+                setPeriod(value);
+              }}
+            >
               {t(`analytics.periods.${value}`)}
             </button>
           ))}

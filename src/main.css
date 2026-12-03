@@ -196,13 +196,11 @@
   [data-native-profile-navigation="true"] .header-profile-link {
     display: none;
   }
-  @media (max-width: 767px) {
+  @media (max-width: 767.98px) {
     .mobile-glass-header {
       position: sticky;
       top: calc(env(safe-area-inset-top) + 0.5rem);
       z-index: 30;
-      margin-left: -0.375rem;
-      margin-right: -0.375rem;
       padding: 0.75rem 0.75rem 0.75rem 1rem;
       border-radius: 28px;
       background: rgb(var(--glass-bg));
@@ -213,7 +211,7 @@
     }
   }
   /* Short phone screens (iPhone Duo outer screen, phones in landscape). */
-  @media (max-width: 767px) and (max-height: 740px) {
+  @media (max-width: 767.98px) and (max-height: 740px) {
     .mobile-glass-header {
       top: calc(env(safe-area-inset-top) + 0.375rem);
       padding: 0.5rem 0.625rem 0.5rem 0.875rem;
@@ -230,15 +228,15 @@
    * strip free. Place page titles and header actions directly in that top bar
    * row (like native iOS 27 / T3 Code) instead of a floating pill beneath it.
    */
-  @media (max-width: 767px) {
+  @media (max-width: 767.98px) {
     html[data-top-corner-bar="true"] .top-scroll-fade {
       display: none;
     }
     html[data-top-corner-bar="true"] .app-main {
       padding-top: 0;
     }
-    html[data-top-corner-bar="true"] .app-main > div > [role="alert"],
-    html[data-top-corner-bar="true"] .app-main > div > [role="status"] {
+    html[data-top-corner-bar="true"] .app-main > div > :first-child:not(.mobile-glass-header):not(:has(.mobile-glass-header)),
+    html[data-top-corner-bar="true"] .app-main > div > .page-shell > :first-child:not(.mobile-glass-header):not(header) {
       margin-top: calc(var(--top-bar-height, 64px) + 0.5rem);
     }
     html[data-top-corner-bar="true"] .mobile-glass-header {
@@ -320,7 +318,8 @@
     .glass-thick { background: hsl(var(--card)); }
   }
   @media (prefers-reduced-transparency: reduce) {
-    .glass, .glass-thick, .mobile-glass-header {
+    .glass, .glass-thick, .mobile-glass-header,
+    html[data-top-corner-bar="true"] .mobile-glass-header {
       background: hsl(var(--card));
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
@@ -461,6 +460,18 @@
   }
   .quick-add :is(input, select, button) {
     height: 2.75rem;
+  }
+  @container (max-width: 24em) {
+    .quick-add :is(input, select) {
+      padding-inline: 0.625rem;
+      font-size: 0.875rem;
+    }
+    .quick-add select {
+      padding-right: 1.75rem;
+    }
+    .quick-add select + svg {
+      right: 0.5rem;
+    }
   }
   @container (min-width: 36em) {
     .quick-add {
@@ -659,7 +670,7 @@
     }
 
     /* Keep the header in place as the iPhone keyboard changes viewport height. */
-    :root[data-ios-phone="true"] .transaction-dialog.dialog-place-sheet {
+    :root[data-ios-phone="true"][data-keyboard="open"] .transaction-dialog.dialog-place-sheet {
       top: calc(env(safe-area-inset-top) + 1rem);
       translate: none;
     }
@@ -853,11 +864,16 @@
  */
 .sync-status {
   position: fixed;
-  inset: env(safe-area-inset-top) 0 auto 0;
+  top: env(safe-area-inset-top);
+  left: env(safe-area-inset-left);
+  right: env(safe-area-inset-right);
   z-index: 45;
   display: flex;
   justify-content: center;
   pointer-events: none;
+}
+html[data-top-corner-bar="true"] .sync-status {
+  top: var(--top-bar-height, 64px);
 }
 .sync-status.is-entering { animation: sync-in var(--motion-medium) var(--ease-enter) both; }
 .sync-status.is-leaving { animation: sync-out 300ms ease-in both; }
@@ -943,7 +959,7 @@
    * Full-width overlays stay clear of the side safe areas: the iPhone Duo
    * vertical bar and the notch of a phone in landscape.
    */
-  @media (max-width: 639px) {
+  @media (max-width: 639.98px) {
     .dialog-safe-x {
       padding-left: env(safe-area-inset-left);
       padding-right: env(safe-area-inset-right);
@@ -968,11 +984,13 @@
   }
 }
 
-/* Native date inputs in dark mode */
-.dark input[type="date"],
-.dark input[type="datetime-local"],
-.dark input[type="time"] {
+/* Native controls (selects, date inputs, scrollbars) in dark mode */
+.dark {
   color-scheme: dark;
+}
+.dark .react-loading-skeleton {
+  --base-color: #1a1e27;
+  --highlight-color: #232834;
 }
 
 /* ── OS-aware scrollbar ───────────────────────────────────────────────────── */
@@ -1007,7 +1025,13 @@ body::-webkit-scrollbar-thumb {
     display: block;
     min-width: 0;
     max-width: 100%;
-    padding-right: 2.75rem;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    input[type="date"],
+    input[type="datetime-local"] {
+      padding-right: 2.75rem;
+    }
   }
 
   /* iOS WebKit centers the value and keeps an intrinsic width; keep it contained */
@@ -1300,7 +1324,7 @@ body::-webkit-scrollbar-thumb {
     padding:
       calc(env(safe-area-inset-top) + 0.75rem)
       max(1.25rem, calc(env(safe-area-inset-right) + 0.5rem))
-      calc(env(safe-area-inset-bottom) + 0.75rem)
+      calc(env(safe-area-inset-bottom) + var(--keyboard-inset, 0px) + 0.75rem)
       max(1.25rem, calc(env(safe-area-inset-left) + 0.5rem));
   }
   .auth-layout {
@@ -1679,7 +1703,7 @@ body::-webkit-scrollbar-thumb {
 /* The movements make better use of the height than the balance sparkline. */
 :root .dashboard-fit .dashboard-balance-line { display: none; }
 .dashboard-col { display: flex; min-width: 0; flex-direction: column; gap: 1rem; }
-.dashboard-col > .dashboard-plan { flex: 1 1 0; min-height: 0; overflow: hidden; }
+.dashboard-col > .dashboard-plan { flex: 1 1 0; min-height: 11rem; overflow: hidden; }
 .plan-margin-roomy { flex: 1; justify-content: center; }
 .plan-margin-roomy .amount { font-size: 1.625rem; }
 .plan-chart {
