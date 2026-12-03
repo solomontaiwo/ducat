@@ -235,7 +235,7 @@
     html[data-top-corner-bar="true"] .app-main {
       padding-top: 0;
     }
-    html[data-top-corner-bar="true"] .app-main > div > :first-child:not(.page-shell):not(.dashboard-page):not(.transactions-workspace):not(.analytics-workspace):not(.recurring-workspace):not(.budgets-workspace),
+    html[data-top-corner-bar="true"] .app-main > div > :first-child:not(.mobile-glass-header):not(:has(.mobile-glass-header)),
     html[data-top-corner-bar="true"] .app-main > div > .page-shell > :first-child:not(.mobile-glass-header):not(header) {
       margin-top: calc(var(--top-bar-height, 64px) + 0.5rem);
     }
