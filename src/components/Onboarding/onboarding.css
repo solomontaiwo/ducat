@@ -103,7 +103,7 @@
  * nothing is ever out of reach, and the footer stays pinned below it.
  */
 @media (pointer: coarse) {
-  .ob { height: 100dvh; min-height: 0; overflow: hidden; }
+  .ob { height: calc(100dvh - var(--keyboard-inset, 0px)); min-height: 0; overflow: hidden; }
   .ob-stage { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
   .ob-stage::-webkit-scrollbar { display: none; }
   .ob-stage > .ob-vis { min-height: auto; }
