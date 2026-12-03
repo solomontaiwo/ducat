@@ -21,6 +21,10 @@ class MainViewController: CAPBridgeViewController {
     private var pageBackgroundObservation: NSKeyValueObservation?
     private var webViewLoadingObservation: NSKeyValueObservation?
     private var initialWebViewBottomConstraint: NSLayoutConstraint?
+    /// The web view ends at the keyboard through the keyboard layout guide.
+    private var keyboardBottomConstraint: NSLayoutConstraint?
+    /// Used instead while the guide reports no usable frame.
+    private var fallbackBottomConstraint: NSLayoutConstraint?
     private var lastAppliedMetrics: TopCornerBarMetrics?
     private var topBarRegionObserver: UIView?
 
@@ -90,11 +94,15 @@ class MainViewController: CAPBridgeViewController {
             // The keyboard guide needs a window before it can report its position.
             initialWebViewBottomConstraint.isActive = false
             self.initialWebViewBottomConstraint = nil
-            container.keyboardLayoutGuide.usesBottomSafeArea = false
+            let guide = container.keyboardLayoutGuide
+            guide.usesBottomSafeArea = false
             // The iPhone Duo's inner screen shows the keyboard as an undocked
             // panel; without this the guide ignores it and sheets end up under it.
-            container.keyboardLayoutGuide.followsUndockedKeyboard = true
-            webView.bottomAnchor.constraint(equalTo: container.keyboardLayoutGuide.topAnchor).isActive = true
+            guide.followsUndockedKeyboard = true
+            keyboardBottomConstraint = webView.bottomAnchor.constraint(equalTo: guide.topAnchor)
+            fallbackBottomConstraint = webView.bottomAnchor.constraint(equalTo: container.bottomAnchor)
+            keyboardBottomConstraint?.isActive = true
+            followKeyboardGuideIfUsable()
         }
         if ProcessInfo.processInfo.isiOSAppOnMac {
             disableKeyboardResizeOnMac()
@@ -103,7 +111,24 @@ class MainViewController: CAPBridgeViewController {
 
     override open func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        followKeyboardGuideIfUsable()
         syncTopCornerBarMetrics()
+    }
+
+    /// When the iPhone Duo moves the app between its screens (or rotates it),
+    /// the keyboard layout guide can be left with an empty frame at the top of
+    /// the window until a keyboard shows again. Followed then, it collapses the
+    /// web view to no height and the app stays black until relaunched; the web
+    /// view keeps the full height instead, and the web app lifts its sheets
+    /// above a keyboard the view did not shrink for (`--keyboard-inset`).
+    private func followKeyboardGuideIfUsable() {
+        guard let keyboard = keyboardBottomConstraint, let fallback = fallbackBottomConstraint,
+              let container = webView?.superview else { return }
+        let frame = container.keyboardLayoutGuide.layoutFrame
+        let usable = frame.width > 0 && frame.minY > 0
+        guard keyboard.isActive != usable else { return }
+        NSLayoutConstraint.deactivate([usable ? fallback : keyboard])
+        NSLayoutConstraint.activate([usable ? keyboard : fallback])
     }
 
     override open func viewSafeAreaInsetsDidChange() {
