@@ -91,10 +91,8 @@ const LandingPage = () => {
   const handleStartDemo = () => {
     setStartingDemo(true);
     if (!isDemo && !currentUser) startDemo();
-    setTimeout(() => {
-      navigate("/transactions");
-      setStartingDemo(false);
-    }, 400);
+    navigate("/transactions");
+    setStartingDemo(false);
   };
 
   const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
