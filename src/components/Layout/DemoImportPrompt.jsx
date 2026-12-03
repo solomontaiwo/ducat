@@ -4,7 +4,7 @@ import { FiUploadCloud } from "react-icons/fi";
 import { useAuth } from "../../context/AuthProvider";
 import { useUnifiedTransactions } from "../../context/UnifiedTransactionProvider";
 import { useNotification } from "../../utils/notificationUtils";
-import { clearDemoData, readImportableDemoTransactions, removeDemoTransactions } from "../../utils/demoStorage.js";
+import { clearDemoData, isDemoForAccount, readImportableDemoTransactions, removeDemoTransactions } from "../../utils/demoStorage.js";
 import { Button } from "../ui/button";
 
 // "Later" hides the offer until the app is opened again.
@@ -12,7 +12,8 @@ const postponedFor = new Set();
 
 /**
  * Offers a verified account the movements entered in the demo on this device
- * (typically while waiting for the confirmation email). The import is explicit
+ * (typically while waiting for the confirmation email), only when that account
+ * was signed up here: signing in to an existing account never offers them. The import is explicit
  * and idempotent: each movement keeps a stable id, so a retry never duplicates
  * it, and the local copy is removed only once the account holds it.
  */
@@ -22,14 +23,16 @@ const DemoImportPrompt = () => {
   const notification = useNotification();
   const { t } = useTranslation();
   const uid = currentUser?.uid;
-  const [items, setItems] = useState(() => readImportableDemoTransactions());
+  const email = currentUser?.email;
+  const readItems = useCallback(() => (isDemoForAccount(email) ? readImportableDemoTransactions() : []), [email]);
+  const [items, setItems] = useState(readItems);
   const [hidden, setHidden] = useState(() => postponedFor.has(uid));
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    setItems(readImportableDemoTransactions());
+    setItems(readItems());
     setHidden(postponedFor.has(uid));
-  }, [uid]);
+  }, [uid, readItems]);
 
   const finish = useCallback(() => {
     clearDemoData();
@@ -73,7 +76,7 @@ const DemoImportPrompt = () => {
       notification.success(t("demo.import.done", { count: imported.length }));
     } else {
       if (imported.length) removeDemoTransactions(imported);
-      setItems(readImportableDemoTransactions());
+      setItems(readItems());
       notification.error(imported.length
         ? t("demo.import.partial", { imported: imported.length, remaining })
         : t("demo.import.failed"));

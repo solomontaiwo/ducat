@@ -162,7 +162,8 @@
     "add": "Tranzacție nouă",
     "mainNavigation": "Navigare principală",
     "demoBadge": "Demo: {{count}} din {{max}} tranzacții",
-    "profileAndSettings": "Profil și setări"
+    "profileAndSettings": "Profil și setări",
+    "hideKeyboard": "Ascunde tastatura"
   },
   "landing": {
     "badge": "Fără reclame · datele tale rămân ale tale",

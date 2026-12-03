@@ -162,7 +162,8 @@
     "add": "Novo movimento",
     "mainNavigation": "Navegação principal",
     "demoBadge": "Demonstração: {{count}} de {{max}} movimentos",
-    "profileAndSettings": "Perfil e definições"
+    "profileAndSettings": "Perfil e definições",
+    "hideKeyboard": "Ocultar teclado"
   },
   "landing": {
     "badge": "Sem publicidade · os teus dados são teus",

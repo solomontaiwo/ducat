@@ -10,6 +10,7 @@ import AuthShell from "./AuthShell.jsx";
 import PasswordField from "./PasswordField.jsx";
 import { registrationSchema } from "../../schemas/profile";
 import { hasStoredSetup } from "../../utils/onboardingKeys.js";
+import { markDemoForSignUp } from "../../utils/demoStorage.js";
 
 const Register = () => {
   const [username, setUsername] = useState("");
@@ -45,6 +46,9 @@ const Register = () => {
         email: normalizedEmail, password, displayName: usernameTrimmed, language: i18n?.resolvedLanguage || i18n?.language,
       });
 
+      // The movements tried on this device are offered to this new account
+      // once it is confirmed, and never to an existing one signing in.
+      markDemoForSignUp(normalizedEmail);
       if (hasSession && user?.emailVerified) {
         navigate("/dashboard", { replace: true });
         return;

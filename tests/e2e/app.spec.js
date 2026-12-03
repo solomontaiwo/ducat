@@ -1753,10 +1753,17 @@ test("quick-add deep link, sorting, bulk recategorization, annual recap and shor
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toBeHidden();
+    await page.getByRole("radio", { name: /^(mese|month)$/i }).click();
+    const yTicks = page.locator(".analytics-trend .recharts-yAxis-tick-labels .recharts-cartesian-axis-tick-value");
+    await expect(yTicks.first()).toContainText("€");
     await page.keyboard.press("p");
     await expect(page.locator("html")).toHaveClass(/privacy-masked/);
+    // The chart's scale is masked too, not only the amounts.
+    await expect(yTicks.first()).toHaveText("•••");
+    await expect(page.locator(".analytics-trend .recharts-yAxis-tick-labels")).not.toContainText("€");
     await page.keyboard.press("p");
     await expect(page.locator("html")).not.toHaveClass(/privacy-masked/);
+    await expect(yTicks.first()).toContainText("€");
   }
 });
 

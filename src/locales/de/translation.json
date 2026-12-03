@@ -162,7 +162,8 @@
     "add": "Neue Buchung",
     "mainNavigation": "Hauptnavigation",
     "demoBadge": "Demo: {{count}} von {{max}} Buchungen",
-    "profileAndSettings": "Profil und Einstellungen"
+    "profileAndSettings": "Profil und Einstellungen",
+    "hideKeyboard": "Tastatur ausblenden"
   },
   "landing": {
     "badge": "Keine Werbung · deine Daten gehören dir",

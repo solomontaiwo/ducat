@@ -170,7 +170,7 @@ describe("app layout with the native tab bar", () => {
       path: "/dashboard",
       addEnabled: true,
       profileMode: "account",
-      labels: { dashboard: "navbar.dashboard", transactions: "navbar.transactions", analytics: "navbar.analytics", profile: "navbar.profileAndSettings", add: "navbar.add" },
+      labels: { dashboard: "navbar.dashboard", transactions: "navbar.transactions", analytics: "navbar.analytics", profile: "navbar.profileAndSettings", add: "navbar.add", hideKeyboard: "navbar.hideKeyboard" },
     });
     act(() => mocks.native.subscribe.onAvailability(false, false));
     expect(container.querySelector("main")).toHaveClass("app-content-safe-mobile");

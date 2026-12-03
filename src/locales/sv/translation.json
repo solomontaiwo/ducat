@@ -162,7 +162,8 @@
     "add": "Ny transaktion",
     "mainNavigation": "Huvudnavigering",
     "demoBadge": "Demo: {{count}} av {{max}} transaktioner",
-    "profileAndSettings": "Profil och inställningar"
+    "profileAndSettings": "Profil och inställningar",
+    "hideKeyboard": "Dölj tangentbordet"
   },
   "landing": {
     "badge": "Inga annonser · dina data förblir dina",

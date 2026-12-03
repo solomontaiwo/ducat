@@ -114,11 +114,35 @@ describe("trial while waiting for the confirmation email", () => {
 });
 
 describe("importing the trial into the account", () => {
-  const renderPrompt = async () => {
+  // The account was signed up on this device, as Register records it.
+  const renderPrompt = async ({ signedUpHere = true } = {}) => {
+    if (signedUpHere) localStorage.setItem("ducat-demo-import-owner", "ada@example.com");
     mocks.user = verifiedUser;
     mocks.stubUnified = true;
     return render(<DemoImportPrompt />);
   };
+
+  it("is not offered to an existing account signing in", async () => {
+    storeDemo([movement("a")]);
+    await renderPrompt({ signedUpHere: false });
+    expect(screen.queryByText("demo.import.title")).toBeNull();
+  });
+
+  it("is not offered to another account than the one signed up here", async () => {
+    storeDemo([movement("a")]);
+    localStorage.setItem("ducat-demo-import-owner", "someone@example.com");
+    await renderPrompt({ signedUpHere: false });
+    expect(screen.queryByText("demo.import.title")).toBeNull();
+  });
+
+  it("is offered to the account signed up here, whatever the case of its email", async () => {
+    storeDemo([movement("a")]);
+    localStorage.setItem("ducat-demo-import-owner", "ada@example.com");
+    mocks.user = { ...verifiedUser, email: " Ada@Example.com " };
+    mocks.stubUnified = true;
+    render(<DemoImportPrompt />);
+    expect(screen.getByText("demo.import.title")).toBeInTheDocument();
+  });
 
   it("stays hidden without user movements", async () => {
     storeDemo([movement("sample", { isSample: true })]);

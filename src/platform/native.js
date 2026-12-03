@@ -71,6 +71,55 @@ export const startNativeShell = async ({ onActive, onInactive } = {}) => {
       window.removeEventListener("resize", revealFocusedField);
       cancelAnimationFrame(frame);
     });
+
+    // The web view shrinks for the keyboard on most screens, but not on the
+    // iPhone Duo's outer one. The keyboard plugin still reports its height:
+    // whatever the web view did not give up is kept clear through
+    // `--keyboard-inset`, which dialogs and the onboarding subtract.
+    // `data-keyboard` tells the rest of the app the keyboard is up.
+    const root = document.documentElement;
+    let keyboardHeight = 0;
+    let settled = false;
+    let fullHeight = window.innerHeight;
+    const applyInset = () => {
+      const shrunk = Math.max(0, fullHeight - window.innerHeight);
+      const inset = keyboardHeight > 0 ? Math.max(0, keyboardHeight - shrunk) : 0;
+      // A web view that shrank by most of the keyboard needs no help.
+      root.style.setProperty("--keyboard-inset", `${shrunk > keyboardHeight / 2 ? 0 : Math.round(inset)}px`);
+      revealFocusedField();
+    };
+    const onWillShow = (event) => {
+      if (!keyboardHeight) fullHeight = window.innerHeight;
+      keyboardHeight = Number(event?.keyboardHeight) || keyboardHeight;
+      root.dataset.keyboard = "open";
+    };
+    // Judged once the keyboard is up: while it rises, a web view that does
+    // shrink is only part of the way there.
+    const onDidShow = (event) => {
+      onWillShow(event);
+      settled = true;
+      applyInset();
+    };
+    const onHide = () => {
+      keyboardHeight = 0;
+      settled = false;
+      delete root.dataset.keyboard;
+      root.style.setProperty("--keyboard-inset", "0px");
+    };
+    const onResize = () => {
+      if (!keyboardHeight) fullHeight = window.innerHeight;
+      else if (settled) applyInset();
+    };
+    window.addEventListener("keyboardWillShow", onWillShow);
+    window.addEventListener("keyboardDidShow", onDidShow);
+    window.addEventListener("keyboardWillHide", onHide);
+    window.addEventListener("resize", onResize);
+    cleanups.push(() => {
+      window.removeEventListener("keyboardWillShow", onWillShow);
+      window.removeEventListener("keyboardDidShow", onDidShow);
+      window.removeEventListener("keyboardWillHide", onHide);
+      window.removeEventListener("resize", onResize);
+    });
   }
 
   try {

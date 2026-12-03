@@ -162,7 +162,8 @@
     "add": "Nieuwe transactie",
     "mainNavigation": "Hoofdnavigatie",
     "demoBadge": "Demo: {{count}} van {{max}} transacties",
-    "profileAndSettings": "Profiel en instellingen"
+    "profileAndSettings": "Profiel en instellingen",
+    "hideKeyboard": "Toetsenbord verbergen"
   },
   "landing": {
     "badge": "Geen advertenties · je gegevens blijven van jou",

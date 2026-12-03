@@ -64,6 +64,43 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
     /// screen in landscape): the native tab bar stays hidden so there is a
     /// single navigation.
     private var webUsesSidebar = false
+    /// The software keyboard's frame, in screen coordinates, while it is up.
+    private var keyboardScreenFrame: CGRect?
+    private var keyboardObservers: [NSObjectProtocol] = []
+
+    /// Puts the keyboard away from the vertical bar's column (iPhone Duo outer
+    /// screen), where the keyboard has no key of its own to do it and covers
+    /// the bar's tabs. Shown only while the keyboard is up, in the free part of
+    /// the column: below the status bar, above the keyboard and the tabs.
+    private lazy var keyboardDismissButton: UIButton = {
+        var configuration = UIButton.Configuration.glass()
+        configuration.image = UIImage(systemName: "keyboard.chevron.compact.down")
+        configuration.cornerStyle = .capsule
+        let button = UIButton(configuration: configuration, primaryAction: UIAction { [weak self] _ in
+            self?.view.window?.endEditing(true)
+        })
+        button.accessibilityLabel = Self.fallbackHideKeyboardLabel
+        button.showsLargeContentViewer = true
+        button.largeContentTitle = button.accessibilityLabel
+        button.isHidden = true
+        button.alpha = 0
+        return button
+    }()
+
+    private static let keyboardButtonSize: CGFloat = 44
+    private static let keyboardButtonSpacing: CGFloat = 12
+
+    /// Used until the web app sends its own translation (it does once its
+    /// navigation is on screen; the onboarding comes before that).
+    private static var fallbackHideKeyboardLabel: String {
+        let labels = [
+            "it": "Nascondi tastiera", "de": "Tastatur ausblenden", "es": "Ocultar teclado",
+            "fr": "Masquer le clavier", "nl": "Toetsenbord verbergen", "pl": "Ukryj klawiaturę",
+            "pt": "Ocultar teclado", "ro": "Ascunde tastatura", "sv": "Dölj tangentbordet",
+        ]
+        let language = Locale.preferredLanguages.first.map { String($0.prefix(2)) } ?? "en"
+        return labels[language] ?? "Hide keyboard"
+    }
 
     init(content: UIViewController) {
         self.content = content
@@ -103,12 +140,18 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         view.backgroundColor = .systemBackground
         view.tintColor = Self.tint
         attachContentToSelectedTab()
+        view.addSubview(keyboardDismissButton)
+        observeKeyboard()
         if #available(iOS 27.1, *) {
             registerForTraitChanges(UITraitCollection.systemTraitsAffectingVerticalBarEdge) { (controller: NativeTabBarController, _) in
                 controller.refreshVisibility()
             }
         }
         refreshVisibility()
+    }
+
+    deinit {
+        keyboardObservers.forEach(NotificationCenter.default.removeObserver)
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -120,6 +163,7 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         super.viewDidLayoutSubviews()
         // Defensive: the web app must always be on screen inside a tab host.
         if content.viewIfLoaded?.window == nil { attachContentToSelectedTab() }
+        layoutKeyboardDismissButton(animated: false)
     }
 
     private func attachContentToSelectedTab() {
@@ -148,6 +192,10 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
             if let label = labels[tab.identifier], !label.isEmpty, tab.title != label { tab.title = label }
         }
         addTab.isEnabled = addEnabled
+        if let label = labels["hideKeyboard"], !label.isEmpty {
+            keyboardDismissButton.accessibilityLabel = label
+            keyboardDismissButton.largeContentTitle = label
+        }
         let profileSymbol: String
         switch profileMode {
         case "register": profileSymbol = "person.badge.plus"
@@ -173,6 +221,7 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         refreshTabs()
         let show = replacesWebNavigation && webWantsBar && !webUsesSidebar
         if isTabBarHidden == show { setTabBarHidden(!show, animated: viewIfLoaded?.window != nil) }
+        layoutKeyboardDismissButton(animated: viewIfLoaded?.window != nil)
         NativeNavigationPlugin.updateAvailability(replacesWebNavigation, profileNavigation: hasVerticalBar)
     }
 
@@ -186,6 +235,106 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
             selectedTab = tab
         }
         attachContentToSelectedTab()
+    }
+
+    // MARK: - Keyboard
+
+    private func observeKeyboard() {
+        let center = NotificationCenter.default
+        keyboardObservers = [
+            center.addObserver(forName: UIResponder.keyboardWillChangeFrameNotification, object: nil, queue: .main) { [weak self] note in
+                let frame = (note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue
+                MainActor.assumeIsolated { self?.keyboardFrameChanged(frame) }
+            },
+            center.addObserver(forName: UIResponder.keyboardWillHideNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.keyboardFrameChanged(nil) }
+            },
+        ]
+    }
+
+    private func keyboardFrameChanged(_ frame: CGRect?) {
+        keyboardScreenFrame = frame
+        layoutKeyboardDismissButton(animated: true)
+    }
+
+    /// The part of the screen the keyboard covers, in this view's coordinates.
+    private var keyboardFrameInView: CGRect? {
+        guard let frame = keyboardScreenFrame, let screen = view.window?.screen else { return nil }
+        let local = view.convert(frame, from: screen.coordinateSpace).intersection(view.bounds)
+        return local.isNull || local.height < 1 ? nil : local
+    }
+
+    /// Lowest point of the status bar items drawn in the vertical bar's column.
+    private func statusBarBottom(inColumn column: CGRect) -> CGFloat {
+        var bottom = view.safeAreaInsets.top
+        if let frame = view.window?.windowScene?.statusBarManager?.statusBarFrame {
+            let local = view.convert(frame, from: nil)
+            if local.intersects(column) { bottom = max(bottom, local.maxY) }
+        }
+        if #available(iOS 27.1, *) {
+            for region in view.reservedRegions(kind: .occlusion)
+            where region.isActive && region.frame.intersects(column) && region.frame.midY < view.bounds.midY {
+                bottom = max(bottom, region.frame.maxY)
+            }
+        }
+        return bottom
+    }
+
+    /// Top of the tabs drawn in the column. The bar's own view spans the whole
+    /// column, so this looks at what is actually visible there instead: every
+    /// view outside the web app that is shorter than the column.
+    private func topOfBarControls(in column: CGRect) -> CGFloat? {
+        var top: CGFloat?
+        func visit(_ subview: UIView) {
+            guard subview !== content.view, subview !== keyboardDismissButton,
+                  !subview.isHidden, subview.alpha > 0.01 else { return }
+            let frame = view.convert(subview.bounds, from: subview)
+            if frame.width > 0, frame.height > 0, frame.height < column.height * 0.8, frame.intersects(column) {
+                top = min(top ?? frame.minY, frame.minY)
+            }
+            subview.subviews.forEach(visit)
+        }
+        view.subviews.forEach(visit)
+        return top
+    }
+
+    private func layoutKeyboardDismissButton(animated: Bool) {
+        let button = keyboardDismissButton
+        let frame = keyboardDismissButtonFrame()
+        if let frame { button.frame = frame }
+        let show = frame != nil
+        view.bringSubviewToFront(button)
+        guard show == button.isHidden || button.alpha != (show ? 1 : 0) else { return }
+        if show { button.isHidden = false }
+        let changes = { button.alpha = show ? 1 : 0 }
+        // A fade-out interrupted by a fade-in must not hide the button after all.
+        let done: (Bool) -> Void = { _ in if button.alpha == 0 { button.isHidden = true } }
+        if animated && !UIAccessibility.isReduceMotionEnabled {
+            UIView.animate(withDuration: 0.2, delay: 0, options: [.beginFromCurrentState, .allowUserInteraction], animations: changes, completion: done)
+        } else {
+            changes()
+            done(true)
+        }
+    }
+
+    /// Where the button goes, or nil when there is no room for it that is
+    /// free of every other control.
+    private func keyboardDismissButtonFrame() -> CGRect? {
+        guard hasVerticalBar, let keyboard = keyboardFrameInView else { return nil }
+        let insets = view.safeAreaInsets
+        let onRight = insets.right >= insets.left
+        let columnWidth = onRight ? insets.right : insets.left
+        let size = Self.keyboardButtonSize
+        let spacing = Self.keyboardButtonSpacing
+        guard columnWidth >= size else { return nil }
+        let column = CGRect(x: onRight ? view.bounds.maxX - columnWidth : 0, y: 0, width: columnWidth, height: view.bounds.height)
+        var bottom = keyboard.minY - spacing
+        if !isTabBarHidden, let barTop = topOfBarControls(in: column) {
+            bottom = min(bottom, barTop - spacing)
+        }
+        let top = bottom - size
+        guard top >= statusBarBottom(inColumn: column) + spacing else { return nil }
+        return CGRect(x: column.minX + (columnWidth - size) / 2, y: top, width: size, height: size)
     }
 
     // MARK: - Tab selection

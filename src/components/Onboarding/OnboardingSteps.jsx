@@ -139,18 +139,25 @@ ExpenseStep.propTypes = { ctx: contextShape.isRequired };
 const DAYS = Array.from({ length: 31 }, (_, index) => index + 1);
 
 export const MonthStep = ({ ctx }) => {
-  const { t, state, update, money, signed, shortDate, currency, today } = ctx;
+  const { t, state, update, money, signed, shortDate, currency, today, reduceMotion } = ctx;
   const range = useMemo(() => incomeRange(currency), [currency]);
   const summary = summarize(state, today);
   const daysRef = useRef(null);
+  const placedRef = useRef(false);
   const paydayLabel = state.payday === 1 ? t("month.calendarMonth") : t("month.paydayValue", { day: state.payday });
 
-  // Bring the chosen day into view inside the scroller, without moving the page.
+  // Bring the chosen day to the middle of the scroller, without moving the
+  // page: at once when the step opens, then gliding there after each tap.
   useEffect(() => {
     const list = daysRef.current;
     const chosen = list?.querySelector('[aria-checked="true"]');
-    if (list && chosen) list.scrollLeft = chosen.offsetLeft - list.clientWidth / 2 + chosen.clientWidth / 2;
-  }, [state.payday]);
+    if (!list || !chosen) return;
+    const left = chosen.offsetLeft - list.clientWidth / 2 + chosen.clientWidth / 2;
+    const smooth = placedRef.current && !reduceMotion;
+    placedRef.current = true;
+    if (typeof list.scrollTo === "function") list.scrollTo({ left, behavior: smooth ? "smooth" : "auto" });
+    else list.scrollLeft = left;
+  }, [state.payday, reduceMotion]);
 
   const fill = `${((state.incomeMinor - range.min) / (range.max - range.min)) * 100}%`;
 
