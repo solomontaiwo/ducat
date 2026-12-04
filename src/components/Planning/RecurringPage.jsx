@@ -216,7 +216,7 @@ const RecurringPage = () => {
   return (
     <div className="page-shell recurring-workspace">
       <header className="mobile-glass-header flex items-center gap-2">
-        <div className="md:hidden"><BackButton /></div>
+        <div className="subpage-back-slot md:hidden"><BackButton /></div>
         <h1 className="text-[1.75rem] font-extrabold leading-tight md:text-3xl">{t("recurring.title")}</h1>
       </header>
 

@@ -4,12 +4,12 @@ import Capacitor
 /// Native tab bar that replaces the web app's own navigation on iPhone.
 ///
 /// UIKit decides where the bar goes:
-/// - iPhone, iOS 27 and later: the Liquid Glass tab bar at the bottom, with the
-///   "new movement" action as the prominent tab (its own round button beside
-///   the bar). Profile stays in the page header, as in the web bar.
-/// - iPhone Duo outer screen (iOS 27.1 and later): the "vertical bar" next to
-///   the vertical status bar, where a web tab bar cannot go. Profile is a
-///   fourth tab there, because the page header has no room for it.
+/// - iPhone & iPhone Duo inner screen in portrait (iOS 27+): the Liquid Glass
+///   tab bar at the bottom, with the "new movement" action as the prominent tab
+///   (its own round button beside the bar). Profile stays in the page header.
+/// - iPhone Duo outer screen & inner screen in landscape (iOS 27.1+): the
+///   "vertical bar" next to the vertical status bar, where a web tab bar cannot
+///   go. Profile is a fourth tab there, replacing the web sidebar.
 /// Everywhere else (older iOS, iPad, Mac, the web and desktop builds) the web
 /// app keeps its own navigation.
 @available(iOS 27.0, *)
@@ -57,13 +57,13 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
     /// The Capacitor bridge: one WebView, moved into the host of the selected tab.
     private let content: UIViewController
     private var hosts: [String: UIViewController] = [:]
-    private let destinationTabs: [UITab]
-    private let profileTab: UITab
-    private let addTab: UITab
+    private var destinationTabs: [UITab]
+    private var profileTab: UITab
+    private var addTab: UITab
+    private var addEnabled = true
     private var webWantsBar = false
-    /// The web app shows its own sidebar (wide layout, e.g. the Duo inner
-    /// screen in landscape): the native tab bar stays hidden so there is a
-    /// single navigation.
+    /// The web app shows its own sidebar (wide layout on iPad/Mac/older builds):
+    /// the native tab bar stays hidden so there is a single navigation.
     private var webUsesSidebar = false
     /// Last route path reported by the web app (or selected via the tab bar).
     private var currentPath: String?
@@ -78,6 +78,9 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
     private var currentProfileSymbol = "gearshape"
     /// Last vertical-bar presentation mode applied to tab titles/icons.
     private var appliedVerticalBarStyling: Bool?
+    /// True while `refreshTabs` swaps `UITab` instances so UIKit's intermediate
+    /// selection callback never navigates the web app back to the first tab.
+    private var isRebuildingTabs = false
     /// Monotonic token so interrupted show/hide animations never hide the bar late.
     private var barTransitionToken = 0
     /// Target visibility of the native tab bar (distinct from `isTabBarHidden` while animating out).
@@ -180,9 +183,6 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         addTab = UITab(title: "Add", image: UIImage(systemName: "plus"), identifier: Self.addIdentifier) { _ in addHost }
         self.hosts = hosts
         super.init(nibName: nil, bundle: nil)
-        self.tabs = destinationTabs + [addTab]
-        self.selectedTab = destinationTabs.first
-        self.prominentTabIdentifier = Self.addIdentifier
         self.tabBarMinimizeBehavior = .never
         self.delegate = self
         self.isTabBarHidden = true
@@ -197,7 +197,7 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
         view.tintColor = Self.tint
-        attachContentToSelectedTab()
+        prominentTabIdentifier = Self.addIdentifier
         view.addSubview(keyboardDismissButton)
         view.addSubview(modalCloseButton)
         observeKeyboard()
@@ -247,11 +247,14 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
     /// (signed in or demo, no modal open), whether a modal is open, the current
     /// page, whether a movement can be added, and the translated labels.
     func apply(visible: Bool, modalOpen: Bool, path: String?, addEnabled: Bool, sidebar: Bool, profileMode: String, labels: [String: String]) {
-        for tab in destinationTabs + [profileTab, addTab] {
-            if let label = labels[tab.identifier], !label.isEmpty {
-                tabTitles[tab.identifier] = label
+        var titlesChanged = false
+        for identifier in Self.destinations.map(\.identifier) + [Self.profileIdentifier, Self.addIdentifier] {
+            if let label = labels[identifier], !label.isEmpty, tabTitles[identifier] != label {
+                tabTitles[identifier] = label
+                titlesChanged = true
             }
         }
+        self.addEnabled = addEnabled
         addTab.isEnabled = addEnabled
         if let label = labels["hideKeyboard"], !label.isEmpty {
             keyboardDismissButton.accessibilityLabel = label
@@ -274,12 +277,11 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         self.modalOpen = modalOpen
         webWantsBar = visible
         webUsesSidebar = sidebar
-        refreshVisibility(forceTabStyling: symbolChanged)
+        refreshVisibility(forceTabRebuild: symbolChanged || titlesChanged)
     }
 
-    private func refreshVisibility(forceTabStyling: Bool = false) {
-        refreshTabs()
-        applyTabStyling(force: forceTabStyling)
+    private func refreshVisibility(forceTabRebuild: Bool = false) {
+        refreshTabs(forceRebuild: forceTabRebuild)
         syncSelection()
         let show = replacesWebNavigation && webWantsBar && !webUsesSidebar
         setBarVisible(show, animated: viewIfLoaded?.window != nil)
@@ -287,39 +289,26 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         NativeNavigationPlugin.updateAvailability(replacesWebNavigation, profileNavigation: hasVerticalBar)
     }
 
-    /// Keeps vertical-bar tab slots and selection platters uniform: UIKit's
-    /// vertical bar hides titles visually yet still skews platter height by
-    /// title length and icon bounding box. On the vertical bar, use identical
-    /// square icon canvases and empty visible titles (preserving VoiceOver
-    /// accessibility labels); on the bottom bar, keep full titles and native
-    /// SF Symbols.
-    private func applyTabStyling(force: Bool) {
-        let vertical = hasVerticalBar
-        let modeChanged = appliedVerticalBarStyling != vertical
-        appliedVerticalBarStyling = vertical
-
-        let allTabs: [(tab: UITab, defaultTitle: String, symbol: String, isSelectable: Bool)] =
-            zip(Self.destinations, destinationTabs).map { ($1, $0.title, $0.symbol, true) }
-            + [(profileTab, "Profile and settings", currentProfileSymbol, true)]
-            + [(addTab, "Add", "plus", false)]
-
-        for item in allTabs {
-            let resolvedTitle = tabTitles[item.tab.identifier] ?? item.defaultTitle
-            let desiredTitle = (vertical && item.isSelectable) ? "" : resolvedTitle
-            if item.tab.title != desiredTitle {
-                item.tab.title = desiredTitle
-            }
-            if item.tab.accessibilityLabel != resolvedTitle {
-                item.tab.accessibilityLabel = resolvedTitle
-            }
-            if modeChanged || force || item.tab.image == nil {
-                if vertical && item.isSelectable {
-                    item.tab.image = Self.verticalBarIcon(named: item.symbol)
-                } else {
-                    item.tab.image = UIImage(systemName: item.symbol)
-                }
-            }
-        }
+    /// Builds a `UITab` configured for the current bar presentation before
+    /// installing it via `setTabs(_:animated:)`.
+    ///
+    /// UIKit's iOS 27 Liquid Glass tab bar snapshots tab titles and images when
+    /// `setTabs` runs and can ignore subsequent in-place mutations across a
+    /// vertical-bar ↔ bottom-bar transition (leaving bottom tabs with missing
+    /// labels or filled vertical-bar icons). Rebuilding fresh `UITab` instances
+    /// backed by the same persistent host controllers avoids stale tab chrome
+    /// without reloading the WebView.
+    private func makeTab(identifier: String, defaultTitle: String, symbol: String, isSelectable: Bool, vertical: Bool) -> (tab: UITab, host: UIViewController) {
+        let resolvedTitle = tabTitles[identifier] ?? defaultTitle
+        let visibleTitle = (vertical && isSelectable) ? "" : resolvedTitle
+        let image: UIImage? = (vertical && isSelectable)
+            ? Self.verticalBarIcon(named: symbol)
+            : UIImage(systemName: symbol)
+        let host = UIViewController()
+        host.view.backgroundColor = .systemBackground
+        let tab = UITab(title: visibleTitle, image: image, identifier: identifier) { _ in host }
+        tab.accessibilityLabel = resolvedTitle
+        return (tab, host)
     }
 
     /// Renders an SF Symbol centred on a fixed square template canvas so every
@@ -491,17 +480,62 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
     }
 
     /// Profile is a tab only in the vertical bar; at the bottom it stays in the header.
-    private func refreshTabs() {
-        let selectable = destinationTabs + (hasVerticalBar ? [profileTab] : [])
-        let wanted = selectable + [addTab]
-        guard tabs.map(\.identifier) != wanted.map(\.identifier) else { return }
+    private func refreshTabs(forceRebuild: Bool = false) {
+        let vertical = hasVerticalBar
+        let modeChanged = appliedVerticalBarStyling != vertical
+        let wantedIdentifiers = Self.destinations.map(\.identifier)
+            + (vertical ? [Self.profileIdentifier] : [])
+            + [Self.addIdentifier]
+        let listChanged = tabs.map(\.identifier) != wantedIdentifiers
+        guard modeChanged || forceRebuild || listChanged else { return }
+
+        appliedVerticalBarStyling = vertical
         let selected = selectedTab?.identifier
+        var newHosts: [String: UIViewController] = [:]
+        destinationTabs = Self.destinations.map { destination in
+            let built = makeTab(identifier: destination.identifier, defaultTitle: destination.title, symbol: destination.symbol, isSelectable: true, vertical: vertical)
+            newHosts[destination.identifier] = built.host
+            return built.tab
+        }
+        let builtProfile = makeTab(
+            identifier: Self.profileIdentifier,
+            defaultTitle: "Profile and settings",
+            symbol: currentProfileSymbol,
+            isSelectable: true,
+            vertical: vertical
+        )
+        newHosts[Self.profileIdentifier] = builtProfile.host
+        profileTab = builtProfile.tab
+
+        let builtAdd = makeTab(
+            identifier: Self.addIdentifier,
+            defaultTitle: "Add",
+            symbol: "plus",
+            isSelectable: false,
+            vertical: vertical
+        )
+        newHosts[Self.addIdentifier] = builtAdd.host
+        addTab = builtAdd.tab
+        addTab.isEnabled = addEnabled
+        hosts = newHosts
+
+        let selectable = destinationTabs + (vertical ? [profileTab] : [])
+        let wanted = selectable + [addTab]
+        isRebuildingTabs = true
         setTabs(wanted, animated: false)
+        // Re-apply VoiceOver labels after `setTabs`, as UIKit can reset them
+        // when vertical-bar tabs use empty visible titles.
+        for (destination, tab) in zip(Self.destinations, destinationTabs) {
+            tab.accessibilityLabel = tabTitles[destination.identifier] ?? destination.title
+        }
+        profileTab.accessibilityLabel = tabTitles[Self.profileIdentifier] ?? "Profile and settings"
+        addTab.accessibilityLabel = tabTitles[Self.addIdentifier] ?? "Add"
         if let selected, let tab = selectable.first(where: { $0.identifier == selected }) {
             selectedTab = tab
         } else if selectedTab == nil || selectedTab?.identifier == Self.addIdentifier {
             selectedTab = destinationTabs.first
         }
+        isRebuildingTabs = false
         attachContentToSelectedTab()
     }
 
@@ -747,6 +781,7 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
     }
 
     func tabBarController(_ tabBarController: UITabBarController, didSelectTab selectedTab: UITab, previousTab: UITab?) {
+        guard !isRebuildingTabs else { return }
         if selectedTab.identifier == Self.profileIdentifier, let host = hosts[Self.profileIdentifier] {
             currentPath = Self.profilePath
             attachContent(to: host)
