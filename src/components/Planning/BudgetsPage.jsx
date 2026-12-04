@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMediaQuery } from "react-responsive";
 import { useTranslation } from "react-i18next";
-import { useAuth } from "../../context/AuthProvider.jsx";
-import { useUnifiedTransactions } from "../../context/UnifiedTransactionProvider.jsx";
 import { usePlanning } from "../../context/PlanningProvider.jsx";
 import { useCategories } from "../../utils/categories.jsx";
 import { useNotification } from "../../utils/notificationUtils.jsx";
@@ -29,22 +27,38 @@ const toInput = (minor, language, currency) => {
   return normalizeLanguage(language) === "en" ? raw : raw.replace(".", ",");
 };
 
+const toBudgetInputs = (budgets, language, currency) => Object.fromEntries(
+  Object.entries(budgets).map(([category, minor]) => [category, toInput(minor, language, currency)])
+);
+
 const BudgetsPage = () => {
   const { t, i18n } = useTranslation();
   const currency = useAccountCurrency();
-  const { currentUser } = useAuth();
-  const { isDemo, transactions, fetchAllTransactions } = useUnifiedTransactions();
   const { budgets, ready, saveBudgets, preferences } = usePlanning();
   const { expenseCategories } = useCategories();
   const startDay = preferences.monthStartDay || 1;
   const wide = useMediaQuery({ query: "(min-width: 768px) and (hover: hover) and (pointer: fine)" });
   const desktop = wide && (document.documentElement.dataset.mode !== "mobile" || document.documentElement.dataset.host === "macos");
-  const { startDate, endDate } = useMonthRange();
+  const { month, startDate, endDate } = useMonthRange();
   const { data: currentTransactions, loading: currentLoading, error: currentError } = useTransactionRange({
     startDate,
     endDate,
     enabled: desktop && ready,
+    headStart: true,
   });
+  const monthKey = month.getTime();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const avgRange = useMemo(() => averageRange(new Date(), AVERAGE_MONTHS, startDay), [startDay, monthKey]);
+  const { data: averageTransactions, error: averageError } = useTransactionRange({
+    startDate: avgRange.startDate,
+    endDate: avgRange.endDate,
+    remember: true,
+    headStart: true,
+  });
+  const averages = useMemo(
+    () => (averageError ? {} : averageByCategory(averageTransactions, avgRange)),
+    [averageError, averageTransactions, avgRange]
+  );
   const progressByCategory = useMemo(() => {
     if (!desktop || !ready || currentLoading || currentError) return {};
     const today = todayDateKey();
@@ -54,29 +68,13 @@ const BudgetsPage = () => {
   }, [desktop, ready, currentLoading, currentError, currentTransactions, startDate, endDate, budgets]);
   const notification = useNotification();
   const navigate = useNavigate();
-  const [values, setValues] = useState({});
-  const [averages, setAverages] = useState({});
+  const [values, setValues] = useState(() => (ready ? toBudgetInputs(budgets, i18n.language, currency) : {}));
   const [saving, setSaving] = useState(false);
   const [touched, setTouched] = useState(false);
 
   useEffect(() => {
-    if (ready && !touched) setValues(Object.fromEntries(Object.entries(budgets).map(([category, minor]) => [category, toInput(minor, i18n.language, currency)])));
+    if (ready && !touched) setValues(toBudgetInputs(budgets, i18n.language, currency));
   }, [budgets, touched, ready, i18n.language, currency]);
-
-  useEffect(() => {
-    let cancelled = false;
-    const range = averageRange(new Date(), AVERAGE_MONTHS, startDay);
-    const load = async () => {
-      try {
-        const data = isDemo ? transactions : currentUser ? await fetchAllTransactions(range) : [];
-        if (!cancelled) setAverages(averageByCategory(data, range));
-      } catch {
-        if (!cancelled) setAverages({});
-      }
-    };
-    load();
-    return () => { cancelled = true; };
-  }, [isDemo, transactions, currentUser, fetchAllTransactions, startDay]);
 
   const categories = useMemo(() => expenseCategories.filter((category) => category.value !== "altro"), [expenseCategories]);
 
@@ -169,7 +167,7 @@ const BudgetsPage = () => {
                   value={values[value] || ""}
                   disabled={!ready || saving}
                   onChange={(event) => setValue(value, event.target.value)}
-                  placeholder={suggestion ? toInput(suggestion, i18n.language) : "—"}
+                  placeholder={suggestion ? toInput(suggestion, i18n.language, currency) : "—"}
                   aria-label={t("budgets.limitFor", { category: label })}
                   className="h-11 w-full rounded-xl border border-input bg-card pl-3 pr-8 text-right text-base font-semibold tabular-nums outline-none transition placeholder:font-normal placeholder:text-muted-foreground/60 focus-visible:ring-2 focus-visible:ring-ring md:text-sm"
                 />

@@ -192,9 +192,26 @@ describe("remembered user on iOS", () => {
     expect(result.current.currentUser).toBeNull();
   });
 
-  it("only applies to the iOS shell", async () => {
+  it("uses localStorage synchronously on desktop and web shells without waiting for native storage", async () => {
+    for (const mode of ["desktop", "production"]) {
+      vi.stubEnv("MODE", mode);
+      localStorage.setItem("ducat-auth", storedSession());
+      localStorage.setItem("ducat-profile-name:u1", "Ada");
+      const { result, unmount } = renderHook(() => useAuth(), { wrapper });
+      // Available on the very first synchronous render (t = 0ms).
+      expect(result.current.loading).toBe(false);
+      expect(result.current.currentUser).toMatchObject({ uid: "u1", email: "ada@example.com", emailVerified: true });
+      expect(result.current.profileName).toBe("Ada");
+      expect(result.current.profileNameLoading).toBe(false);
+      unmount();
+      localStorage.clear();
+    }
+  });
+
+  it("does not read native Keychain storage on desktop or web shells", async () => {
     for (const mode of ["test", "desktop"]) {
       vi.stubEnv("MODE", mode);
+      localStorage.clear();
       const { result, unmount } = renderHook(() => useAuth(), { wrapper });
       await settle();
       expect(result.current.loading).toBe(true);

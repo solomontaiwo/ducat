@@ -1,7 +1,8 @@
 import { createContext, forwardRef, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import PropTypes from "prop-types";
-import { isTabPath } from "./tabs.js";
+import { isSectionPath, isTabPath } from "./tabs.js";
+import { preloadRoute } from "./routeLoaders.js";
 
 const RouterContext = createContext(null);
 // Location seen by a page kept mounted in the background (see `RouteLocationScope`).
@@ -79,9 +80,9 @@ export const RouterProvider = ({ basename = "", children }) => {
       window.history.pushState(historyState, "", nextUrl);
     }
     const next = readLocation();
-    // Switching between the main tabs cross-fades (View Transitions, where the
-    // engine supports them and the user has not asked for reduced motion).
-    const fade = from !== next.pathname && isTabPath(from) && isTabPath(next.pathname)
+    // Switching between kept-alive app sections cross-fades (View Transitions,
+    // where the engine supports them and the user has not asked for reduced motion).
+    const fade = from !== next.pathname && isSectionPath(from) && isSectionPath(next.pathname)
       && typeof document !== "undefined" && typeof document.startViewTransition === "function"
       && !prefersReducedMotion();
     if (fade) {
@@ -151,9 +152,10 @@ RouteLocationScope.propTypes = {
 };
 export const useOptionalNavigate = () => useContext(RouterContext)?.navigate ?? null;
 
-export const Link = forwardRef(({ to, onClick, target, children, ...props }, ref) => {
+export const Link = forwardRef(({ to, onClick, onPointerEnter, onPointerDown, onFocus, target, children, ...props }, ref) => {
   const { base, navigate } = useRouter();
   const normalized = normalizeInternalPath(to);
+  const prefetch = () => preloadRoute(normalized);
 
   const handleClick = (event) => {
     onClick?.(event);
@@ -172,7 +174,16 @@ export const Link = forwardRef(({ to, onClick, target, children, ...props }, ref
   };
 
   return (
-    <a ref={ref} href={`${base}${normalized}`} target={target} onClick={handleClick} {...props}>
+    <a
+      ref={ref}
+      href={`${base}${normalized}`}
+      target={target}
+      onClick={handleClick}
+      onPointerEnter={(event) => { prefetch(); onPointerEnter?.(event); }}
+      onPointerDown={(event) => { prefetch(); onPointerDown?.(event); }}
+      onFocus={(event) => { prefetch(); onFocus?.(event); }}
+      {...props}
+    >
       {children}
     </a>
   );
@@ -182,6 +193,9 @@ Link.displayName = "Link";
 Link.propTypes = {
   to: PropTypes.string.isRequired,
   onClick: PropTypes.func,
+  onPointerEnter: PropTypes.func,
+  onPointerDown: PropTypes.func,
+  onFocus: PropTypes.func,
   target: PropTypes.string,
   children: PropTypes.node.isRequired,
 };

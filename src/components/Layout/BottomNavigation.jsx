@@ -5,6 +5,7 @@ import PropTypes from "prop-types";
 import { cn } from "../../lib/utils.js";
 import { hapticTap } from "../../platform/haptics.js";
 import { BOTTOM_NAV_HEIGHT_PX } from "../../router/tabs.js";
+import { preloadRoute } from "../../router/routeLoaders.js";
 
 export { BOTTOM_NAV_HEIGHT_PX };
 
@@ -49,6 +50,9 @@ const BottomNavigation = ({ onAdd, addDisabled = false }) => {
               <button
                 key={item.path}
                 type="button"
+                onPointerEnter={() => preloadRoute(item.path)}
+                onPointerDown={() => preloadRoute(item.path)}
+                onFocus={() => preloadRoute(item.path)}
                 onClick={() => {
                   hapticTap();
                   if (isActive) {

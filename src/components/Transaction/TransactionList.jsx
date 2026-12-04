@@ -75,6 +75,7 @@ const TransactionList = () => {
     getTotalTransactionCount,
     getTransactionTotals,
     fetchAllTransactions,
+    readCachedTransactions,
     recentRevision,
     syncOfflineQueue,
   } = useUnifiedTransactions();
@@ -211,6 +212,9 @@ const TransactionList = () => {
     const fetchCount = async () => {
       try {
         if (currentUser && !isDemo) {
+          // When `getTransactionTotals` is available, its single RPC already
+          // returns `count` alongside income/expense sums—avoid a duplicate call.
+          if (getTransactionTotals) return;
           const count = await getTotalTransactionCount(pageFilters);
           if (!cancelled) setTotalTransactionCount(count);
         } else if (isDemo) {
@@ -222,7 +226,7 @@ const TransactionList = () => {
     };
     fetchCount();
     return () => { cancelled = true; };
-  }, [currentUser, isDemo, getTotalTransactionCount, transactions, pageFilters, recentRevision, reloadKey, t]);
+  }, [currentUser, isDemo, getTotalTransactionCount, getTransactionTotals, transactions, pageFilters, recentRevision, reloadKey, t]);
 
   // Keep totals attached to the filters that produced them while the next request runs.
   useEffect(() => {
@@ -230,7 +234,11 @@ const TransactionList = () => {
     setServerTotals(null);
     if (!currentUser || isDemo || !getTransactionTotals) return undefined;
     getTransactionTotals(pageFilters)
-      .then((totals) => { if (!cancelled) setServerTotals({ owner: userId, filters: pageFilters, values: totals }); })
+      .then((totals) => {
+        if (cancelled) return;
+        setServerTotals({ owner: userId, filters: pageFilters, values: totals });
+        setTotalTransactionCount(totals.count);
+      })
       .catch(() => { if (!cancelled) setLoadError(t("transactions.countLoadError")); });
     return () => { cancelled = true; };
   }, [currentUser, isDemo, getTransactionTotals, pageFilters, recentRevision, reloadKey, t, userId]);
@@ -257,7 +265,27 @@ const TransactionList = () => {
         setAllLoadedTransactions([]);
         return;
       }
-      setIsLoadingInitial(true);
+      const hadPageForKey = loadedPageKey.current === pageKey;
+      // Head-start on relaunch for the default month view: show the saved copy
+      // immediately while the fresh page loads quietly behind it.
+      const canHeadStart = !hadPageForKey
+        && Boolean(readCachedTransactions)
+        && Boolean(pageFilters.startDate && pageFilters.endDate)
+        && pageFilters.category === "all"
+        && pageFilters.type === "all";
+      if (canHeadStart) {
+        readCachedTransactions({ startDate: pageFilters.startDate, endDate: pageFilters.endDate })
+          .then((saved) => {
+            if (cancelled || !saved || loadedPageKey.current === pageKey) return;
+            const ordered = saved.slice().sort(transactionComparator(sortBy));
+            setAllLoadedTransactions(ordered.slice(0, 40));
+            loadedPageKey.current = pageKey;
+            setHasMore(ordered.length > 40);
+            setIsLoadingInitial(false);
+          })
+          .catch(() => {});
+      }
+      setIsLoadingInitial(!hadPageForKey);
       setLoadError("");
       try {
         const page = await fetchTransactionPage({ pageSize: 40, ...pageFilters, sortBy });
@@ -276,7 +304,7 @@ const TransactionList = () => {
     };
     loadFirstPage();
     return () => { cancelled = true; pageRevisionRef.current += 1; };
-  }, [currentUser, fetchTransactionPage, isDemo, recentRevision, reloadKey, transactions, pageFilters, pageKey, sortBy, t]);
+  }, [currentUser, fetchTransactionPage, readCachedTransactions, isDemo, recentRevision, reloadKey, transactions, pageFilters, pageKey, sortBy, t]);
 
   const handleLoadMore = useCallback(async () => {
     if (!pageReady || loadingMoreRef.current || isLoadingInitial || !hasMore) return;

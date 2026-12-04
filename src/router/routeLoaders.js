@@ -1,0 +1,117 @@
+import { AUTH_STORAGE_KEY } from "../utils/authStorageKey.js";
+import { DEMO_FLAG_KEY } from "../utils/demoStorage.js";
+import { readLocalValue } from "../utils/storage.js";
+import { isDesktop, isStoreBuild, isWeb } from "../platform/index.js";
+
+/**
+ * Dynamic loaders for every route page, shared by the router and navigation
+ * prefetching so each chunk is fetched at most once.
+ */
+export const routeLoaders = {
+  dashboard: () => import("../components/Dashboard/Dashboard"),
+  transactions: () => import("../components/Transaction/TransactionList"),
+  analytics: () => import("../components/Analytics/TransactionAnalytics"),
+  profile: () => import("../components/Profile/Profile"),
+  updates: () => import("../components/Update/UpdatesPage"),
+  recurring: () => import("../components/Planning/RecurringPage"),
+  budgets: () => import("../components/Planning/BudgetsPage"),
+  home: () => import("../components/Home/Home"),
+  landing: () => import("../components/Home/LandingPage"),
+  welcome: () => import("../components/Onboarding/WelcomePage"),
+  login: () => import("../components/Auth/Login"),
+  register: () => import("../components/Auth/Register"),
+  verifyEmail: () => import("../components/Auth/VerifyEmail"),
+  forgotPassword: () => import("../components/Auth/ForgotPassword"),
+  resetPassword: () => import("../components/Auth/ResetPassword"),
+  legal: () => import("../components/Legal/LegalPage"),
+};
+
+const PATH_TO_PAGE = {
+  "/": "home",
+  "/landing": "landing",
+  "/welcome": "welcome",
+  "/login": "login",
+  "/register": "register",
+  "/forgot-password": "forgotPassword",
+  "/reset-password": "resetPassword",
+  "/verify-email": "verifyEmail",
+  "/privacy": "legal",
+  "/terms": "legal",
+  "/dashboard": "dashboard",
+  "/transactions": "transactions",
+  "/analytics": "analytics",
+  "/profile": "profile",
+  "/updates": "updates",
+  "/recurring": "recurring",
+  "/budgets": "budgets",
+};
+
+const prefetched = new Set();
+
+const safePreload = (key, loader) => {
+  if (!loader || prefetched.has(key)) return;
+  prefetched.add(key);
+  loader().catch(() => {
+    // Best-effort prefetch: allow a later retry when the user opens the route.
+    prefetched.delete(key);
+  });
+};
+
+export const isSlowConnection = () => {
+  if (typeof navigator === "undefined") return false;
+  const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  return Boolean(connection?.saveData || ["slow-2g", "2g"].includes(connection?.effectiveType));
+};
+
+/** Prefetches a route chunk by path (e.g. on pointer hover, focus or boot). */
+export const preloadRoute = (path) => {
+  if (typeof path !== "string") return;
+  const clean = path.split(/[?#]/)[0];
+  const page = PATH_TO_PAGE[clean];
+  if (page) safePreload(`page:${page}`, routeLoaders[page]);
+};
+
+/** Prefetches every in-app section chunk for instant navigation across all views. */
+export const preloadAppSections = ({ includeProfile = false, includeUpdates = isDesktop() && !isStoreBuild() } = {}) => {
+  if (isSlowConnection()) return;
+  const keys = ["dashboard", "transactions", "recurring", "budgets", "analytics"];
+  if (includeProfile) keys.push("profile");
+  if (includeUpdates) keys.push("updates");
+  keys.forEach((key) => safePreload(`page:${key}`, routeLoaders[key]));
+  safePreload("ui:transactionModal", () => import("../components/Transaction/TransactionModal"));
+};
+
+/**
+ * Starts loading the chunks needed for the initial screen while i18n and auth
+ * initialize, removing the sequential import waterfall on cold start.
+ */
+export const preloadBootChunks = () => {
+  if (typeof window === "undefined" || isSlowConnection()) return;
+  const pathname = window.location.pathname || "/";
+  const hasStoredAuth = Boolean(readLocalValue(AUTH_STORAGE_KEY));
+  const hasDemo = readLocalValue(DEMO_FLAG_KEY) === "true";
+
+  // AuthProvider always imports authService on mount.
+  safePreload("svc:auth", () => import("../services/authService.js"));
+
+  if (hasStoredAuth || hasDemo) {
+    if (hasStoredAuth) safePreload("ui:vaultGate", () => import("../components/Auth/VaultGate.jsx"));
+    if (hasStoredAuth) safePreload("svc:transactions", () => import("../services/transactionService.jsx"));
+    if (hasStoredAuth) safePreload("svc:planning", () => import("../services/planningService.js"));
+    // `/` redirects straight into `/dashboard` when signed in or in demo mode.
+    const initialPath = pathname === "/" || pathname === "/login" || pathname === "/landing" ? "/dashboard" : pathname;
+    preloadRoute(initialPath);
+    const wide = typeof window.matchMedia === "function" && window.matchMedia("(min-width: 768px)").matches;
+    if (wide) safePreload("ui:sidebar", () => import("../components/Layout/Sidebar"));
+    else if (isWeb()) safePreload("ui:bottomNav", () => import("../components/Layout/BottomNavigation"));
+    return;
+  }
+
+  // Signed-out visitor: preload the entry route directly.
+  if (pathname === "/") {
+    preloadRoute("/");
+    if (!isWeb()) safePreload("ui:onboarding", () => import("../components/Onboarding/Onboarding"));
+  } else {
+    preloadRoute(pathname);
+  }
+};

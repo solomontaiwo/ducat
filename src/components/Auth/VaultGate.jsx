@@ -195,15 +195,16 @@ const VaultAccess = ({ uid, email, logout, children }) => {
     setBusy(true);
     if (!keepError) setError(null);
     try {
-      const [cached, localKey] = await Promise.all([
-        readCachedVaultAccount(uid),
-        archiveKeychain.status(uid).catch(() => null),
-      ]);
+      // Start IndexedDB and Keychain checks in parallel, but let the no-archive
+      // hint open the app as soon as IndexedDB confirms there is no cached
+      // archive—without waiting on native Keychain IPC first.
+      const keyStatusPromise = archiveKeychain.status(uid).catch(() => null);
+      const cached = await readCachedVaultAccount(uid);
+      if (!alive.current) return;
+      if (!cached && !setupEnabled && readLocalValue(noVaultKey(uid)) === "1") setAccount(null);
+      const localKey = await keyStatusPromise;
       if (!alive.current) return;
       setDeviceKey(localKey);
-      // No archive at the last check (see noVaultKey): show the app now. The check below still
-      // runs, and brings up the unlock screen if an archive has appeared since.
-      if (!cached && !setupEnabled && readLocalValue(noVaultKey(uid)) === "1") setAccount(null);
       if (cached?.active) {
         const cachedPin = await loadVaultPin(uid, cached.keys).catch(() => null);
         if (!alive.current) return;

@@ -64,26 +64,30 @@ pub async fn archive_key_status(uid: String) -> Result<KeyStatus, &'static str> 
     if !valid_uid(&uid) {
         return Err("invalidArgument");
     }
-    let result = ItemSearchOptions::new()
-        .class(ItemClass::generic_password())
-        .service(SERVICE)
-        .account(&uid)
-        .load_attributes(true)
-        .ignore_legacy_keychains()
-        .search();
+    tauri::async_runtime::spawn_blocking(move || {
+        let result = ItemSearchOptions::new()
+            .class(ItemClass::generic_password())
+            .service(SERVICE)
+            .account(&uid)
+            .load_attributes(true)
+            .ignore_legacy_keychains()
+            .search();
 
-    Ok(match result {
-        Ok(entries) => KeyStatus {
-            available: true,
-            configured: !entries.is_empty(),
-            requires_prompt: false,
-        },
-        Err(error) => KeyStatus {
-            available: error.code() == ITEM_NOT_FOUND,
-            configured: false,
-            requires_prompt: false,
-        },
+        Ok(match result {
+            Ok(entries) => KeyStatus {
+                available: true,
+                configured: !entries.is_empty(),
+                requires_prompt: false,
+            },
+            Err(error) => KeyStatus {
+                available: error.code() == ITEM_NOT_FOUND,
+                configured: false,
+                requires_prompt: false,
+            },
+        })
     })
+    .await
+    .map_err(|_| "keychainError")?
 }
 
 #[tauri::command]

@@ -23,7 +23,7 @@ import { handleRadioKeyDown } from "../../utils/radioGroup.js";
 import { hapticSuccess } from "../../platform/haptics.js";
 import { isMobile } from "../../platform/index.js";
 import { readReminderOccurrence } from "../../platform/reminders.js";
-import { useOptionalLocation, useOptionalNavigate } from "../../router/RouterProvider";
+import { useOptionalLocation, useOptionalNavigate, useRouteActive } from "../../router/RouterProvider";
 import { cn } from "../../lib/utils.js";
 import UpcomingList from "./UpcomingList.jsx";
 import { useFitRows, useFitScreen } from "../../hooks/useFitRows.js";
@@ -49,6 +49,8 @@ const RecurringPage = () => {
   const { recurring, ready, updateRecurring, deleteRecurring, registerOccurrence, skipOccurrence } = usePlanning();
   const location = useOptionalLocation();
   const navigate = useOptionalNavigate();
+  // Keeps `today` and layout measurements current when returning to a kept-alive view.
+  useRouteActive();
   const { locked } = usePrivacy();
   const { openAddTransaction, canAdd } = useAddTransaction();
   const { expenseCategories, incomeCategories } = useCategories();

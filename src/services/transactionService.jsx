@@ -82,13 +82,62 @@ const queryKey = ({ userId, type = "all", category = "all", startDate, endDate }
   endDate ? coerceDateKey(endDate) : "end",
 ].join(":");
 
-// The month a person opens the app on is kept on the device, so the next launch
-// can show it before the network answers. Only a few ranges are kept per user
-// and very large ones are skipped, to stay well inside the storage quota.
+// The month a person opens the app on (plus insights and budget average ranges)
+// is kept on the device, so the next launch can show it before the network answers.
+// Only a few ranges are kept per user and very large ones are skipped, to stay
+// well inside the storage quota.
 const RANGE_COPIES = 4;
 const RANGE_COPY_MAX_ROWS = 1500;
 const rangeCopyId = (key) => `transactions-range:${key}`;
 const rangeIndexId = (userId) => `transactions-range-index:${userId}`;
+
+const coversRange = (entry, { userId, type = "all", startKey, endKey }) => (
+  entry.userId === userId
+  && (entry.type === "all" || entry.type === type)
+  && (entry.startKey === null || (startKey !== null && entry.startKey <= startKey))
+  && (entry.endKey === null || (endKey !== null && entry.endKey >= endKey))
+);
+
+const sliceRangeItems = (items, { type = "all", category = "all", startKey, endKey }) => items.filter((item) => (
+  (type === "all" || item.type === type)
+  && (category === "all" || item.category === category)
+  && (startKey === null || item.dateKey >= startKey)
+  && (endKey === null || item.dateKey <= endKey)
+));
+
+const sliceRawRows = (rows, { type = "all", startKey, endKey }) => rows.filter((row) => {
+  if (type !== "all" && row.type !== type) return false;
+  const key = String(row.date_key).slice(0, 10);
+  if (startKey !== null && key < startKey) return false;
+  if (endKey !== null && key > endKey) return false;
+  return true;
+});
+
+/**
+ * Finds a fresh in-memory range cache entry that covers the requested filter,
+ * allowing narrow views (current month, 3-month budget average, first page,
+ * period totals) to answer in <1ms without repeating a Supabase round-trip.
+ */
+const findCoveringCache = (userId, { type = "all", startDate, endDate, ttlMs = DEFAULT_TTL_MS }) => {
+  const startKey = startDate ? coerceDateKey(startDate) : null;
+  const endKey = endDate ? coerceDateKey(endDate) : null;
+  const exactKey = queryKey({ userId, type, startDate, endDate });
+  const now = Date.now();
+  const exact = dataCache.get(exactKey);
+  if (exact && now - exact.cachedAt < ttlMs) {
+    return { exact: true, data: exact.data, rows: exact.rows };
+  }
+  for (const entry of dataCache.values()) {
+    if (now - entry.cachedAt >= ttlMs) continue;
+    if (!coversRange(entry, { userId, type, startKey, endKey })) continue;
+    return {
+      exact: false,
+      data: sliceRangeItems(entry.data, { type, startKey, endKey }),
+      rows: entry.rows ? sliceRawRows(entry.rows, { type, startKey, endKey }) : null,
+    };
+  }
+  return null;
+};
 
 const saveRangeCopy = (userId, key, rows) => {
   if (rows.length > RANGE_COPY_MAX_ROWS || !writeOffline(rangeCopyId(key), rows)) return;
@@ -263,24 +312,27 @@ export const TransactionService = {
       startDate,
       endDate,
     } = options;
+    const startKey = startDate ? coerceDateKey(startDate) : null;
+    const endKey = endDate ? coerceDateKey(endDate) : null;
     const key = queryKey({ userId, type, startDate, endDate });
-    const cached = dataCache.get(key);
-    const isFresh = cached && Date.now() - cached.cachedAt < ttlMs;
 
     const load = () => dedupe(`range:${key}`, async () => {
       const revision = cacheRevision;
       const rows = await selectAll({ userId, type, startDate, endDate });
       if (revision !== cacheRevision) return load();
       const data = normalizeRows(rows, onInvalid);
-      dataCache.set(key, { data, rows, cachedAt: Date.now() });
+      dataCache.set(key, { userId, type, startKey, endKey, data, rows, cachedAt: Date.now() });
       if (remember) saveRangeCopy(userId, key, rows);
       return data;
     });
 
-    if (!forceRefresh && isFresh) {
-      if (remember && cached.rows) saveRangeCopy(userId, key, cached.rows);
-      if (revalidateIfFresh) load().then((data) => onRevalidated?.(data)).catch(() => {});
-      return cached.data;
+    if (!forceRefresh && !onInvalid) {
+      const hit = findCoveringCache(userId, { type, startDate, endDate, ttlMs });
+      if (hit) {
+        if (remember && hit.rows) saveRangeCopy(userId, key, hit.rows);
+        if (revalidateIfFresh) load().then((data) => onRevalidated?.(data)).catch(() => {});
+        return hit.data;
+      }
     }
     return load();
   },
@@ -326,6 +378,24 @@ export const TransactionService = {
         hasMore: items.length === pageSize,
       };
     }
+    if (!onInvalid) {
+      const covered = findCoveringCache(userId, { type, startDate, endDate });
+      if (covered) {
+        const compare = transactionComparator(sortBy);
+        const matching = (category === "all" ? covered.data : covered.data.filter((item) => item.category === category))
+          .slice()
+          .sort(compare);
+        const boundary = cursor && { ...cursor, date: dateKeyToDate(cursor.dateKey), amount: byAmount ? minorToMajor(cursor.amountMinor) : undefined };
+        const remaining = boundary ? matching.filter((row) => compare(row, boundary) > 0) : matching;
+        const items = remaining.slice(0, pageSize);
+        const last = items.at(-1);
+        return {
+          items,
+          nextCursor: last ? { dateKey: last.dateKey, id: last.id, ...(byAmount && { amountMinor: last.amountMinor }) } : null,
+          hasMore: remaining.length > pageSize,
+        };
+      }
+    }
     let query = applyFilters(supabase.from(TABLE).select(COLUMNS), { userId, type, category, startDate, endDate });
     if (byAmount) query = query.order("amount_minor", { ascending: sortBy === "amount-asc" });
     query = orderNewestFirst(query);
@@ -360,6 +430,15 @@ export const TransactionService = {
     const key = queryKey({ userId, type, category, startDate, endDate });
     const cached = totalsCache.get(key);
     if (!forceRefresh && cached && Date.now() - cached.cachedAt < ttlMs) return cached.totals;
+    if (!forceRefresh) {
+      const covered = findCoveringCache(userId, { type, startDate, endDate, ttlMs });
+      if (covered) {
+        const matching = category === "all" ? covered.data : covered.data.filter((item) => item.category === category);
+        const totals = computeOfflineTotals(matching, []);
+        totalsCache.set(key, { totals, cachedAt: Date.now() });
+        return totals;
+      }
+    }
 
     const load = () => dedupe(`totals:${key}`, async () => {
       const revision = cacheRevision;

@@ -10,11 +10,15 @@ import { APP_VERSION } from "../../utils/appVersion";
 import { readUpdaterSettings, writeUpdaterSettings } from "../../utils/updaterSettings";
 import { openExternal } from "../../utils/openExternal.js";
 import { formatReleaseHistoryNotes } from "../../services/updaterService.js";
+import { readOffline, writeOffline } from "../../utils/offlineCache.js";
 import { cn } from "../../lib/utils.js";
 
 const RELEASES_REPO = import.meta.env.VITE_RELEASES_REPO || "solomontaiwo/ducat";
 const RELEASES_API = `https://api.github.com/repos/${RELEASES_REPO}/releases?per_page=8`;
 const RELEASES_URL = `https://github.com/${RELEASES_REPO}/releases/latest`;
+const RELEASES_CACHE_KEY = `github-releases:${RELEASES_REPO}`;
+const RELEASES_TTL_MS = 5 * 60 * 1000;
+let cachedReleases = { data: null, fetchedAt: 0 };
 
 const formatDate = (value, language) => {
   if (!value) return "";
@@ -29,16 +33,33 @@ const UpdatesPage = () => {
   const { t, i18n } = useTranslation();
   const updater = useUpdaterContext();
   const [settings, setSettings] = useState(() => readUpdaterSettings());
-  const [releases, setReleases] = useState(null);
+  const [releases, setReleases] = useState(() => {
+    if (cachedReleases.data) return cachedReleases.data;
+    const saved = readOffline(RELEASES_CACHE_KEY);
+    return Array.isArray(saved) ? saved : null;
+  });
   const [releasesError, setReleasesError] = useState(false);
 
   useEffect(() => {
+    if (cachedReleases.data && Date.now() - cachedReleases.fetchedAt < RELEASES_TTL_MS) {
+      setReleases(cachedReleases.data);
+      return undefined;
+    }
     let cancelled = false;
     fetch(RELEASES_API, { headers: { Accept: "application/vnd.github+json" } })
       .then((response) => (response.ok ? response.json() : Promise.reject(new Error("bad response"))))
-      .then((data) => { if (!cancelled) setReleases(Array.isArray(data) ? data : []); })
-      .catch(() => { if (!cancelled) setReleasesError(true); });
+      .then((data) => {
+        const list = Array.isArray(data) ? data : [];
+        cachedReleases = { data: list, fetchedAt: Date.now() };
+        writeOffline(RELEASES_CACHE_KEY, list);
+        if (!cancelled) {
+          setReleases(list);
+          setReleasesError(false);
+        }
+      })
+      .catch(() => { if (!cancelled) setReleasesError((previous) => (releases ? previous : true)); });
     return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const updateSettings = (patch) => {

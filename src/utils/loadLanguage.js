@@ -55,10 +55,10 @@ export const loadLanguage = async (i18nInstance, language) => {
 };
 
 /**
- * Loads a secondary namespace for the current language and keeps it in step
- * with later language changes.
+ * Loads a secondary namespace for the current (or specified) language and keeps
+ * it in step with later language changes.
  */
-export const ensureNamespace = async (i18nInstance, namespace) => {
+export const ensureNamespace = async (i18nInstance, namespace, language = i18nInstance.resolvedLanguage || i18nInstance.language) => {
   activeNamespaces.add(namespace);
-  await Promise.all(bundlesFor(i18nInstance, normalizeLanguage(i18nInstance.resolvedLanguage || i18nInstance.language), [namespace]));
+  await Promise.all(bundlesFor(i18nInstance, normalizeLanguage(language), [namespace]));
 };
