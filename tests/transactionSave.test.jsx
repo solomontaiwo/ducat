@@ -6,11 +6,13 @@ import TransactionForm from "../src/components/Transaction/TransactionForm.jsx";
 import AppRouter from "../src/router/AppRouter.jsx";
 import { RouterProvider } from "../src/router/RouterProvider.jsx";
 import { parseReceipt } from "../src/platform/receiptScanner.js";
+import { getCachedReceiptSources, loadReceiptSources } from "../src/platform/receiptSources.js";
 
 const mocks = vi.hoisted(() => ({
   user: { uid: "owner", emailVerified: true },
   add: vi.fn(),
   notification: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
+  getReceiptSources: vi.fn(async () => ({ camera: true, photos: true })),
   scanReceipt: vi.fn(),
   t: (key) => key,
 }));
@@ -19,7 +21,7 @@ vi.mock("../src/utils/notificationUtils.jsx", () => ({ useNotification: () => mo
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: mocks.t, i18n: { language: "it" } }) }));
 vi.mock("../src/platform/receiptScanner.js", async (importOriginal) => ({
   ...await importOriginal(),
-  getReceiptSources: async () => ({ camera: true, photos: true }),
+  getReceiptSources: (...args) => mocks.getReceiptSources(...args),
   scanReceipt: mocks.scanReceipt,
 }));
 vi.mock("../src/services/transactionService.jsx", () => ({ TransactionService: {
@@ -88,6 +90,19 @@ it("offers both receipt sources in the wide iPhone form and keeps the draft for 
   await waitFor(() => expect(mocks.scanReceipt).toHaveBeenLastCalledWith("camera", expect.any(Object)));
   expect(screen.getByLabelText("transactionModal.description")).toHaveValue("Forno Centrale");
   expect(onSubmit).not.toHaveBeenCalled();
+});
+
+it("caches preloaded receipt sources so opening the modal renders the receipt action synchronously", async () => {
+  vi.stubEnv("MODE", "mobile");
+  document.documentElement.dataset.iosPhone = "true";
+  const sources = await loadReceiptSources();
+  expect(sources).toEqual({ camera: true, photos: true });
+  expect(getCachedReceiptSources()).toEqual({ camera: true, photos: true });
+  const callsAfterWarmup = mocks.getReceiptSources.mock.calls.length;
+
+  render(<TransactionModal show onClose={() => {}} onSubmit={vi.fn(async () => true)} />);
+  expect(screen.getByRole("button", { name: "ios:transactionModal.receipt" })).toBeVisible();
+  expect(mocks.getReceiptSources).toHaveBeenCalledTimes(callsAfterWarmup);
 });
 
 it("offers deletion in an editable transaction modal but not in a new transaction", () => {

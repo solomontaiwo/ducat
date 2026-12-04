@@ -53,3 +53,33 @@ it('closes a toast pushed out of the stack so deferred work still runs', () => {
   expect(screen.queryByText('uno')).toBeNull();
   expect(screen.getByText('quattro')).toBeTruthy();
 });
+
+it('pauses and resumes auto-dismiss on hover without polling intervals', () => {
+  vi.useFakeTimers();
+  try {
+    const onClose = vi.fn();
+    setup();
+
+    act(() => { api.success('Salvato', { duration: 1000, onClose }); });
+    const toast = screen.getByRole('status');
+    const bar = toast.querySelector('.toast-timer');
+    expect(bar).not.toBeNull();
+    expect(bar.style.animationPlayState).toBe('running');
+
+    act(() => { vi.advanceTimersByTime(400); });
+    fireEvent.mouseEnter(toast);
+    expect(bar.style.animationPlayState).toBe('paused');
+
+    act(() => { vi.advanceTimersByTime(2000); });
+    expect(screen.getByText('Salvato')).toBeTruthy();
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.mouseLeave(toast);
+    expect(bar.style.animationPlayState).toBe('running');
+    act(() => { vi.advanceTimersByTime(600 + 150); });
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(screen.queryByText('Salvato')).toBeNull();
+  } finally {
+    vi.useRealTimers();
+  }
+});

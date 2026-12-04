@@ -76,7 +76,7 @@ const Sheet = ({ open, onOpenChange, title, description, children, footer, class
     drag.offset = offset;
     if (contentRef.current) {
       contentRef.current.style.transition = "none";
-      contentRef.current.style.transform = `translateY(${offset}px)`;
+      contentRef.current.style.transform = `translate3d(0, ${offset}px, 0)`;
     }
   };
 
@@ -94,7 +94,7 @@ const Sheet = ({ open, onOpenChange, title, description, children, footer, class
     }
     if (contentRef.current) {
       contentRef.current.style.transition = "transform 200ms var(--ease-sheet, ease-out)";
-      contentRef.current.style.transform = "translateY(0px)";
+      contentRef.current.style.transform = "translate3d(0, 0, 0)";
       snapTimerRef.current = window.setTimeout(() => {
         snapTimerRef.current = null;
         clearInlineTransform();

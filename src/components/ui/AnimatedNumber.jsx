@@ -12,11 +12,16 @@ const prefersReducedMotion = () => typeof window !== "undefined" && window.match
 const AnimatedNumber = ({ value, format }) => {
   const [display, setDisplay] = useState(value);
   const shown = useRef(value);
+  const latestFormat = useRef(format);
+  latestFormat.current = format;
+  const lastRendered = useRef(format(value));
 
   useEffect(() => {
     if (value === shown.current) return undefined;
-    if (prefersReducedMotion() || !Number.isFinite(value) || !Number.isFinite(shown.current)) {
+    const hidden = typeof document !== "undefined" && document.hidden;
+    if (hidden || prefersReducedMotion() || !Number.isFinite(value) || !Number.isFinite(shown.current)) {
       shown.current = value;
+      lastRendered.current = latestFormat.current(value);
       setDisplay(value);
       return undefined;
     }
@@ -27,14 +32,20 @@ const AnimatedNumber = ({ value, format }) => {
       const progress = Math.min(1, Math.max(0, (performance.now() - start) / DURATION));
       const next = progress === 1 ? value : from + (value - from) * (1 - (1 - progress) ** 3);
       shown.current = next;
-      setDisplay(next);
+      const formatted = latestFormat.current(next);
+      if (progress === 1 || formatted !== lastRendered.current) {
+        lastRendered.current = formatted;
+        setDisplay(next);
+      }
       if (progress < 1) frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
   }, [value]);
 
-  return format(display);
+  const formatted = format(display);
+  lastRendered.current = formatted;
+  return formatted;
 };
 
 AnimatedNumber.propTypes = {

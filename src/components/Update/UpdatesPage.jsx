@@ -190,7 +190,10 @@ const UpdatesPage = () => {
         {status === "downloading" && (
           <div className="space-y-2">
             <div className="h-2 w-full overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
-              <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${progress}%` }} />
+              <div
+                className="h-full w-full origin-left rounded-full bg-primary transition-transform"
+                style={{ transform: `scaleX(${Math.max(0, Math.min(1, progress / 100))})` }}
+              />
             </div>
             <p className="text-sm text-muted-foreground">{t("updater.downloadingBody", { progress })}</p>
           </div>

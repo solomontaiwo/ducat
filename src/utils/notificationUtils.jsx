@@ -10,7 +10,6 @@ export const useNotification = () => useContext(NotificationContext);
 
 const MAX_TOASTS = 3;
 const EXIT_MS = 150;
-const TICK_MS = 100;
 
 /** Default visible time per type: errors stay longer, successes are brief. */
 const DURATIONS = {
@@ -33,18 +32,18 @@ const Toast = ({ toast, onDismiss }) => {
   const meta = TYPES[type] ?? TYPES.info;
   const Icon = meta.Icon;
 
-  const [progress, setProgress] = useState(100);
+  const [paused, setPaused] = useState(false);
   const [closing, setClosing] = useState(false);
   const remainingRef = useRef(duration);
-  const lastTickRef = useRef(Date.now());
-  const pausedRef = useRef(false);
+  const startedAtRef = useRef(0);
   const closingRef = useRef(false);
-  const tickRef = useRef(null);
+  const timerRef = useRef(null);
   const dismissRef = useRef(null);
 
   const requestClose = useCallback(() => {
     if (closingRef.current) return;
     closingRef.current = true;
+    window.clearTimeout(timerRef.current);
     setClosing(true);
     dismissRef.current = window.setTimeout(() => {
       onDismiss(id);
@@ -52,24 +51,36 @@ const Toast = ({ toast, onDismiss }) => {
     }, EXIT_MS);
   }, [id, onDismiss, onClose]);
 
+  const scheduleDismiss = useCallback(() => {
+    window.clearTimeout(timerRef.current);
+    if (closingRef.current) return;
+    if (remainingRef.current <= 0) {
+      requestClose();
+      return;
+    }
+    startedAtRef.current = Date.now();
+    timerRef.current = window.setTimeout(requestClose, remainingRef.current);
+  }, [requestClose]);
+
   useEffect(() => {
-    lastTickRef.current = Date.now();
-    tickRef.current = window.setInterval(() => {
-      if (pausedRef.current || closingRef.current) return;
-      const now = Date.now();
-      remainingRef.current = Math.max(0, remainingRef.current - (now - lastTickRef.current));
-      lastTickRef.current = now;
-      setProgress((remainingRef.current / duration) * 100);
-      if (remainingRef.current <= 0) requestClose();
-    }, TICK_MS);
+    scheduleDismiss();
     return () => {
-      window.clearInterval(tickRef.current);
+      window.clearTimeout(timerRef.current);
       window.clearTimeout(dismissRef.current);
     };
-  }, [duration, requestClose]);
+  }, [scheduleDismiss]);
 
-  const pause = () => { pausedRef.current = true; };
-  const resume = () => { pausedRef.current = false; lastTickRef.current = Date.now(); };
+  const pause = () => {
+    if (closingRef.current) return;
+    window.clearTimeout(timerRef.current);
+    remainingRef.current = Math.max(0, remainingRef.current - (Date.now() - startedAtRef.current));
+    setPaused(true);
+  };
+  const resume = () => {
+    if (closingRef.current) return;
+    setPaused(false);
+    scheduleDismiss();
+  };
 
   return (
     <div
@@ -108,8 +119,11 @@ const Toast = ({ toast, onDismiss }) => {
         <FiX className="h-4 w-4" aria-hidden="true" />
       </button>
       <span
-        className={cn("absolute bottom-0 left-0 h-[3px] w-full origin-left rounded-r-[3px]", meta.bar)}
-        style={{ transform: `scaleX(${Math.max(0, Math.min(1, progress / 100))})`, transition: "transform 100ms linear" }}
+        className={cn("toast-timer absolute bottom-0 left-0 h-[3px] w-full origin-left rounded-r-[3px]", meta.bar)}
+        style={{
+          animationDuration: `${duration}ms`,
+          animationPlayState: paused || closing ? "paused" : "running",
+        }}
         aria-hidden="true"
       />
     </div>

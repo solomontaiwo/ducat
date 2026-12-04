@@ -20,7 +20,7 @@ export const Ribbon = ({ cycle, markers = [], todayLabel, shortDate }) => {
   return (
     <div className="ob-ribbon" data-markers={markers.length > 0} data-low={markers.length > 1}>
       <div className="ob-ribbon-track" aria-hidden="true">
-        <span className="ob-ribbon-fill" style={{ width: `${elapsed * 100}%` }} />
+        <span className="ob-ribbon-fill" style={{ transform: `scaleX(${Math.max(0, Math.min(1, elapsed))})` }} />
         {markers.map((marker, index) => {
           const Icon = marker.icon;
           const position = differenceInCalendarDays(marker.date, cycle.startDate) / cycle.totalDays;

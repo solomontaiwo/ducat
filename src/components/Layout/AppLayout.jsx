@@ -11,8 +11,8 @@ import OfflineNotice from "./OfflineNotice.jsx";
 import SyncStatusBar from "./SyncStatusBar.jsx";
 import { currentVault } from "../../services/vaultSession.js";
 import { useOnlineStatus } from "../../hooks/useOnlineStatus.js";
-import { useAnyDialogOpen } from "../ui/dialogStack.js";
 import { isDesktop as isDesktopApp, isMobile as isMobileApp } from "../../platform/index.js";
+import { loadReceiptSources } from "../../platform/receiptSources.js";
 import { prefersReducedMotion } from "../../platform/motion.js";
 import { isAppEntranceRunning } from "../../utils/appEntrance.js";
 import { whenAppActive } from "../../platform/appActivity.js";
@@ -26,8 +26,12 @@ const PendingDeviceApproval = lazyWithRetry(() => import("../Profile/ApproveDevi
   .then(({ PendingDeviceApproval }) => ({ default: PendingDeviceApproval })));
 const BottomNavigation = lazyWithRetry(() => import("./BottomNavigation"));
 const Sidebar = lazyWithRetry(() => import("./Sidebar"));
-const loadTransactionModal = () => import("../Transaction/TransactionModal");
-const TransactionModal = lazyWithRetry(loadTransactionModal);
+let resolvedTransactionModal = null;
+const loadTransactionModal = () => import("../Transaction/TransactionModal").then((mod) => {
+  resolvedTransactionModal = mod.default;
+  return mod;
+});
+const LazyTransactionModal = lazyWithRetry(loadTransactionModal);
 const AppLockOverlay = lazyWithRetry(() => import("./AppLockOverlay"));
 const ShortcutsDialog = lazyWithRetry(() => import("./ShortcutsDialog"));
 const DemoImportPrompt = lazyWithRetry(() => import("./DemoImportPrompt"));
@@ -58,8 +62,6 @@ const AppLayout = ({ children }) => {
   }, [i18n.language]);
   const isMobile = useMediaQuery({ maxWidth: 767 });
   const [showAddModal, setShowAddModal] = useState(false);
-  // The native tab bar steps aside while any dialog or sheet is open.
-  const anyDialogOpen = useAnyDialogOpen();
   const [hasOpenedAddModal, setHasOpenedAddModal] = useState(false);
   const [addDraft, setAddDraft] = useState(null);
   const [showShortcuts, setShowShortcuts] = useState(false);
@@ -118,7 +120,13 @@ const AppLayout = ({ children }) => {
     return () => window.clearTimeout(timer);
   }, [reveal]);
   useEffect(() => {
-    if (showNavigation) loadTransactionModal().catch(() => {});
+    if (!showNavigation) return undefined;
+    loadTransactionModal().catch(() => {});
+    if (!isMobileApp() || document.documentElement.dataset.host === "macos") return undefined;
+    // Warm VisionKit receipt-scanner availability after first paint so the
+    // first modal open does not trigger a native check or layout shift mid-animation.
+    const timer = window.setTimeout(() => { loadReceiptSources(); }, 150);
+    return () => window.clearTimeout(timer);
   }, [showNavigation]);
   const addDisabled = isDemo && !canAddMoreTransactions;
   // Signed up, email not confirmed yet, trying the app with local data only.
@@ -239,6 +247,8 @@ const AppLayout = ({ children }) => {
     }
   };
 
+  const ActiveTransactionModal = resolvedTransactionModal || LazyTransactionModal;
+
   return (
     <AddTransactionContext.Provider value={addContext}>
       <div
@@ -326,7 +336,7 @@ const AppLayout = ({ children }) => {
           <Suspense fallback={null}>
             <NativeNavigationBridge
               onAvailabilityChange={handleNativeAvailability}
-              visible={Boolean(showNavigation && isMobile && !showAddModal && !anyDialogOpen && !(hasAccount && locked))}
+              visible={Boolean(showNavigation && isMobile && !showAddModal && !(hasAccount && locked))}
               layout={isMobile ? "phone" : "sidebar"}
               path={location.pathname}
               addEnabled={!addDisabled}
@@ -339,7 +349,7 @@ const AppLayout = ({ children }) => {
 
         {showNavigation && hasOpenedAddModal && (
           <Suspense fallback={null}>
-            <TransactionModal show={showAddModal} initialDraft={addDraft} onClose={closeAddModal} />
+            <ActiveTransactionModal show={showAddModal} initialDraft={addDraft} onClose={closeAddModal} />
           </Suspense>
         )}
         {showNavigation && showShortcuts && (

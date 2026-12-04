@@ -19,9 +19,7 @@ public class ReceiptScannerPlugin: CAPPlugin, CAPBridgedPlugin, VNDocumentCamera
 
     private var activeCall: CAPPluginCall?
     private var supportsPhotos: Bool { !ProcessInfo.processInfo.isiOSAppOnMac }
-    private var supportsScanning: Bool {
-        supportsPhotos && VNDocumentCameraViewController.isSupported
-    }
+    private lazy var supportsScanning: Bool = supportsPhotos && VNDocumentCameraViewController.isSupported
 
     private var presenter: UIViewController? {
         guard let controller = bridge?.viewController, let window = controller.viewIfLoaded?.window,

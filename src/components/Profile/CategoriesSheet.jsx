@@ -49,7 +49,7 @@ const CategoryItem = ({ item, hidden, count, onToggle, t }) => {
         onClick={() => onToggle(item.value)}
         className={cn("relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-40", hidden ? "bg-input" : "bg-primary")}
       >
-        <span aria-hidden="true" className={cn("absolute top-[3px] h-[22px] w-[22px] rounded-full bg-white shadow-sm transition-[left]", hidden ? "left-[3px]" : "left-[23px]")} />
+        <span aria-hidden="true" className={cn("absolute left-[3px] top-[3px] h-[22px] w-[22px] rounded-full bg-white shadow-sm transition-transform", hidden ? "translate-x-0" : "translate-x-5")} />
       </button>
     </Reorder.Item>
   );
