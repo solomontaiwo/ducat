@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import lazyWithRetry from "../utils/lazyWithRetry.js";
 import { signalPageReady } from "../utils/appEntrance.js";
 import { useTranslation } from "react-i18next";
@@ -10,7 +10,7 @@ import { Navigate, RouteLocationScope, useLocation, useRememberedScroll } from "
 import { resolveRouteAccess } from "./accessPolicy";
 import { isSectionPath, isTabPath, warmSectionWaves } from "./tabs.js";
 import { isSlowConnection, preloadAppSections, routeLoaders } from "./routeLoaders.js";
-import { isWeb } from "../platform/index.js";
+import { isMobile, isWeb } from "../platform/index.js";
 
 const pages = Object.fromEntries(
   Object.entries(routeLoaders).map(([key, loader]) => [key, lazyWithRetry(loader)])
@@ -149,6 +149,18 @@ const AppRouter = () => {
   // Pages inside the app shell keep the opened sections alive; leaving the app
   // (sign-out, public pages) releases them.
   const inApp = ready && route && !redirect && session && ["app", "authenticated"].includes(route.access);
+  const previousActiveTabRef = useRef(activeTab);
+  const [fadeTabPath, setFadeTabPath] = useState(null);
+
+  useLayoutEffect(() => {
+    const previous = previousActiveTabRef.current;
+    previousActiveTabRef.current = activeTab;
+    if (isMobile() && previous && activeTab && previous !== activeTab) {
+      setFadeTabPath(activeTab);
+    } else if (!activeTab) {
+      setFadeTabPath(null);
+    }
+  }, [activeTab]);
 
   useEffect(() => {
     if (activeTab && !keptPaths.includes(activeTab)) {
@@ -208,7 +220,12 @@ const AppRouter = () => {
     const TabPage = pages[definition.page];
     const active = path === activeTab;
     return (
-      <div key={path} hidden={!active} data-tab-page={path} className="w-full">
+      <div
+        key={path}
+        hidden={!active}
+        data-tab-page={path}
+        className={active && fadeTabPath === path ? "w-full tab-page-fade" : "w-full"}
+      >
         <RouteLocationScope active={active}>
           <Suspense fallback={active ? <PageLoader /> : null}>
             <TabPage />

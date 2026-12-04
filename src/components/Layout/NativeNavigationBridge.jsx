@@ -3,7 +3,7 @@ import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { subscribeNativeNavigation, updateNativeNavigation } from "../../platform/nativeNavigation.js";
 import { isTabPath } from "../../router/tabs.js";
-import { useAnyDialogOpen } from "../ui/dialogStack.js";
+import { closeTopDialog, useAnyDialogOpen } from "../ui/dialogStack.js";
 
 /**
  * Keeps the native iOS tab bar (bottom bar on iPhone, vertical bar on the
@@ -38,6 +38,7 @@ const NativeNavigationBridge = ({ onAvailabilityChange, visible, layout, path, a
         callbacks.current.onNavigate(callbacks.current.profilePath);
       }
     },
+    onModalClose: () => { closeTopDialog(); },
   }), []);
 
   // The last state sent, to hide the bar when this bridge unmounts (signing
@@ -45,7 +46,9 @@ const NativeNavigationBridge = ({ onAvailabilityChange, visible, layout, path, a
   // would stay over a screen that has no navigation.
   const lastStateRef = useRef(null);
   useEffect(() => () => {
-    if (lastStateRef.current?.visible) updateNativeNavigation({ ...lastStateRef.current, visible: false });
+    if (lastStateRef.current?.visible || lastStateRef.current?.modalOpen) {
+      updateNativeNavigation({ ...lastStateRef.current, visible: false, modalOpen: false });
+    }
   }, []);
 
   // Always sent, also before the native bar exists: on the iPhone Duo the
@@ -53,6 +56,7 @@ const NativeNavigationBridge = ({ onAvailabilityChange, visible, layout, path, a
   useEffect(() => {
     const state = {
       visible: effectiveVisible,
+      modalOpen: anyDialogOpen,
       layout,
       path,
       addEnabled,
@@ -64,11 +68,12 @@ const NativeNavigationBridge = ({ onAvailabilityChange, visible, layout, path, a
         profile: t(profilePath === "/profile" ? "navbar.profileAndSettings" : profilePath === "/verify-email" ? "demo.confirmEmail" : "navbar.register"),
         add: t("navbar.add"),
         hideKeyboard: t("navbar.hideKeyboard"),
+        close: t("common.close"),
       },
     };
     lastStateRef.current = state;
     updateNativeNavigation(state);
-  }, [effectiveVisible, layout, path, addEnabled, profilePath, t]);
+  }, [effectiveVisible, anyDialogOpen, layout, path, addEnabled, profilePath, t]);
 
   return null;
 };

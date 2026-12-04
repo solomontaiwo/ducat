@@ -26,7 +26,7 @@ const getPlugin = () => {
  * Listens to the native tab bar. Returns an unsubscribe function.
  * `onAvailability(boolean)` reports whether the native bar replaces the web one.
  */
-export const subscribeNativeNavigation = ({ onAvailability, onSelect, onAdd, onProfile }) => {
+export const subscribeNativeNavigation = ({ onAvailability, onSelect, onAdd, onProfile, onModalClose }) => {
   const pending = getPlugin();
   if (!pending) return () => {};
   let active = true;
@@ -42,6 +42,7 @@ export const subscribeNativeNavigation = ({ onAvailability, onSelect, onAdd, onP
       listen("tabSelected", ({ path }) => onSelect(path)),
       listen("addRequested", () => onAdd()),
       listen("profileRequested", () => onProfile?.()),
+      listen("modalCloseRequested", () => onModalClose?.()),
     ]);
     const { available, profileNavigation } = await plugin.getState();
     if (active) onAvailability(Boolean(available), Boolean(profileNavigation));

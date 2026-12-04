@@ -101,7 +101,7 @@ const TransactionModal = ({ show, onClose, onSubmit, onDelete, transaction, init
         className="transaction-dialog flex flex-col overflow-hidden p-0 sm:h-fit split-dialog:max-w-4xl"
       >
         <DialogHeader className="shrink-0 px-5 pb-4 pt-5 text-left short:pb-2 short:pt-3">
-          <DialogTitle className="pr-10 text-xl">
+          <DialogTitle className="dialog-title-clear pr-10 text-xl">
             {isEdit ? t("transactionModal.editTitle") : t("transactionModal.newTitle")}
           </DialogTitle>
           <DialogDescription className="sr-only">

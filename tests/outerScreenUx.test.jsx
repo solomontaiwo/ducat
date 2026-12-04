@@ -4,7 +4,7 @@ import HeaderPrivacyButton from "../src/components/Layout/HeaderPrivacyButton.js
 import { PrivacyProvider } from "../src/context/PrivacyProvider.jsx";
 import BackButton from "../src/components/Planning/BackButton.jsx";
 import Sheet from "../src/components/ui/sheet.jsx";
-import { trackOpenDialog } from "../src/components/ui/dialogStack.js";
+import { closeTopDialog, trackOpenDialog } from "../src/components/ui/dialogStack.js";
 import { RouterProvider } from "../src/router/RouterProvider.jsx";
 
 vi.mock("react-i18next", () => ({
@@ -127,5 +127,18 @@ describe("Sheet drag-to-dismiss", () => {
     fireEvent.touchMove(dialog, touchEvent(150, 220));
     fireEvent.touchEnd(dialog, touchEvent(150, 220));
     expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("dismisses an open sheet via closeTopDialog even when the in-modal close button is hidden on the outer screen", () => {
+    document.documentElement.dataset.nativeModalClose = "true";
+    const onOpenChange = vi.fn();
+    render(
+      <Sheet open onOpenChange={onOpenChange} title="Edit profile">
+        <p>Sheet content</p>
+      </Sheet>
+    );
+    expect(closeTopDialog()).toBe(true);
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    delete document.documentElement.dataset.nativeModalClose;
   });
 });

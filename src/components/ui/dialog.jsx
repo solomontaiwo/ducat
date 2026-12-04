@@ -25,10 +25,11 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 DialogOverlay.propTypes = { className: PropTypes.string };
 
 /** Mounted with the dialog content, also during its closing animation. */
-const OpenDialogTracker = () => {
-  React.useEffect(() => trackOpenDialog(), []);
+const OpenDialogTracker = ({ closeRef }) => {
+  React.useEffect(() => trackOpenDialog(() => closeRef.current?.click()), [closeRef]);
   return null;
 };
+OpenDialogTracker.propTypes = { closeRef: PropTypes.shape({ current: PropTypes.any }).isRequired };
 
 /**
  * DialogContent supports an optional `variant` prop:
@@ -38,6 +39,7 @@ const OpenDialogTracker = () => {
  */
 const DialogContent = React.forwardRef(({ className, children, variant = "default", ...props }, ref) => {
   const { t } = useTranslation();
+  const closeRef = React.useRef(null);
   // `cn` does not merge conflicting classes: the default width cap applies
   // only when the caller does not set its own.
   const ownMaxWidth = /(^|\s)(sm:)?max-w-/.test(className ?? "");
@@ -78,11 +80,12 @@ const DialogContent = React.forwardRef(({ className, children, variant = "defaul
       )}
       {...props}
     >
-      <OpenDialogTracker />
+      <OpenDialogTracker closeRef={closeRef} />
       {children}
       <DialogPrimitive.Close
+        ref={closeRef}
         className={cn(
-          "absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition hover:bg-muted",
+          "dialog-close-btn absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition hover:bg-muted",
           (variant === "sheet" || variant === "bottom") && "dialog-close-safe",
           variant === "sheet" && "[margin-top:env(safe-area-inset-top)] sm:mt-0"
         )}

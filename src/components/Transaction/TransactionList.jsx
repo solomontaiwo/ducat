@@ -756,7 +756,7 @@ const TransactionList = () => {
             </p>
           )}
 
-          <div className="scroll-row-bleed flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none md:mx-0 md:flex-wrap md:px-0" data-swipe-ignore="true">
+          <div className="scroll-row-bleed flex items-center gap-2 overflow-x-auto overflow-y-hidden pb-1 scrollbar-none md:mx-0 md:flex-wrap md:px-0" data-swipe-ignore="true">
             {TYPE_FILTERS.map((type) => (
               <button
                 key={type}
@@ -768,7 +768,7 @@ const TransactionList = () => {
                 {t(`transactions.filters.type.${type}`)}
               </button>
             ))}
-            <label className="relative shrink-0">
+            <label className="relative inline-flex shrink-0 items-center">
               <span className="sr-only">{t("transactions.filters.category")}</span>
               <select
                 value={selectedCategory}
@@ -783,7 +783,7 @@ const TransactionList = () => {
               </select>
               <FiChevronDown className={cn("pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2", selectedCategory !== "all" ? "text-background" : "text-muted-foreground")} aria-hidden="true" />
             </label>
-            <label className="relative shrink-0">
+            <label className="relative inline-flex shrink-0 items-center">
               <span className="sr-only">{t("transactions.sort.label")}</span>
               <select
                 value={sortBy}

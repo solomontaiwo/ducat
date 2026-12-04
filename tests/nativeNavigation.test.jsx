@@ -69,7 +69,7 @@ describe("native navigation bridge", () => {
   it("reports availability, forwards tab and add events, and stops listening", async () => {
     vi.stubEnv("MODE", "mobile");
     const { subscribeNativeNavigation, updateNativeNavigation } = await loadModule();
-    const handlers = { onAvailability: vi.fn(), onSelect: vi.fn(), onAdd: vi.fn(), onProfile: vi.fn() };
+    const handlers = { onAvailability: vi.fn(), onSelect: vi.fn(), onAdd: vi.fn(), onProfile: vi.fn(), onModalClose: vi.fn() };
     const unsubscribe = subscribeNativeNavigation(handlers);
     await waitFor(() => expect(handlers.onAvailability).toHaveBeenCalledWith(true, true));
     expect(mocks.registerPlugin).toHaveBeenCalledWith("NativeNavigation");
@@ -77,17 +77,19 @@ describe("native navigation bridge", () => {
     mocks.plugin.listeners.tabSelected({ path: "/analytics" });
     mocks.plugin.listeners.addRequested({});
     mocks.plugin.listeners.profileRequested({});
+    mocks.plugin.listeners.modalCloseRequested({});
     mocks.plugin.listeners.stateChanged({ available: false });
     expect(handlers.onSelect).toHaveBeenCalledWith("/analytics");
     expect(handlers.onAdd).toHaveBeenCalledTimes(1);
     expect(handlers.onProfile).toHaveBeenCalledTimes(1);
+    expect(handlers.onModalClose).toHaveBeenCalledTimes(1);
     expect(handlers.onAvailability).toHaveBeenLastCalledWith(false, false);
 
     await updateNativeNavigation({ visible: true, path: "/dashboard" });
     expect(mocks.plugin.update).toHaveBeenCalledWith({ visible: true, path: "/dashboard" });
 
     unsubscribe();
-    expect(mocks.plugin.removed.sort()).toEqual(["addRequested", "profileRequested", "stateChanged", "tabSelected"]);
+    expect(mocks.plugin.removed.sort()).toEqual(["addRequested", "modalCloseRequested", "profileRequested", "stateChanged", "tabSelected"]);
   });
 
   it("keeps the web navigation with an app build that has no plugin", async () => {
@@ -162,17 +164,20 @@ describe("app layout with the native tab bar", () => {
     act(() => mocks.native.subscribe.onAvailability(true, true));
     expect(screen.queryByTestId("web-tab-bar")).toBeNull();
     expect(container.querySelector('[data-native-profile-navigation="true"]')).toBeInTheDocument();
+    expect(document.documentElement.dataset.nativeModalClose).toBe("true");
     expect(container.querySelector("main")).toHaveClass("app-content-safe-bottom");
     expect(container.firstChild.style.getPropertyValue("--mobile-nav-height")).toBe("0px");
     expect(mocks.native.update).toHaveBeenLastCalledWith({
       visible: true,
+      modalOpen: false,
       layout: "phone",
       path: "/dashboard",
       addEnabled: true,
       profileMode: "account",
-      labels: { dashboard: "navbar.dashboard", transactions: "navbar.transactions", analytics: "navbar.analytics", profile: "navbar.profileAndSettings", add: "navbar.add", hideKeyboard: "navbar.hideKeyboard" },
+      labels: { dashboard: "navbar.dashboard", transactions: "navbar.transactions", analytics: "navbar.analytics", profile: "navbar.profileAndSettings", add: "navbar.add", hideKeyboard: "navbar.hideKeyboard", close: "common.close" },
     });
     act(() => mocks.native.subscribe.onAvailability(false, false));
+    expect(document.documentElement.dataset.nativeModalClose).toBeUndefined();
     expect(container.querySelector("main")).toHaveClass("app-content-safe-mobile");
     expect(container.firstChild.style.getPropertyValue("--mobile-nav-height")).toBe("76px");
   });
@@ -201,17 +206,27 @@ describe("app layout with the native tab bar", () => {
     await waitFor(() => expect(mocks.native.update).toHaveBeenLastCalledWith(expect.objectContaining({ visible: false })));
   });
 
-  it("hides the native bar while any dialog is open", async () => {
+  it("hides the native bar while any dialog is open and closes the topmost dialog on vertical-bar dismiss", async () => {
     await renderLayout();
     // Same module instance as the layout loaded after `vi.resetModules()`.
     const { trackOpenDialog } = await import("../src/components/ui/dialogStack.js");
-    act(() => mocks.native.subscribe.onAvailability(true));
-    expect(mocks.native.update).toHaveBeenLastCalledWith(expect.objectContaining({ visible: true }));
-    let release;
-    act(() => { release = trackOpenDialog(); });
-    expect(mocks.native.update).toHaveBeenLastCalledWith(expect.objectContaining({ visible: false }));
-    act(() => release());
-    expect(mocks.native.update).toHaveBeenLastCalledWith(expect.objectContaining({ visible: true }));
+    act(() => mocks.native.subscribe.onAvailability(true, true));
+    expect(mocks.native.update).toHaveBeenLastCalledWith(expect.objectContaining({ visible: true, modalOpen: false }));
+    const closeFirst = vi.fn();
+    const closeSecond = vi.fn();
+    let releaseFirst;
+    let releaseSecond;
+    act(() => { releaseFirst = trackOpenDialog(closeFirst); });
+    expect(mocks.native.update).toHaveBeenLastCalledWith(expect.objectContaining({ visible: false, modalOpen: true }));
+    act(() => { releaseSecond = trackOpenDialog(closeSecond); });
+    act(() => mocks.native.subscribe.onModalClose());
+    expect(closeSecond).toHaveBeenCalledTimes(1);
+    expect(closeFirst).not.toHaveBeenCalled();
+    act(() => releaseSecond());
+    act(() => mocks.native.subscribe.onModalClose());
+    expect(closeFirst).toHaveBeenCalledTimes(1);
+    act(() => releaseFirst());
+    expect(mocks.native.update).toHaveBeenLastCalledWith(expect.objectContaining({ visible: true, modalOpen: false }));
   });
 
   it("disables adding at the demo limit and keeps registration available", async () => {

@@ -73,6 +73,13 @@ const AppLayout = ({ children }) => {
     setNativeNavigation(available);
     setNativeProfileNavigation(available && profileNavigation);
   }, []);
+  const nativeModalClose = isMobile && nativeProfileNavigation;
+  useEffect(() => {
+    const root = document.documentElement;
+    if (nativeModalClose) root.dataset.nativeModalClose = "true";
+    else delete root.dataset.nativeModalClose;
+    return () => { delete root.dataset.nativeModalClose; };
+  }, [nativeModalClose]);
 
   const isPublicRoute = PUBLIC_ROUTES.includes(location.pathname);
   const showNavigation = !isPublicRoute && (currentUser || isDemo);
