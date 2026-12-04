@@ -81,11 +81,11 @@ export const RouterProvider = ({ basename = "", children }) => {
       window.history.pushState(historyState, "", nextUrl);
     }
     const next = readLocation();
-    // Switching between kept-alive app sections cross-fades. On the iOS shell,
-    // WebKit's View Transition snapshot misaligns composited child scroll views
-    // (`overflow-x: auto` chip rows) by a few pixels against live rendering,
-    // causing a vertical bounce when the transition finishes; AppRouter runs a
-    // GPU opacity fade on the entering tab page there instead.
+    // Switching between kept-alive app sections cross-fades on web/desktop.
+    // On the iOS shell, any ancestor opacity/View Transition animation keeps
+    // horizontally overflowing rows flattened until it finishes, causing a +4px
+    // bounce when WebKit promotes `WKChildScrollView`; native tabs switch
+    // immediately instead, matching UIKit's `UITabBarController`.
     const fade = from !== next.pathname && isSectionPath(from) && isSectionPath(next.pathname)
       && !isMobile()
       && typeof document !== "undefined" && typeof document.startViewTransition === "function"

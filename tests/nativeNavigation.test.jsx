@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import PropTypes from "prop-types";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -127,7 +129,13 @@ describe("app layout with the native tab bar", () => {
       default: () => <nav data-testid="web-tab-bar" />,
       BOTTOM_NAV_HEIGHT_PX: 76,
     }));
-    vi.doMock("../src/components/Transaction/TransactionModal", () => ({ default: () => <div data-testid="add-modal" /> }));
+    const { trackOpenDialog } = await import("../src/components/ui/dialogStack.js");
+    const MockTransactionModal = ({ show, onClose }) => {
+      useEffect(() => (show ? trackOpenDialog(onClose) : undefined), [show, onClose]);
+      return show ? <div data-testid="add-modal" /> : null;
+    };
+    MockTransactionModal.propTypes = { show: PropTypes.bool, onClose: PropTypes.func };
+    vi.doMock("../src/components/Transaction/TransactionModal", () => ({ default: MockTransactionModal }));
     vi.doMock("../src/components/Layout/DemoImportPrompt", () => ({ default: () => null }));
     vi.doMock("../src/components/Layout/Sidebar", () => ({ default: () => <aside data-testid="web-sidebar" /> }));
     const { default: AppLayout } = await import("../src/components/Layout/AppLayout.jsx");
