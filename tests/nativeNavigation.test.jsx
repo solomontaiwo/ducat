@@ -182,7 +182,7 @@ describe("app layout with the native tab bar", () => {
       path: "/dashboard",
       addEnabled: true,
       profileMode: "account",
-      labels: { dashboard: "navbar.dashboard", transactions: "navbar.transactions", analytics: "navbar.analytics", recurring: "navbar.recurring", budgets: "navbar.budgets", profile: "navbar.profileAndSettings", add: "navbar.add", hideKeyboard: "navbar.hideKeyboard", close: "common.close" },
+      labels: { dashboard: "navbar.dashboard", transactions: "navbar.transactions", analytics: "navbar.analytics", plan: "navbar.plan", profile: "navbar.profileAndSettings", add: "navbar.add", hideKeyboard: "navbar.hideKeyboard", close: "common.close" },
     });
     act(() => mocks.native.subscribe.onAvailability(false, false));
     expect(document.documentElement.dataset.nativeModalClose).toBeUndefined();
@@ -201,13 +201,15 @@ describe("app layout with the native tab bar", () => {
     await renderLayout();
     act(() => mocks.native.subscribe.onAvailability(true));
     act(() => mocks.native.subscribe.onSelect("/transactions"));
+    act(() => mocks.native.subscribe.onSelect("/plan"));
     act(() => mocks.native.subscribe.onSelect("/recurring"));
     act(() => mocks.native.subscribe.onSelect("/budgets"));
     act(() => mocks.native.subscribe.onSelect("/javascript:alert(1)"));
-    expect(mocks.navigate).toHaveBeenCalledTimes(3);
+    expect(mocks.navigate).toHaveBeenCalledTimes(4);
     expect(mocks.navigate).toHaveBeenNthCalledWith(1, "/transactions");
-    expect(mocks.navigate).toHaveBeenNthCalledWith(2, "/recurring");
-    expect(mocks.navigate).toHaveBeenNthCalledWith(3, "/budgets");
+    expect(mocks.navigate).toHaveBeenNthCalledWith(2, "/plan");
+    expect(mocks.navigate).toHaveBeenNthCalledWith(3, "/recurring");
+    expect(mocks.navigate).toHaveBeenNthCalledWith(4, "/budgets");
 
     act(() => mocks.native.subscribe.onProfile());
     expect(mocks.navigate).toHaveBeenLastCalledWith("/profile");
@@ -278,10 +280,10 @@ describe("app layout with the native tab bar", () => {
     expect(container.querySelector("main")).not.toHaveClass("app-content-safe-bottom");
   });
 
-  it("replaces the web sidebar with the 5+1 native vertical bar on iPhone Duo inner landscape", async () => {
+  it("replaces the web sidebar with the 4+1 Plan native vertical bar on iPhone Duo inner landscape", async () => {
     mocks.mobileLayout = false;
     const { container } = await renderLayout();
-    // Duo inner screen in landscape: 5 sections in vertical bar, Profile stays in header.
+    // Duo inner screen in landscape: 4 sections (including unified Plan) in vertical bar, Profile stays in header.
     act(() => mocks.native.subscribe.onAvailability(true, false, true, true));
     expect(mocks.native.update).toHaveBeenLastCalledWith(expect.objectContaining({ layout: "phone", visible: true }));
     expect(screen.queryByTestId("web-sidebar")).toBeNull();

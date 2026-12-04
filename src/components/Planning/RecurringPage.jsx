@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import PropTypes from "prop-types";
 import { addDays, eachDayOfInterval, endOfMonth, format, startOfMonth } from "date-fns";
 import { useTranslation } from "react-i18next";
 import { FiEdit2, FiPause, FiPlay, FiSkipForward, FiTrash2, FiZap } from "react-icons/fi";
@@ -28,7 +29,6 @@ import { cn } from "../../lib/utils.js";
 import UpcomingList from "./UpcomingList.jsx";
 import { useFitRows, useFitScreen } from "../../hooks/useFitRows.js";
 import BackButton from "./BackButton.jsx";
-import HeaderProfileButton from "../Layout/HeaderProfileButton.jsx";
 import { shortDate, toAmountInput } from "./planningFormat.js";
 
 // What the empty page shows can repeat, as examples rather than data.
@@ -38,7 +38,7 @@ const EXAMPLES = [
   { category: "abbonamenti", type: "expense" },
 ];
 
-const RecurringPage = () => {
+const RecurringPage = ({ embedded = false }) => {
   const { t, i18n } = useTranslation();
   const currency = useAccountCurrency();
   const { recurring, ready, updateRecurring, deleteRecurring, registerOccurrence, skipOccurrence } = usePlanning();
@@ -215,12 +215,13 @@ const RecurringPage = () => {
   };
 
   return (
-    <div className="page-shell recurring-workspace">
-      <header className="mobile-glass-header flex items-center gap-2">
-        <div className="subpage-back-slot md:hidden"><BackButton /></div>
-        <h1 className="min-w-0 truncate text-[1.75rem] font-extrabold leading-tight md:text-3xl">{t("recurring.title")}</h1>
-        <HeaderProfileButton className="planning-header-profile ml-auto" />
-      </header>
+    <div className={embedded ? "recurring-workspace space-y-5 md:space-y-6 short:space-y-4" : "page-shell recurring-workspace"}>
+      {!embedded && (
+        <header className="mobile-glass-header flex items-center gap-2">
+          <div className="subpage-back-slot md:hidden"><BackButton /></div>
+          <h1 className="min-w-0 truncate text-[1.75rem] font-extrabold leading-tight md:text-3xl">{t("recurring.title")}</h1>
+        </header>
+      )}
 
       {recurring.length > 0 && (
         <section className="surface grid grid-cols-2 divide-x divide-border py-4 text-center" aria-label={t("recurring.title")}>
@@ -552,6 +553,10 @@ const RecurringPage = () => {
       </Dialog>
     </div>
   );
+};
+
+RecurringPage.propTypes = {
+  embedded: PropTypes.bool,
 };
 
 export default RecurringPage;

@@ -897,7 +897,7 @@ test("desktop workspaces keep transaction details and budget controls usable whe
   const sidebar = page.locator(".app-sidebar");
   expect((await sidebar.boundingBox()).width).toBeLessThan(90);
 
-  const summary = page.locator(".transactions-sidebar .transaction-totals");
+  const summary = page.locator(".transactions-sidebar .transaction-totals-card");
   await expect(summary).toBeVisible();
   const summaryWidth = (await summary.boundingBox()).width;
   await page.getByRole("button", { name: ADD_BUTTON }).click();
@@ -920,7 +920,11 @@ test("desktop workspaces keep transaction details and budget controls usable whe
   await expect(categories).toHaveCSS("display", "grid");
   const [list, total] = await Promise.all([categories.boundingBox(), totals.boundingBox()]);
   expect(list.x + list.width).toBeLessThan(total.x);
+  await expect(page.getByRole("button", { name: /salva budget/i })).toHaveCount(0);
+  await page.getByLabel(/budget mensile per spesa$/i).fill("40");
   await expect(page.getByRole("button", { name: /salva budget/i })).toBeVisible();
+  await page.getByRole("button", { name: /^annulla$/i }).click();
+  await expect(page.getByRole("button", { name: /salva budget/i })).toHaveCount(0);
 
   await sidebar.getByRole("link", { name: /analisi/i }).click();
   const trend = page.locator(".analytics-trend");
@@ -1457,47 +1461,39 @@ test("numbers align horizontally and vertically across Overview and Insights", a
   await context.close();
 });
 
-test("iPhone Duo portrait top-corner bar places titles and actions beside the status cluster", async ({ browser }, testInfo) => {
+test("iPhone Duo portrait uses flat single-row headers and unified Plan tab", async ({ browser }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium", "Sets its own viewport: one project is enough");
   const { context, page } = await openDuoDemo(browser, { width: 669, height: 951 }, duoSpending);
-  await page.addInitScript(() => {
-    const apply = () => {
-      const r = document.documentElement;
-      if (!r) return;
-      r.dataset.topCornerBar = "true";
-      r.style.setProperty("--top-bar-top", "10px");
-      r.style.setProperty("--top-bar-left", "16px");
-      r.style.setProperty("--top-bar-right", "228px");
-      r.style.setProperty("--top-bar-height", "58px");
-    };
-    if (document.documentElement) apply();
-    document.addEventListener("DOMContentLoaded", apply);
-  });
 
+  // Insights keeps flat full-width single-row header with both export buttons.
   await page.goto("analytics");
-  const header = page.locator(".mobile-glass-header:visible").first();
-  await expect(header).toBeVisible();
-  const headerBox = await header.boundingBox();
-  expect(headerBox.y).toBeLessThanOrEqual(2);
-  // Uses the single compact Export button so the bar stays clear of the status cluster.
-  const exportBtn = page.getByRole("button", { name: "Esporta", exact: true });
-  await expect(exportBtn).toBeVisible();
-  await expect(page.getByRole("button", { name: "Esporta CSV" })).toBeHidden();
-  const rightmostBtn = header.locator("a, button").last();
-  const rightmostBox = await rightmostBtn.boundingBox();
-  // Header controls stop strictly before the 228px top-right status/battery zone.
-  expect(rightmostBox.x + rightmostBox.width).toBeLessThanOrEqual(669 - 228 + 2);
-  // Stays pinned at top:0 after scrolling down.
-  await page.evaluate(() => window.scrollTo(0, 320));
-  await page.waitForFunction(() => window.scrollY >= 200);
-  const scrolledHeaderBox = await header.boundingBox();
-  expect(scrolledHeaderBox.y).toBeLessThanOrEqual(2);
+  const analyticsHeader = page.locator(".mobile-glass-header:visible").first();
+  await expect(analyticsHeader).toBeVisible();
+  await expect(analyticsHeader).toHaveCSS("border-radius", "0px");
+  await expect(page.getByRole("button", { name: "Esporta CSV" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Esporta PDF" })).toBeVisible();
+  const analyticsBox = await analyticsHeader.boundingBox();
+  expect(analyticsBox.height).toBeLessThanOrEqual(52);
 
-  // Transactions header keeps MonthSwitcher and profile/register button on one line clear of the cluster.
+  // Transactions keeps a clean single-row header and pairs the month switcher with the totals card.
   await page.goto("transactions");
   const txHeader = page.locator(".mobile-glass-header:visible").first();
-  const txRightmostBox = await txHeader.locator("a, button").last().boundingBox();
-  expect(txRightmostBox.x + txRightmostBox.width).toBeLessThanOrEqual(669 - 228 + 2);
+  await expect(txHeader).toBeVisible();
+  const txHeaderBox = await txHeader.boundingBox();
+  expect(txHeaderBox.height).toBeLessThanOrEqual(52);
+  await expect(page.locator(".transaction-period-bar .transactions-month-switcher")).toBeVisible();
+
+  // Unified Plan tab switches cleanly between Recurring and Monthly budgets with dirty-only Save pill.
+  await page.goto("plan");
+  await expect(page.getByRole("heading", { level: 1, name: "Pianifica" })).toBeVisible();
+  const budgetsTab = page.getByRole("tab", { name: "Budget mensili" });
+  await budgetsTab.click();
+  await expect(budgetsTab).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByTestId("budget-actions")).toHaveCount(0);
+  await page.getByLabel(/budget mensile per spesa$/i).fill("40");
+  await expect(page.getByTestId("budget-actions")).toBeVisible();
+  await page.getByRole("button", { name: "Annulla" }).click();
+  await expect(page.getByTestId("budget-actions")).toHaveCount(0);
   await context.close();
 });
 
@@ -1612,15 +1608,17 @@ test("budgets appear on the overview only once set", async ({ page, isMobile }) 
   await expect(spending).toBeVisible();
   await expect(spending.getByTestId("budget-row")).toHaveCount(0);
   await goTo(page, "budgets");
+  // Read-only state hides the floating save pill until an edit is made.
+  await expect(page.getByTestId("budget-actions")).toHaveCount(0);
+  await page.getByLabel(/budget mensile per spesa$/i).fill("40");
   if (isMobile) {
     const actions = page.getByTestId("budget-actions");
-    await expect(actions).toHaveCSS("bottom", "0px");
-    await expect(actions).toHaveCSS("padding-bottom", "88px");
+    await expect(actions).toBeVisible();
+    await expect(actions).toHaveCSS("bottom", "88px");
     await actions.evaluate((element) => element.closest("main").parentElement.style.setProperty("--mobile-nav-height", "0px"));
-    await expect(actions).toHaveCSS("padding-bottom", "12px");
+    await expect(actions).toHaveCSS("bottom", "12px");
     await actions.evaluate((element) => element.closest("main").parentElement.style.setProperty("--mobile-nav-height", "76px"));
   }
-  await page.getByLabel(/budget mensile per spesa$/i).fill("40");
   await page.getByRole("button", { name: /salva budget/i }).click();
   await expect(page).toHaveURL(/dashboard$/);
   // Budgets live in the spending card, against their category.

@@ -13,6 +13,7 @@ export const routeLoaders = {
   analytics: () => import("../components/Analytics/TransactionAnalytics"),
   profile: () => import("../components/Profile/Profile"),
   updates: () => import("../components/Update/UpdatesPage"),
+  plan: () => import("../components/Planning/PlanPage"),
   recurring: () => import("../components/Planning/RecurringPage"),
   budgets: () => import("../components/Planning/BudgetsPage"),
   home: () => import("../components/Home/Home"),
@@ -42,6 +43,7 @@ const PATH_TO_PAGE = {
   "/analytics": "analytics",
   "/profile": "profile",
   "/updates": "updates",
+  "/plan": "plan",
   "/recurring": "recurring",
   "/budgets": "budgets",
 };
@@ -74,7 +76,7 @@ export const preloadRoute = (path) => {
 /** Prefetches every in-app section chunk for instant navigation across all views. */
 export const preloadAppSections = ({ includeProfile = false, includeUpdates = isDesktop() && !isStoreBuild() } = {}) => {
   if (isSlowConnection()) return;
-  const keys = ["dashboard", "transactions", "recurring", "budgets", "analytics"];
+  const keys = ["dashboard", "transactions", "plan", "recurring", "budgets", "analytics"];
   if (includeProfile) keys.push("profile");
   if (includeUpdates) keys.push("updates");
   keys.forEach((key) => safePreload(`page:${key}`, routeLoaders[key]));

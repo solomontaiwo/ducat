@@ -165,7 +165,8 @@
     "profileAndSettings": "Profile and settings",
     "hideKeyboard": "Hide keyboard",
     "recurring": "Recurring",
-    "budgets": "Budgets"
+    "budgets": "Budgets",
+    "plan": "Plan"
   },
   "landing": {
     "badge": "No ads · your data stays yours",
@@ -732,7 +733,9 @@
     "inviteAction": "Set a budget",
     "limitFor": "Monthly budget for {{category}}",
     "planning": "Planning",
-    "editLimits": "Edit limits"
+    "editLimits": "Edit limits",
+    "unsavedChanges": "Unsaved changes",
+    "discard": "Discard"
   },
   "profilePage": {
     "title": "Profile and settings",

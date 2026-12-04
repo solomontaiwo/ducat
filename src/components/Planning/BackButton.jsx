@@ -33,7 +33,6 @@ const BackButton = () => {
     const onTouchStart = (event) => {
       if (
         event.touches.length !== 1
-        || document.documentElement.dataset.nativePlanningNavigation === "true"
         || (window.innerWidth >= 768 && document.documentElement.dataset.nativeNavigation !== "true")
       ) {
         swipeRef.current = null;

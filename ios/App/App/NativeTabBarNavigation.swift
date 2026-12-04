@@ -8,9 +8,10 @@ import Capacitor
 ///   the 3 core tabs + prominent "+". Profile stays in the page header.
 /// - iPhone Duo outer screen (466×678, iOS 27.1+): the vertical bar next to
 ///   the vertical status bar with the 3 core tabs + Profile + prominent "+".
-/// - iPhone Duo inner screen (669×951 portrait / 951×669 landscape): all 5 app
-///   sections (Overview, Transactions, Insights, Recurring, Budgets) + prominent
-///   "+" in the vertical bar (landscape) or bottom bar (portrait), with Profile
+/// - iPhone Duo inner screen (669×951 portrait / 951×669 landscape): 4 app
+///   sections (Overview, Transactions, Insights, Plan) + prominent "+" (= 5
+///   total slots, fitting cleanly alongside 2 Live Activities with no More tab)
+///   in the vertical bar (landscape) or bottom bar (portrait), with Profile
 ///   staying in the page header in both orientations.
 /// Everywhere else (older iOS, iPad, Mac, the web and desktop builds) the web
 /// app keeps its own navigation.
@@ -29,8 +30,7 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         Destination(identifier: "analytics", path: "/analytics", title: "Insights", symbol: "chart.bar"),
     ]
     private static let planningDestinations = [
-        Destination(identifier: "recurring", path: "/recurring", title: "Recurring", symbol: "repeat"),
-        Destination(identifier: "budgets", path: "/budgets", title: "Budgets", symbol: "target"),
+        Destination(identifier: "plan", path: "/plan", title: "Plan", symbol: "target"),
     ]
     private static let allDestinations = coreDestinations + planningDestinations
     private static let profileIdentifier = "profile"
@@ -231,8 +231,8 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         super.viewDidLayoutSubviews()
         // Unfolding from the outer screen (466×678) to the inner screen in
         // landscape (951×669) keeps `verticalBarEdge` unchanged while changing
-        // bounds: re-evaluate the 4+1 vs 5+1 tab set when screen size crosses
-        // the inner-screen threshold.
+        // bounds: re-evaluate the outer (Profile) vs inner (Plan) tab set when
+        // screen size crosses the inner-screen threshold.
         if !isRebuildingTabs,
            (appliedAllSections != supportsAllSections || appliedVerticalBarStyling != hasVerticalBar) {
             refreshVisibility()
@@ -257,8 +257,8 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         return Self.debugForcedVerticalBar
     }
 
-    /// True on screens wide enough in both dimensions for all 5 app sections
-    /// in the native bar (iPhone Duo inner screen: 669×951 / 951×669 pt).
+    /// True on screens wide enough in both dimensions for the inner-screen 4+1
+    /// tab bar with unified Plan tab (iPhone Duo inner screen: 669×951 / 951×669 pt).
     private var supportsAllSections: Bool {
         let boundsSize = viewIfLoaded?.bounds.size ?? .zero
         let size = boundsSize.width > 0 && boundsSize.height > 0
@@ -268,8 +268,8 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
     }
 
     /// Profile lives as a 4th tab only on the compact outer-screen vertical bar.
-    /// On the inner screen (both portrait and landscape) all 5 sections fill
-    /// the bar and Profile stays in the page header.
+    /// On the inner screen (both portrait and landscape) the 4th tab is Plan
+    /// (Recurring + Monthly budgets) and Profile stays in the page header.
     private var showsProfileTab: Bool { hasVerticalBar && !supportsAllSections }
 
     private var activeDestinations: [Destination] {
@@ -504,9 +504,19 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         if let best { prominentButtonFrame = best }
     }
 
+    private func destination(forPath path: String) -> Destination? {
+        if let direct = activeDestinations.first(where: { $0.path == path }) {
+            return direct
+        }
+        if supportsAllSections, path == "/recurring" || path == "/budgets" {
+            return activeDestinations.first(where: { $0.identifier == "plan" })
+        }
+        return nil
+    }
+
     private func syncSelection() {
         let target: UITab?
-        if let path = currentPath, let destination = activeDestinations.first(where: { $0.path == path }) {
+        if let path = currentPath, let destination = destination(forPath: path) {
             target = destinationTabs.first { $0.identifier == destination.identifier }
         } else if currentPath == Self.profilePath, showsProfileTab, profileIsDestination {
             target = profileTab
@@ -521,8 +531,8 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         attachContent(to: host)
     }
 
-    /// On the inner screen all 5 app sections live in the bar and Profile stays
-    /// in the header; on the outer-screen vertical bar Profile is a 4th tab.
+    /// On the inner screen Plan is the 4th tab and Profile stays in the header;
+    /// on the outer-screen vertical bar Profile is the 4th tab.
     private func refreshTabs(forceRebuild: Bool = false) {
         let vertical = hasVerticalBar
         let allSections = supportsAllSections
@@ -580,7 +590,7 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         if let selected, let tab = selectable.first(where: { $0.identifier == selected }) {
             selectedTab = tab
         } else if let path = currentPath,
-                  let dest = destinations.first(where: { $0.path == path }),
+                  let dest = destination(forPath: path),
                   let tab = destinationTabs.first(where: { $0.identifier == dest.identifier }) {
             selectedTab = tab
         } else if selectedTab == nil || selectedTab?.identifier == Self.addIdentifier {
