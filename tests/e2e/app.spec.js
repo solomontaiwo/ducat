@@ -897,7 +897,7 @@ test("desktop workspaces keep transaction details and budget controls usable whe
   const sidebar = page.locator(".app-sidebar");
   expect((await sidebar.boundingBox()).width).toBeLessThan(90);
 
-  const summary = page.locator(".transactions-sidebar .transaction-totals");
+  const summary = page.locator(".transactions-sidebar .transaction-totals-card");
   await expect(summary).toBeVisible();
   const summaryWidth = (await summary.boundingBox()).width;
   await page.getByRole("button", { name: ADD_BUTTON }).click();
@@ -920,7 +920,11 @@ test("desktop workspaces keep transaction details and budget controls usable whe
   await expect(categories).toHaveCSS("display", "grid");
   const [list, total] = await Promise.all([categories.boundingBox(), totals.boundingBox()]);
   expect(list.x + list.width).toBeLessThan(total.x);
+  await expect(page.getByRole("button", { name: /salva budget/i })).toHaveCount(0);
+  await page.getByLabel(/budget mensile per spesa$/i).fill("40");
   await expect(page.getByRole("button", { name: /salva budget/i })).toBeVisible();
+  await page.getByRole("button", { name: /^annulla$/i }).click();
+  await expect(page.getByRole("button", { name: /salva budget/i })).toHaveCount(0);
 
   await sidebar.getByRole("link", { name: /analisi/i }).click();
   const trend = page.locator(".analytics-trend");
