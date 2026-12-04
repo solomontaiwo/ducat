@@ -165,7 +165,8 @@
     "profileAndSettings": "Profilo e impostazioni",
     "hideKeyboard": "Nascondi tastiera",
     "recurring": "Ricorrenti",
-    "budgets": "Budget"
+    "budgets": "Budget",
+    "plan": "Pianifica"
   },
   "landing": {
     "badge": "Nessuna pubblicità · i tuoi dati restano tuoi",
@@ -732,7 +733,9 @@
     "inviteAction": "Imposta un budget",
     "limitFor": "Budget mensile per {{category}}",
     "planning": "Pianificazione",
-    "editLimits": "Modifica limiti"
+    "editLimits": "Modifica limiti",
+    "unsavedChanges": "Modifiche non salvate",
+    "discard": "Annulla"
   },
   "profilePage": {
     "title": "Profilo e impostazioni",

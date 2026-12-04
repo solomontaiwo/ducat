@@ -275,18 +275,26 @@ const TransactionAnalytics = () => {
         </div>
       )}
 
-      <header className="mobile-glass-header flex flex-wrap items-center justify-between gap-2">
+      <header className="mobile-glass-header flex items-center justify-between gap-2">
         <h1 className="min-w-0 truncate pl-1 text-[1.75rem] font-extrabold leading-tight md:pl-0 md:text-3xl">{t("analytics.title")}</h1>
         <div className="flex shrink-0 items-center gap-1.5">
-          {/* Narrow screens and Duo portrait top bar: one button opening a choice of formats. */}
-          <Button variant="outline" size="sm" onClick={() => setExportSheetOpen(true)} disabled={!canExport || showSkeleton} className="top-bar-compact-export sm:hidden">
+          {/* Narrow screens: one compact button opening a choice of formats. */}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setExportSheetOpen(true)}
+            disabled={!canExport || showSkeleton}
+            aria-label={t("analytics.export")}
+            title={t("analytics.export")}
+            className="analytics-compact-export sm:hidden"
+          >
             <FiDownload aria-hidden="true" />
-            {t("analytics.export")}
+            <span className="analytics-export-label">{t("analytics.export")}</span>
           </Button>
-          <Button variant="outline" size="sm" onClick={exportCsv} disabled={!canExport} className="top-bar-full-export hidden sm:inline-flex">
+          <Button variant="outline" size="sm" onClick={exportCsv} disabled={!canExport} className="hidden sm:inline-flex">
             {t("analytics.exportCsv")}
           </Button>
-          <Button variant="outline" size="sm" onClick={exportPdf} disabled={!canExport} className="top-bar-full-export hidden sm:inline-flex">
+          <Button variant="outline" size="sm" onClick={exportPdf} disabled={!canExport} className="hidden sm:inline-flex">
             {t("analytics.exportPdf")}
           </Button>
           <HeaderPrivacyButton />

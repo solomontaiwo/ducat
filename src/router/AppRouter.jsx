@@ -98,6 +98,7 @@ const routeDefinitions = [
   { path: "/analytics", page: "analytics", access: "app" },
   { path: "/profile", page: "profile", access: "authenticated" },
   { path: "/updates", page: "updates", access: "app" },
+  { path: "/plan", page: "plan", access: "app" },
   { path: "/recurring", page: "recurring", access: "app" },
   { path: "/budgets", page: "budgets", access: "app" },
 ];

@@ -165,7 +165,8 @@
     "profileAndSettings": "Profil și setări",
     "hideKeyboard": "Ascunde tastatura",
     "recurring": "Recurente",
-    "budgets": "Bugete"
+    "budgets": "Bugete",
+    "plan": "Plan"
   },
   "landing": {
     "badge": "Fără reclame · datele tale rămân ale tale",
@@ -735,7 +736,9 @@
     "inviteAction": "Setează un buget",
     "limitFor": "Buget lunar pentru {{category}}",
     "planning": "Planificare",
-    "editLimits": "Editează limitele"
+    "editLimits": "Editează limitele",
+    "unsavedChanges": "Modificări nesalvate",
+    "discard": "Renunță"
   },
   "profilePage": {
     "title": "Profil și setări",

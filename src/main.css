@@ -192,7 +192,8 @@
     background: rgb(var(--glass-active));
     box-shadow: inset 0 1px 0 rgb(var(--glass-highlight)), 0 2px 8px rgb(20 25 36 / 0.08);
   }
-  /* Page headers float as glass on phones; on larger screens they stay flat. */
+  /* Page headers float as glass on narrow phones; on Duo inner screen (portrait
+     and landscape) and larger screens they stay flat and full-width. */
   /* When native navigation replaces the sidebar on wide phones (Duo inner landscape, wide iPhones)
      without Profile as a tab, keep the header profile link visible. */
   [data-native-navigation="true"]:not([data-native-profile-navigation="true"]) .header-profile-link {
@@ -202,41 +203,18 @@
   [data-native-profile-navigation="true"] .header-profile-link {
     display: none;
   }
-  /* Planning pages show a header profile shortcut only when they are first-class native tabs (Duo inner screen). */
-  .planning-header-profile {
-    display: none !important;
-  }
-  [data-native-planning-navigation="true"]:not([data-native-profile-navigation="true"]) .planning-header-profile {
-    display: flex !important;
-  }
-  /* Sub-pages (Recurring, Budgets) keep their back button when native navigation replaces the web sidebar,
-     unless they are themselves first-class native tabs (iPhone Duo inner screen). */
-  [data-native-navigation="true"]:not([data-native-planning-navigation="true"]) .subpage-back-slot {
+  /* Sub-pages (standalone Recurring, Budgets) keep their back button when native navigation replaces the web sidebar. */
+  [data-native-navigation="true"] .subpage-back-slot {
     display: block;
   }
-  [data-native-planning-navigation="true"] .subpage-back-slot {
-    display: none;
+  .transaction-period-bar .transactions-month-switcher button {
+    height: 2.25rem;
+    width: 2.25rem;
   }
-  /*
-   * On the iPhone Duo outer screen, Profile lives in the native vertical bar
-   * so the header has free room on the right: keep Transactions title and
-   * compact month switcher on one row instead of wrapping onto two lines.
-   */
-  @media (max-width: 767.98px) {
-    [data-native-profile-navigation="true"] .transactions-month-switcher {
-      order: 0;
-      flex-basis: auto;
-      margin-left: auto;
-    }
-    [data-native-profile-navigation="true"] .transactions-month-switcher button {
-      height: 2rem;
-      width: 2rem;
-    }
-    [data-native-profile-navigation="true"] .transactions-month-switcher span {
-      font-size: 0.875rem;
-    }
+  .transaction-period-bar .transactions-month-switcher span {
+    font-size: 0.9375rem;
   }
-  @media (max-width: 767.98px) {
+  @media (max-width: 599.98px) {
     .mobile-glass-header {
       position: sticky;
       top: calc(env(safe-area-inset-top) + 0.5rem);
@@ -250,8 +228,8 @@
       backdrop-filter: blur(20px) saturate(170%);
     }
   }
-  /* Short phone screens (iPhone Duo outer screen, phones in landscape). */
-  @media (max-width: 767.98px) and (max-height: 740px) {
+  /* Short narrow screens (iPhone Duo outer screen, phones in landscape). */
+  @media (max-width: 599.98px) and (max-height: 740px) {
     .mobile-glass-header {
       top: calc(env(safe-area-inset-top) + 0.375rem);
       padding: 0.5rem 0.625rem 0.5rem 0.875rem;
@@ -263,95 +241,15 @@
     }
   }
   /*
-   * iPhone Duo inner screen in portrait: the system clock, battery/connectivity
-   * ring and Dynamic Island sit in the top-right corner, leaving the top-left
-   * strip free. Place page titles and header actions directly in that top bar
-   * row (like native iOS 27 / T3 Code) instead of a floating pill beneath it.
+   * iPhone Duo inner screen in portrait (669×951): flat full-width headers
+   * cleanly below the top-right status/Live Activity cluster, matching inner
+   * landscape with generous gutters and zero pill squeezing.
    */
-  @media (max-width: 767.98px) {
-    html[data-top-corner-bar="true"] .top-scroll-fade {
-      display: none;
-    }
-    html[data-top-corner-bar="true"] .app-main {
-      padding-top: 0;
-    }
-    html[data-top-corner-bar="true"] .app-main > div > :first-child:not(.mobile-glass-header):not(:has(.mobile-glass-header)),
-    html[data-top-corner-bar="true"] .app-main > div > .page-shell > :first-child:not(.mobile-glass-header):not(header) {
-      margin-top: calc(var(--top-bar-height, 64px) + 0.5rem);
-    }
-    html[data-top-corner-bar="true"] .mobile-glass-header {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      display: flex;
-      flex-wrap: nowrap;
-      align-items: center;
-      min-height: var(--top-bar-height, 64px);
-      margin-left: calc(-1 * var(--page-gutter-left, 1rem));
-      margin-right: calc(-1 * var(--page-gutter-right, 1rem));
-      padding: var(--top-bar-top, 1.125rem) var(--top-bar-right, 14rem) 0.625rem max(var(--top-bar-left, 1.5rem), 1.5rem);
-      border-radius: 0;
-      border: 0;
-      border-bottom: 1px solid hsl(var(--border) / 0.5);
-      background: hsl(var(--background) / 0.84);
-      box-shadow: none;
-      -webkit-backdrop-filter: blur(20px) saturate(170%);
-      backdrop-filter: blur(20px) saturate(170%);
-    }
-    html[data-top-corner-bar="true"] .mobile-glass-header h1 {
+  @media (min-width: 600px) and (max-width: 767.98px) {
+    .mobile-glass-header h1,
+    .dashboard-header .dashboard-greeting,
+    .dashboard-header .dashboard-cycle-range {
       padding-left: 0;
-      font-size: 1.375rem;
-      line-height: 1.2;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    html[data-top-corner-bar="true"] .mobile-glass-header [data-testid="header-profile"],
-    html[data-top-corner-bar="true"] .mobile-glass-header .header-privacy-toggle,
-    html[data-top-corner-bar="true"] .mobile-glass-header > a[href="/register"],
-    html[data-top-corner-bar="true"] .mobile-glass-header > a[href="/verify-email"],
-    html[data-top-corner-bar="true"] .mobile-glass-header a[href="/register"],
-    html[data-top-corner-bar="true"] .mobile-glass-header a[href="/verify-email"] {
-      margin-top: 0;
-      height: 2.25rem;
-      width: 2.25rem;
-      font-size: 0.875rem;
-    }
-    html[data-top-corner-bar="true"] .mobile-glass-header .top-bar-compact-export {
-      display: inline-flex;
-      height: 2.25rem;
-    }
-    html[data-top-corner-bar="true"] .mobile-glass-header .top-bar-full-export {
-      display: none;
-    }
-    html[data-top-corner-bar="true"] .mobile-glass-header [data-swipe-ignore="true"] button {
-      height: 2rem;
-      width: 2rem;
-    }
-    html[data-top-corner-bar="true"] .dashboard-header {
-      padding-top: max(var(--top-bar-top, 1.125rem), 1.125rem);
-      padding-bottom: 0.5rem;
-    }
-    html[data-top-corner-bar="true"] .dashboard-header .dashboard-greeting {
-      padding-left: 0;
-      font-size: 0.75rem;
-      line-height: 1.2;
-    }
-    html[data-top-corner-bar="true"] .dashboard-header .dashboard-month-switcher {
-      margin-left: -0.375rem;
-    }
-    html[data-top-corner-bar="true"] .dashboard-header .dashboard-month-switcher button {
-      height: 1.875rem;
-      width: 1.875rem;
-    }
-    html[data-top-corner-bar="true"] .dashboard-header .dashboard-month-switcher h1 {
-      font-size: 1.25rem;
-      line-height: 1.2;
-    }
-    html[data-top-corner-bar="true"] .dashboard-header .dashboard-cycle-range {
-      padding-left: 0;
-      font-size: 0.6875rem;
-      line-height: 1.15;
     }
   }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -359,9 +257,7 @@
     .glass-thick { background: hsl(var(--card)); }
   }
   @media (prefers-reduced-transparency: reduce) {
-    .glass, .glass-thick, .mobile-glass-header,
-    .budget-actions-dock,
-    html[data-top-corner-bar="true"] .mobile-glass-header {
+    .glass, .glass-thick, .mobile-glass-header {
       background: hsl(var(--card));
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
@@ -480,6 +376,24 @@
   }
   @container (max-width: 19rem) {
     .analytics-summary { grid-template-columns: minmax(0, 1fr); }
+  }
+  /* Narrow Insights header: keep title, export and privacy controls on one row in every language. */
+  @container (max-width: 24rem) {
+    .analytics-compact-export {
+      width: 2.25rem;
+      height: 2.25rem;
+      padding: 0;
+      border-radius: 9999px;
+    }
+    .analytics-export-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
   /* Narrow Transactions pane: keep the search box roomy by collapsing the Filters label. */
   @container (max-width: 23rem) {
@@ -613,14 +527,21 @@
     --page-gutter-left: max(1rem, calc(env(safe-area-inset-left) + 0.25rem));
     --page-gutter-right: max(1rem, calc(env(safe-area-inset-right) + 0.25rem));
   }
+  @media (min-width: 600px) and (max-width: 767.98px) {
+    .app-main {
+      --page-gutter-left: max(1.25rem, calc(env(safe-area-inset-left) + 0.5rem));
+      --page-gutter-right: max(1.25rem, calc(env(safe-area-inset-right) + 0.5rem));
+      padding-top: calc(env(safe-area-inset-top) + 0.75rem);
+    }
+  }
   /*
-   * Touch screens (phone layout with a floating header): content scrolling up
-   * fades out under the top status bar instead of showing above the floating
-   * header. Wide screens (>= 768px, e.g. iPhone Duo inner landscape) use flat
-   * page headers without a top status bar, so the fade stays off there.
+   * Touch screens with a top status bar: content scrolling up fades out under
+   * the top status bar instead of clashing with it. Wide screens (>= 768px,
+   * e.g. iPhone Duo inner landscape) use side status bars, so the fade stays
+   * off there.
    */
   .top-scroll-fade { display: none; }
-  @media (max-width: 767.98px) and (hover: none) and (pointer: coarse) {
+  @media (max-width: 599.98px) and (hover: none) and (pointer: coarse) {
     .top-scroll-fade {
       display: block;
       position: fixed;
@@ -639,35 +560,69 @@
       );
     }
   }
-  /*
-   * Monthly budgets action bar on mobile: docked flush to the bottom edge so
-   * rows never scroll visibly beneath a floating card, while clearing any web
-   * tab bar, safe area, or on-screen keyboard.
-   */
-  @media (max-width: 767.98px) {
-    .budget-actions-dock {
-      position: sticky;
-      bottom: var(--keyboard-inset, 0px);
+  @media (min-width: 600px) and (max-width: 767.98px) and (hover: none) and (pointer: coarse) {
+    .top-scroll-fade {
+      display: block;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
       z-index: 20;
-      margin-left: calc(-1 * var(--page-gutter-left, 1rem));
-      margin-right: calc(-1 * var(--page-gutter-right, 1rem));
-      margin-bottom: calc(-1 * (var(--mobile-nav-height, 76px) + env(safe-area-inset-bottom) + 1.5rem));
-      padding:
-        0.75rem
-        var(--page-gutter-right, 1rem)
-        calc(var(--mobile-nav-height, 76px) + env(safe-area-inset-bottom) + 0.75rem)
-        var(--page-gutter-left, 1rem);
-      border-top: 1px solid hsl(var(--border) / 0.8);
-      background: hsl(var(--background) / 0.92);
-      -webkit-backdrop-filter: blur(18px) saturate(160%);
-      backdrop-filter: blur(18px) saturate(160%);
-    }
-    html[data-keyboard="open"] .budget-actions-dock {
-      padding-bottom: 0.75rem;
+      height: calc(env(safe-area-inset-top) + 0.75rem);
+      pointer-events: none;
+      background: linear-gradient(
+        to bottom,
+        hsl(var(--background)) 0,
+        hsl(var(--background)) calc(env(safe-area-inset-top) * 0.75),
+        hsl(var(--background) / 0) 100%
+      );
     }
   }
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .budget-actions-dock { background: hsl(var(--background)); }
+  /*
+   * Monthly budgets floating save pill: shown only when there are unsaved
+   * changes, floating cleanly above the web/native tab bar, safe area, or
+   * software keyboard without adding a permanent footer in read-only state.
+   */
+  .budgets-workspace[data-dirty="true"] {
+    padding-bottom: 5rem;
+  }
+  .budget-save-pill {
+    position: fixed;
+    left: max(1rem, calc(env(safe-area-inset-left) + 0.5rem));
+    right: max(1rem, calc(env(safe-area-inset-right) + 0.5rem));
+    bottom: calc(var(--mobile-nav-height, 0px) + env(safe-area-inset-bottom) + var(--keyboard-inset, 0px) + 0.75rem);
+    z-index: 35;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+  html[data-keyboard="open"] .budget-save-pill {
+    bottom: calc(var(--keyboard-inset, 0px) + 0.75rem);
+  }
+  .budget-save-pill-inner {
+    pointer-events: auto;
+    width: 100%;
+    max-width: 26rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .budget-save-pill-inner {
+      animation: dialog-pop-in var(--motion-short) var(--ease-enter) backwards;
+    }
+  }
+  @media (min-width: 768px) {
+    .budget-save-pill {
+      left: calc(1rem + var(--sidebar-width) + var(--workspace-gutter) + env(safe-area-inset-left));
+      right: calc(var(--workspace-gutter) + env(safe-area-inset-right));
+      bottom: max(1.25rem, calc(env(safe-area-inset-bottom) + 0.75rem));
+    }
+    [data-native-navigation="true"] .budget-save-pill {
+      left: max(1.25rem, calc(env(safe-area-inset-left) + 0.5rem));
+      right: max(1.25rem, calc(env(safe-area-inset-right) + 0.5rem));
+    }
+    [data-native-navigation="true"][data-native-vertical-bar="true"] .budget-save-pill {
+      left: max(1.25rem, calc(env(safe-area-inset-left) + 0.25rem));
+      right: max(1.25rem, calc(env(safe-area-inset-right) + 0.25rem));
+    }
   }
   /*
    * A horizontally scrolling row (filter and period chips) that runs to the
@@ -762,11 +717,13 @@
     @apply h-10 rounded-xl px-3 text-sm font-semibold text-muted-foreground transition-colors;
   }
   .segmented > button[aria-checked="true"],
-  .segmented > button[aria-pressed="true"] {
+  .segmented > button[aria-pressed="true"],
+  .segmented > button[aria-selected="true"] {
     @apply bg-card text-foreground shadow-sm;
   }
   .dark .segmented > button[aria-checked="true"],
-  .dark .segmented > button[aria-pressed="true"] {
+  .dark .segmented > button[aria-pressed="true"],
+  .dark .segmented > button[aria-selected="true"] {
     @apply bg-input;
   }
 
@@ -1031,9 +988,6 @@
   display: flex;
   justify-content: center;
   pointer-events: none;
-}
-html[data-top-corner-bar="true"] .sync-status {
-  top: var(--top-bar-height, 64px);
 }
 .sync-status.is-entering { animation: sync-in var(--motion-medium) var(--ease-enter) both; }
 .sync-status.is-leaving { animation: sync-out 300ms ease-in both; }
@@ -1732,7 +1686,7 @@ body::-webkit-scrollbar-thumb {
   html[data-host="macos"] { --desktop-workspace-max: none; }
   /* As specific as `html[data-host]`, so it wins over the base rules above. */
   :is(html, html[data-host="macos"]) {
-    .dashboard-page, .analytics-workspace, .recurring-workspace, .budgets-workspace, .transactions-workspace {
+    .dashboard-page, .analytics-workspace, .plan-workspace, .recurring-workspace, .budgets-workspace, .transactions-workspace {
       max-width: var(--desktop-workspace-max, 112rem);
     }
     .dashboard-summary { align-items: start; }
@@ -1819,7 +1773,11 @@ body::-webkit-scrollbar-thumb {
         flex-direction: column;
         align-items: start;
       }
-      .budget-summary > p { text-align: start; }
+      .budget-summary-meta {
+        align-items: flex-start;
+        max-width: none;
+      }
+      .budget-summary-meta > p { text-align: start; }
     }
   }
 }

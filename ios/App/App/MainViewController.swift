@@ -2,31 +2,15 @@ import UIKit
 import Capacitor
 import WebKit
 
-/// Registers local native plugins bundled with the iOS app, keeps the WebView
-/// background adaptive to light/dark system appearance, and reports iPhone Duo
-/// top-corner bar geometry (when the system status/battery cluster occupies
-/// only the top-right corner) so page titles and actions can live in the top
-/// strip beside it.
+/// Registers local native plugins bundled with the iOS app and keeps the
+/// WebView background adaptive to light/dark system appearance.
 class MainViewController: CAPBridgeViewController {
-    private struct TopCornerBarMetrics: Equatable {
-        let active: Bool
-        let top: Int
-        let left: Int
-        let right: Int
-        let height: Int
-
-        static let inactive = TopCornerBarMetrics(active: false, top: 0, left: 0, right: 0, height: 0)
-    }
-
     private var pageBackgroundObservation: NSKeyValueObservation?
-    private var webViewLoadingObservation: NSKeyValueObservation?
     private var initialWebViewBottomConstraint: NSLayoutConstraint?
     /// The web view ends at the keyboard through the keyboard layout guide.
     private var keyboardBottomConstraint: NSLayoutConstraint?
     /// Used instead while the guide reports no usable frame.
     private var fallbackBottomConstraint: NSLayoutConstraint?
-    private var lastAppliedMetrics: TopCornerBarMetrics?
-    private var topBarRegionObserver: UIView?
     private var keyboardGuideObserver: NSObjectProtocol?
 
     deinit {
@@ -77,20 +61,8 @@ class MainViewController: CAPBridgeViewController {
                 }
             }
         }
-        webViewLoadingObservation = webView?.observe(\.isLoading, options: [.new]) { [weak self] _, change in
-            guard change.newValue == false else { return }
-            DispatchQueue.main.async {
-                self?.syncTopCornerBarMetrics(force: true)
-            }
-        }
         if ProcessInfo.processInfo.isiOSAppOnMac {
             disableKeyboardResizeOnMac()
-        } else if #available(iOS 27.1, *) {
-            // iOS apps running on Mac may lack the UIKit bar layout symbols.
-            installTopBarRegionObserver()
-            registerForTraitChanges(UITraitCollection.systemTraitsAffectingVerticalBarEdge) { (controller: MainViewController, _) in
-                controller.syncTopCornerBarMetrics()
-            }
         }
     }
 
@@ -128,7 +100,6 @@ class MainViewController: CAPBridgeViewController {
     override open func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         followKeyboardGuideIfUsable()
-        syncTopCornerBarMetrics()
     }
 
     /// When the iPhone Duo moves the app between its screens (or rotates it),
@@ -146,11 +117,6 @@ class MainViewController: CAPBridgeViewController {
         guard keyboard.isActive != usable else { return }
         NSLayoutConstraint.deactivate([usable ? fallback : keyboard])
         NSLayoutConstraint.activate([usable ? keyboard : fallback])
-    }
-
-    override open func viewSafeAreaInsetsDidChange() {
-        super.viewSafeAreaInsetsDidChange()
-        syncTopCornerBarMetrics()
     }
 
     override open func capacitorDidLoad() {
@@ -231,117 +197,6 @@ class MainViewController: CAPBridgeViewController {
         nc.removeObserver(keyboardPlugin, name: UIResponder.keyboardDidShowNotification, object: nil)
         nc.removeObserver(keyboardPlugin, name: UIResponder.keyboardWillHideNotification, object: nil)
         nc.removeObserver(keyboardPlugin, name: UIResponder.keyboardDidHideNotification, object: nil)
-    }
-
-    /// Attaches a hidden, non-interactive probe view to the system top bar
-    /// layout guide so Auto Layout re-runs `viewDidLayoutSubviews` whenever
-    /// the top-right status/Dynamic Island cluster changes width (e.g. when a
-    /// Live Activity appears or expands).
-    @available(iOS 27.1, *)
-    private func installTopBarRegionObserver() {
-        guard topBarRegionObserver == nil else { return }
-        let guide: UILayoutGuide
-        if #available(iOS 27.2, *) {
-            guide = view.layoutGuide(for: .bar(onEdge: UIRectEdge.top))
-        } else {
-            guide = view.layoutGuide(for: .bar(onEdge: UIRectEdge.top, extent: 52))
-        }
-        let probe = UIView()
-        probe.translatesAutoresizingMaskIntoConstraints = false
-        probe.isHidden = true
-        probe.isUserInteractionEnabled = false
-        view.addSubview(probe)
-        NSLayoutConstraint.activate([
-            probe.topAnchor.constraint(equalTo: guide.topAnchor),
-            probe.leadingAnchor.constraint(equalTo: guide.leadingAnchor),
-            probe.trailingAnchor.constraint(equalTo: guide.trailingAnchor),
-            probe.bottomAnchor.constraint(equalTo: guide.bottomAnchor),
-        ])
-        topBarRegionObserver = probe
-    }
-
-    private func computeTopCornerBarMetrics() -> TopCornerBarMetrics {
-        guard !ProcessInfo.processInfo.isiOSAppOnMac else { return .inactive }
-        guard #available(iOS 27.1, *) else { return .inactive }
-        guard traitCollection.verticalBarEdge == .unspecified else { return .inactive }
-        let width = view.bounds.width
-        guard width > 0, width < 768 else { return .inactive }
-
-        let barInsets: UIEdgeInsets
-        if #available(iOS 27.2, *) {
-            barInsets = view.edgeInsets(for: .bar(onEdge: UIRectEdge.top))
-        } else {
-            barInsets = view.edgeInsets(for: .bar(onEdge: UIRectEdge.top, extent: 52))
-        }
-
-        let topRightOcclusions = view.reservedRegions(kind: .occlusion).filter { region in
-            region.isActive
-                && region.frame.minY <= 48
-                && region.frame.maxY > 20
-                && region.frame.maxY <= 120
-                && region.frame.maxX >= width - 48
-                && region.frame.minX >= 220
-        }
-
-        let occlusionRight = topRightOcclusions.map { max(0, width - $0.frame.minX) }.max() ?? 0
-        let occlusionTop = topRightOcclusions.map { max(0, $0.frame.minY + $0.margins.top) }.min()
-        let occlusionBottom = topRightOcclusions.map { $0.frame.maxY }.max()
-
-        let rightInset = max(barInsets.right, occlusionRight)
-        let leftInset = max(barInsets.left, 24)
-
-        // Only activate when the top bar has a strongly asymmetric right-only
-        // status cluster (iPhone Duo inner screen in portrait) with ample room
-        // on the left for the page title and actions.
-        let asymmetricRightCluster = (rightInset - barInsets.left) >= 80
-        let availableWidth = width - leftInset - rightInset
-        guard asymmetricRightCluster, availableWidth >= 260 else { return .inactive }
-
-        let safeTop = view.safeAreaInsets.top
-        let rawHeight = max(occlusionBottom ?? 0, safeTop, 64)
-        let barHeight = max(64, min(88, Int(round(rawHeight))))
-        let topPad = max(18, min(28, Int(round(occlusionTop ?? max(CGFloat(barHeight) - 46, 18)))))
-        let rightPad = Int(ceil(rightInset)) + 8
-        let leftPad = Int(ceil(leftInset))
-
-        return TopCornerBarMetrics(
-            active: true,
-            top: topPad,
-            left: leftPad,
-            right: rightPad,
-            height: barHeight
-        )
-    }
-
-    private func syncTopCornerBarMetrics(force: Bool = false) {
-        let metrics = computeTopCornerBarMetrics()
-        guard force || metrics != lastAppliedMetrics else { return }
-        lastAppliedMetrics = metrics
-        let script: String
-        if metrics.active {
-            script = """
-            (function(){
-              var r = document.documentElement;
-              r.dataset.topCornerBar = 'true';
-              r.style.setProperty('--top-bar-top', '\(metrics.top)px');
-              r.style.setProperty('--top-bar-left', '\(metrics.left)px');
-              r.style.setProperty('--top-bar-right', '\(metrics.right)px');
-              r.style.setProperty('--top-bar-height', '\(metrics.height)px');
-            })();
-            """
-        } else {
-            script = """
-            (function(){
-              var r = document.documentElement;
-              delete r.dataset.topCornerBar;
-              r.style.removeProperty('--top-bar-top');
-              r.style.removeProperty('--top-bar-left');
-              r.style.removeProperty('--top-bar-right');
-              r.style.removeProperty('--top-bar-height');
-            })();
-            """
-        }
-        webView?.evaluateJavaScript(script, completionHandler: nil)
     }
 }
 

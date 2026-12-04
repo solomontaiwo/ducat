@@ -165,7 +165,8 @@
     "profileAndSettings": "Profil och inställningar",
     "hideKeyboard": "Dölj tangentbordet",
     "recurring": "Återkommande",
-    "budgets": "Budgetar"
+    "budgets": "Budgetar",
+    "plan": "Planera"
   },
   "landing": {
     "badge": "Inga annonser · dina data förblir dina",
@@ -732,7 +733,9 @@
     "inviteAction": "Ställ in en budget",
     "limitFor": "Månadsbudget för {{category}}",
     "planning": "Planering",
-    "editLimits": "Redigera gränser"
+    "editLimits": "Redigera gränser",
+    "unsavedChanges": "Osparade ändringar",
+    "discard": "Ångra"
   },
   "profilePage": {
     "title": "Profil och inställningar",

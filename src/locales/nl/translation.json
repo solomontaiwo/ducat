@@ -165,7 +165,8 @@
     "profileAndSettings": "Profiel en instellingen",
     "hideKeyboard": "Toetsenbord verbergen",
     "recurring": "Terugkerend",
-    "budgets": "Budgetten"
+    "budgets": "Budgetten",
+    "plan": "Plannen"
   },
   "landing": {
     "badge": "Geen advertenties · je gegevens blijven van jou",
@@ -732,7 +733,9 @@
     "inviteAction": "Een budget instellen",
     "limitFor": "Maandbudget voor {{category}}",
     "planning": "Planning",
-    "editLimits": "Limieten bewerken"
+    "editLimits": "Limieten bewerken",
+    "unsavedChanges": "Niet-opgeslagen wijzigingen",
+    "discard": "Herstellen"
   },
   "profilePage": {
     "title": "Profiel en instellingen",

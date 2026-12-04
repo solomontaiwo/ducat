@@ -679,18 +679,31 @@ const TransactionList = () => {
   const desktopWorkspace = isDesktop && desktopPointer && (document.documentElement.dataset.mode !== "mobile" || document.documentElement.dataset.host === "macos");
   const showWorkspaceSummary = desktopWorkspace && !showPanel;
   const summary = (
-    <div className="transaction-totals surface grid grid-cols-3 divide-x divide-border py-3 text-center">
-      <div className="flex flex-col justify-between gap-0.5 px-2">
-        <p className="text-xs font-semibold text-muted-foreground">{t("transactions.summary.label")}</p>
-        <p className="font-display text-base font-bold tabular-nums tracking-[-0.01em] sm:text-lg">{totals?.count ?? "—"}</p>
+    <div className="transaction-totals-card surface overflow-hidden">
+      <div className="transaction-period-bar flex items-center justify-center border-b border-border/70 px-2 py-1">
+        <MonthSwitcher
+          size="sm"
+          month={monthRange.month}
+          onPrevious={monthRange.goToPrevious}
+          onNext={monthRange.goToNext}
+          canGoNext={monthRange.canGoNext}
+          disabled={allTime || isSearching || hasCustomDates}
+          className="transactions-month-switcher"
+        />
       </div>
-      <div className="flex flex-col justify-between gap-0.5 px-2">
-        <p className="text-xs font-semibold text-muted-foreground">{t("dashboard.income")}</p>
-        <p className="amount truncate text-base text-income sm:text-lg">{totals ? formatSignedAmount(totals.income, "income") : "—"}</p>
-      </div>
-      <div className="flex flex-col justify-between gap-0.5 px-2">
-        <p className="text-xs font-semibold text-muted-foreground">{t("dashboard.expenses")}</p>
-        <p className="amount truncate text-base sm:text-lg">{totals ? formatSignedAmount(totals.expense, "expense") : "—"}</p>
+      <div className="transaction-totals grid grid-cols-3 divide-x divide-border py-3 text-center">
+        <div className="flex flex-col justify-between gap-0.5 px-2">
+          <p className="text-xs font-semibold text-muted-foreground">{t("transactions.summary.label")}</p>
+          <p className="font-display text-base font-bold tabular-nums tracking-[-0.01em] sm:text-lg">{totals?.count ?? "—"}</p>
+        </div>
+        <div className="flex flex-col justify-between gap-0.5 px-2">
+          <p className="text-xs font-semibold text-muted-foreground">{t("dashboard.income")}</p>
+          <p className="amount truncate text-base text-income sm:text-lg">{totals ? formatSignedAmount(totals.income, "income") : "—"}</p>
+        </div>
+        <div className="flex flex-col justify-between gap-0.5 px-2">
+          <p className="text-xs font-semibold text-muted-foreground">{t("dashboard.expenses")}</p>
+          <p className="amount truncate text-base sm:text-lg">{totals ? formatSignedAmount(totals.expense, "expense") : "—"}</p>
+        </div>
       </div>
     </div>
   );
@@ -706,19 +719,8 @@ const TransactionList = () => {
           </div>
         )}
 
-        <header className="mobile-glass-header flex flex-wrap items-center justify-between gap-x-2 gap-y-2">
+        <header className="mobile-glass-header flex items-center justify-between gap-2">
           <h1 className="min-w-0 truncate pl-1 text-[1.75rem] font-extrabold leading-tight md:pl-0 md:text-3xl">{t("transactions.title")}</h1>
-          <div className="transactions-month-switcher max-sm:order-last max-sm:basis-full sm:ml-auto">
-            <MonthSwitcher
-              size="sm"
-              month={monthRange.month}
-              onPrevious={monthRange.goToPrevious}
-              onNext={monthRange.goToNext}
-              canGoNext={monthRange.canGoNext}
-              disabled={allTime || isSearching || hasCustomDates}
-              className="w-fit rounded-full border border-border bg-card px-0.5"
-            />
-          </div>
           <div className="flex shrink-0 items-center gap-1.5">
             <HeaderPrivacyButton />
             <HeaderProfileButton />

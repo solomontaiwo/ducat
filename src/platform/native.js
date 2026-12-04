@@ -114,11 +114,18 @@ export const startNativeShell = async ({ onActive, onInactive } = {}) => {
     };
     const onResize = () => {
       // Width change while keyboard is open means rotation or Duo fold/unfold:
-      // the pre-transition fullHeight is no longer valid.
-      if (!keyboardHeight || window.innerWidth !== lastWidth) {
+      // the pre-transition fullHeight is no longer valid, and the new
+      // window.innerHeight may already be shrunk by the keyboard.
+      if (!keyboardHeight) {
         fullHeight = window.innerHeight;
         lastWidth = window.innerWidth;
-        if (keyboardHeight) root.style.setProperty("--keyboard-inset", "0px");
+      } else if (window.innerWidth !== lastWidth) {
+        const expectedFull = window.innerWidth > window.innerHeight
+          ? Math.min(window.screen.width, window.screen.height)
+          : Math.max(window.screen.width, window.screen.height);
+        fullHeight = Math.max(window.innerHeight, expectedFull || 0);
+        lastWidth = window.innerWidth;
+        root.style.setProperty("--keyboard-inset", "0px");
       } else if (settled) {
         applyInset();
       }
