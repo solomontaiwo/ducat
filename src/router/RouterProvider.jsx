@@ -3,6 +3,7 @@ import { flushSync } from "react-dom";
 import PropTypes from "prop-types";
 import { isSectionPath, isTabPath } from "./tabs.js";
 import { preloadRoute } from "./routeLoaders.js";
+import { isMobile } from "../platform/index.js";
 
 const RouterContext = createContext(null);
 // Location seen by a page kept mounted in the background (see `RouteLocationScope`).
@@ -80,9 +81,13 @@ export const RouterProvider = ({ basename = "", children }) => {
       window.history.pushState(historyState, "", nextUrl);
     }
     const next = readLocation();
-    // Switching between kept-alive app sections cross-fades (View Transitions,
-    // where the engine supports them and the user has not asked for reduced motion).
+    // Switching between kept-alive app sections cross-fades. On the iOS shell,
+    // WebKit's View Transition snapshot misaligns composited child scroll views
+    // (`overflow-x: auto` chip rows) by a few pixels against live rendering,
+    // causing a vertical bounce when the transition finishes; AppRouter runs a
+    // GPU opacity fade on the entering tab page there instead.
     const fade = from !== next.pathname && isSectionPath(from) && isSectionPath(next.pathname)
+      && !isMobile()
       && typeof document !== "undefined" && typeof document.startViewTransition === "function"
       && !prefersReducedMotion();
     if (fade) {

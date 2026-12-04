@@ -70,6 +70,8 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
     /// True when the profile tab opens the in-app `/profile` page rather than
     /// jumping to a public auth route (`/register` or `/verify-email`).
     private var profileIsDestination = true
+    /// True while a dialog or sheet is open in the web app.
+    private var modalOpen = false
     /// The software keyboard's frame, in screen coordinates, while it is up.
     private var keyboardScreenFrame: CGRect?
     private var keyboardObservers: [NSObjectProtocol] = []
@@ -93,8 +95,30 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         return button
     }()
 
-    private static let keyboardButtonSize: CGFloat = 44
-    private static let keyboardButtonSpacing: CGFloat = 12
+    /// Closes the topmost modal or sheet from the vertical bar's column (iPhone
+    /// Duo outer screen), in the thumb zone where the "+" button sits while no
+    /// modal is open (or directly above `keyboardDismissButton` while typing).
+    private lazy var modalCloseButton: UIButton = {
+        var configuration = UIButton.Configuration.glass()
+        configuration.image = UIImage(
+            systemName: "xmark",
+            withConfiguration: UIImage.SymbolConfiguration(pointSize: 17, weight: .semibold)
+        )
+        configuration.cornerStyle = .capsule
+        let button = UIButton(configuration: configuration, primaryAction: UIAction { _ in
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            NativeNavigationPlugin.emit("modalCloseRequested", [:])
+        })
+        button.accessibilityLabel = Self.fallbackCloseLabel
+        button.showsLargeContentViewer = true
+        button.largeContentTitle = button.accessibilityLabel
+        button.isHidden = true
+        button.alpha = 0
+        return button
+    }()
+
+    private static let verticalBarButtonSize: CGFloat = 44
+    private static let verticalBarButtonSpacing: CGFloat = 12
 
     /// Used until the web app sends its own translation (it does once its
     /// navigation is on screen; the onboarding comes before that).
@@ -106,6 +130,16 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         ]
         let language = Locale.preferredLanguages.first.map { String($0.prefix(2)) } ?? "en"
         return labels[language] ?? "Hide keyboard"
+    }
+
+    private static var fallbackCloseLabel: String {
+        let labels = [
+            "it": "Chiudi", "de": "Schließen", "es": "Cerrar",
+            "fr": "Fermer", "nl": "Sluiten", "pl": "Zamknij",
+            "pt": "Fechar", "ro": "Închide", "sv": "Stäng",
+        ]
+        let language = Locale.preferredLanguages.first.map { String($0.prefix(2)) } ?? "en"
+        return labels[language] ?? "Close"
     }
 
     init(content: UIViewController) {
@@ -150,6 +184,7 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         view.tintColor = Self.tint
         attachContentToSelectedTab()
         view.addSubview(keyboardDismissButton)
+        view.addSubview(modalCloseButton)
         observeKeyboard()
         if #available(iOS 27.1, *) {
             registerForTraitChanges(UITraitCollection.systemTraitsAffectingVerticalBarEdge) { (controller: NativeTabBarController, _) in
@@ -172,7 +207,7 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         super.viewDidLayoutSubviews()
         // Defensive: the web app must always be on screen inside a tab host.
         if content.viewIfLoaded?.window == nil { attachContentToSelectedTab() }
-        layoutKeyboardDismissButton(animated: false)
+        layoutVerticalBarButtons(animated: false)
     }
 
     private func attachContentToSelectedTab() {
@@ -194,9 +229,9 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
     private var replacesWebNavigation: Bool { Self.supportsBottomBar || hasVerticalBar }
 
     /// Applies the state sent by the web app: whether its navigation is showing
-    /// (signed in or demo, no modal open), the current page,
-    /// whether a movement can be added, and the translated labels.
-    func apply(visible: Bool, path: String?, addEnabled: Bool, sidebar: Bool, profileMode: String, labels: [String: String]) {
+    /// (signed in or demo, no modal open), whether a modal is open, the current
+    /// page, whether a movement can be added, and the translated labels.
+    func apply(visible: Bool, modalOpen: Bool, path: String?, addEnabled: Bool, sidebar: Bool, profileMode: String, labels: [String: String]) {
         for tab in destinationTabs + [profileTab, addTab] {
             if let label = labels[tab.identifier], !label.isEmpty, tab.title != label { tab.title = label }
         }
@@ -204,6 +239,10 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         if let label = labels["hideKeyboard"], !label.isEmpty {
             keyboardDismissButton.accessibilityLabel = label
             keyboardDismissButton.largeContentTitle = label
+        }
+        if let label = labels["close"], !label.isEmpty {
+            modalCloseButton.accessibilityLabel = label
+            modalCloseButton.largeContentTitle = label
         }
         let profileSymbol: String
         switch profileMode {
@@ -214,6 +253,7 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         profileTab.image = UIImage(systemName: profileSymbol)
         if let path { currentPath = path }
         profileIsDestination = profileMode == "account"
+        self.modalOpen = modalOpen
         webWantsBar = visible
         webUsesSidebar = sidebar
         refreshVisibility()
@@ -224,7 +264,7 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         syncSelection()
         let show = replacesWebNavigation && webWantsBar && !webUsesSidebar
         if isTabBarHidden == show { setTabBarHidden(!show, animated: viewIfLoaded?.window != nil) }
-        layoutKeyboardDismissButton(animated: viewIfLoaded?.window != nil)
+        layoutVerticalBarButtons(animated: viewIfLoaded?.window != nil)
         NativeNavigationPlugin.updateAvailability(replacesWebNavigation, profileNavigation: hasVerticalBar)
     }
 
@@ -277,7 +317,7 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
 
     private func keyboardFrameChanged(_ frame: CGRect?) {
         keyboardScreenFrame = frame
-        layoutKeyboardDismissButton(animated: true)
+        layoutVerticalBarButtons(animated: true)
     }
 
     /// The part of the screen the keyboard covers, in this view's coordinates.
@@ -309,7 +349,7 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
     private func topOfBarControls(in column: CGRect) -> CGFloat? {
         var top: CGFloat?
         func visit(_ subview: UIView) {
-            guard subview !== content.view, subview !== keyboardDismissButton,
+            guard subview !== content.view, subview !== keyboardDismissButton, subview !== modalCloseButton,
                   !subview.isHidden, subview.alpha > 0.01 else { return }
             let frame = view.convert(subview.bounds, from: subview)
             if frame.width > 0, frame.height > 0, frame.height < column.height * 0.8, frame.intersects(column) {
@@ -321,18 +361,25 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         return top
     }
 
-    private func layoutKeyboardDismissButton(animated: Bool) {
-        let button = keyboardDismissButton
-        let frame = keyboardDismissButtonFrame()
-        if let frame { button.frame = frame }
+    private func applyFloatingButton(_ button: UIButton, frame: CGRect?, animated: Bool) {
         let show = frame != nil
+        let shouldAnimate = animated && !UIAccessibility.isReduceMotionEnabled
         if show { view.bringSubviewToFront(button) }
-        guard show == button.isHidden || button.alpha != (show ? 1 : 0) else { return }
-        if show { button.isHidden = false }
-        let changes = { button.alpha = show ? 1 : 0 }
+        let frameChanged = frame != nil && button.frame != frame
+        let visibilityChanged = show == button.isHidden || button.alpha != (show ? 1 : 0)
+        guard frameChanged || visibilityChanged else { return }
+        if show && button.isHidden, let frame {
+            // Position before fading in so it never flies in from the origin.
+            button.frame = frame
+            button.isHidden = false
+        }
+        let changes = {
+            if let frame { button.frame = frame }
+            button.alpha = show ? 1 : 0
+        }
         // A fade-out interrupted by a fade-in must not hide the button after all.
         let done: (Bool) -> Void = { _ in if button.alpha == 0 { button.isHidden = true } }
-        if animated && !UIAccessibility.isReduceMotionEnabled {
+        if shouldAnimate {
             UIView.animate(withDuration: 0.2, delay: 0, options: [.beginFromCurrentState, .allowUserInteraction], animations: changes, completion: done)
         } else {
             changes()
@@ -340,10 +387,16 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         }
     }
 
-    /// Where the button goes, or nil when there is no room for it that is
-    /// free of every other control.
-    private func keyboardDismissButtonFrame() -> CGRect? {
-        guard hasVerticalBar, let keyboard = keyboardFrameInView else { return nil }
+    private func layoutVerticalBarButtons(animated: Bool) {
+        let column = verticalBarColumn()
+        let keyboardFrame = column.flatMap { keyboardDismissButtonFrame(in: $0) }
+        let closeFrame = column.flatMap { modalCloseButtonFrame(in: $0, keyboardButtonFrame: keyboardFrame) }
+        applyFloatingButton(keyboardDismissButton, frame: keyboardFrame, animated: animated)
+        applyFloatingButton(modalCloseButton, frame: closeFrame, animated: animated)
+    }
+
+    private func verticalBarColumn() -> CGRect? {
+        guard hasVerticalBar else { return nil }
         let insets = view.safeAreaInsets
         let onRight: Bool
         if #available(iOS 27.1, *), traitCollection.verticalBarEdge != .unspecified {
@@ -353,17 +406,47 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
             onRight = insets.right >= insets.left
         }
         let columnWidth = onRight ? insets.right : insets.left
-        let size = Self.keyboardButtonSize
-        let spacing = Self.keyboardButtonSpacing
-        guard columnWidth >= size else { return nil }
-        let column = CGRect(x: onRight ? view.bounds.maxX - columnWidth : 0, y: 0, width: columnWidth, height: view.bounds.height)
+        guard columnWidth >= Self.verticalBarButtonSize else { return nil }
+        return CGRect(x: onRight ? view.bounds.maxX - columnWidth : 0, y: 0, width: columnWidth, height: view.bounds.height)
+    }
+
+    /// Where the keyboard-dismiss button goes, or nil when there is no room for
+    /// it that is free of every other control.
+    private func keyboardDismissButtonFrame(in column: CGRect) -> CGRect? {
+        guard let keyboard = keyboardFrameInView else { return nil }
+        let size = Self.verticalBarButtonSize
+        let spacing = Self.verticalBarButtonSpacing
         var bottom = keyboard.minY - spacing
         if !isTabBarHidden, let barTop = topOfBarControls(in: column) {
             bottom = min(bottom, barTop - spacing)
         }
         let top = bottom - size
         guard top >= statusBarBottom(inColumn: column) + spacing else { return nil }
-        return CGRect(x: column.minX + (columnWidth - size) / 2, y: top, width: size, height: size)
+        return CGRect(x: column.minX + (column.width - size) / 2, y: top, width: size, height: size)
+    }
+
+    /// Where the modal-close button goes while a modal or sheet is open: at the
+    /// bottom of the vertical bar's column (in the thumb zone) or stacked
+    /// directly above `keyboardDismissButton` while the keyboard is up.
+    private func modalCloseButtonFrame(in column: CGRect, keyboardButtonFrame: CGRect?) -> CGRect? {
+        guard modalOpen else { return nil }
+        let size = Self.verticalBarButtonSize
+        let spacing = Self.verticalBarButtonSpacing
+        let statusTop = statusBarBottom(inColumn: column) + spacing
+        var bottom: CGFloat
+        if let keyboardButtonFrame {
+            bottom = keyboardButtonFrame.minY - spacing
+        } else if let keyboard = keyboardFrameInView {
+            bottom = keyboard.minY - spacing
+        } else {
+            bottom = view.bounds.height - max(view.safeAreaInsets.bottom, 16)
+        }
+        if !isTabBarHidden, let barTop = topOfBarControls(in: column) {
+            bottom = min(bottom, barTop - spacing)
+        }
+        let top = bottom - size
+        guard top >= statusTop else { return nil }
+        return CGRect(x: column.minX + (column.width - size) / 2, y: top, width: size, height: size)
     }
 
     // MARK: - Tab selection
@@ -431,7 +514,7 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
 ///
 /// JavaScript calls `getState` and `update`; the plugin sends `stateChanged`
 /// (`{ available, profileNavigation }`), `tabSelected` (`{ path }`),
-/// `profileRequested` and `addRequested`.
+/// `profileRequested`, `addRequested`, and `modalCloseRequested`.
 @objc(NativeNavigationPlugin)
 public class NativeNavigationPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "NativeNavigationPlugin"
@@ -473,6 +556,7 @@ public class NativeNavigationPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func update(_ call: CAPPluginCall) {
         let visible = call.getBool("visible") ?? false
+        let modalOpen = call.getBool("modalOpen") ?? false
         let path = call.getString("path")
         let addEnabled = call.getBool("addEnabled") ?? true
         let sidebar = call.getString("layout") == "sidebar"
@@ -480,7 +564,7 @@ public class NativeNavigationPlugin: CAPPlugin, CAPBridgedPlugin {
         let labels = (call.getObject("labels") ?? [:]).compactMapValues { $0 as? String }
         DispatchQueue.main.async {
             if #available(iOS 27.0, *), let controller = Self.controller as? NativeTabBarController {
-                controller.apply(visible: visible, path: path, addEnabled: addEnabled, sidebar: sidebar, profileMode: profileMode, labels: labels)
+                controller.apply(visible: visible, modalOpen: modalOpen, path: path, addEnabled: addEnabled, sidebar: sidebar, profileMode: profileMode, labels: labels)
             }
             call.resolve()
         }

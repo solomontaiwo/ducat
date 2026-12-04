@@ -114,7 +114,7 @@ const Sheet = ({ open, onOpenChange, title, description, children, footer, class
         onTouchCancel={() => finishDrag(true)}
       >
         <span aria-hidden="true" className="mx-auto mt-2 h-[5px] w-10 shrink-0 rounded-full bg-foreground/20 touch-none sm:hidden" />
-        <DialogHeader className="shrink-0 touch-none px-5 pb-2 pt-3 pr-14 sm:touch-auto sm:pt-5 sm:pr-12">
+        <DialogHeader className="sheet-header shrink-0 touch-none px-5 pb-2 pt-3 pr-14 sm:touch-auto sm:pt-5 sm:pr-12">
           <DialogTitle className="font-display text-xl font-bold tracking-tight">{title}</DialogTitle>
           {description
             ? <DialogDescription className="text-sm text-muted-foreground">{description}</DialogDescription>

@@ -337,6 +337,7 @@
   }
   @media (prefers-reduced-transparency: reduce) {
     .glass, .glass-thick, .mobile-glass-header,
+    .budget-actions-dock,
     html[data-top-corner-bar="true"] .mobile-glass-header {
       background: hsl(var(--card));
       -webkit-backdrop-filter: none;
@@ -459,7 +460,7 @@
   }
   /* Narrow Transactions pane: keep the search box roomy by collapsing the Filters label. */
   @container (max-width: 23rem) {
-    .filters-toggle-btn {
+    .chip.filters-toggle-btn {
       width: 3rem;
       height: 3rem;
       padding-inline: 0;
@@ -615,6 +616,36 @@
     }
   }
   /*
+   * Monthly budgets action bar on mobile: docked flush to the bottom edge so
+   * rows never scroll visibly beneath a floating card, while clearing any web
+   * tab bar, safe area, or on-screen keyboard.
+   */
+  @media (max-width: 767.98px) {
+    .budget-actions-dock {
+      position: sticky;
+      bottom: var(--keyboard-inset, 0px);
+      z-index: 20;
+      margin-left: calc(-1 * var(--page-gutter-left, 1rem));
+      margin-right: calc(-1 * var(--page-gutter-right, 1rem));
+      margin-bottom: calc(-1 * (var(--mobile-nav-height, 76px) + env(safe-area-inset-bottom) + 1.5rem));
+      padding:
+        0.75rem
+        var(--page-gutter-right, 1rem)
+        calc(var(--mobile-nav-height, 76px) + env(safe-area-inset-bottom) + 0.75rem)
+        var(--page-gutter-left, 1rem);
+      border-top: 1px solid hsl(var(--border) / 0.8);
+      background: hsl(var(--background) / 0.92);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      backdrop-filter: blur(18px) saturate(160%);
+    }
+    html[data-keyboard="open"] .budget-actions-dock {
+      padding-bottom: 0.75rem;
+    }
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .budget-actions-dock { background: hsl(var(--background)); }
+  }
+  /*
    * A horizontally scrolling row (filter and period chips) that runs to the
    * screen's edges, past the page margins and under the side safe areas, such
    * as the iPhone Duo's vertical bar, instead of being cut off where the
@@ -626,6 +657,7 @@
     margin-right: calc(-1 * var(--page-gutter-right, 1rem));
     padding-left: var(--page-gutter-left, 1rem);
     padding-right: var(--page-gutter-right, 1rem);
+    overscroll-behavior-x: contain;
   }
   :root {
     --sidebar-width: clamp(12rem, 18vw, 17rem);
@@ -811,13 +843,21 @@
 }
 
 /*
- * Switching between the main tabs: a short cross-fade (View Transitions), so
- * the content does not jump from one frame to the next. Off with reduced motion.
+ * Switching between the main tabs: a short cross-fade (View Transitions on web
+ * and desktop; opacity-only GPU fade on iOS where WebKit's View Transition
+ * snapshots misalign composited child scroll views). Off with reduced motion.
  */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: var(--motion-tab);
   animation-timing-function: ease-out;
+}
+.tab-page-fade {
+  animation: tab-page-in var(--motion-tab) ease-out backwards;
+}
+@keyframes tab-page-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 /*
@@ -936,7 +976,8 @@
   .app-shell-reveal,
   .app-shell-reveal .app-main,
   .auth-label-swap,
-  .page-loader {
+  .page-loader,
+  .tab-page-fade {
     animation: none;
   }
 }
@@ -1058,6 +1099,20 @@ html[data-top-corner-bar="true"] .sync-status {
     .dialog-close-safe {
       right: calc(0.75rem + env(safe-area-inset-right));
     }
+  }
+  /*
+   * On the iPhone Duo outer screen, the native vertical bar hosts the Liquid
+   * Glass close button in the thumb zone, so the top-right close button inside
+   * portaled dialogs stays hidden while still callable via ref.
+   */
+  html[data-native-modal-close="true"] .dialog-close-btn {
+    display: none;
+  }
+  html[data-native-modal-close="true"] .sheet-header {
+    padding-right: 1.25rem;
+  }
+  html[data-native-modal-close="true"] .dialog-title-clear {
+    padding-right: 0;
   }
   .toast-region {
     left: calc(50% + (env(safe-area-inset-left) - env(safe-area-inset-right)) / 2);
