@@ -27,6 +27,7 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         Destination(identifier: "analytics", path: "/analytics", title: "Insights", symbol: "chart.bar"),
     ]
     private static let profileIdentifier = "profile"
+    private static let profilePath = "/profile"
     private static let addIdentifier = "add"
 
     /// The app's primary blue (`--primary` in main.css), for the selected tab
@@ -64,6 +65,11 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
     /// screen in landscape): the native tab bar stays hidden so there is a
     /// single navigation.
     private var webUsesSidebar = false
+    /// Last route path reported by the web app (or selected via the tab bar).
+    private var currentPath: String?
+    /// True when the profile tab opens the in-app `/profile` page rather than
+    /// jumping to a public auth route (`/register` or `/verify-email`).
+    private var profileIsDestination = true
     /// The software keyboard's frame, in screen coordinates, while it is up.
     private var keyboardScreenFrame: CGRect?
     private var keyboardObservers: [NSObjectProtocol] = []
@@ -115,8 +121,11 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
                 identifier: destination.identifier
             ) { _ in host }
         }
-        // Never selected: tapping these asks the web app to open the page or form.
+        // Profile is selectable in the vertical bar when signed in; Add is never
+        // selected (tapping it asks the web app to open the form).
         let profileHost = UIViewController()
+        profileHost.view.backgroundColor = .systemBackground
+        hosts[Self.profileIdentifier] = profileHost
         profileTab = UITab(title: "Profile and settings", image: UIImage(systemName: "gearshape"), identifier: Self.profileIdentifier) { _ in profileHost }
         let addHost = UIViewController()
         addTab = UITab(title: "Add", image: UIImage(systemName: "plus"), identifier: Self.addIdentifier) { _ in addHost }
@@ -203,15 +212,8 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         default: profileSymbol = "gearshape"
         }
         profileTab.image = UIImage(systemName: profileSymbol)
-        if let path, let destination = Self.destinations.first(where: { $0.path == path }),
-           selectedTab?.identifier != destination.identifier,
-           let tab = destinationTabs.first(where: { $0.identifier == destination.identifier }),
-           let host = hosts[destination.identifier] {
-            // Programmatic selection does not call the delegate, so the web app
-            // is not asked to navigate again.
-            selectedTab = tab
-            attachContent(to: host)
-        }
+        if let path { currentPath = path }
+        profileIsDestination = profileMode == "account"
         webWantsBar = visible
         webUsesSidebar = sidebar
         refreshVisibility()
@@ -219,20 +221,41 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
 
     private func refreshVisibility() {
         refreshTabs()
+        syncSelection()
         let show = replacesWebNavigation && webWantsBar && !webUsesSidebar
         if isTabBarHidden == show { setTabBarHidden(!show, animated: viewIfLoaded?.window != nil) }
         layoutKeyboardDismissButton(animated: viewIfLoaded?.window != nil)
         NativeNavigationPlugin.updateAvailability(replacesWebNavigation, profileNavigation: hasVerticalBar)
     }
 
+    private func syncSelection() {
+        let target: UITab?
+        if let path = currentPath, let destination = Self.destinations.first(where: { $0.path == path }) {
+            target = destinationTabs.first { $0.identifier == destination.identifier }
+        } else if currentPath == Self.profilePath, hasVerticalBar, profileIsDestination {
+            target = profileTab
+        } else {
+            target = nil
+        }
+        guard let target, selectedTab?.identifier != target.identifier,
+              let host = hosts[target.identifier] else { return }
+        // Programmatic selection does not call the delegate, so the web app
+        // is not asked to navigate again.
+        selectedTab = target
+        attachContent(to: host)
+    }
+
     /// Profile is a tab only in the vertical bar; at the bottom it stays in the header.
     private func refreshTabs() {
-        let wanted = destinationTabs + (hasVerticalBar ? [profileTab] : []) + [addTab]
+        let selectable = destinationTabs + (hasVerticalBar ? [profileTab] : [])
+        let wanted = selectable + [addTab]
         guard tabs.map(\.identifier) != wanted.map(\.identifier) else { return }
         let selected = selectedTab?.identifier
         setTabs(wanted, animated: false)
-        if let selected, let tab = destinationTabs.first(where: { $0.identifier == selected }) {
+        if let selected, let tab = selectable.first(where: { $0.identifier == selected }) {
             selectedTab = tab
+        } else if selectedTab == nil || selectedTab?.identifier == Self.addIdentifier {
+            selectedTab = destinationTabs.first
         }
         attachContentToSelectedTab()
     }
@@ -351,8 +374,14 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
             return false
         }
         if tab.identifier == Self.profileIdentifier {
-            NativeNavigationPlugin.emit("profileRequested", [:])
-            return false
+            if !profileIsDestination {
+                NativeNavigationPlugin.emit("profileRequested", [:])
+                return false
+            }
+            if tab.identifier == selectedTab?.identifier {
+                NativeNavigationPlugin.emit("profileRequested", [:])
+            }
+            return true
         }
         if tab.identifier == selectedTab?.identifier,
            let destination = Self.destinations.first(where: { $0.identifier == tab.identifier }) {
@@ -362,8 +391,15 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
     }
 
     func tabBarController(_ tabBarController: UITabBarController, didSelectTab selectedTab: UITab, previousTab: UITab?) {
+        if selectedTab.identifier == Self.profileIdentifier, let host = hosts[Self.profileIdentifier] {
+            currentPath = Self.profilePath
+            attachContent(to: host)
+            NativeNavigationPlugin.emit("profileRequested", [:])
+            return
+        }
         guard let destination = Self.destinations.first(where: { $0.identifier == selectedTab.identifier }),
               let host = hosts[destination.identifier] else { return }
+        currentPath = destination.path
         attachContent(to: host)
         NativeNavigationPlugin.emit("tabSelected", ["path": destination.path])
     }
