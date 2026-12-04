@@ -196,6 +196,23 @@
   [data-native-profile-navigation="true"] .header-profile-link {
     display: none;
   }
+  /*
+   * On the iPhone Duo outer screen, Profile lives in the native vertical bar
+   * so the header has free room on the right: keep Transactions title and
+   * compact month switcher on one row instead of wrapping onto two lines.
+   */
+  [data-native-profile-navigation="true"] .transactions-month-switcher {
+    order: 0;
+    flex-basis: auto;
+    margin-left: auto;
+  }
+  [data-native-profile-navigation="true"] .transactions-month-switcher button {
+    height: 2rem;
+    width: 2rem;
+  }
+  [data-native-profile-navigation="true"] .transactions-month-switcher span {
+    font-size: 0.875rem;
+  }
   @media (max-width: 767.98px) {
     .mobile-glass-header {
       position: sticky;
@@ -267,6 +284,7 @@
       text-overflow: ellipsis;
     }
     html[data-top-corner-bar="true"] .mobile-glass-header [data-testid="header-profile"],
+    html[data-top-corner-bar="true"] .mobile-glass-header .header-privacy-toggle,
     html[data-top-corner-bar="true"] .mobile-glass-header > a[href="/register"],
     html[data-top-corner-bar="true"] .mobile-glass-header > a[href="/verify-email"],
     html[data-top-corner-bar="true"] .mobile-glass-header a[href="/register"],
@@ -355,7 +373,12 @@
     @apply mx-auto w-full;
     max-width: var(--workspace-max, 96rem);
   }
-  .dashboard-page, .recent-card {
+  .dashboard-page,
+  .recent-card,
+  .analytics-workspace,
+  .transactions-workspace,
+  .budgets-workspace,
+  .settings-group {
     container-type: inline-size;
   }
   .profile-summary {
@@ -418,8 +441,67 @@
   .category-card {
     container-type: inline-size;
   }
-  @media (max-width: 359px) {
+  /*
+   * Adapt analytics KPIs to actual container width (not viewport width), so
+   * narrow panes beside the iPhone Duo vertical bar never crowd figures.
+   */
+  @container (max-width: 22.5rem) {
+    .analytics-summary > div {
+      padding: 0.875rem;
+    }
+    .analytics-summary .amount {
+      font-size: clamp(1.125rem, 16cqi, 1.5rem);
+      white-space: nowrap;
+    }
+  }
+  @container (max-width: 19rem) {
     .analytics-summary { grid-template-columns: minmax(0, 1fr); }
+  }
+  /* Narrow Transactions pane: keep the search box roomy by collapsing the Filters label. */
+  @container (max-width: 23rem) {
+    .filters-toggle-btn {
+      width: 3rem;
+      height: 3rem;
+      padding-inline: 0;
+    }
+    .filters-toggle-dot {
+      position: absolute;
+      top: 0.625rem;
+      right: 0.625rem;
+    }
+    .filters-toggle-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+  /* Narrow Budgets pane: trim input and card padding so category names stay readable. */
+  @container (max-width: 22rem) {
+    .budgets-workspace .budget-categories {
+      padding-inline: 0.75rem;
+    }
+    .budgets-workspace .budget-category {
+      gap: 0.5rem;
+    }
+    .budgets-workspace .budget-category .budget-input {
+      width: 6rem;
+    }
+  }
+  /* Narrow Settings card: wrapped inline segmented controls span full width cleanly. */
+  @container (max-width: 23rem) {
+    .settings-group .settings-row-static:has(.inline-segmented) {
+      row-gap: 0.625rem;
+    }
+    .settings-group .inline-segmented {
+      width: 100%;
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+    }
   }
   @media (min-width: 1280px) {
     .analytics-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
@@ -497,6 +579,14 @@
     padding-top: calc(env(safe-area-inset-top) + 1rem);
     padding-left: var(--page-gutter-left);
     padding-right: var(--page-gutter-right);
+  }
+  /*
+   * Alongside the iPhone Duo's native vertical bar, a slightly tighter extra
+   * gutter balances the opposite edge visually and frees horizontal room.
+   */
+  [data-native-profile-navigation="true"] .app-main {
+    --page-gutter-left: max(1rem, calc(env(safe-area-inset-left) + 0.25rem));
+    --page-gutter-right: max(1rem, calc(env(safe-area-inset-right) + 0.25rem));
   }
   /*
    * Touch screens: content scrolling up fades out under the top edge (the
@@ -1495,6 +1585,23 @@ body::-webkit-scrollbar-thumb {
   }
 }
 
+/* Monthly budget progress bars (shown on both mobile and wide layouts). */
+.budget-progress progress {
+  display: block;
+  width: 100%;
+  height: 0.375rem;
+  appearance: none;
+  border: 0;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: hsl(var(--muted));
+  color: hsl(var(--primary));
+}
+.budget-progress progress:is([data-status="near"], [data-status="over"]) { color: hsl(var(--warning-strong)); }
+.budget-progress progress::-webkit-progress-bar { background: hsl(var(--muted)); }
+.budget-progress progress::-webkit-progress-value { background: currentColor; }
+.budget-progress progress::-moz-progress-bar { background: currentColor; }
+
 /* Desktop workspaces are sized by the space left after navigation. */
 .sidebar-compact-icon,
 .dashboard-balance-line,
@@ -1541,21 +1648,7 @@ body::-webkit-scrollbar-thumb {
     }
     .budget-category :is(.budget-input, .budget-progress) { grid-column: 1 / -1; }
     .budget-category .budget-input { width: 100%; }
-    .budget-progress progress {
-      display: block;
-      width: 100%;
-      height: 0.45rem;
-      appearance: none;
-      border: 0;
-      border-radius: 1rem;
-      overflow: hidden;
-      background: hsl(var(--muted));
-      color: hsl(var(--primary));
-    }
-    .budget-progress progress:is([data-status="near"], [data-status="over"]) { color: hsl(var(--warning-strong)); }
-    .budget-progress progress::-webkit-progress-bar { background: hsl(var(--muted)); }
-    .budget-progress progress::-webkit-progress-value { background: currentColor; }
-    .budget-progress progress::-moz-progress-bar { background: currentColor; }
+    .budget-progress progress { height: 0.45rem; }
 
     @container (min-width: 43rem) {
       .dashboard-summary:has(> .dashboard-upcoming) {

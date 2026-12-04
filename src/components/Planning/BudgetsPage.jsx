@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import { useMediaQuery } from "react-responsive";
 import { useTranslation } from "react-i18next";
 import { usePlanning } from "../../context/PlanningProvider.jsx";
 import { useCategories } from "../../utils/categories.jsx";
@@ -37,13 +36,11 @@ const BudgetsPage = () => {
   const { budgets, ready, saveBudgets, preferences } = usePlanning();
   const { expenseCategories } = useCategories();
   const startDay = preferences.monthStartDay || 1;
-  const wide = useMediaQuery({ query: "(min-width: 768px) and (hover: hover) and (pointer: fine)" });
-  const desktop = wide && (document.documentElement.dataset.mode !== "mobile" || document.documentElement.dataset.host === "macos");
   const { month, startDate, endDate } = useMonthRange();
   const { data: currentTransactions, loading: currentLoading, error: currentError } = useTransactionRange({
     startDate,
     endDate,
-    enabled: desktop && ready,
+    enabled: ready,
     headStart: true,
   });
   const monthKey = month.getTime();
@@ -60,12 +57,12 @@ const BudgetsPage = () => {
     [averageError, averageTransactions, avgRange]
   );
   const progressByCategory = useMemo(() => {
-    if (!desktop || !ready || currentLoading || currentError) return {};
+    if (!ready || currentLoading || currentError) return {};
     const today = todayDateKey();
     const actual = currentTransactions.filter((item) => !item.dateKey || item.dateKey <= today);
     const breakdown = calculateStats(actual, startDate, endDate).categoryBreakdown;
     return Object.fromEntries(budgetRows(budgets, breakdown).map((row) => [row.category, row]));
-  }, [desktop, ready, currentLoading, currentError, currentTransactions, startDate, endDate, budgets]);
+  }, [ready, currentLoading, currentError, currentTransactions, startDate, endDate, budgets]);
   const notification = useNotification();
   const navigate = useNavigate();
   const [values, setValues] = useState(() => (ready ? toBudgetInputs(budgets, i18n.language, currency) : {}));
@@ -129,19 +126,19 @@ const BudgetsPage = () => {
   const hasSuggestions = categories.some(({ value }) => !values[value] && suggestLimitMinor(averages[value]));
 
   return (
-    <div className="budgets-workspace mx-auto w-full max-w-2xl space-y-5 md:space-y-6">
+    <div className="budgets-workspace mx-auto w-full max-w-2xl space-y-5 md:space-y-6 short:space-y-4">
       <header className="mobile-glass-header flex items-center gap-2">
         <div className="md:hidden"><BackButton /></div>
         <h1 className="text-[1.75rem] font-extrabold leading-tight md:text-3xl">{t("budgets.title")}</h1>
       </header>
 
-      <div className="budget-layout space-y-5 md:space-y-6">
-      <section className="budget-summary surface flex items-center justify-between gap-4 p-5">
+      <div className="budget-layout space-y-5 md:space-y-6 short:space-y-4">
+      <section className="budget-summary surface flex flex-col items-start gap-1.5 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:p-5">
         <div>
           <p className="text-xs font-semibold text-muted-foreground">{t("budgets.total")}</p>
           <p className="amount text-2xl">{formatCurrency(minorToMajor(totalMinor))}</p>
         </div>
-        <p className="max-w-[16rem] text-right text-[13px] text-muted-foreground">{t("budgets.intro")}</p>
+        <p className="text-[13px] leading-snug text-muted-foreground sm:max-w-[16rem] sm:text-right">{t("budgets.intro")}</p>
       </section>
 
       <ul className="budget-categories surface divide-y divide-border px-4">
@@ -151,7 +148,7 @@ const BudgetsPage = () => {
           const progress = progressByCategory[value];
           const inputId = `budget-${value}`;
           return (
-            <li key={value} className="budget-category flex items-center gap-3 py-3">
+            <li key={value} className="budget-category flex flex-wrap items-center gap-3 py-3">
               <CategoryBadge category={value} type="expense" size="sm" />
               <label htmlFor={inputId} className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-[15px] font-semibold leading-snug">{label}</span>
@@ -174,7 +171,7 @@ const BudgetsPage = () => {
                 <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground" aria-hidden="true">{currencySymbol(currency, moneyLocale(i18n.language))}</span>
               </div>
               {progress && (
-                <div className="budget-progress space-y-1">
+                <div className="budget-progress basis-full space-y-1 pt-0.5 md:pt-0">
                   <p data-amount="true" className="text-xs font-semibold text-muted-foreground">
                     {t("budgets.of", {
                       spent: formatCurrency(minorToMajor(progress.spentMinor)),
