@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { useMediaQuery } from "react-responsive";
+import { useRouteActive } from "../router/RouterProvider.jsx";
 
 /**
  * Touch screens wide enough for two columns but not tall enough to scroll
@@ -20,6 +21,7 @@ const px = (element, property) => (element ? parseFloat(getComputedStyle(element
  */
 export const useFitRows = ({ enabled, rowHeight, minRows = 1 }) => {
   const ref = useRef(null);
+  const routeActive = useRouteActive();
   const [available, setAvailable] = useState(0);
 
   const measure = useCallback(() => {
@@ -41,7 +43,7 @@ export const useFitRows = ({ enabled, rowHeight, minRows = 1 }) => {
 
   useLayoutEffect(() => {
     measure();
-    if (!enabled) return undefined;
+    if (!enabled || !routeActive) return undefined;
     let frame = 0;
     const schedule = () => {
       cancelAnimationFrame(frame);
@@ -62,7 +64,7 @@ export const useFitRows = ({ enabled, rowHeight, minRows = 1 }) => {
       window.removeEventListener("resize", schedule);
       window.removeEventListener("orientationchange", schedule);
     };
-  }, [enabled, measure]);
+  }, [enabled, routeActive, measure]);
 
   const rows = enabled && available > 0 ? Math.max(minRows, Math.floor(available / rowHeight)) : 0;
   return { ref, available: enabled ? Math.max(available, minRows * rowHeight) : 0, rows };

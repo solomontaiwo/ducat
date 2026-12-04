@@ -203,4 +203,31 @@ describe("transaction cache freshness", () => {
     supabase.respond = () => ({ data: [] });
     await expect(service.delete("missing")).rejects.toMatchObject({ code: "permission-denied" });
   });
+
+  it("reuses a fresh covering range cache for narrower ranges, pages and totals without extra network calls", async () => {
+    supabase.respond = () => ({
+      data: [
+        transactionRow("oct-1", { date_key: "2026-10-15", category: "casa", type: "expense", amount_minor: 5000 }),
+        transactionRow("sep-1", { date_key: "2026-09-10", category: "food", type: "expense", amount_minor: 1200 }),
+        transactionRow("sep-2", { date_key: "2026-09-05", category: "stipendio", type: "income", amount_minor: 200000 }),
+      ],
+      error: null,
+    });
+    const wide = await service.fetchRange("owner", { startDate: "2026-07-01", endDate: "2026-12-31" });
+    expect(wide).toHaveLength(3);
+    expect(supabase.calls).toHaveLength(1);
+
+    const narrower = await service.fetchRange("owner", { startDate: "2026-09-01", endDate: "2026-09-30" });
+    expect(narrower.map((item) => item.id)).toEqual(["sep-1", "sep-2"]);
+
+    const page = await service.fetchPage("owner", { startDate: "2026-09-01", endDate: "2026-09-30", pageSize: 1 });
+    expect(page.items.map((item) => item.id)).toEqual(["sep-1"]);
+    expect(page.hasMore).toBe(true);
+
+    const totals = await service.getTotals("owner", { startDate: "2026-09-01", endDate: "2026-09-30" });
+    expect(totals).toEqual({ count: 2, incomeMinor: 200000, expenseMinor: 1200 });
+
+    // Every derived read was served from the covering in-memory cache.
+    expect(supabase.calls).toHaveLength(1);
+  });
 });

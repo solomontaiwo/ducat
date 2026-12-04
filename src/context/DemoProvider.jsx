@@ -47,37 +47,31 @@ const normalizeDemoTransaction = (transaction) => {
   };
 };
 
+const readInitialDemoTransactions = () => {
+  try {
+    const savedTransactions = readLocalValue(DEMO_STORAGE_KEY);
+    if (!savedTransactions) return [];
+    const parsed = JSON.parse(savedTransactions);
+    if (!Array.isArray(parsed)) throw new Error("Invalid demo cache");
+    const transactions = parsed.map(normalizeDemoTransaction);
+    transactions.sort((a, b) => b.date - a.date);
+    return transactions;
+  } catch (error) {
+    console.error("Error loading demo transactions:", error);
+    return [];
+  }
+};
+
 export const DemoProvider = ({ children, seedOnMount = false }) => {
-  const [demoTransactions, setDemoTransactions] = useState([]);
+  const [demoTransactions, setDemoTransactions] = useState(readInitialDemoTransactions);
   const [revision, setRevision] = useState(0);
-  const [loading, setLoading] = useState(true);
+  const loading = false;
   const hasSeededRef = useRef(false);
   // Latest list, so several adds in a row (recurring catch-up) don't overwrite each other.
   const latestRef = useRef(demoTransactions);
   latestRef.current = demoTransactions;
   const notification = useNotification();
   const { t } = useTranslation();
-
-  // Load demo transactions from localStorage
-  const loadDemoTransactions = useCallback(() => {
-    try {
-      const savedTransactions = readLocalValue(DEMO_STORAGE_KEY);
-      if (savedTransactions) {
-        const parsed = JSON.parse(savedTransactions);
-        if (!Array.isArray(parsed)) throw new Error("Invalid demo cache");
-        const transactions = parsed.map(normalizeDemoTransaction);
-        // Sort by date descending
-        transactions.sort((a, b) => b.date - a.date);
-        latestRef.current = transactions;
-        setDemoTransactions(transactions);
-      }
-    } catch (error) {
-      console.error("Error loading demo transactions:", error);
-      setDemoTransactions([]);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
 
   // Save demo transactions to localStorage. Returns false when storage is full
   // or unavailable so callers can report the failure instead of losing data.
@@ -262,10 +256,6 @@ export const DemoProvider = ({ children, seedOnMount = false }) => {
     setRevision((value) => value + 1);
     return true;
   }, [saveDemoTransactions, notification, t]);
-
-  useEffect(() => {
-    loadDemoTransactions();
-  }, [loadDemoTransactions]);
 
   // If demo was just activated and no transactions exist, generate samples
   useEffect(() => {

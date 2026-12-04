@@ -2,6 +2,8 @@ name: Quality
 
 # Controlli di qualità riutilizzabili: li chiamano CI (dev e pull request) e
 # Release (main), così la pipeline è definita in un solo punto.
+# I controlli statici/unit/build e gli E2E girano in parallelo e convergono nel
+# job aggregatore `quality` (richiesto dalla branch protection su main).
 on:
   workflow_call:
 
@@ -9,8 +11,10 @@ permissions:
   contents: read
 
 jobs:
-  quality:
+  checks:
+    name: Checks & build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -22,7 +26,7 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        run: node scripts/retry.mjs -- npm ci
 
       - name: Lint
         run: npm run lint
@@ -34,7 +38,7 @@ jobs:
         run: npm run test:db
 
       - name: Runtime dependency audit
-        run: npm audit --omit=dev --audit-level=high
+        run: node scripts/retry.mjs --delay 3000 -- npm audit --omit=dev --audit-level=high
 
       - name: Build
         run: npm run build
@@ -47,8 +51,41 @@ jobs:
       - name: Bundle budget
         run: npm run check:bundle
 
+  e2e:
+    name: End-to-end tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: node scripts/retry.mjs -- npm ci
+
+      - name: Resolve Playwright version
+        id: playwright-version
+        run: echo "version=$(node -p "require('./node_modules/@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-chromium-${{ steps.playwright-version.outputs.version }}
+
       - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+        run: |
+          if [ "${{ steps.playwright-cache.outputs.cache-hit }}" = "true" ]; then
+            node scripts/retry.mjs -- npx playwright install-deps chromium
+          else
+            node scripts/retry.mjs -- npx playwright install --with-deps chromium
+          fi
 
       - name: End-to-end tests
         run: npm run test:e2e
@@ -57,3 +94,26 @@ jobs:
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ github.ref != 'refs/heads/dev' && github.base_ref != 'dev' && github.head_ref != 'dev' && secrets.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_demo' }}
           VITE_ENABLE_ENCRYPTED_VAULT: "true"
           VITE_IOS_DOWNLOAD_URL: ${{ vars.VITE_IOS_DOWNLOAD_URL }}
+
+      - name: Upload E2E failure traces
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: playwright-failures-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results
+          if-no-files-found: ignore
+          retention-days: 7
+
+  quality:
+    name: quality
+    needs: [checks, e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify quality gates
+        run: |
+          if [ "${{ needs.checks.result }}" != "success" ] || [ "${{ needs.e2e.result }}" != "success" ]; then
+            echo "Quality checks failed (checks=${{ needs.checks.result }}, e2e=${{ needs.e2e.result }})" >&2
+            exit 1
+          fi

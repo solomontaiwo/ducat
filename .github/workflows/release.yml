@@ -26,6 +26,7 @@ jobs:
     needs: [quality]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
     outputs:
@@ -50,7 +51,7 @@ jobs:
         run: |
           # Se nel frattempo è arrivato un commit più recente su main, lascia
           # fare alla run successiva: pushare ora sarebbe un non fast-forward.
-          git fetch origin main
+          node scripts/retry.mjs --delay 3000 -- git fetch origin main
           if [ "$(git rev-parse origin/main)" != "$(git rev-parse HEAD)" ]; then
             echo "::notice::main has moved on; the newer run will publish the release."
             exit 0

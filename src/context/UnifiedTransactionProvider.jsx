@@ -576,7 +576,8 @@ const DemoTransactionWrapper = ({ children, startDemo, seedDemo, stopDemo }) => 
 // Main unified provider
 export const UnifiedTransactionProvider = ({ children }) => {
   const { currentUser, loading: authLoading } = useAuth();
-  const [isReady, setIsReady] = useState(false);
+  const [wasReady, setWasReady] = useState(() => !authLoading);
+  const isReady = wasReady || !authLoading;
   const [demoEnabled, setDemoEnabled] = useState(() => {
     return readLocalValue(DEMO_FLAG_KEY) === "true";
   });
@@ -598,11 +599,11 @@ export const UnifiedTransactionProvider = ({ children }) => {
   }, []);
 
   useEffect(() => {
-    // Wait for authentication to complete
-    if (!authLoading) {
-      setIsReady(true);
+    // Remember once authentication has completed so later refreshes do not reset it.
+    if (!authLoading && !wasReady) {
+      setWasReady(true);
     }
-  }, [authLoading]);
+  }, [authLoading, wasReady]);
 
   const hasUser = Boolean(currentUser);
   const inertValue = useMemo(() => {

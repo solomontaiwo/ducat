@@ -10,6 +10,7 @@ import { minorToMajor } from "../utils/money.js";
 import { dueOccurrences, nextOccurrence, occurrenceRequestId } from "../utils/recurrence.js";
 import { DEFAULT_PREFERENCES, budgetLimitsSchema, normalizePreferences, preferencesSchema, recurringInputSchema } from "../schemas/planning.js";
 import { onLocalChange } from "../services/changeEvents.js";
+import { currentVault } from "../services/vaultSession.js";
 import { readOffline } from "../utils/offlineCache.js";
 import { DEFAULT_CURRENCY, getAccountCurrency, isSupportedCurrency, notifyAccountCurrency, syncAccountCurrency } from "../utils/currency.js";
 import { DEMO_BUDGETS_KEY, DEMO_PREFERENCES_KEY, DEMO_RECURRING_KEY } from "../utils/demoStorage.js";
@@ -41,18 +42,67 @@ const readDemo = (key, fallback) => {
 };
 
 /**
- * Defaults with the last known currency of this source, so amounts do not
- * flash in euro while the preferences load.
+ * Hydrates recurring rules, budgets and full preferences synchronously from
+ * local storage (demo) or the offline read cache (non-vault accounts), so
+ * Monthly Budgets, Recurring and payday-aligned cycles render at t=0ms on
+ * relaunch while live subscriptions refresh quietly in the background.
  */
-const initialPreferences = (source) => {
-  let currency = null;
-  try {
-    if (source === "demo") currency = readDemo(DEMO_PREFERENCES_KEY, {})?.currency;
-    else if (source) currency = readOffline(`preferences:${source}`)?.currency;
-  } catch {
-    currency = null;
+const readInitialPlanning = (source) => {
+  const empty = {
+    recurring: [],
+    budgets: {},
+    preferences: DEFAULT_PREFERENCES,
+    status: { recurring: "loading", budgets: "loading", preferences: "loading" },
+  };
+  if (!source) return empty;
+  if (source === "demo") {
+    try {
+      const storedPreferences = readDemo(DEMO_PREFERENCES_KEY, {});
+      return {
+        recurring: readDemo(DEMO_RECURRING_KEY, []).map((rule) => ({ ...recurringInputSchema.parse(rule), id: rule.id })),
+        budgets: budgetLimitsSchema.parse(readDemo(DEMO_BUDGETS_KEY, {})),
+        preferences: normalizePreferences(storedPreferences),
+        status: { recurring: "ready", budgets: "ready", preferences: "ready" },
+      };
+    } catch {
+      return empty;
+    }
   }
-  return isSupportedCurrency(currency) ? { ...DEFAULT_PREFERENCES, currency } : DEFAULT_PREFERENCES;
+  if (currentVault(source)) return empty;
+  const result = {
+    recurring: [],
+    budgets: {},
+    preferences: DEFAULT_PREFERENCES,
+    status: { recurring: "loading", budgets: "loading", preferences: "loading" },
+  };
+  try {
+    const cachedRecurring = readOffline(`recurring:${source}`);
+    if (Array.isArray(cachedRecurring)) {
+      result.recurring = cachedRecurring;
+      result.status.recurring = "ready";
+    }
+  } catch {
+    // Ignore damaged offline cache; network subscription will recover.
+  }
+  try {
+    const cachedBudgets = readOffline(`budgets:${source}`);
+    if (cachedBudgets && typeof cachedBudgets === "object") {
+      result.budgets = budgetLimitsSchema.parse(cachedBudgets);
+      result.status.budgets = "ready";
+    }
+  } catch {
+    // Ignore damaged offline cache; network subscription will recover.
+  }
+  try {
+    const cachedPreferences = readOffline(`preferences:${source}`);
+    if (cachedPreferences !== null && cachedPreferences !== undefined) {
+      result.preferences = normalizePreferences(cachedPreferences || {});
+      result.status.preferences = "ready";
+    }
+  } catch {
+    // Ignore damaged offline cache; network subscription will recover.
+  }
+  return result;
 };
 
 const occurrencePayload = (rule, dateKey) => ({
@@ -73,19 +123,23 @@ const occurrencePayload = (rule, dateKey) => ({
  */
 export const PlanningProvider = ({ children }) => {
   const { currentUser } = useAuth();
-  const { isDemo, addTransaction, getTotalTransactionCount } = useUnifiedTransactions();
+  const { isDemo, loading: transactionsLoading, addTransaction, getTotalTransactionCount } = useUnifiedTransactions();
   const notification = useNotification();
   const { t, i18n } = useTranslation();
   const userId = !isDemo && currentUser?.emailVerified ? currentUser.uid : null;
 
-  const [recurring, setRecurring] = useState([]);
-  const [budgets, setBudgets] = useState({});
-  const [preferences, setPreferences] = useState(() => initialPreferences(isDemo ? "demo" : userId));
+  const source = isDemo ? "demo" : userId;
+  const initialRef = useRef(null);
+  if (!initialRef.current) initialRef.current = readInitialPlanning(source);
+
+  const [recurring, setRecurring] = useState(() => initialRef.current.recurring);
+  const [budgets, setBudgets] = useState(() => initialRef.current.budgets);
+  const [preferences, setPreferences] = useState(() => initialRef.current.preferences);
   // The stored preferences have no currency yet: chosen once, below.
   const [currencyMissing, setCurrencyMissing] = useState(false);
   const currencyMissingRef = useRef(currencyMissing);
   currencyMissingRef.current = currencyMissing;
-  const [status, setStatus] = useState({ recurring: "loading", budgets: "loading", preferences: "loading" });
+  const [status, setStatus] = useState(() => initialRef.current.status);
   const [loadErrors, setLoadErrors] = useState({});
   const [reloadRevision, setReloadRevision] = useState(0);
   const ready = Object.values(status).every((value) => value === "ready");
@@ -93,7 +147,6 @@ export const PlanningProvider = ({ children }) => {
   const retry = useCallback(() => setReloadRevision((value) => value + 1), []);
   const statusRef = useRef(status);
   statusRef.current = status;
-  const source = isDemo ? "demo" : userId;
   const sourceRef = useRef(source);
   sourceRef.current = source;
   const mountedRef = useRef(true);
@@ -101,7 +154,7 @@ export const PlanningProvider = ({ children }) => {
     mountedRef.current = true;
     return () => { mountedRef.current = false; };
   }, []);
-  const loadedSourceRef = useRef(null);
+  const loadedSourceRef = useRef(source);
   const preferencesQueueRef = useRef(Promise.resolve());
   const preferencesRef = useRef(preferences);
   preferencesRef.current = preferences;
@@ -109,14 +162,17 @@ export const PlanningProvider = ({ children }) => {
   recurringRef.current = recurring;
 
   useEffect(() => {
-    setStatus({ recurring: "loading", budgets: "loading", preferences: "loading" });
     setLoadErrors({});
     if (loadedSourceRef.current !== source) {
-      setRecurring([]);
-      setBudgets({});
-      setPreferences(initialPreferences(source));
+      const hydrated = readInitialPlanning(source);
+      setRecurring(hydrated.recurring);
+      setBudgets(hydrated.budgets);
+      setPreferences(hydrated.preferences);
+      setStatus(hydrated.status);
       setCurrencyMissing(false);
       loadedSourceRef.current = source;
+    } else if (reloadRevision > 0) {
+      setStatus({ recurring: "loading", budgets: "loading", preferences: "loading" });
     }
     if (isDemo) {
       const loadDemo = () => {
@@ -385,7 +441,7 @@ export const PlanningProvider = ({ children }) => {
   const catchingUpRef = useRef(false);
   const [catchUpRevision, setCatchUpRevision] = useState(0);
   useEffect(() => {
-    if (!ready || catchingUpRef.current) return;
+    if (!ready || transactionsLoading || catchingUpRef.current) return;
     const today = todayDateKey();
     const work = recurring
       .filter((rule) => rule.mode === "auto")
@@ -414,7 +470,7 @@ export const PlanningProvider = ({ children }) => {
       catchingUpRef.current = false;
       console.error("Recurring catch-up failed", error);
     });
-  }, [ready, recurring, source, registerRuleOccurrence, catchUpRevision, notification, t]);
+  }, [ready, transactionsLoading, recurring, source, registerRuleOccurrence, catchUpRevision, notification, t]);
 
   // Keep native iOS local reminders in sync with active `confirm` recurring rules.
   useEffect(() => {

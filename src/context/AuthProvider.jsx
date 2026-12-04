@@ -35,6 +35,35 @@ const sameUser = (left, right) => Boolean(left && right)
 
 const AUTH_HASH = /(access_token|refresh_token|error_description|type=recovery)/;
 
+/**
+ * Synchronously reads a verified user remembered in localStorage on desktop and
+ * web shells so startup never blocks on an expired-token network refresh.
+ * Mobile uses async native Keychain/Preferences storage (handled in the effect).
+ */
+const readStoredLocalUser = () => {
+  if (import.meta.env.MODE === "mobile") return null;
+  if (typeof window !== "undefined" && AUTH_HASH.test(window.location.hash)) return null;
+  try {
+    const raw = readLocalValue(AUTH_STORAGE_KEY);
+    if (!raw) return null;
+    const session = JSON.parse(raw);
+    const user = session?.user;
+    if (!session?.refresh_token || !user?.id) return null;
+    const emailVerified = Boolean(user.email_confirmed_at || user.confirmed_at);
+    if (!emailVerified) return null;
+    return {
+      uid: user.id,
+      email: user.email ?? null,
+      emailVerified,
+      displayName: user.user_metadata?.display_name ?? null,
+      language: user.user_metadata?.lang ?? null,
+      metadata: { creationTime: user.user_metadata?.member_since ?? user.created_at ?? null },
+    };
+  } catch {
+    return null;
+  }
+};
+
 /** Removes OAuth/recovery tokens from the address bar once the session exists. */
 const clearAuthHash = () => {
   if (!window.location.hash) return;
@@ -47,17 +76,22 @@ const clearAuthHash = () => {
 };
 
 export const AuthProvider = ({ children }) => {
-  const [sessionUser, setSessionUser] = useState(null);
+  const initialUserRef = useRef(undefined);
+  if (initialUserRef.current === undefined) initialUserRef.current = readStoredLocalUser();
+  const initialUser = initialUserRef.current;
+  const initialName = initialUser ? readLocalValue(`${PROFILE_NAME_KEY}${initialUser.uid}`) || null : null;
+
+  const [sessionUser, setSessionUser] = useState(initialUser);
   const [pendingEmail, setPendingEmail] = useState(() => readLocalValue(PENDING_KEY) || null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialUser);
   const [authStalled, setAuthStalled] = useState(false);
-  const [profileName, setProfileName] = useState(null);
-  const [profileNameLoading, setProfileNameLoading] = useState(true);
-  const sessionUserRef = useRef(null);
+  const [profileName, setProfileName] = useState(initialName);
+  const [profileNameLoading, setProfileNameLoading] = useState(!initialName);
+  const sessionUserRef = useRef(initialUser);
   const pendingCredentialsRef = useRef(null);
   // True while the signed-in user is only the one remembered by the device and
   // the auth client has not confirmed the session yet.
-  const rememberedUserRef = useRef(false);
+  const rememberedUserRef = useRef(Boolean(initialUser));
 
   const refreshProfileName = useCallback(async (user) => {
     if (!user?.uid) {

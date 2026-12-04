@@ -34,19 +34,20 @@ const syncLanguage = (language) => {
  */
 export const ensureLanguage = async () => {
   const language = detectLanguage();
+  const tasks = [];
   if (import.meta.env.MODE === 'mobile') {
-    try {
-      await ensureNamespace(i18n, 'ios');
-    } catch {
+    tasks.push(ensureNamespace(i18n, 'ios', language).catch(() => {
       // The native bundle can still start with its base translations.
-    }
+    }));
   }
-  try {
-    await loadLanguage(i18n, language);
-    if (i18n.resolvedLanguage !== language) await i18n.changeLanguage(language);
-  } catch {
-    // Offline or failed chunk: keep Italian and let the user switch later.
-  }
+  tasks.push(
+    loadLanguage(i18n, language)
+      .then(() => (i18n.resolvedLanguage !== language ? i18n.changeLanguage(language) : undefined))
+      .catch(() => {
+        // Offline or failed chunk: keep Italian and let the user switch later.
+      })
+  );
+  await Promise.all(tasks);
   return i18n;
 };
 

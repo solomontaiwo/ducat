@@ -18,8 +18,13 @@ import { installGlobalErrorReporting } from "./utils/errorReporting";
 import { isWeb } from "./platform/index.js";
 import { applyMotionStyle } from "./platform/motion.js";
 import { reloadOnceForChunkError } from "./utils/lazyWithRetry.js";
+import { preloadBootChunks } from "./router/routeLoaders.js";
 
 installGlobalErrorReporting();
+
+// Start loading boot chunks in parallel with i18n initialization so auth, data
+// services and the first route are already in flight when React mounts.
+preloadBootChunks();
 
 // Vite raises this when a chunk's preloaded dependencies cannot be fetched
 // (dropped connection, or a tab left open across a deployment).

@@ -4,13 +4,31 @@ import { visualizer } from 'rollup-plugin-visualizer'
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
-  const { ANALYZE } = loadEnv(mode, '', '')
+  const { ANALYZE, VITE_SUPABASE_URL } = loadEnv(mode, '', '')
   const desktop = mode === 'desktop'
   const mobile = mode === 'mobile'
+  let supabaseOrigin = null
+  if (VITE_SUPABASE_URL) {
+    try {
+      const parsed = new URL(VITE_SUPABASE_URL)
+      if (parsed.protocol === 'https:') supabaseOrigin = parsed.origin
+    } catch {
+      supabaseOrigin = null
+    }
+  }
 
   return {
   plugins: [
     react(),
+    supabaseOrigin && {
+      name: 'supabase-preconnect',
+      transformIndexHtml() {
+        return [
+          { tag: 'link', attrs: { rel: 'preconnect', href: supabaseOrigin, crossorigin: '' }, injectTo: 'head' },
+          { tag: 'link', attrs: { rel: 'dns-prefetch', href: supabaseOrigin }, injectTo: 'head' },
+        ]
+      },
+    },
     desktop && {
       name: 'desktop-content-security-policy',
       transformIndexHtml(html) {

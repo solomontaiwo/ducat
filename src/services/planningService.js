@@ -49,26 +49,43 @@ const subscribe = (table, userId, load, onData, onError) => {
   const cacheId = `${table}:${userId}`;
   let active = true;
   let request = 0;
+  let delivered = false;
   const reload = async () => {
     const currentRequest = ++request;
     if (!vault && typeof navigator !== "undefined" && navigator.onLine === false) {
       // Offline: the last copy right away, no request that is bound to fail.
       const cached = readOffline(cacheId);
       if (cached !== null && cached !== undefined) {
+        delivered = true;
         onData(cached);
         return;
       }
     }
+    if (!vault && !delivered) {
+      // First load of this subscription: serve the last saved copy at once so
+      // Recurring, Monthly Budgets and preferences render immediately while the
+      // network refreshes in the background.
+      const cached = readOffline(cacheId);
+      if (cached !== null && cached !== undefined) {
+        delivered = true;
+        onData(cached);
+      }
+    }
     try {
       const data = await load();
+      if (!active || request !== currentRequest) return;
       if (!vault) writeOffline(cacheId, data);
-      if (active && request === currentRequest) onData(data);
+      delivered = true;
+      onData(data);
     } catch (error) {
       if (!active || request !== currentRequest) return;
       // Offline: keep budgets, recurring rules and preferences usable.
       const cached = !vault ? readOffline(cacheId) : null;
       if (cached !== null && cached !== undefined) {
-        onData(cached);
+        if (!delivered) {
+          delivered = true;
+          onData(cached);
+        }
         return;
       }
       onError?.(error);

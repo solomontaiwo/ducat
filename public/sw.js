@@ -3,8 +3,8 @@ const SHELL_KEY = "/index.html";
 // Written by the build: every versioned script, stylesheet and font, including
 // the chunks of pages loaded on demand.
 const ASSET_LIST = "/sw-assets.json";
-// Unversioned files outside /assets/ that the shell needs (icons, manifest).
-const STATIC_FILES = new Set(["/manifest.json", "/icon-32.png", "/icon-192.png", "/icon-512.png"]);
+// Unversioned files outside /assets/ that the shell needs (icons, manifest, theme init).
+const STATIC_FILES = new Set(["/manifest.json", "/theme-init.js", "/icon-32.png", "/icon-192.png", "/icon-512.png"]);
 
 // Cache only the application shell and versioned static assets. Account data
 // continues to be handled by the application's encrypted offline storage.

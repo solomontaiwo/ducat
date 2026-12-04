@@ -35,6 +35,7 @@ import { currentVault } from "../../services/vaultSession.js";
 import { useVaultRecoveryStatus } from "../../hooks/useVaultRecoveryStatus.js";
 import "../../utils/recoveryTranslations.js";
 import { removeLocalValue } from "../../utils/storage.js";
+import { readOffline, writeOffline } from "../../utils/offlineCache.js";
 import { loadLanguage } from "../../utils/loadLanguage.js";
 import { LANGUAGES, normalizeLanguage } from "../../utils/language.js";
 import { LanguageSheet } from "./LanguageSheet.jsx";
@@ -91,13 +92,31 @@ const RestoreBackupSheet = lazyWithRetry(() => import("./RestoreBackupSheet.jsx"
 const ImportCsvSheet = lazyWithRetry(() => import("./ImportCsvSheet.jsx"));
 const BACKUP_REMINDER_DAYS = 30;
 
+const readCachedSummary = (uid) => {
+  if (!uid || currentVault(uid)) return null;
+  const cached = readOffline(`account-summary:${uid}`);
+  if (!cached || typeof cached.count !== "number") return null;
+  return {
+    count: cached.count,
+    months: cached.months || 0,
+    firstDate: cached.firstDate ? new Date(cached.firstDate) : null,
+    averageSaving: cached.averageSaving || 0,
+  };
+};
+
 /** Movements, months tracked and average monthly saving across the whole history. */
 const useAccountSummary = () => {
+  const { currentUser } = useAuth();
+  const uid = currentUser?.uid ?? null;
   const { isDemo, transactions, getTotalTransactionCount, getTransactionTotals, getFirstTransactionDate, recentRevision } = useUnifiedTransactions();
-  const [summary, setSummary] = useState(null);
+  const [summary, setSummary] = useState(() => (isDemo ? null : readCachedSummary(uid)));
 
   useEffect(() => {
     let cancelled = false;
+    if (!isDemo && uid) {
+      const cached = readCachedSummary(uid);
+      if (cached) setSummary((previous) => previous ?? cached);
+    }
     const load = async () => {
       try {
         let count; let incomeMinor; let expenseMinor; let firstDate;
@@ -114,17 +133,26 @@ const useAccountSummary = () => {
           firstDate = first;
         }
         const months = firstDate ? Math.max(1, differenceInCalendarMonths(new Date(), firstDate) + 1) : 0;
+        const next = { count, months, firstDate, averageSaving: months ? minorToMajor(Math.round((incomeMinor - expenseMinor) / months)) : 0 };
+        if (!isDemo && uid && !currentVault(uid)) {
+          writeOffline(`account-summary:${uid}`, {
+            count: next.count,
+            months: next.months,
+            firstDate: next.firstDate ? next.firstDate.toISOString() : null,
+            averageSaving: next.averageSaving,
+          });
+        }
         if (!cancelled) {
-          setSummary({ count, months, firstDate, averageSaving: months ? minorToMajor(Math.round((incomeMinor - expenseMinor) / months)) : 0 });
+          setSummary(next);
         }
       } catch (error) {
         console.error("Unable to load the account summary", error);
-        if (!cancelled) setSummary(null);
+        if (!cancelled) setSummary((previous) => previous ?? null);
       }
     };
     load();
     return () => { cancelled = true; };
-  }, [isDemo, transactions, getTotalTransactionCount, getTransactionTotals, getFirstTransactionDate, recentRevision]);
+  }, [uid, isDemo, transactions, getTotalTransactionCount, getTransactionTotals, getFirstTransactionDate, recentRevision]);
 
   return summary;
 };
@@ -135,7 +163,7 @@ const useBudgetStatus = () => {
   const hasBudgets = Object.values(budgets).some((value) => value > 0);
   const startDay = preferences.monthStartDay || 1;
   const { startDate, endDate } = cycleRange(cycleMonthFor(new Date(), startDay), startDay);
-  const { data } = useTransactionRange({ startDate, endDate, enabled: hasBudgets });
+  const { data } = useTransactionRange({ startDate, endDate, enabled: hasBudgets, headStart: true });
   return useMemo(
     () => (hasBudgets ? budgetRows(budgets, calculateStats(data, startDate, endDate).categoryBreakdown) : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps

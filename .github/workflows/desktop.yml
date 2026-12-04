@@ -13,16 +13,21 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: desktop-${{ inputs.ref || github.ref }}
+  cancel-in-progress: false
+
 jobs:
   desktop:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include:
           - name: macOS Apple Silicon
-            runner: macos-latest
+            runner: macos-26
             target: aarch64-apple-darwin
             bundles: app,dmg
             artifact: macos-arm64
@@ -69,10 +74,25 @@ jobs:
           node -e 'const value = process.env.VITE_DESKTOP_WEB_URL; if (value) { const url = new URL(value); if (url.protocol !== "https:" || !url.pathname.endsWith("/")) throw new Error("Desktop web URL must be HTTPS and end with a slash"); }'
 
       - name: Install dependencies
-        run: npm ci
+        run: node scripts/retry.mjs -- npm ci
+
+      - name: Cache Rust dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/bin/
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            src-tauri/target/${{ matrix.target }}/release/deps/
+            src-tauri/target/${{ matrix.target }}/release/build/
+            src-tauri/target/${{ matrix.target }}/release/.fingerprint/
+          key: ${{ runner.os }}-${{ matrix.target }}-cargo-${{ hashFiles('src-tauri/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ matrix.target }}-cargo-
 
       - name: Install Rust target
-        run: rustup target add ${{ matrix.target }}
+        run: node scripts/retry.mjs -- rustup target add ${{ matrix.target }}
 
       # Without a Developer ID, Tauri skips signing and the bundle keeps only the
       # linker's ad-hoc signature: macOS then reports the app as "damaged"
@@ -152,6 +172,7 @@ jobs:
     name: Publish desktop release
     needs: [desktop]
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
       contents: write
     steps:
@@ -211,10 +232,11 @@ jobs:
           tag="v${version}"
           # Changelog: conventional-commit subjects since the previous release bump.
           prev_bump=$(git log --format='%H' --grep='^chore(release):' --skip=1 -n 1 2>/dev/null || true)
-          notes=$(git log --no-merges --format='%s' "${prev_bump}..HEAD" 2>/dev/null \
+          range="${prev_bump:+${prev_bump}..}HEAD"
+          notes=$(git log --no-merges --format='%s' "$range" 2>/dev/null \
             | grep -v '^chore(release):' \
             | sed -E 's/^feat(\([^)]*\))?: ?/New: /; s/^fix(\([^)]*\))?: ?/Fix: /' \
-            | head -12)
+            | head -12 || true)
           if [ -z "$notes" ]; then notes="Update to Ducat ${version}."; fi
           printf '%s\n' "$notes" > "$RUNNER_TEMP/ducat-changelog"
           node scripts/build-update-manifest.mjs \
@@ -251,9 +273,18 @@ jobs:
           if [[ "$SOURCE_REF" != "refs/heads/$DEFAULT_BRANCH" && "$SOURCE_REF" != refs/tags/* ]]; then
             options+=(--prerelease)
           fi
-          # Replace any existing release with the same version (e.g. a re-run).
-          gh release delete "$tag" --yes --cleanup-tag 2>/dev/null || true
-          gh release create "$tag" release-assets/* \
-            --target "$COMMIT_SHA" --title "Ducat ${version}" \
-            --notes-file "$notes" "${options[@]}"
-          gh release edit "$tag" --draft=false
+          # Retry transient GitHub API/upload failures cleanly by recreating the draft.
+          for attempt in 1 2 3; do
+            gh release delete "$tag" --yes --cleanup-tag 2>/dev/null || true
+            if gh release create "$tag" release-assets/* \
+              --target "$COMMIT_SHA" --title "Ducat ${version}" \
+              --notes-file "$notes" "${options[@]}" \
+              && gh release edit "$tag" --draft=false; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Release publish attempt $attempt failed; retrying..." >&2
+              sleep $((attempt * 5))
+            fi
+          done
+          exit 1

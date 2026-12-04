@@ -80,6 +80,26 @@ describe("PlanningService", () => {
     await vi.waitFor(() => expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "permission-denied" })));
     stop();
   });
+
+  it("serves cached planning data immediately on relaunch before the network answers", async () => {
+    supabase.respond = () => ({ data: { limits: { casa: 15000 } } });
+    const first = vi.fn();
+    const stopFirst = PlanningService.subscribeBudgets("u1", first);
+    await vi.waitFor(() => expect(first).toHaveBeenCalledWith({ casa: 15000 }));
+    stopFirst();
+
+    let resolveFresh;
+    supabase.respond = () => new Promise((done) => { resolveFresh = done; });
+    const relaunch = vi.fn();
+    const stopRelaunch = PlanningService.subscribeBudgets("u1", relaunch);
+    // Cached copy delivered immediately before network resolves.
+    expect(relaunch).toHaveBeenCalledWith({ casa: 15000 });
+    await vi.waitFor(() => expect(resolveFresh).toBeDefined());
+    resolveFresh({ data: { limits: { casa: 20000 } } });
+    await vi.waitFor(() => expect(relaunch).toHaveBeenLastCalledWith({ casa: 20000 }));
+    stopRelaunch();
+    clearOffline();
+  });
 });
 
 it('ignores a slow obsolete response after a more recent reload', async () => {

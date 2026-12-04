@@ -8,29 +8,12 @@ import AppLayout from "../components/Layout/AppLayout";
 import { Button } from "../components/ui/button";
 import { Navigate, RouteLocationScope, useLocation, useRememberedScroll } from "./RouterProvider";
 import { resolveRouteAccess } from "./accessPolicy";
-import { TAB_PATHS, isTabPath } from "./tabs.js";
-
-const loaders = {
-  dashboard: () => import("../components/Dashboard/Dashboard"),
-  transactions: () => import("../components/Transaction/TransactionList"),
-  analytics: () => import("../components/Analytics/TransactionAnalytics"),
-  profile: () => import("../components/Profile/Profile"),
-  updates: () => import("../components/Update/UpdatesPage"),
-  recurring: () => import("../components/Planning/RecurringPage"),
-  budgets: () => import("../components/Planning/BudgetsPage"),
-  home: () => import("../components/Home/Home"),
-  landing: () => import("../components/Home/LandingPage"),
-  welcome: () => import("../components/Onboarding/WelcomePage"),
-  login: () => import("../components/Auth/Login"),
-  register: () => import("../components/Auth/Register"),
-  verifyEmail: () => import("../components/Auth/VerifyEmail"),
-  forgotPassword: () => import("../components/Auth/ForgotPassword"),
-  resetPassword: () => import("../components/Auth/ResetPassword"),
-  legal: () => import("../components/Legal/LegalPage"),
-};
+import { isSectionPath, isTabPath, warmSectionWaves } from "./tabs.js";
+import { isSlowConnection, preloadAppSections, routeLoaders } from "./routeLoaders.js";
+import { isWeb } from "../platform/index.js";
 
 const pages = Object.fromEntries(
-  Object.entries(loaders).map(([key, loader]) => [key, lazyWithRetry(loader)])
+  Object.entries(routeLoaders).map(([key, loader]) => [key, lazyWithRetry(loader)])
 );
 
 const PageLoader = () => {
@@ -75,9 +58,13 @@ const ScrollManager = () => {
   return null;
 };
 
-const slowConnection = () => {
-  const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-  return Boolean(connection?.saveData || ["slow-2g", "2g"].includes(connection?.effectiveType));
+const scheduleIdle = (callback, timeout) => {
+  if ("requestIdleCallback" in window) {
+    const id = window.requestIdleCallback(callback, { timeout });
+    return () => window.cancelIdleCallback(id);
+  }
+  const id = window.setTimeout(callback, Math.min(timeout, 200));
+  return () => window.clearTimeout(id);
 };
 
 /** Shown when the auth client cannot be reached, instead of a public-page flash. */
@@ -120,34 +107,33 @@ const AppRouter = () => {
   const { isDemo, loading: transactionLoading } = useUnifiedTransactions();
   const location = useLocation();
 
-  // Main tabs kept mounted once opened, per signed-in account (or the demo).
+  // App sections kept mounted once opened, per signed-in account (or the demo).
   const session = currentUser?.emailVerified ? currentUser.uid : isDemo ? "demo" : null;
   const [kept, setKept] = useState({ session: null, paths: [] });
   const keptPaths = useMemo(() => (kept.session === session ? kept.paths : []), [kept, session]);
+  const [wave1Paths, wave2Paths] = useMemo(() => warmSectionWaves({ isDemo }), [isDemo]);
 
   useEffect(() => {
-    if (slowConnection()) return undefined;
+    if (isSlowConnection()) return undefined;
 
-    const likelyLoader = currentUser?.emailVerified
-      ? loaders.dashboard
-      : currentUser
-        ? loaders.verifyEmail
-        : loaders.landing;
     const preload = () => {
-      // Prefetching is best effort: a failure here is retried when the page opens.
-      likelyLoader().catch(() => {});
-      if (currentUser?.emailVerified) {
-        [loaders.transactions, loaders.analytics, loaders.profile].forEach((loader) => loader().catch(() => {}));
+      if (session) {
+        preloadAppSections({ includeProfile: Boolean(currentUser?.emailVerified) });
+      } else if (currentUser) {
+        routeLoaders.verifyEmail().catch(() => {});
+      } else {
+        routeLoaders.landing().catch(() => {});
       }
     };
 
-    if ("requestIdleCallback" in window) {
-      const idleId = window.requestIdleCallback(preload, { timeout: 2000 });
-      return () => window.cancelIdleCallback(idleId);
+    // Packaged shells (macOS/Windows desktop, iOS) read chunks from local disk,
+    // so prefetch right after first paint instead of waiting for a long idle timer.
+    if (session && !isWeb()) {
+      const frame = window.requestAnimationFrame(preload);
+      return () => window.cancelAnimationFrame(frame);
     }
-    const timeoutId = window.setTimeout(preload, 800);
-    return () => window.clearTimeout(timeoutId);
-  }, [currentUser]);
+    return scheduleIdle(preload, session ? 300 : 1200);
+  }, [currentUser, session]);
 
   const route = routeDefinitions.find((candidate) => candidate.path === location.pathname);
   const redirect = route ? resolveRouteAccess({
@@ -157,8 +143,10 @@ const AppRouter = () => {
     pathname: location.pathname,
   }) : null;
   const ready = !authLoading && !transactionLoading && !(authStalled && !currentUser);
-  const activeTab = ready && route && !redirect && session && isTabPath(route.path) ? route.path : null;
-  // Pages inside the app shell keep the opened tabs alive; leaving the app
+  const activeTab = ready && route && !redirect && session && isSectionPath(route.path) && (!isDemo || route.path !== "/profile")
+    ? route.path
+    : null;
+  // Pages inside the app shell keep the opened sections alive; leaving the app
   // (sign-out, public pages) releases them.
   const inApp = ready && route && !redirect && session && ["app", "authenticated"].includes(route.access);
 
@@ -170,22 +158,41 @@ const AppRouter = () => {
     }
   }, [activeTab, inApp, keptPaths, ready, session]);
 
-  // Warm up the other tabs once the first one is on screen: their code and
-  // data load in the background, so the first switch is instant too.
+  // Warm up the other app sections once the first screen is displayed: lightweight
+  // sections (Dashboard, Transactions, Recurring, Monthly Budgets) mount first,
+  // then Insights and Profile follow shortly after so every first switch is instant.
+  const hasActiveSection = Boolean(activeTab);
   useEffect(() => {
-    if (!activeTab || keptPaths.length >= TAB_PATHS.length || slowConnection()) return undefined;
-    const warm = () => setKept((previous) => {
+    if (!hasActiveSection || !session || isSlowConnection()) return undefined;
+    const packaged = !isWeb();
+    const mountPaths = (targets) => setKept((previous) => {
       if (previous.session !== session) return previous;
       const paths = [...previous.paths];
-      for (const path of TAB_PATHS) if (!paths.includes(path)) paths.push(path);
-      return { session, paths };
+      let added = false;
+      for (const path of targets) {
+        if (!paths.includes(path)) {
+          paths.push(path);
+          added = true;
+        }
+      }
+      return added ? { session, paths } : previous;
     });
-    const timer = window.setTimeout(() => {
-      if ("requestIdleCallback" in window) window.requestIdleCallback(warm, { timeout: 4000 });
-      else warm();
-    }, 1500);
-    return () => window.clearTimeout(timer);
-  }, [activeTab, keptPaths.length, session]);
+
+    let cancelIdle1 = () => {};
+    let cancelIdle2 = () => {};
+    const timer1 = window.setTimeout(() => {
+      cancelIdle1 = scheduleIdle(() => mountPaths(wave1Paths), packaged ? 250 : 600);
+    }, packaged ? 80 : 200);
+    const timer2 = window.setTimeout(() => {
+      cancelIdle2 = scheduleIdle(() => mountPaths(wave2Paths), packaged ? 800 : 1800);
+    }, packaged ? 350 : 750);
+    return () => {
+      window.clearTimeout(timer1);
+      window.clearTimeout(timer2);
+      cancelIdle1();
+      cancelIdle2();
+    };
+  }, [hasActiveSection, session, wave1Paths, wave2Paths]);
 
   if (authStalled && !currentUser) return <AuthUnavailable />;
   if (authLoading || transactionLoading) return <PageLoader />;

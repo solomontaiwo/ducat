@@ -163,9 +163,10 @@ const TransactionAnalytics = () => {
     () => getAnalyticsQueryRange(startDate, endDate, new Date(), comparison.startDate, startDay),
     [startDate, endDate, comparison.startDate, startDay]
   );
+  const rememberAnalytics = period === "month";
   const {
     data: analyticsData, loading: isLoadingAnalyticsData, error: analyticsError, refresh: handleRefresh,
-  } = useTransactionRange(queryRange);
+  } = useTransactionRange({ ...queryRange, remember: rememberAnalytics, headStart: rememberAnalytics });
 
   useEffect(() => {
     writeLocalValue(PERIOD_PREFERENCE_KEY, JSON.stringify({ period, customRange }));
