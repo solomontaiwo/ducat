@@ -16,8 +16,30 @@ function tokenFor({ keyId, issuerId, privateKey }) {
   return `${payload}.${signature}`;
 }
 
-export async function nextBuildNumber({ token, bundleId, fetchImpl = fetch }) {
+const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+export async function nextBuildNumber({ token, bundleId, fetchImpl = fetch, maxAttempts = 3, retryDelayMs = 2000 }) {
   if (!token || !bundleId) throw new Error("Missing API token or iOS bundle ID");
+  async function fetchWithRetry(url) {
+    let lastError;
+    for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+      try {
+        const response = await fetchImpl(url, { headers: { Authorization: `Bearer ${token}` } });
+        if (response.ok) return response;
+        const error = new Error(`App Store Connect request failed (HTTP ${response.status})`);
+        if (!RETRYABLE_STATUS.has(response.status) || attempt === maxAttempts) throw error;
+        lastError = error;
+      } catch (error) {
+        if (attempt === maxAttempts || /HTTP 4\d\d/.test(error?.message || "") && !/HTTP 429/.test(error.message)) {
+          throw error;
+        }
+        lastError = error;
+      }
+      await sleep(retryDelayMs * attempt);
+    }
+    throw lastError;
+  }
   async function pages(path) {
     let url = new URL(path, origin);
     const seen = new Set();
@@ -25,8 +47,7 @@ export async function nextBuildNumber({ token, bundleId, fetchImpl = fetch }) {
     while (url) {
       if (url.origin !== origin || seen.has(url.href)) throw new Error("Invalid App Store Connect pagination URL");
       seen.add(url.href);
-      const response = await fetchImpl(url, { headers: { Authorization: `Bearer ${token}` } });
-      if (!response.ok) throw new Error(`App Store Connect request failed (HTTP ${response.status})`);
+      const response = await fetchWithRetry(url);
       const body = await response.json();
       if (!Array.isArray(body.data)) throw new Error("Invalid App Store Connect response");
       items.push(...body.data);

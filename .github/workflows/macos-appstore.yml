@@ -19,6 +19,7 @@ jobs:
   macos:
     name: Mac App Store package
     runs-on: macos-26
+    timeout-minutes: 35
     env:
       VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
       VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
@@ -36,7 +37,11 @@ jobs:
         # (Xcode 27 from April 2027): use the newest stable Xcode on the image.
         run: |
           set -euo pipefail
-          xcode=$(ls -d /Applications/Xcode_[0-9]*.app | grep -vi beta | sort -V | tail -n 1)
+          xcode=$(ls -d /Applications/Xcode_[0-9]*.app /Applications/Xcode.app 2>/dev/null | grep -vi beta | sort -V | tail -n 1 || true)
+          if [ -z "$xcode" ]; then
+            echo "No stable Xcode installation found under /Applications" >&2
+            exit 1
+          fi
           sudo xcode-select -s "$xcode/Contents/Developer"
           xcodebuild -version
           major=$(xcodebuild -version | awk 'NR == 1 { split($2, v, "."); print v[1] }')
@@ -51,11 +56,29 @@ jobs:
           node-version: 24
           cache: npm
 
+      - name: Cache Rust dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/bin/
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            src-tauri/target/aarch64-apple-darwin/release/deps/
+            src-tauri/target/aarch64-apple-darwin/release/build/
+            src-tauri/target/aarch64-apple-darwin/release/.fingerprint/
+            src-tauri/target/x86_64-apple-darwin/release/deps/
+            src-tauri/target/x86_64-apple-darwin/release/build/
+            src-tauri/target/x86_64-apple-darwin/release/.fingerprint/
+          key: ${{ runner.os }}-mas-cargo-${{ hashFiles('src-tauri/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-mas-cargo-
+
       - name: Install Rust targets
-        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+        run: node scripts/retry.mjs -- rustup target add aarch64-apple-darwin x86_64-apple-darwin
 
       - name: Install dependencies
-        run: npm ci
+        run: node scripts/retry.mjs -- npm ci
 
       - name: Verify public configuration
         shell: bash
@@ -118,5 +141,24 @@ jobs:
           echo -n "$API_KEY_P8" | base64 --decode > "$HOME/private_keys/AuthKey_$API_KEY_ID.p8"
           pkg=$(find src-tauri/target/appstore -name '*.pkg' -print -quit)
           test -n "$pkg"
-          xcrun altool --upload-app --type macos --file "$pkg" \
-            --apiKey "$API_KEY_ID" --apiIssuer "$API_ISSUER_ID"
+          log="$RUNNER_TEMP/altool-mas-upload.log"
+          for attempt in 1 2 3; do
+            if xcrun altool --upload-app --type macos --file "$pkg" \
+              --apiKey "$API_KEY_ID" --apiIssuer "$API_ISSUER_ID" 2>&1 | tee "$log"; then
+              exit 0
+            fi
+            if grep -qiE "bundle version must be higher|already exists|redundant binary upload" "$log"; then
+              exit 1
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Mac App Store upload attempt $attempt failed; retrying..." >&2
+              sleep $((attempt * 10))
+            fi
+          done
+          exit 1
+
+      - name: Clean up signing materials
+        if: always()
+        run: |
+          security delete-keychain build.keychain 2>/dev/null || true
+          rm -rf "$HOME/private_keys" app.p12 installer.p12 2>/dev/null || true

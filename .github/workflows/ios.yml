@@ -27,6 +27,7 @@ jobs:
   ios:
     name: Build iOS app
     runs-on: xcode-27
+    timeout-minutes: 30
     concurrency:
       group: ${{ inputs.upload && 'ios-testflight-upload' || format('ios-simulator-{0}', github.run_id) }}
       queue: max
@@ -43,13 +44,18 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.VITE_APP_VERSION }}
+
       - name: Select Xcode
         # Xcode 27 (iOS 27 SDK) is required: apps built with an older SDK run in
         # compatibility mode on the iPhone Duo (letterboxed on both screens),
         # and App Store Connect requires it from April 2027.
         run: |
           set -euo pipefail
-          xcode=$(ls -d /Applications/Xcode_[0-9]*.app | grep -vi beta | sort -V | tail -n 1)
+          xcode=$(ls -d /Applications/Xcode_[0-9]*.app /Applications/Xcode.app 2>/dev/null | grep -vi beta | sort -V | tail -n 1 || true)
+          if [ -z "$xcode" ]; then
+            echo "No stable Xcode installation found under /Applications" >&2
+            exit 1
+          fi
           sudo xcode-select -s "$xcode/Contents/Developer"
           xcodebuild -version
           major=$(xcodebuild -version | awk 'NR == 1 { split($2, v, "."); print v[1] }')
@@ -79,7 +85,7 @@ jobs:
           node -e 'const url = new URL(process.env.VITE_DESKTOP_WEB_URL); if (url.protocol !== "https:" || !url.pathname.endsWith("/")) throw new Error("Public web URL must be HTTPS and end with a slash");'
 
       - name: Install dependencies
-        run: npm ci
+        run: node scripts/retry.mjs -- npm ci
 
       - name: Build web bundle and sync Capacitor
         run: |
@@ -102,7 +108,10 @@ jobs:
           grep -q "ITSAppUsesNonExemptEncryption" ios/App/App/Info.plist
           grep -q "NSFaceIDUsageDescription" ios/App/App/Info.plist
 
+      # On TestFlight uploads, `Archive and export` compiles the full Release
+      # target for real iOS devices—skip the redundant simulator compile to save ~2 min.
       - name: Build for the simulator (no signing)
+        if: ${{ env.UPLOAD_TO_TESTFLIGHT != 'true' }}
         run: |
           xcodebuild \
             -project ios/App/App.xcodeproj \
@@ -193,8 +202,21 @@ jobs:
           set -euo pipefail
           ipa=$(find "$RUNNER_TEMP/export" -name '*.ipa' -print -quit)
           test -n "$ipa"
-          xcrun altool --upload-app --type ios --file "$ipa" \
-            --apiKey "$API_KEY_ID" --apiIssuer "$API_ISSUER_ID"
+          log="$RUNNER_TEMP/altool-upload.log"
+          for attempt in 1 2 3; do
+            if xcrun altool --upload-app --type ios --file "$ipa" \
+              --apiKey "$API_KEY_ID" --apiIssuer "$API_ISSUER_ID" 2>&1 | tee "$log"; then
+              exit 0
+            fi
+            if grep -qiE "bundle version must be higher|already exists|redundant binary upload" "$log"; then
+              exit 1
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "TestFlight upload attempt $attempt failed; retrying..." >&2
+              sleep $((attempt * 10))
+            fi
+          done
+          exit 1
 
       - name: Upload artifacts
         if: ${{ env.UPLOAD_TO_TESTFLIGHT == 'true' }}
@@ -204,3 +226,9 @@ jobs:
           path: ${{ runner.temp }}/export/*.ipa
           if-no-files-found: error
           retention-days: 14
+
+      - name: Clean up signing materials
+        if: always() && env.UPLOAD_TO_TESTFLIGHT == 'true'
+        run: |
+          security delete-keychain build.keychain 2>/dev/null || true
+          rm -rf "$HOME/private_keys" certificate.p12 2>/dev/null || true
