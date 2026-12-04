@@ -73,16 +73,28 @@ const AppLayout = ({ children }) => {
     setNativeNavigation(available);
     setNativeProfileNavigation(available && profileNavigation);
   }, []);
-  const nativeModalClose = isMobile && nativeProfileNavigation;
+  const isPublicRoute = PUBLIC_ROUTES.includes(location.pathname);
+  const showNavigation = !isPublicRoute && (currentUser || isDemo);
+  const nativeModalClose = nativeProfileNavigation;
+  const activeNativeNavigation = showNavigation && nativeNavigation;
+  const activeNativeProfileNavigation = showNavigation && nativeProfileNavigation;
   useEffect(() => {
     const root = document.documentElement;
     if (nativeModalClose) root.dataset.nativeModalClose = "true";
     else delete root.dataset.nativeModalClose;
     return () => { delete root.dataset.nativeModalClose; };
   }, [nativeModalClose]);
-
-  const isPublicRoute = PUBLIC_ROUTES.includes(location.pathname);
-  const showNavigation = !isPublicRoute && (currentUser || isDemo);
+  useEffect(() => {
+    const root = document.documentElement;
+    if (activeNativeNavigation) root.dataset.nativeNavigation = "true";
+    else delete root.dataset.nativeNavigation;
+    if (activeNativeProfileNavigation) root.dataset.nativeProfileNavigation = "true";
+    else delete root.dataset.nativeProfileNavigation;
+    return () => {
+      delete root.dataset.nativeNavigation;
+      delete root.dataset.nativeProfileNavigation;
+    };
+  }, [activeNativeNavigation, activeNativeProfileNavigation]);
 
   // Entering the app from a public page (sign-in, sign-up, landing) or from
   // the biometric lock: the shell settles into place instead of appearing in
@@ -162,6 +174,7 @@ const AppLayout = ({ children }) => {
   }, []);
   const addContext = useMemo(() => ({ openAddTransaction, canAdd: !addDisabled }), [openAddTransaction, addDisabled]);
 
+  const showWebSidebar = showNavigation && !isMobile && !nativeNavigation;
   const showWebBottomNav = showNavigation && isMobile && !nativeNavigation;
 
   // Open prefilled transaction modal from iOS Quick Actions / Shortcuts (`?quickAdd=1&...`).
@@ -262,12 +275,13 @@ const AppLayout = ({ children }) => {
         className={`flex min-h-screen flex-col text-foreground${reveal ? " app-shell-reveal" : ""}`}
         data-reveal={reveal ?? undefined}
         onAnimationEnd={reveal ? endReveal : undefined}
-        data-native-profile-navigation={showNavigation && isMobile && nativeProfileNavigation ? "true" : undefined}
+        data-native-navigation={activeNativeNavigation ? "true" : undefined}
+        data-native-profile-navigation={showNavigation && nativeProfileNavigation ? "true" : undefined}
         style={{ "--mobile-nav-height": `${showWebBottomNav ? BOTTOM_NAV_HEIGHT_PX : 0}px` }}
       >
         {showNavigation && <div className="top-scroll-fade" aria-hidden="true" />}
         {hasAccount && showNavigation && !locked && <SyncStatusBar />}
-        {showNavigation && !isMobile && (
+        {showWebSidebar && (
           <Suspense fallback={null}>
             <Sidebar onAdd={openAddTransaction} addDisabled={addDisabled} />
           </Suspense>
@@ -276,7 +290,7 @@ const AppLayout = ({ children }) => {
         <main
           className={
             showNavigation
-              ? `app-main relative flex-1 overflow-x-clip ${showWebBottomNav ? "app-content-safe-mobile" : isMobile ? "app-content-safe-bottom" : ""}`
+              ? `app-main relative flex-1 overflow-x-clip ${showWebBottomNav ? "app-content-safe-mobile" : (isMobile || (nativeNavigation && !nativeProfileNavigation)) ? "app-content-safe-bottom" : ""}`
               : "relative flex-1 overflow-x-clip p-0"
           }
         >
@@ -343,8 +357,8 @@ const AppLayout = ({ children }) => {
           <Suspense fallback={null}>
             <NativeNavigationBridge
               onAvailabilityChange={handleNativeAvailability}
-              visible={Boolean(showNavigation && isMobile && !(hasAccount && locked))}
-              layout={isMobile ? "phone" : "sidebar"}
+              visible={Boolean(showNavigation && !(hasAccount && locked) && (isMobile || nativeNavigation))}
+              layout={showWebSidebar ? "sidebar" : "phone"}
               path={location.pathname}
               addEnabled={!addDisabled}
               profilePath={hasAccount ? "/profile" : pendingTrial ? "/verify-email" : "/register"}

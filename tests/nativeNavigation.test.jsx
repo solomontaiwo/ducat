@@ -262,14 +262,37 @@ describe("app layout with the native tab bar", () => {
     expect(mocks.navigate).toHaveBeenCalledWith("/verify-email");
   });
 
-  it("keeps only the web sidebar in the wide layout", async () => {
+  it("keeps the web sidebar in the wide layout when native navigation is unavailable (iPad, Mac)", async () => {
     mocks.mobileLayout = false;
     const { container } = await renderLayout();
-    act(() => mocks.native.subscribe.onAvailability(true));
+    act(() => mocks.native.subscribe.onAvailability(false, false));
     expect(mocks.native.update).toHaveBeenLastCalledWith(expect.objectContaining({ layout: "sidebar", visible: false }));
     expect(screen.queryByTestId("web-tab-bar")).toBeNull();
     expect(await screen.findByTestId("web-sidebar")).toBeInTheDocument();
+    expect(container.querySelector('[data-native-navigation="true"]')).toBeNull();
+    expect(document.documentElement.dataset.nativeNavigation).toBeUndefined();
     expect(container.querySelector("main")).not.toHaveClass("app-content-safe-bottom");
+  });
+
+  it("replaces the web sidebar with the native vertical bar on wide iPhone layouts (iPhone Duo inner landscape)", async () => {
+    mocks.mobileLayout = false;
+    const { container } = await renderLayout();
+    act(() => mocks.native.subscribe.onAvailability(true, true));
+    expect(mocks.native.update).toHaveBeenLastCalledWith(expect.objectContaining({ layout: "phone", visible: true }));
+    expect(screen.queryByTestId("web-sidebar")).toBeNull();
+    expect(screen.queryByTestId("web-tab-bar")).toBeNull();
+    expect(container.querySelector('[data-native-navigation="true"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-native-profile-navigation="true"]')).toBeInTheDocument();
+    expect(document.documentElement.dataset.nativeNavigation).toBe("true");
+    expect(document.documentElement.dataset.nativeModalClose).toBe("true");
+    expect(container.querySelector("main")).not.toHaveClass("app-content-safe-bottom");
+
+    // Wide iPhone without a vertical bar (native bottom bar): keep bottom safe spacing and no native modal close.
+    act(() => mocks.native.subscribe.onAvailability(true, false));
+    expect(container.querySelector('[data-native-navigation="true"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-native-profile-navigation="true"]')).toBeNull();
+    expect(document.documentElement.dataset.nativeModalClose).toBeUndefined();
+    expect(container.querySelector("main")).toHaveClass("app-content-safe-bottom");
   });
 
   it("hides the native bar when the layout goes away (archive gate, sign-out)", async () => {

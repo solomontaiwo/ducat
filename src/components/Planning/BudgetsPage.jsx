@@ -128,7 +128,7 @@ const BudgetsPage = () => {
   return (
     <div className="budgets-workspace mx-auto w-full max-w-2xl space-y-5 md:space-y-6 short:space-y-4">
       <header className="mobile-glass-header flex items-center gap-2">
-        <div className="md:hidden"><BackButton /></div>
+        <div className="subpage-back-slot md:hidden"><BackButton /></div>
         <h1 className="text-[1.75rem] font-extrabold leading-tight md:text-3xl">{t("budgets.title")}</h1>
       </header>
 
