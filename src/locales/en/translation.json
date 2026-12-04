@@ -163,7 +163,9 @@
     "mainNavigation": "Main navigation",
     "demoBadge": "Demo: {{count}} of {{max}} transactions",
     "profileAndSettings": "Profile and settings",
-    "hideKeyboard": "Hide keyboard"
+    "hideKeyboard": "Hide keyboard",
+    "recurring": "Recurring",
+    "budgets": "Budgets"
   },
   "landing": {
     "badge": "No ads · your data stays yours",

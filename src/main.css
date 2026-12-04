@@ -193,7 +193,8 @@
     box-shadow: inset 0 1px 0 rgb(var(--glass-highlight)), 0 2px 8px rgb(20 25 36 / 0.08);
   }
   /* Page headers float as glass on phones; on larger screens they stay flat. */
-  /* When native bottom navigation replaces the sidebar on wide phones, keep the header profile link visible. */
+  /* When native navigation replaces the sidebar on wide phones (Duo inner landscape, wide iPhones)
+     without Profile as a tab, keep the header profile link visible. */
   [data-native-navigation="true"]:not([data-native-profile-navigation="true"]) .header-profile-link {
     display: flex;
   }
@@ -201,9 +202,20 @@
   [data-native-profile-navigation="true"] .header-profile-link {
     display: none;
   }
-  /* Sub-pages (Recurring, Budgets) keep their back button when native navigation replaces the web sidebar. */
-  [data-native-navigation="true"] .subpage-back-slot {
+  /* Planning pages show a header profile shortcut only when they are first-class native tabs (Duo inner screen). */
+  .planning-header-profile {
+    display: none !important;
+  }
+  [data-native-planning-navigation="true"]:not([data-native-profile-navigation="true"]) .planning-header-profile {
+    display: flex !important;
+  }
+  /* Sub-pages (Recurring, Budgets) keep their back button when native navigation replaces the web sidebar,
+     unless they are themselves first-class native tabs (iPhone Duo inner screen). */
+  [data-native-navigation="true"]:not([data-native-planning-navigation="true"]) .subpage-back-slot {
     display: block;
+  }
+  [data-native-planning-navigation="true"] .subpage-back-slot {
+    display: none;
   }
   /*
    * On the iPhone Duo outer screen, Profile lives in the native vertical bar
@@ -596,18 +608,19 @@
    * Alongside the iPhone Duo's native vertical bar, a slightly tighter extra
    * gutter balances the opposite edge visually and frees horizontal room.
    */
+  [data-native-vertical-bar="true"] .app-main,
   [data-native-profile-navigation="true"] .app-main {
     --page-gutter-left: max(1rem, calc(env(safe-area-inset-left) + 0.25rem));
     --page-gutter-right: max(1rem, calc(env(safe-area-inset-right) + 0.25rem));
   }
   /*
-   * Touch screens: content scrolling up fades out under the top edge (the
-   * status bar on iPhone) instead of showing above the floating header. Solid
-   * down to the header's top edge, then a short fade under it. It sits under
-   * the header, the side bar and the refresh spinner, and never takes touches.
+   * Touch screens (phone layout with a floating header): content scrolling up
+   * fades out under the top status bar instead of showing above the floating
+   * header. Wide screens (>= 768px, e.g. iPhone Duo inner landscape) use flat
+   * page headers without a top status bar, so the fade stays off there.
    */
   .top-scroll-fade { display: none; }
-  @media (hover: none) and (pointer: coarse) {
+  @media (max-width: 767.98px) and (hover: none) and (pointer: coarse) {
     .top-scroll-fade {
       display: block;
       position: fixed;
@@ -703,7 +716,7 @@
       padding-left: var(--page-gutter-left);
       padding-right: var(--page-gutter-right);
     }
-    [data-native-navigation="true"][data-native-profile-navigation="true"] .app-main {
+    [data-native-navigation="true"][data-native-vertical-bar="true"] .app-main {
       --page-gutter-left: max(1.25rem, calc(env(safe-area-inset-left) + 0.25rem));
       --page-gutter-right: max(1.25rem, calc(env(safe-area-inset-right) + 0.25rem));
       padding-left: var(--page-gutter-left);

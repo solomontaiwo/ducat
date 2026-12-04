@@ -23,7 +23,7 @@ const asCapacitorProxy = (target) => new Proxy(target, {
   get: (object, prop) => (prop in object ? object[prop] : () => Promise.reject({ code: "UNIMPLEMENTED" })),
 });
 
-const fakePlugin = ({ available = true, profileNavigation = true, getStateError = null } = {}) => {
+const fakePlugin = ({ available = true, profileNavigation = true, verticalBar = profileNavigation, planningNavigation = false, getStateError = null } = {}) => {
   const listeners = {};
   const removed = [];
   return asCapacitorProxy({
@@ -35,7 +35,7 @@ const fakePlugin = ({ available = true, profileNavigation = true, getStateError 
     }),
     getState: vi.fn(async () => {
       if (getStateError) throw getStateError;
-      return { available, profileNavigation };
+      return { available, profileNavigation, verticalBar, planningNavigation };
     }),
     update: vi.fn(async () => undefined),
   });
@@ -73,7 +73,7 @@ describe("native navigation bridge", () => {
     const { subscribeNativeNavigation, updateNativeNavigation } = await loadModule();
     const handlers = { onAvailability: vi.fn(), onSelect: vi.fn(), onAdd: vi.fn(), onProfile: vi.fn(), onModalClose: vi.fn() };
     const unsubscribe = subscribeNativeNavigation(handlers);
-    await waitFor(() => expect(handlers.onAvailability).toHaveBeenCalledWith(true, true));
+    await waitFor(() => expect(handlers.onAvailability).toHaveBeenCalledWith(true, true, true, false));
     expect(mocks.registerPlugin).toHaveBeenCalledWith("NativeNavigation");
 
     mocks.plugin.listeners.tabSelected({ path: "/analytics" });
@@ -85,7 +85,7 @@ describe("native navigation bridge", () => {
     expect(handlers.onAdd).toHaveBeenCalledTimes(1);
     expect(handlers.onProfile).toHaveBeenCalledTimes(1);
     expect(handlers.onModalClose).toHaveBeenCalledTimes(1);
-    expect(handlers.onAvailability).toHaveBeenLastCalledWith(false, false);
+    expect(handlers.onAvailability).toHaveBeenLastCalledWith(false, false, false, false);
 
     await updateNativeNavigation({ visible: true, path: "/dashboard" });
     expect(mocks.plugin.update).toHaveBeenCalledWith({ visible: true, path: "/dashboard" });
@@ -182,7 +182,7 @@ describe("app layout with the native tab bar", () => {
       path: "/dashboard",
       addEnabled: true,
       profileMode: "account",
-      labels: { dashboard: "navbar.dashboard", transactions: "navbar.transactions", analytics: "navbar.analytics", profile: "navbar.profileAndSettings", add: "navbar.add", hideKeyboard: "navbar.hideKeyboard", close: "common.close" },
+      labels: { dashboard: "navbar.dashboard", transactions: "navbar.transactions", analytics: "navbar.analytics", recurring: "navbar.recurring", budgets: "navbar.budgets", profile: "navbar.profileAndSettings", add: "navbar.add", hideKeyboard: "navbar.hideKeyboard", close: "common.close" },
     });
     act(() => mocks.native.subscribe.onAvailability(false, false));
     expect(document.documentElement.dataset.nativeModalClose).toBeUndefined();
@@ -201,9 +201,13 @@ describe("app layout with the native tab bar", () => {
     await renderLayout();
     act(() => mocks.native.subscribe.onAvailability(true));
     act(() => mocks.native.subscribe.onSelect("/transactions"));
+    act(() => mocks.native.subscribe.onSelect("/recurring"));
+    act(() => mocks.native.subscribe.onSelect("/budgets"));
     act(() => mocks.native.subscribe.onSelect("/javascript:alert(1)"));
-    expect(mocks.navigate).toHaveBeenCalledTimes(1);
-    expect(mocks.navigate).toHaveBeenCalledWith("/transactions");
+    expect(mocks.navigate).toHaveBeenCalledTimes(3);
+    expect(mocks.navigate).toHaveBeenNthCalledWith(1, "/transactions");
+    expect(mocks.navigate).toHaveBeenNthCalledWith(2, "/recurring");
+    expect(mocks.navigate).toHaveBeenNthCalledWith(3, "/budgets");
 
     act(() => mocks.native.subscribe.onProfile());
     expect(mocks.navigate).toHaveBeenLastCalledWith("/profile");
@@ -274,23 +278,29 @@ describe("app layout with the native tab bar", () => {
     expect(container.querySelector("main")).not.toHaveClass("app-content-safe-bottom");
   });
 
-  it("replaces the web sidebar with the native vertical bar on wide iPhone layouts (iPhone Duo inner landscape)", async () => {
+  it("replaces the web sidebar with the 5+1 native vertical bar on iPhone Duo inner landscape", async () => {
     mocks.mobileLayout = false;
     const { container } = await renderLayout();
-    act(() => mocks.native.subscribe.onAvailability(true, true));
+    // Duo inner screen in landscape: 5 sections in vertical bar, Profile stays in header.
+    act(() => mocks.native.subscribe.onAvailability(true, false, true, true));
     expect(mocks.native.update).toHaveBeenLastCalledWith(expect.objectContaining({ layout: "phone", visible: true }));
     expect(screen.queryByTestId("web-sidebar")).toBeNull();
     expect(screen.queryByTestId("web-tab-bar")).toBeNull();
     expect(container.querySelector('[data-native-navigation="true"]')).toBeInTheDocument();
-    expect(container.querySelector('[data-native-profile-navigation="true"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-native-profile-navigation="true"]')).toBeNull();
+    expect(container.querySelector('[data-native-vertical-bar="true"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-native-planning-navigation="true"]')).toBeInTheDocument();
     expect(document.documentElement.dataset.nativeNavigation).toBe("true");
+    expect(document.documentElement.dataset.nativeVerticalBar).toBe("true");
+    expect(document.documentElement.dataset.nativePlanningNavigation).toBe("true");
     expect(document.documentElement.dataset.nativeModalClose).toBe("true");
     expect(container.querySelector("main")).not.toHaveClass("app-content-safe-bottom");
 
     // Wide iPhone without a vertical bar (native bottom bar): keep bottom safe spacing and no native modal close.
-    act(() => mocks.native.subscribe.onAvailability(true, false));
+    act(() => mocks.native.subscribe.onAvailability(true, false, false, false));
     expect(container.querySelector('[data-native-navigation="true"]')).toBeInTheDocument();
-    expect(container.querySelector('[data-native-profile-navigation="true"]')).toBeNull();
+    expect(container.querySelector('[data-native-vertical-bar="true"]')).toBeNull();
+    expect(container.querySelector('[data-native-planning-navigation="true"]')).toBeNull();
     expect(document.documentElement.dataset.nativeModalClose).toBeUndefined();
     expect(container.querySelector("main")).toHaveClass("app-content-safe-bottom");
   });

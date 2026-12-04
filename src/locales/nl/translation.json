@@ -163,7 +163,9 @@
     "mainNavigation": "Hoofdnavigatie",
     "demoBadge": "Demo: {{count}} van {{max}} transacties",
     "profileAndSettings": "Profiel en instellingen",
-    "hideKeyboard": "Toetsenbord verbergen"
+    "hideKeyboard": "Toetsenbord verbergen",
+    "recurring": "Terugkerend",
+    "budgets": "Budgetten"
   },
   "landing": {
     "badge": "Geen advertenties · je gegevens blijven van jou",

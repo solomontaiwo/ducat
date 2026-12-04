@@ -163,7 +163,9 @@
     "mainNavigation": "Huvudnavigering",
     "demoBadge": "Demo: {{count}} av {{max}} transaktioner",
     "profileAndSettings": "Profil och inställningar",
-    "hideKeyboard": "Dölj tangentbordet"
+    "hideKeyboard": "Dölj tangentbordet",
+    "recurring": "Återkommande",
+    "budgets": "Budgetar"
   },
   "landing": {
     "badge": "Inga annonser · dina data förblir dina",

@@ -37,15 +37,22 @@ export const subscribeNativeNavigation = ({ onAvailability, onSelect, onAdd, onP
       if (active) handles.push(handle);
       else handle.remove();
     };
+    const emitAvailability = ({ available, profileNavigation, verticalBar, planningNavigation } = {}) => {
+      const isAvailable = Boolean(available);
+      const hasProfile = Boolean(profileNavigation);
+      const hasVerticalBar = verticalBar !== undefined ? Boolean(verticalBar) : hasProfile;
+      const hasPlanning = Boolean(planningNavigation);
+      onAvailability(isAvailable, hasProfile, hasVerticalBar, hasPlanning);
+    };
     await Promise.all([
-      listen("stateChanged", ({ available, profileNavigation }) => onAvailability(Boolean(available), Boolean(profileNavigation))),
+      listen("stateChanged", emitAvailability),
       listen("tabSelected", ({ path }) => onSelect(path)),
       listen("addRequested", () => onAdd()),
       listen("profileRequested", () => onProfile?.()),
       listen("modalCloseRequested", () => onModalClose?.()),
     ]);
-    const { available, profileNavigation } = await plugin.getState();
-    if (active) onAvailability(Boolean(available), Boolean(profileNavigation));
+    const state = await plugin.getState();
+    if (active) emitAvailability(state);
   }).catch(() => {
     // Older app builds have no NativeNavigation plugin: keep the web navigation.
     if (active) onAvailability(false);

@@ -163,7 +163,9 @@
     "mainNavigation": "Navegación principal",
     "demoBadge": "Demo: {{count}} de {{max}} movimientos",
     "profileAndSettings": "Perfil y ajustes",
-    "hideKeyboard": "Ocultar teclado"
+    "hideKeyboard": "Ocultar teclado",
+    "recurring": "Recurrentes",
+    "budgets": "Presupuestos"
   },
   "landing": {
     "badge": "Sin publicidad · tus datos son tuyos",

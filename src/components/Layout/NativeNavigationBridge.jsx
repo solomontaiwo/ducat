@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { subscribeNativeNavigation, updateNativeNavigation } from "../../platform/nativeNavigation.js";
-import { isTabPath } from "../../router/tabs.js";
+import { isNativeTabPath } from "../../router/tabs.js";
 import { closeTopDialog, useAnyDialogOpen } from "../ui/dialogStack.js";
 
 /**
@@ -21,9 +21,10 @@ const NativeNavigationBridge = ({ onAvailabilityChange, visible, layout, path, a
   callbacks.current = { onAvailabilityChange, onNavigate, onAdd, path, profilePath };
 
   useEffect(() => subscribeNativeNavigation({
-    onAvailability: (value, profileNavigation) => callbacks.current.onAvailabilityChange(value, profileNavigation),
+    onAvailability: (value, profileNavigation, verticalBar, planningNavigation) =>
+      callbacks.current.onAvailabilityChange(value, profileNavigation, verticalBar, planningNavigation),
     onSelect: (target) => {
-      if (!isTabPath(target)) return;
+      if (!isNativeTabPath(target)) return;
       if (target === callbacks.current.path) {
         window.scrollTo?.({ top: 0, behavior: "smooth" });
       } else {
@@ -65,6 +66,8 @@ const NativeNavigationBridge = ({ onAvailabilityChange, visible, layout, path, a
         dashboard: t("navbar.dashboard"),
         transactions: t("navbar.transactions"),
         analytics: t("navbar.analytics"),
+        recurring: t("navbar.recurring", { defaultValue: t("recurring.title") }),
+        budgets: t("navbar.budgets", { defaultValue: t("budgets.title") }),
         profile: t(profilePath === "/profile" ? "navbar.profileAndSettings" : profilePath === "/verify-email" ? "demo.confirmEmail" : "navbar.register"),
         add: t("navbar.add"),
         hideKeyboard: t("navbar.hideKeyboard"),
