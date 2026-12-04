@@ -1,0 +1,131 @@
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import HeaderPrivacyButton from "../src/components/Layout/HeaderPrivacyButton.jsx";
+import { PrivacyProvider } from "../src/context/PrivacyProvider.jsx";
+import BackButton from "../src/components/Planning/BackButton.jsx";
+import Sheet from "../src/components/ui/sheet.jsx";
+import { trackOpenDialog } from "../src/components/ui/dialogStack.js";
+import { RouterProvider } from "../src/router/RouterProvider.jsx";
+
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({ t: (key) => key, i18n: { language: "en" } }),
+}));
+
+const setViewportWidth = (width) => {
+  Object.defineProperty(window, "innerWidth", { configurable: true, writable: true, value: width });
+};
+
+const touchEvent = (clientX, clientY) => {
+  const list = [{ clientX, clientY }];
+  return { touches: list, changedTouches: list };
+};
+
+beforeEach(() => {
+  localStorage.clear();
+  document.documentElement.classList.remove("privacy-masked");
+  document.documentElement.dir = "ltr";
+  setViewportWidth(390);
+});
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+describe("HeaderPrivacyButton", () => {
+  it("toggles privacy mode and updates its accessible label and state", () => {
+    render(
+      <PrivacyProvider>
+        <HeaderPrivacyButton />
+      </PrivacyProvider>
+    );
+    const button = screen.getByRole("button", { name: "privacy.hideAmounts" });
+    expect(button).toHaveAttribute("aria-pressed", "false");
+
+    fireEvent.click(button);
+    expect(document.documentElement.classList.contains("privacy-masked")).toBe(true);
+    expect(screen.getByRole("button", { name: "privacy.showAmounts" })).toHaveAttribute("aria-pressed", "true");
+
+    fireEvent.click(screen.getByRole("button", { name: "privacy.showAmounts" }));
+    expect(document.documentElement.classList.contains("privacy-masked")).toBe(false);
+    expect(screen.getByRole("button", { name: "privacy.hideAmounts" })).toHaveAttribute("aria-pressed", "false");
+  });
+});
+
+describe("BackButton edge-swipe navigation", () => {
+  it("navigates back on a leading-edge swipe on narrow screens, and ignores non-edge or blocked swipes", () => {
+    window.history.pushState({ ducatState: null }, "", "/budgets");
+    const backSpy = vi.spyOn(window.history, "back").mockImplementation(() => {});
+
+    render(
+      <RouterProvider>
+        <BackButton />
+      </RouterProvider>
+    );
+
+    // Mid-screen horizontal swipe must not trigger back.
+    fireEvent.touchStart(window, touchEvent(140, 200));
+    fireEvent.touchEnd(window, touchEvent(260, 205));
+    expect(backSpy).not.toHaveBeenCalled();
+
+    // Blocked while any dialog is open.
+    let releaseDialog;
+    act(() => { releaseDialog = trackOpenDialog(); });
+    fireEvent.touchStart(window, touchEvent(12, 200));
+    fireEvent.touchEnd(window, touchEvent(120, 205));
+    expect(backSpy).not.toHaveBeenCalled();
+    act(() => { releaseDialog(); });
+
+    // Blocked on wide desktop viewports.
+    setViewportWidth(1024);
+    fireEvent.touchStart(window, touchEvent(12, 200));
+    fireEvent.touchEnd(window, touchEvent(120, 205));
+    expect(backSpy).not.toHaveBeenCalled();
+
+    // Valid leading-edge swipe on narrow screen navigates back.
+    setViewportWidth(390);
+    fireEvent.touchStart(window, touchEvent(14, 220));
+    fireEvent.touchEnd(window, touchEvent(110, 228));
+    expect(backSpy).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("Sheet drag-to-dismiss", () => {
+  it("dismisses when dragged down past threshold on narrow screens, and ignores short drags or scrolled bodies", () => {
+    const onOpenChange = vi.fn();
+    render(
+      <Sheet open onOpenChange={onOpenChange} title="Edit profile">
+        <p>Sheet content</p>
+      </Sheet>
+    );
+    const dialog = screen.getByRole("dialog", { name: "Edit profile" });
+    const body = screen.getByText("Sheet content").parentElement;
+
+    // Short drag snaps back without dismissing.
+    fireEvent.touchStart(dialog, touchEvent(150, 100));
+    fireEvent.touchMove(dialog, touchEvent(150, 125));
+    fireEvent.touchEnd(dialog, touchEvent(150, 125));
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    // Scrolled body does not dismiss when dragging down inside it.
+    Object.defineProperty(body, "scrollTop", { configurable: true, value: 40 });
+    fireEvent.touchStart(body, touchEvent(150, 200));
+    fireEvent.touchMove(body, touchEvent(150, 340));
+    fireEvent.touchEnd(body, touchEvent(150, 340));
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    // Desktop (`>= 640px`) does not drag-dismiss.
+    setViewportWidth(800);
+    fireEvent.touchStart(dialog, touchEvent(150, 100));
+    fireEvent.touchMove(dialog, touchEvent(150, 260));
+    fireEvent.touchEnd(dialog, touchEvent(150, 260));
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    // Mobile downward drag past threshold dismisses the sheet.
+    setViewportWidth(390);
+    fireEvent.touchStart(dialog, touchEvent(150, 100));
+    fireEvent.touchMove(dialog, touchEvent(150, 220));
+    fireEvent.touchEnd(dialog, touchEvent(150, 220));
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+});

@@ -8,7 +8,7 @@ import { handleRadioKeyDown } from "../../utils/radioGroup.js";
 export const SettingsGroup = ({ title, children, className }) => (
   <section className={cn("space-y-2", className)} aria-label={title}>
     {title && <h2 className="px-1.5 font-sans text-xs font-extrabold uppercase tracking-[0.06em] text-muted-foreground">{title}</h2>}
-    <div className="surface divide-y divide-border overflow-hidden">{children}</div>
+    <div className="settings-group surface divide-y divide-border overflow-hidden">{children}</div>
   </section>
 );
 
@@ -45,7 +45,7 @@ export const SettingsRow = ({ icon: Icon, tone = "neutral", title, subtitle, sub
         {subtitle && (
           <span
             data-amount={subtitleMask ? "true" : undefined}
-            className={cn(subtitleWrap ? "text-pretty text-[13px]" : "truncate text-[13px]", subtitleTone === "warning" ? "font-semibold text-warning-strong" : "text-muted-foreground")}
+            className={cn(subtitleWrap ? "text-pretty text-[13px] leading-snug" : "truncate text-[13px]", subtitleTone === "warning" ? "font-semibold text-warning-strong" : "text-muted-foreground")}
           >
             {subtitle}
           </span>
@@ -58,7 +58,7 @@ export const SettingsRow = ({ icon: Icon, tone = "neutral", title, subtitle, sub
   const interactive = "transition-colors hover:bg-muted/50 focus-visible:bg-muted/50";
   if (to) return <Link to={to} className={cn(base, interactive)} data-testid={testId}>{content}</Link>;
   if (onClick) return <button type="button" onClick={onClick} className={cn(base, interactive)} data-testid={testId}>{content}</button>;
-  return <div className={cn(base, "flex-wrap")} data-testid={testId}>{content}</div>;
+  return <div className={cn(base, "settings-row-static flex-wrap")} data-testid={testId}>{content}</div>;
 };
 
 SettingsRow.propTypes = {
@@ -83,7 +83,7 @@ export const InlineSegmented = ({ label, options, value, onChange }) => (
   <div
     role="radiogroup"
     aria-label={label}
-    className="flex shrink-0 gap-0.5 rounded-xl bg-muted p-0.5"
+    className="inline-segmented flex shrink-0 gap-0.5 rounded-xl bg-muted p-0.5"
     onKeyDown={(event) => handleRadioKeyDown(event, options.map((option) => option.value), value, onChange)}
   >
     {options.map((option) => (

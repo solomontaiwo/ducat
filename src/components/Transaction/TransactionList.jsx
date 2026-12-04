@@ -29,6 +29,7 @@ import { useAccountCurrency } from "../../hooks/useAccountCurrency.js";
 import { cn } from "../../lib/utils.js";
 import { useNotification } from "../../utils/notificationUtils";
 import HeaderProfileButton from "../Layout/HeaderProfileButton.jsx";
+import HeaderPrivacyButton from "../Layout/HeaderPrivacyButton.jsx";
 import PullToRefresh from "../ui/PullToRefresh.jsx";
 import { useOptionalLocation } from "../../router/RouterProvider";
 import { dismissKeyboardOnEnter } from "../../platform/native.js";
@@ -702,9 +703,9 @@ const TransactionList = () => {
           </div>
         )}
 
-        <header className="mobile-glass-header flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-          <h1 className="pl-1 text-[1.75rem] font-extrabold leading-tight md:pl-0 md:text-3xl">{t("transactions.title")}</h1>
-          <div className="max-sm:order-last max-sm:basis-full sm:ml-auto">
+        <header className="mobile-glass-header flex flex-wrap items-center justify-between gap-x-2 gap-y-2">
+          <h1 className="min-w-0 truncate pl-1 text-[1.75rem] font-extrabold leading-tight md:pl-0 md:text-3xl">{t("transactions.title")}</h1>
+          <div className="transactions-month-switcher max-sm:order-last max-sm:basis-full sm:ml-auto">
             <MonthSwitcher
               size="sm"
               month={monthRange.month}
@@ -715,7 +716,10 @@ const TransactionList = () => {
               className="w-fit rounded-full border border-border bg-card px-0.5"
             />
           </div>
-          <HeaderProfileButton />
+          <div className="flex shrink-0 items-center gap-1.5">
+            <HeaderPrivacyButton />
+            <HeaderProfileButton />
+          </div>
         </header>
 
         <div className="space-y-3">
@@ -736,14 +740,14 @@ const TransactionList = () => {
           </label>
           <button
             type="button"
-            className="chip shrink-0"
+            className="chip filters-toggle-btn relative shrink-0"
             aria-pressed={showAdvancedFilters || hasAdvancedActive}
             onClick={() => setShowAdvancedFilters((open) => !open)}
             data-testid="toggle-advanced-filters"
           >
-            <FiSliders className="h-3.5 w-3.5" aria-hidden="true" />
-            {t("transactions.filters.advanced")}
-            {hasAdvancedActive && <span className="h-2 w-2 rounded-full bg-current" aria-hidden="true" />}
+            <FiSliders className="h-4 w-4" aria-hidden="true" />
+            <span className="filters-toggle-label">{t("transactions.filters.advanced")}</span>
+            {hasAdvancedActive && <span className="filters-toggle-dot h-2 w-2 rounded-full bg-current" aria-hidden="true" />}
           </button>
           </div>
           {isSearching && (

@@ -448,21 +448,21 @@ const Profile = () => {
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-5 md:space-y-6">
+    <div className="mx-auto w-full max-w-5xl space-y-5 md:space-y-6 short:space-y-4">
       <header className="mobile-glass-header flex items-center gap-2">
         <h1 className="text-[1.75rem] font-extrabold leading-tight md:text-3xl">{t("profilePage.title")}</h1>
       </header>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start">
-        <div className="space-y-6 lg:sticky lg:top-8">
-          <section className="surface flex flex-col items-center gap-1.5 px-5 py-6 text-center" aria-label={t("profilePage.account")}>
+      <div className="grid grid-cols-1 gap-6 short:gap-4 lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start">
+        <div className="space-y-6 short:space-y-4 lg:sticky lg:top-8">
+          <section className="surface flex flex-col items-center gap-1.5 px-5 py-6 text-center short:gap-1 short:px-4 short:py-4" aria-label={t("profilePage.account")}>
             <span
-              className="mb-1 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-primary to-hero font-display text-3xl font-extrabold text-white shadow-[0_10px_24px_hsl(var(--primary)/0.3)]"
+              className="mb-1 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-primary to-hero font-display text-3xl font-extrabold text-white shadow-[0_10px_24px_hsl(var(--primary)/0.3)] short:mb-0.5 short:h-14 short:w-14 short:text-2xl"
               aria-hidden="true"
             >
               {(displayName || currentUser?.email || "?").charAt(0).toUpperCase()}
             </span>
-            <button type="button" onClick={() => setSheet("name")} className="flex items-center gap-2 rounded-xl px-2 font-display text-2xl font-extrabold hover:bg-muted/60">
+            <button type="button" onClick={() => setSheet("name")} className="flex items-center gap-2 rounded-xl px-2 font-display text-2xl font-extrabold hover:bg-muted/60 short:text-xl">
               {displayName || t("profile.user")}
               <FiEdit2 className="h-4 w-4 text-primary" aria-label={t("profilePage.name.title")} />
             </button>
@@ -472,8 +472,8 @@ const Profile = () => {
             </p>
             {memberSince && <p className="text-[13px] text-muted-foreground/80">{t("profilePage.memberSince", { date: memberSince })}</p>}
 
-            <div className="profile-summary mt-4 w-full border-t border-border pt-4">
-              <dl className="profile-summary-list" aria-label={t("profilePage.summary")}>
+            <div className="profile-summary mt-4 w-full border-t border-border pt-4 short:mt-3 short:pt-3">
+              <dl className="profile-summary-list short:gap-1.5" aria-label={t("profilePage.summary")}>
                 {[
                   { label: t("profilePage.movements"), value: summary ? summary.count.toLocaleString(i18n.language) : "–", mask: false },
                   { label: t("profilePage.months"), value: summary ? summary.months : "–", mask: false },
@@ -486,7 +486,7 @@ const Profile = () => {
                 ].map((item) => (
                   <div key={item.label} className="profile-summary-item">
                     <dd className={cn(
-                      "min-w-0 overflow-x-auto whitespace-nowrap text-xl",
+                      "min-w-0 overflow-x-auto whitespace-nowrap text-xl short:text-lg",
                       item.mask ? "amount" : "font-display font-bold tabular-nums tracking-[-0.01em]",
                       item.tone
                     )}>{item.value}</dd>
@@ -505,6 +505,7 @@ const Profile = () => {
               subtitle={activeRecurring.length
                 ? t("profilePage.recurringSummary", { count: activeRecurring.length, amount: formatCompactCurrency(fixedExpenses, i18n.language) })
                 : t("profilePage.recurringEmpty")}
+              subtitleWrap
               subtitleMask={activeRecurring.length > 0}
               to="/recurring"
             />
@@ -515,6 +516,7 @@ const Profile = () => {
               subtitle={budgetCount
                 ? t("profilePage.budgetSummary", { onTrack: budgetsOnTrack, count: budgetCount })
                 : t("profilePage.budgetEmpty")}
+              subtitleWrap
               to="/budgets"
             />
           </SettingsGroup>
@@ -524,7 +526,7 @@ const Profile = () => {
           </Button>
         </div>
 
-        <div className="space-y-6">
+        <div className="space-y-6 short:space-y-4">
           <SettingsGroup title={t("profilePage.preferences")}>
             <SettingsRow
               icon={FiMoon}
@@ -563,6 +565,7 @@ const Profile = () => {
                 tone="blue"
                 title={t("reminders.title")}
                 subtitle={t("reminders.summary")}
+                subtitleWrap
                 testId="row-recurring-reminders"
                 trailing={(
                   <Switch
@@ -587,14 +590,16 @@ const Profile = () => {
               tone="blue"
               title={t("profilePage.monthStart.title")}
               subtitle={startDay > 1 ? t("profilePage.monthStart.summaryPayday", { day: startDay }) : t("profilePage.monthStart.summaryCalendar")}
+              subtitleWrap
               onClick={() => setSheet("monthStart")}
               testId="row-month-start"
             />
-            <SettingsRow icon={FiPlusCircle} title={t("profilePage.quickAdd.title")} subtitle={quickAddSummary} onClick={() => setSheet("quickAdd")} />
+            <SettingsRow icon={FiPlusCircle} title={t("profilePage.quickAdd.title")} subtitle={quickAddSummary} subtitleWrap onClick={() => setSheet("quickAdd")} />
             <SettingsRow
               icon={FiGrid}
               title={t("profilePage.categories.title")}
               subtitle={t("profilePage.categories.summary", { visible: visibleCount, hidden: hiddenCount })}
+              subtitleWrap
               onClick={() => setSheet("categories")}
             />
           </SettingsGroup>
@@ -606,10 +611,11 @@ const Profile = () => {
               title={backingUp ? t("profile.exporting") : t("profilePage.export.title")}
               subtitle={backupStale ? `${t("profilePage.backup.title")} · ${backupSubtitle}` : t("profilePage.export.summary")}
               subtitleTone={backupStale ? "warning" : undefined}
+              subtitleWrap
               onClick={() => setSheet("export")}
               testId="row-export"
             />
-            <SettingsRow icon={FiUpload} tone="blue" title={t("profilePage.import.title")} subtitle={t("profilePage.import.summary")} onClick={() => setSheet("import")} testId="row-import" />
+            <SettingsRow icon={FiUpload} tone="blue" title={t("profilePage.import.title")} subtitle={t("profilePage.import.summary")} subtitleWrap onClick={() => setSheet("import")} testId="row-import" />
             <UpdateChecker />
             {downloads.available && (
               <SettingsRow
@@ -621,17 +627,19 @@ const Profile = () => {
                 subtitle={downloads.primary
                   ? t(`profilePage.downloadApp.summary${downloads.primary.platform.charAt(0).toUpperCase()}${downloads.primary.platform.slice(1)}`)
                   : t("profilePage.downloadApp.summary")}
+                subtitleWrap
                 onClick={() => setSheet("downloadApp")}
                 testId="row-download-app"
               />
             )}
             {(install.canPrompt || install.needsManualSteps) && (
-              <SettingsRow icon={FiSmartphone} title={t("profilePage.install.title")} subtitle={t("profilePage.install.summary")} onClick={installApp} />
+              <SettingsRow icon={FiSmartphone} title={t("profilePage.install.title")} subtitle={t("profilePage.install.summary")} subtitleWrap onClick={installApp} />
             )}
             <SettingsRow
               icon={FiMessageSquare}
               title={t("profilePage.feedback.title")}
               subtitle={t("profilePage.feedback.summary")}
+              subtitleWrap
               onClick={handleFeedback}
               testId="row-feedback"
             />
@@ -645,6 +653,7 @@ const Profile = () => {
                 title={t("profilePage.archive.title")}
                 subtitle={passkeyAdvised ? t("recovery:profile.passkeysAdviceShort") : t("profilePage.archive.summary")}
                 subtitleTone={passkeyAdvised ? "warning" : undefined}
+                subtitleWrap
                 onClick={() => setSheet("archive")}
                 testId="row-archive"
               />
@@ -678,10 +687,10 @@ const Profile = () => {
                 )}
               />
             )}
-            <SettingsRow icon={FiKey} title={t("profilePage.password.title")} subtitle={t("profilePage.password.summary")} onClick={() => setSheet("password")} />
+            <SettingsRow icon={FiKey} title={t("profilePage.password.title")} subtitle={t("profilePage.password.summary")} subtitleWrap onClick={() => setSheet("password")} />
             <SettingsRow icon={FiMail} title={t("profilePage.email.title")} subtitle={currentUser?.email} onClick={() => setSheet("email")} />
             {ACCOUNT_DELETION_ENABLED && (
-              <SettingsRow icon={FiTrash2} title={t("profile.deleteAccountTitle")} subtitle={t("profile.deleteAccountDescription")} onClick={() => setSheet("delete")} />
+              <SettingsRow icon={FiTrash2} title={t("profile.deleteAccountTitle")} subtitle={t("profile.deleteAccountDescription")} subtitleWrap onClick={() => setSheet("delete")} />
             )}
           </SettingsGroup>
 
@@ -729,8 +738,8 @@ const Profile = () => {
       />
       <Sheet open={sheet === "import"} onOpenChange={(next) => !next && close()} title={t("profilePage.import.title")}>
         <SettingsGroup>
-          <SettingsRow icon={FiFileText} tone="green" title={t("csvImport.title")} subtitle={t("csvImport.summary")} onClick={() => setSheet("importCsv")} testId="row-import-csv" />
-          <SettingsRow icon={FiDatabase} tone="amber" title={t("backupRestore.title")} subtitle={t("backupRestore.rowSummary")} onClick={() => setSheet("restore")} testId="row-restore" />
+          <SettingsRow icon={FiFileText} tone="green" title={t("csvImport.title")} subtitle={t("csvImport.summary")} subtitleWrap onClick={() => setSheet("importCsv")} testId="row-import-csv" />
+          <SettingsRow icon={FiDatabase} tone="amber" title={t("backupRestore.title")} subtitle={t("backupRestore.rowSummary")} subtitleWrap onClick={() => setSheet("restore")} testId="row-restore" />
         </SettingsGroup>
       </Sheet>
       {archiveManaged && (

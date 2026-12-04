@@ -35,6 +35,7 @@ import { Link, useOptionalLocation, useOptionalNavigate, useRouteActive } from "
 import { usePlanning } from "../../context/PlanningProvider.jsx";
 import { usePrivacy } from "../../context/PrivacyProvider.jsx";
 import HeaderProfileButton from "../Layout/HeaderProfileButton.jsx";
+import HeaderPrivacyButton from "../Layout/HeaderPrivacyButton.jsx";
 import PullToRefresh from "../ui/PullToRefresh.jsx";
 import Sheet from "../ui/sheet";
 import { FiChevronLeft, FiChevronRight, FiDownload, FiFileText, FiGrid } from "react-icons/fi";
@@ -274,9 +275,9 @@ const TransactionAnalytics = () => {
         </div>
       )}
 
-      <header className="mobile-glass-header flex flex-wrap items-center justify-between gap-3">
-        <h1 className="pl-1 text-[1.75rem] font-extrabold leading-tight md:pl-0 md:text-3xl">{t("analytics.title")}</h1>
-        <div className="flex items-center gap-2">
+      <header className="mobile-glass-header flex flex-wrap items-center justify-between gap-2">
+        <h1 className="min-w-0 truncate pl-1 text-[1.75rem] font-extrabold leading-tight md:pl-0 md:text-3xl">{t("analytics.title")}</h1>
+        <div className="flex shrink-0 items-center gap-1.5">
           {/* Narrow screens and Duo portrait top bar: one button opening a choice of formats. */}
           <Button variant="outline" size="sm" onClick={() => setExportSheetOpen(true)} disabled={!canExport || showSkeleton} className="top-bar-compact-export sm:hidden">
             <FiDownload aria-hidden="true" />
@@ -288,7 +289,8 @@ const TransactionAnalytics = () => {
           <Button variant="outline" size="sm" onClick={exportPdf} disabled={!canExport} className="top-bar-full-export hidden sm:inline-flex">
             {t("analytics.exportPdf")}
           </Button>
-          <HeaderProfileButton className="ml-1" />
+          <HeaderPrivacyButton />
+          <HeaderProfileButton className="ml-0.5" />
         </div>
       </header>
       <div className="space-y-4">
