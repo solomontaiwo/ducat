@@ -29,8 +29,25 @@ public class NativeRefreshPlugin: CAPPlugin, CAPBridgedPlugin {
     private let liftObserver = TouchLiftObserver()
     /// The pull crossed the threshold; the refresh starts when the finger lifts.
     private var refreshPending = false
+    private var lifecycleObservers: [NSObjectProtocol] = []
 
     private static var supported: Bool { !ProcessInfo.processInfo.isiOSAppOnMac }
+
+    override public func load() {
+        let center = NotificationCenter.default
+        lifecycleObservers = [
+            center.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.resetStuckPullIfNeeded() }
+            },
+            center.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.resetStuckPullIfNeeded() }
+            },
+        ]
+    }
+
+    deinit {
+        lifecycleObservers.forEach(NotificationCenter.default.removeObserver)
+    }
 
     @objc func setEnabled(_ call: CAPPluginCall) {
         let enabled = call.getBool("enabled") ?? false
@@ -60,6 +77,7 @@ public class NativeRefreshPlugin: CAPPlugin, CAPBridgedPlugin {
         if liftObserver.view !== scrollView {
             liftObserver.onTouch = { [weak self] in self?.control?.reveal() }
             liftObserver.onLift = { [weak self] in self?.fingerLifted() }
+            liftObserver.onCancel = { [weak self] in self?.pullCancelled() }
             scrollView.addGestureRecognizer(liftObserver)
         }
         guard scrollView.refreshControl !== control else { return }
@@ -98,6 +116,36 @@ public class NativeRefreshPlugin: CAPPlugin, CAPBridgedPlugin {
         startRefresh()
     }
 
+    private func pullCancelled() {
+        refreshPending = false
+        DispatchQueue.main.async { [weak self] in
+            self?.resetStuckPullIfNeeded()
+        }
+    }
+
+    /// Pulling down Notification Center or Control Center from the top edge can
+    /// start a scroll-view overscroll and then interrupt the app before the
+    /// rubber-band settles, leaving `WKWebView.scrollView` shifted down with a
+    /// half-drawn `UIRefreshControl` spinner frozen at the top. Reset any
+    /// interrupted overscroll cleanly when the app resigns or regains focus.
+    private func resetStuckPullIfNeeded() {
+        refreshPending = false
+        guard let control, let scrollView = bridge?.webView?.scrollView,
+              scrollView.refreshControl === control else { return }
+        let minY = -scrollView.adjustedContentInset.top
+        let overscrolled = scrollView.contentOffset.y < minY - 0.5
+        guard overscrolled || control.isRefreshing else { return }
+        if control.isRefreshing { control.endRefreshing() }
+        if scrollView.panGestureRecognizer.isEnabled {
+            scrollView.panGestureRecognizer.isEnabled = false
+            scrollView.panGestureRecognizer.isEnabled = true
+        }
+        scrollView.setContentOffset(CGPoint(x: scrollView.contentOffset.x, y: minY), animated: false)
+        scrollView.refreshControl = nil
+        scrollView.refreshControl = control
+        control.reveal()
+    }
+
     /// The page takes over with its own spinner, in the same place, while the
     /// content springs back.
     private func startRefresh() {
@@ -119,6 +167,7 @@ public class NativeRefreshPlugin: CAPPlugin, CAPBridgedPlugin {
 final class TouchLiftObserver: UIGestureRecognizer, UIGestureRecognizerDelegate {
     var onTouch: (() -> Void)?
     var onLift: (() -> Void)?
+    var onCancel: (() -> Void)?
 
     init() {
         super.init(target: nil, action: nil)
@@ -135,18 +184,22 @@ final class TouchLiftObserver: UIGestureRecognizer, UIGestureRecognizerDelegate 
 
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
         super.touchesEnded(touches, with: event)
-        finishIfLifted(event)
+        finishIfLifted(event, cancelled: false)
     }
 
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
         super.touchesCancelled(touches, with: event)
-        finishIfLifted(event)
+        finishIfLifted(event, cancelled: true)
     }
 
-    private func finishIfLifted(_ event: UIEvent) {
+    private func finishIfLifted(_ event: UIEvent, cancelled: Bool) {
         let active = event.allTouches?.filter { $0.phase != .ended && $0.phase != .cancelled } ?? []
         guard active.isEmpty else { return }
-        onLift?()
+        if cancelled {
+            onCancel?()
+        } else {
+            onLift?()
+        }
         state = .failed
     }
 
