@@ -1798,7 +1798,7 @@ test("transaction modal opens centered on desktop and animates open and close", 
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
   const openAnimation = await dialog.evaluate((el) => getComputedStyle(el).animationName);
-  expect(openAnimation).toBe(isPhone ? "dialog-sheet-in" : "dialog-pop-in");
+  expect(openAnimation).toBe(isPhone ? "dialog-full-sheet-in" : "dialog-pop-in");
 
   // Wait for the opening animation to settle, then check placement.
   await dialog.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
@@ -1836,11 +1836,11 @@ test("transaction modal opens centered on desktop and animates open and close", 
     observer.observe(el, { attributes: true, attributeFilter: ["data-state"] });
   }));
   await page.keyboard.press("Escape");
-  expect(await closeAnimationPromise).toBe(isPhone ? "dialog-sheet-out" : "dialog-pop-out");
+  expect(await closeAnimationPromise).toBe(isPhone ? "dialog-full-sheet-out" : "dialog-pop-out");
   if (isPhone) {
     const overlay = page.locator(".dialog-overlay-full-sheet");
     await expect(overlay).toHaveAttribute("data-state", "closed");
-    expect(await overlay.evaluate((el) => getComputedStyle(el).animationDelay)).toBe("0.2s");
+    expect(await overlay.evaluate((el) => getComputedStyle(el).animationDelay)).toBe("0.04s");
   }
   await expect(dialog).toBeHidden();
 });

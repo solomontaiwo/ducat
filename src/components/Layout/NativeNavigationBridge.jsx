@@ -3,6 +3,7 @@ import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { subscribeNativeNavigation, updateNativeNavigation } from "../../platform/nativeNavigation.js";
 import { isTabPath } from "../../router/tabs.js";
+import { useAnyDialogOpen } from "../ui/dialogStack.js";
 
 /**
  * Keeps the native iOS tab bar (bottom bar on iPhone, vertical bar on the
@@ -11,6 +12,10 @@ import { isTabPath } from "../../router/tabs.js";
  */
 const NativeNavigationBridge = ({ onAvailabilityChange, visible, layout, path, addEnabled, profilePath, onNavigate, onAdd }) => {
   const { t } = useTranslation();
+  // The native tab bar steps aside while any dialog or sheet is open.
+  // Keeping this subscription here avoids re-rendering AppLayout on dialog transitions.
+  const anyDialogOpen = useAnyDialogOpen();
+  const effectiveVisible = Boolean(visible && !anyDialogOpen);
   // Listeners are registered once and read the latest callbacks through refs.
   const callbacks = useRef({ onAvailabilityChange, onNavigate, onAdd, path, profilePath });
   callbacks.current = { onAvailabilityChange, onNavigate, onAdd, path, profilePath };
@@ -47,7 +52,7 @@ const NativeNavigationBridge = ({ onAvailabilityChange, visible, layout, path, a
   // layout decides whether iOS shows the vertical bar at all.
   useEffect(() => {
     const state = {
-      visible,
+      visible: effectiveVisible,
       layout,
       path,
       addEnabled,
@@ -63,7 +68,7 @@ const NativeNavigationBridge = ({ onAvailabilityChange, visible, layout, path, a
     };
     lastStateRef.current = state;
     updateNativeNavigation(state);
-  }, [visible, layout, path, addEnabled, profilePath, t]);
+  }, [effectiveVisible, layout, path, addEnabled, profilePath, t]);
 
   return null;
 };

@@ -39,8 +39,11 @@ const BottomNavigation = ({ onAdd, addDisabled = false }) => {
           {activeIndex >= 0 && (
             <span
               aria-hidden="true"
-              className="glass-active absolute bottom-1.5 top-1.5 rounded-full transition-[left] duration-300 ease-out motion-reduce:transition-none"
-              style={{ width: "calc((100% - 12px) / 3)", left: `calc(6px + ${activeIndex} * (100% - 12px) / 3)` }}
+              className="glass-active absolute bottom-1.5 left-1.5 top-1.5 rounded-full transition-transform duration-300 ease-out motion-reduce:transition-none"
+              style={{
+                width: "calc((100% - 12px) / 3)",
+                transform: `translate3d(${activeIndex * 100}%, 0, 0)`,
+              }}
             />
           )}
           {items.map((item) => {

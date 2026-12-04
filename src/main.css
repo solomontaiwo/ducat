@@ -159,8 +159,8 @@
    */
   .glass,
   .glass-thick {
-    -webkit-backdrop-filter: blur(28px) saturate(180%);
-    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
+    backdrop-filter: blur(20px) saturate(170%);
   }
   .glass {
     background: rgb(var(--glass-bg));
@@ -171,8 +171,8 @@
     background: rgb(var(--glass-thick-bg));
     border: 1px solid rgb(var(--glass-border));
     box-shadow: inset 0 1px 0 rgb(var(--glass-highlight)), 0 20px 50px rgb(20 25 36 / 0.2);
-    -webkit-backdrop-filter: blur(34px) saturate(180%);
-    backdrop-filter: blur(34px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+    backdrop-filter: blur(22px) saturate(170%);
   }
   .glass-tint {
     background: linear-gradient(180deg, hsl(var(--primary) / 0.92), hsl(var(--hero) / 0.94));
@@ -223,8 +223,8 @@
       background: rgb(var(--glass-bg));
       border: 1px solid rgb(var(--glass-border));
       box-shadow: inset 0 1px 0 rgb(var(--glass-highlight)), var(--glass-shadow);
-      -webkit-backdrop-filter: blur(28px) saturate(180%);
-      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(170%);
+      backdrop-filter: blur(20px) saturate(170%);
     }
   }
   /* Short phone screens (iPhone Duo outer screen, phones in landscape). */
@@ -272,8 +272,8 @@
       border-bottom: 1px solid hsl(var(--border) / 0.5);
       background: hsl(var(--background) / 0.84);
       box-shadow: none;
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
-      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(170%);
+      backdrop-filter: blur(20px) saturate(170%);
     }
     html[data-top-corner-bar="true"] .mobile-glass-header h1 {
       padding-left: 0;
@@ -824,9 +824,10 @@
  * Entering the app (after signing in, or after Face ID / Touch ID unlocks it):
  * the lock screen dissolves and grows towards the viewer while the app settles
  * into place from slightly further away, as when iOS opens an app. Only
- * opacity, transform and filter are animated, and fill-mode `backwards` leaves
- * no transform behind, so fixed elements inside the page are not affected
- * once the animation ends.
+ * opacity and transform are animated (never `filter: blur()`, which forces
+ * costly full-viewport offscreen blur passes on every frame), and fill-mode
+ * `backwards` leaves no transform behind, so fixed elements inside the page
+ * are not affected once the animation ends.
  */
 .app-lock.is-leaving {
   pointer-events: none;
@@ -857,12 +858,12 @@
   to { opacity: 0; }
 }
 @keyframes app-lock-content-out {
-  from { opacity: 1; transform: none; filter: none; }
-  to { opacity: 0; transform: scale(1.12); filter: blur(8px); }
+  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  to { opacity: 0; transform: translate3d(0, 0, 0) scale(1.1); }
 }
 @keyframes app-lock-content-in {
-  from { opacity: 0; transform: translateY(12px) scale(0.98); }
-  to { opacity: 1; transform: none; }
+  from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.98); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 @keyframes app-lock-icon-in {
   from { opacity: 0; transform: scale(0.4) rotate(-20deg); }
@@ -873,12 +874,12 @@
   to { opacity: 1; }
 }
 @keyframes app-shell-zoom {
-  from { transform: translateY(14px) scale(0.97); }
-  to { transform: none; }
+  from { transform: translate3d(0, 14px, 0) scale(0.97); }
+  to { transform: translate3d(0, 0, 0) scale(1); }
 }
 @keyframes app-shell-zoom-unlock {
-  from { transform: scale(0.94); filter: blur(6px); }
-  to { transform: none; filter: none; }
+  from { opacity: 0.92; transform: translate3d(0, 0, 0) scale(0.95); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
 /*
@@ -892,12 +893,12 @@
   animation: vt-app-in var(--motion-reveal) var(--ease-enter) both;
 }
 @keyframes vt-auth-out {
-  from { opacity: 1; transform: none; filter: none; }
-  to { opacity: 0; transform: scale(1.06); filter: blur(6px); }
+  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  to { opacity: 0; transform: translate3d(0, 0, 0) scale(1.05); }
 }
 @keyframes vt-app-in {
-  from { opacity: 0; transform: scale(0.96); }
-  to { opacity: 1; transform: none; }
+  from { opacity: 0; transform: translate3d(0, 0, 0) scale(0.96); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
 /* Sign-in with Face ID / Touch ID: the button turns into a progress state. */
@@ -1011,10 +1012,10 @@ html[data-top-corner-bar="true"] .sync-status {
   border-top-color: hsl(var(--primary));
   animation: sync-spin 0.8s linear infinite;
 }
-@keyframes sync-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-@keyframes sync-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-4px); } }
+@keyframes sync-in { from { opacity: 0; transform: translate3d(0, -6px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+@keyframes sync-out { from { opacity: 1; transform: translate3d(0, 0, 0); } to { opacity: 0; transform: translate3d(0, -4px, 0); } }
 @keyframes sync-swap { from { opacity: 0; } to { opacity: 1; } }
-@keyframes sync-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@keyframes sync-slide { from { transform: translate3d(-100%, 0, 0); } to { transform: translate3d(250%, 0, 0); } }
 @keyframes sync-spin { to { transform: rotate(360deg); } }
 
 .row-reveal {
@@ -1141,18 +1142,23 @@ body::-webkit-scrollbar-thumb {
 }
 
 @keyframes page-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 @keyframes toast-in {
-  from { opacity: 0; transform: translateY(-12px) scale(0.96); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from { opacity: 0; transform: translate3d(0, -12px, 0) scale(0.96); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
 @keyframes toast-out {
-  from { opacity: 1; transform: translateY(0) scale(1); }
-  to { opacity: 0; transform: translateY(-8px) scale(0.97); }
+  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  to { opacity: 0; transform: translate3d(0, -8px, 0) scale(0.97); }
+}
+
+@keyframes toast-timer {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
 }
 
 @keyframes dialog-overlay-in {
@@ -1166,28 +1172,39 @@ body::-webkit-scrollbar-thumb {
 }
 
 @keyframes dialog-pop-in {
-  from { opacity: 0; transform: translateY(10px) scale(0.96); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.96); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
 @keyframes dialog-pop-out {
-  from { opacity: 1; transform: translateY(0) scale(1); }
-  to { opacity: 0; transform: translateY(6px) scale(0.97); }
+  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  to { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.97); }
 }
 
 @keyframes dialog-sheet-in {
-  from { transform: translateY(100%); }
-  to { transform: translateY(0); }
+  from { transform: translate3d(0, 100%, 0); }
+  to { transform: translate3d(0, 0, 0); }
 }
 
 @keyframes dialog-sheet-out {
-  from { transform: translateY(0); }
-  to { transform: translateY(100%); }
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, 100%, 0); }
 }
 
-.animate-page-in { animation: page-in var(--motion-short) var(--ease-enter) both; }
-.animate-toast-in { animation: toast-in var(--motion-medium) var(--ease-enter) both; }
+@keyframes dialog-full-sheet-in {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes dialog-full-sheet-out {
+  from { opacity: 1; transform: translate3d(0, 0, 0); }
+  to { opacity: 0; transform: translate3d(0, 12px, 0); }
+}
+
+.animate-page-in { animation: page-in var(--motion-short) var(--ease-enter) backwards; }
+.animate-toast-in { animation: toast-in var(--motion-medium) var(--ease-enter) backwards; }
 .animate-toast-out { animation: toast-out var(--motion-exit) var(--ease-exit) both; }
+.toast-timer { animation: toast-timer linear forwards; will-change: transform; }
 
 .dialog-overlay[data-state="open"] {
   animation: dialog-overlay-in var(--motion-medium) ease-out both;
@@ -1198,7 +1215,7 @@ body::-webkit-scrollbar-thumb {
 }
 
 .dialog-motion-center[data-state="open"] {
-  animation: dialog-pop-in var(--motion-medium) var(--ease-enter) both;
+  animation: dialog-pop-in var(--motion-medium) var(--ease-enter) backwards;
 }
 
 .dialog-motion-center[data-state="closed"] {
@@ -1206,7 +1223,7 @@ body::-webkit-scrollbar-thumb {
 }
 
 .dialog-motion-sheet[data-state="open"] {
-  animation: dialog-sheet-in var(--motion-sheet) var(--ease-sheet) both;
+  animation: dialog-sheet-in var(--motion-sheet) var(--ease-sheet) backwards;
 }
 
 .dialog-motion-sheet[data-state="closed"] {
@@ -1214,28 +1231,46 @@ body::-webkit-scrollbar-thumb {
 }
 
 @media (max-width: 639.98px) {
-  /* Keep the page covered while the full-screen sheet moves or resizes. */
+  /* Keep the page covered while the full-screen sheet is open or resizing
+     with the keyboard, while fading in quickly instead of flashing blank. */
   :root .dialog-overlay.dialog-overlay-full-sheet {
     background: hsl(var(--background));
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
   .dialog-overlay-full-sheet[data-state="open"] {
-    animation: none;
+    animation: dialog-overlay-in 120ms ease-out both;
   }
   .dialog-overlay-full-sheet[data-state="closed"] {
-    animation: dialog-overlay-out 150ms ease-in 200ms both;
+    animation: dialog-overlay-out 140ms ease-in 40ms both;
   }
   .dialog-place-sheet {
     background: hsl(var(--background));
+    box-shadow: none;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+    contain: layout style paint;
+  }
+  /* Bottom sheets sit over an already-blurred overlay: avoiding a second
+     stacked backdrop-filter keeps slide-in and drag-to-dismiss smooth on
+     low-end GPUs. */
+  .dialog-place-bottom {
+    background: hsl(var(--card));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    contain: layout style paint;
+  }
+  .dialog-place-sheet.dialog-motion-sheet[data-state="open"] {
+    animation: dialog-full-sheet-in var(--motion-short) var(--ease-enter) backwards;
+  }
+  .dialog-place-sheet.dialog-motion-sheet[data-state="closed"] {
+    animation: dialog-full-sheet-out var(--motion-exit) var(--ease-exit) both;
   }
 }
 
 @media (min-width: 640px) {
   .dialog-motion-sheet[data-state="open"] {
-    animation: dialog-pop-in var(--motion-medium) var(--ease-enter) both;
+    animation: dialog-pop-in var(--motion-medium) var(--ease-enter) backwards;
   }
 
   .dialog-motion-sheet[data-state="closed"] {
@@ -1245,11 +1280,11 @@ body::-webkit-scrollbar-thumb {
 
 /* Sign-in and sign-up card: rises and fades in once. */
 .auth-card-in {
-  animation: auth-card-in var(--motion-long) var(--ease-enter) both;
+  animation: auth-card-in var(--motion-long) var(--ease-enter) backwards;
 }
 @keyframes auth-card-in {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: none; }
+  from { opacity: 0; transform: translate3d(0, 16px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 @media (prefers-reduced-motion: reduce) {
   .auth-card-in { animation: none; }
@@ -1751,12 +1786,12 @@ body::-webkit-scrollbar-thumb {
     .transactions-sidebar .transaction-totals > div + div { border-top: 1px solid hsl(var(--border)); }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .transaction-inspector { animation: transaction-inspector-in var(--motion-medium) var(--ease-enter) both; }
+    .transaction-inspector { animation: transaction-inspector-in var(--motion-medium) var(--ease-enter) backwards; }
   }
 }
 
 @keyframes transaction-inspector-in {
-  from { opacity: 0; transform: translateX(0.5rem); }
+  from { opacity: 0; transform: translate3d(0.5rem, 0, 0); }
 }
 
 /* On touch screens the rail keeps a short label under each section's icon. */
@@ -1826,7 +1861,7 @@ body::-webkit-scrollbar-thumb {
 .plan-days i.past { background: hsl(var(--muted)); }
 .plan-days i.today { background: hsl(var(--income)); }
 @media (prefers-reduced-motion: no-preference) {
-  .dashboard-plan, .month-glance { animation: transaction-inspector-in var(--motion-medium) var(--ease-enter) both; }
+  .dashboard-plan, .month-glance { animation: transaction-inspector-in var(--motion-medium) var(--ease-enter) backwards; }
 }
 
 /*

@@ -66,6 +66,42 @@ NativeRefreshSpinner.propTypes = {
 };
 
 /**
+ * Owns the native refresh registration and dialog-open subscription for the
+ * active page only, so opening a dialog never re-renders PullToRefresh or
+ * kept-alive background tabs.
+ */
+const NativeRefreshHost = ({ rootRef, onTrigger }) => {
+  const anyDialogOpen = useAnyDialogOpen();
+  const enabled = !anyDialogOpen;
+  const latestTrigger = useRef(onTrigger);
+  latestTrigger.current = onTrigger;
+
+  useEffect(() => {
+    if (!enabled) return undefined;
+    const pageCenter = () => {
+      const rect = rootRef.current?.getBoundingClientRect();
+      return rect && rect.width > 0 ? rect.left + rect.width / 2 : undefined;
+    };
+    return registerNativeRefresh((position) => latestTrigger.current(position ?? { x: pageCenter(), y: null }), pageCenter);
+  }, [enabled, rootRef]);
+
+  // The native spinner is centred over this page: follow its layout.
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!enabled || !root || typeof ResizeObserver === "undefined") return undefined;
+    const observer = new ResizeObserver(() => updateNativeRefreshOffset());
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, [enabled, rootRef]);
+
+  return null;
+};
+NativeRefreshHost.propTypes = {
+  rootRef: PropTypes.shape({ current: PropTypes.any }).isRequired,
+  onTrigger: PropTypes.func.isRequired,
+};
+
+/**
  * Pull to refresh for mobile views.
  *
  * In the iOS app the gesture belongs to the system refresh control (see
@@ -79,57 +115,43 @@ NativeRefreshSpinner.propTypes = {
 const PullToRefresh = ({ onRefresh, disabled = false, children, className }) => {
   const native = useNativeRefreshAvailable();
   const active = useRouteActive();
-  const anyDialogOpen = useAnyDialogOpen();
   const [nativeRefreshing, setNativeRefreshing] = useState(false);
   const [spinnerAt, setSpinnerAt] = useState(null);
   const rootRef = useRef(null);
   const latestRefresh = useRef(onRefresh);
   latestRefresh.current = onRefresh;
-  const nativeEnabled = native && active && !disabled && !anyDialogOpen;
+  const canUseNative = native && active && !disabled;
 
-  useEffect(() => {
-    if (!nativeEnabled) return undefined;
-    const pageCenter = () => {
-      const rect = rootRef.current?.getBoundingClientRect();
-      return rect && rect.width > 0 ? rect.left + rect.width / 2 : undefined;
-    };
-    return registerNativeRefresh(async (position) => {
-      setSpinnerAt(position ?? { x: pageCenter(), y: null });
-      setNativeRefreshing(true);
-      const started = Date.now();
-      try {
-        await latestRefresh.current?.();
-      } finally {
-        const remaining = MIN_REFRESH_MS - (Date.now() - started);
-        if (remaining > 0) await wait(remaining);
-        setNativeRefreshing(false);
-      }
-    }, pageCenter);
-  }, [nativeEnabled]);
-
-  // The native spinner is centred over this page: follow its layout.
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!nativeEnabled || !root || typeof ResizeObserver === "undefined") return undefined;
-    const observer = new ResizeObserver(() => updateNativeRefreshOffset());
-    observer.observe(root);
-    return () => observer.disconnect();
-  }, [nativeEnabled]);
+  const handleNativeRefresh = useCallback(async (position) => {
+    setSpinnerAt(position);
+    setNativeRefreshing(true);
+    const started = Date.now();
+    try {
+      await latestRefresh.current?.();
+    } finally {
+      const remaining = MIN_REFRESH_MS - (Date.now() - started);
+      if (remaining > 0) await wait(remaining);
+      setNativeRefreshing(false);
+    }
+  }, []);
 
   // Same tree either way, so the page never remounts if the native control
   // turns out to be unavailable; with it, the web gesture stays off.
   return (
-    <WebPullToRefresh
-      onRefresh={onRefresh}
-      disabled={disabled || native}
-      native={native}
-      nativeRefreshing={nativeRefreshing}
-      spinnerAt={spinnerAt}
-      rootRef={rootRef}
-      className={className}
-    >
-      {children}
-    </WebPullToRefresh>
+    <>
+      {canUseNative && <NativeRefreshHost rootRef={rootRef} onTrigger={handleNativeRefresh} />}
+      <WebPullToRefresh
+        onRefresh={onRefresh}
+        disabled={disabled || native}
+        native={native}
+        nativeRefreshing={nativeRefreshing}
+        spinnerAt={spinnerAt}
+        rootRef={rootRef}
+        className={className}
+      >
+        {children}
+      </WebPullToRefresh>
+    </>
   );
 };
 

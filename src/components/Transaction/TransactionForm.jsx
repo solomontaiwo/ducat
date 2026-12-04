@@ -23,6 +23,7 @@ import Switch from "../ui/switch";
 import { hapticSuccess } from "../../platform/haptics.js";
 import { dismissKeyboardOnEnter } from "../../platform/native.js";
 import { isMobile } from "../../platform/index.js";
+import { getCachedReceiptSources, loadReceiptSources } from "../../platform/receiptSources.js";
 import TransactionCategoryPicker from "./TransactionCategoryPicker.jsx";
 
 // A new recurring rule starts automatic; "ask me first" is chosen in Recurring.
@@ -43,7 +44,7 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
   const { t, i18n } = useTranslation();
   const currency = useAccountCurrency();
   const [submitting, setSubmitting] = useState(false);
-  const [receiptSources, setReceiptSources] = useState(null);
+  const [receiptSources, setReceiptSources] = useState(() => (allowReceiptScan ? getCachedReceiptSources() : null));
   const [receiptSourcesOpen, setReceiptSourcesOpen] = useState(false);
   const [scanning, setScanning] = useState(false);
   const amountInputRef = useRef(null);
@@ -56,12 +57,18 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
   const [repeat, setRepeat] = useState(DEFAULT_REPEAT);
 
   useEffect(() => {
-    if (!allowReceiptScan) return undefined;
+    if (!allowReceiptScan) {
+      setReceiptSources(null);
+      return undefined;
+    }
+    const cached = getCachedReceiptSources();
+    if (cached) {
+      setReceiptSources(cached);
+      return undefined;
+    }
     let active = true;
-    import("../../platform/receiptScanner.js")
-      .then(({ getReceiptSources }) => getReceiptSources())
-      .then((sources) => { if (active) setReceiptSources(sources); })
-      .catch(() => {});
+    loadReceiptSources()
+      .then((sources) => { if (active && sources) setReceiptSources(sources); });
     return () => { active = false; };
   }, [allowReceiptScan]);
 
@@ -69,11 +76,13 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
     const fields = fieldsRef.current;
     if (!fields) return undefined;
     let frame;
+    const isEditableField = (node) => Boolean(node && fields.contains(node) && node.matches("input, textarea, [contenteditable='true']"));
     const revealFocusedField = () => {
+      if (!isEditableField(document.activeElement)) return;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         const field = document.activeElement;
-        if (!fields.contains(field) || !field.matches("input, textarea, [contenteditable='true']")) return;
+        if (!isEditableField(field)) return;
         const bounds = fields.getBoundingClientRect();
         const fieldBounds = field.getBoundingClientRect();
         const top = bounds.top + fields.clientTop;
@@ -107,16 +116,20 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
 
   const recentCategories = useMemo(() => {
     if (!quickEntry) return [];
-    const recent = new Map();
     const byValue = new Map(categories.map((category) => [category.value, category]));
-    const newest = [...history].sort(compareTransactions);
-    for (const item of newest) {
-      if (item.type === formData.type && byValue.has(item.category)) {
-        recent.set(item.category, byValue.get(item.category));
-        if (recent.size === 3) break;
+    const latestByCategory = new Map();
+    for (const item of history) {
+      if (item.type !== formData.type || !byValue.has(item.category)) continue;
+      const current = latestByCategory.get(item.category);
+      if (!current || compareTransactions(item, current) < 0) {
+        latestByCategory.set(item.category, item);
       }
     }
-    return recent.size ? [...recent.values()] : categories.slice(0, 3);
+    if (!latestByCategory.size) return categories.slice(0, 3);
+    return [...latestByCategory.entries()]
+      .sort(([, a], [, b]) => compareTransactions(a, b))
+      .slice(0, 3)
+      .map(([value]) => byValue.get(value));
   }, [quickEntry, categories, history, formData.type]);
 
   const today = todayDateKey();
