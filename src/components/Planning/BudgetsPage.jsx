@@ -12,6 +12,7 @@ import { useAccountCurrency } from "../../hooks/useAccountCurrency.js";
 import { minorToMajor, parseMoneyToMinor } from "../../utils/money.js";
 import { AVERAGE_MONTHS, averageByCategory, averageRange, budgetRows, suggestLimitMinor } from "../../utils/budgets.js";
 import BackButton from "./BackButton.jsx";
+import HeaderProfileButton from "../Layout/HeaderProfileButton.jsx";
 import { normalizeLanguage } from "../../utils/language.js";
 import { useMonthRange } from "../../hooks/useMonthRange.js";
 import { useTransactionRange } from "../../hooks/useTransactionRange.js";
@@ -129,7 +130,8 @@ const BudgetsPage = () => {
     <div className="budgets-workspace mx-auto w-full max-w-2xl space-y-5 md:space-y-6 short:space-y-4">
       <header className="mobile-glass-header flex items-center gap-2">
         <div className="subpage-back-slot md:hidden"><BackButton /></div>
-        <h1 className="text-[1.75rem] font-extrabold leading-tight md:text-3xl">{t("budgets.title")}</h1>
+        <h1 className="min-w-0 truncate text-[1.75rem] font-extrabold leading-tight md:text-3xl">{t("budgets.title")}</h1>
+        <HeaderProfileButton className="planning-header-profile ml-auto" />
       </header>
 
       <div className="budget-layout space-y-5 md:space-y-6 short:space-y-4">

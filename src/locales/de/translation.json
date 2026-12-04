@@ -163,7 +163,9 @@
     "mainNavigation": "Hauptnavigation",
     "demoBadge": "Demo: {{count}} von {{max}} Buchungen",
     "profileAndSettings": "Profil und Einstellungen",
-    "hideKeyboard": "Tastatur ausblenden"
+    "hideKeyboard": "Tastatur ausblenden",
+    "recurring": "Wiederkehrend",
+    "budgets": "Budgets"
   },
   "landing": {
     "badge": "Keine Werbung · deine Daten gehören dir",

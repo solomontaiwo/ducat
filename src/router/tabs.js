@@ -3,9 +3,11 @@
  * their scroll position across switches.
  */
 export const TAB_PATHS = Object.freeze(["/dashboard", "/transactions", "/analytics"]);
+export const NATIVE_TAB_PATHS = Object.freeze(["/dashboard", "/transactions", "/analytics", "/recurring", "/budgets"]);
 export const BOTTOM_NAV_HEIGHT_PX = 76;
 
 export const isTabPath = (pathname) => TAB_PATHS.includes(pathname);
+export const isNativeTabPath = (pathname) => NATIVE_TAB_PATHS.includes(pathname);
 
 /**
  * Every in-app workspace kept mounted once opened and warmed in the background,

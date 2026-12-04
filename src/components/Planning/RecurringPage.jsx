@@ -28,6 +28,7 @@ import { cn } from "../../lib/utils.js";
 import UpcomingList from "./UpcomingList.jsx";
 import { useFitRows, useFitScreen } from "../../hooks/useFitRows.js";
 import BackButton from "./BackButton.jsx";
+import HeaderProfileButton from "../Layout/HeaderProfileButton.jsx";
 import { shortDate, toAmountInput } from "./planningFormat.js";
 
 // What the empty page shows can repeat, as examples rather than data.
@@ -217,7 +218,8 @@ const RecurringPage = () => {
     <div className="page-shell recurring-workspace">
       <header className="mobile-glass-header flex items-center gap-2">
         <div className="subpage-back-slot md:hidden"><BackButton /></div>
-        <h1 className="text-[1.75rem] font-extrabold leading-tight md:text-3xl">{t("recurring.title")}</h1>
+        <h1 className="min-w-0 truncate text-[1.75rem] font-extrabold leading-tight md:text-3xl">{t("recurring.title")}</h1>
+        <HeaderProfileButton className="planning-header-profile ml-auto" />
       </header>
 
       {recurring.length > 0 && (

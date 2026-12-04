@@ -163,7 +163,9 @@
     "mainNavigation": "Navigare principală",
     "demoBadge": "Demo: {{count}} din {{max}} tranzacții",
     "profileAndSettings": "Profil și setări",
-    "hideKeyboard": "Ascunde tastatura"
+    "hideKeyboard": "Ascunde tastatura",
+    "recurring": "Recurente",
+    "budgets": "Bugete"
   },
   "landing": {
     "badge": "Fără reclame · datele tale rămân ale tale",

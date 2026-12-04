@@ -14,8 +14,8 @@ import { cn } from "../../lib/utils.js";
  */
 const HeaderProfileButton = ({ className }) => {
   const { t } = useTranslation();
-  const { currentUser, profileName } = useAuth();
-  const { isDemo } = useUnifiedTransactions();
+  const { currentUser, profileName } = useAuth() || {};
+  const { isDemo } = useUnifiedTransactions() || {};
 
   if (!currentUser && !isDemo) return null;
   const base = "header-profile-link flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition md:hidden";

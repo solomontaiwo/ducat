@@ -44,6 +44,7 @@ vi.mock("../src/platform/haptics.js", () => ({
   hapticTap: vi.fn(async () => true),
 }));
 vi.mock("../src/components/Planning/BackButton.jsx", () => ({ default: () => null }));
+vi.mock("../src/components/Layout/HeaderProfileButton.jsx", () => ({ default: () => null }));
 vi.mock("../src/components/Planning/UpcomingList.jsx", () => ({ default: () => null }));
 
 import RecurringPage from "../src/components/Planning/RecurringPage.jsx";

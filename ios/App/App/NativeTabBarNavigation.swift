@@ -4,12 +4,14 @@ import Capacitor
 /// Native tab bar that replaces the web app's own navigation on iPhone.
 ///
 /// UIKit decides where the bar goes:
-/// - iPhone & iPhone Duo inner screen in portrait (iOS 27+): the Liquid Glass
-///   tab bar at the bottom, with the "new movement" action as the prominent tab
-///   (its own round button beside the bar). Profile stays in the page header.
-/// - iPhone Duo outer screen & inner screen in landscape (iOS 27.1+): the
-///   "vertical bar" next to the vertical status bar, where a web tab bar cannot
-///   go. Profile is a fourth tab there, replacing the web sidebar.
+/// - Standard iPhone (iOS 27+): the Liquid Glass tab bar at the bottom with
+///   the 3 core tabs + prominent "+". Profile stays in the page header.
+/// - iPhone Duo outer screen (466×678, iOS 27.1+): the vertical bar next to
+///   the vertical status bar with the 3 core tabs + Profile + prominent "+".
+/// - iPhone Duo inner screen (669×951 portrait / 951×669 landscape): all 5 app
+///   sections (Overview, Transactions, Insights, Recurring, Budgets) + prominent
+///   "+" in the vertical bar (landscape) or bottom bar (portrait), with Profile
+///   staying in the page header in both orientations.
 /// Everywhere else (older iOS, iPad, Mac, the web and desktop builds) the web
 /// app keeps its own navigation.
 @available(iOS 27.0, *)
@@ -21,11 +23,16 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         let symbol: String
     }
 
-    private static let destinations = [
+    private static let coreDestinations = [
         Destination(identifier: "dashboard", path: "/dashboard", title: "Overview", symbol: "house"),
         Destination(identifier: "transactions", path: "/transactions", title: "Transactions", symbol: "list.bullet"),
         Destination(identifier: "analytics", path: "/analytics", title: "Insights", symbol: "chart.bar"),
     ]
+    private static let planningDestinations = [
+        Destination(identifier: "recurring", path: "/recurring", title: "Recurring", symbol: "repeat"),
+        Destination(identifier: "budgets", path: "/budgets", title: "Budgets", symbol: "target"),
+    ]
+    private static let allDestinations = coreDestinations + planningDestinations
     private static let profileIdentifier = "profile"
     private static let profilePath = "/profile"
     private static let addIdentifier = "add"
@@ -78,6 +85,8 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
     private var currentProfileSymbol = "gearshape"
     /// Last vertical-bar presentation mode applied to tab titles/icons.
     private var appliedVerticalBarStyling: Bool?
+    /// Last inner-screen (all 5 sections) mode applied to the tab list.
+    private var appliedAllSections: Bool?
     /// True while `refreshTabs` swaps `UITab` instances so UIKit's intermediate
     /// selection callback never navigates the web app back to the first tab.
     private var isRebuildingTabs = false
@@ -163,7 +172,7 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
     init(content: UIViewController) {
         self.content = content
         var hosts: [String: UIViewController] = [:]
-        destinationTabs = Self.destinations.map { destination -> UITab in
+        destinationTabs = Self.coreDestinations.map { destination -> UITab in
             let host = UIViewController()
             host.view.backgroundColor = .systemBackground
             hosts[destination.identifier] = host
@@ -220,14 +229,23 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        // Unfolding from the outer screen (466×678) to the inner screen in
+        // landscape (951×669) keeps `verticalBarEdge` unchanged while changing
+        // bounds: re-evaluate the 4+1 vs 5+1 tab set when screen size crosses
+        // the inner-screen threshold.
+        if !isRebuildingTabs,
+           (appliedAllSections != supportsAllSections || appliedVerticalBarStyling != hasVerticalBar) {
+            refreshVisibility()
+        }
         // Defensive: the web app must always be on screen inside a tab host.
         if content.viewIfLoaded?.window == nil { attachContentToSelectedTab() }
         layoutVerticalBarButtons(animated: false)
     }
 
     private func attachContentToSelectedTab() {
-        let identifier = selectedTab?.identifier ?? Self.destinations[0].identifier
-        if let host = hosts[identifier] ?? hosts[Self.destinations[0].identifier] {
+        let fallbackId = Self.coreDestinations[0].identifier
+        let identifier = selectedTab?.identifier ?? fallbackId
+        if let host = hosts[identifier] ?? hosts[fallbackId] {
             attachContent(to: host)
         }
     }
@@ -239,6 +257,25 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         return Self.debugForcedVerticalBar
     }
 
+    /// True on screens wide enough in both dimensions for all 5 app sections
+    /// in the native bar (iPhone Duo inner screen: 669×951 / 951×669 pt).
+    private var supportsAllSections: Bool {
+        let boundsSize = viewIfLoaded?.bounds.size ?? .zero
+        let size = boundsSize.width > 0 && boundsSize.height > 0
+            ? boundsSize
+            : (viewIfLoaded?.window?.bounds.size ?? .zero)
+        return min(size.width, size.height) >= 600
+    }
+
+    /// Profile lives as a 4th tab only on the compact outer-screen vertical bar.
+    /// On the inner screen (both portrait and landscape) all 5 sections fill
+    /// the bar and Profile stays in the page header.
+    private var showsProfileTab: Bool { hasVerticalBar && !supportsAllSections }
+
+    private var activeDestinations: [Destination] {
+        supportsAllSections ? Self.allDestinations : Self.coreDestinations
+    }
+
     /// Whether this bar replaces the web one: always on iPhone, elsewhere only
     /// while the system offers a vertical bar.
     private var replacesWebNavigation: Bool { Self.supportsBottomBar || hasVerticalBar }
@@ -248,7 +285,7 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
     /// page, whether a movement can be added, and the translated labels.
     func apply(visible: Bool, modalOpen: Bool, path: String?, addEnabled: Bool, sidebar: Bool, profileMode: String, labels: [String: String]) {
         var titlesChanged = false
-        for identifier in Self.destinations.map(\.identifier) + [Self.profileIdentifier, Self.addIdentifier] {
+        for identifier in Self.allDestinations.map(\.identifier) + [Self.profileIdentifier, Self.addIdentifier] {
             if let label = labels[identifier], !label.isEmpty, tabTitles[identifier] != label {
                 tabTitles[identifier] = label
                 titlesChanged = true
@@ -286,7 +323,12 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         let show = replacesWebNavigation && webWantsBar && !webUsesSidebar
         setBarVisible(show, animated: viewIfLoaded?.window != nil)
         layoutVerticalBarButtons(animated: viewIfLoaded?.window != nil)
-        NativeNavigationPlugin.updateAvailability(replacesWebNavigation, profileNavigation: hasVerticalBar)
+        NativeNavigationPlugin.updateAvailability(
+            replacesWebNavigation,
+            profileNavigation: showsProfileTab,
+            verticalBar: hasVerticalBar,
+            planningNavigation: supportsAllSections
+        )
     }
 
     /// Builds a `UITab` configured for the current bar presentation before
@@ -326,8 +368,8 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         case "gearshape":
             filledSymbol = "gearshape.fill"
             weight = .medium
-        case "list.bullet":
-            filledSymbol = "list.bullet"
+        case "list.bullet", "repeat", "target":
+            filledSymbol = symbol
             weight = .semibold
         default:
             filledSymbol = symbol
@@ -464,9 +506,9 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
 
     private func syncSelection() {
         let target: UITab?
-        if let path = currentPath, let destination = Self.destinations.first(where: { $0.path == path }) {
+        if let path = currentPath, let destination = activeDestinations.first(where: { $0.path == path }) {
             target = destinationTabs.first { $0.identifier == destination.identifier }
-        } else if currentPath == Self.profilePath, hasVerticalBar, profileIsDestination {
+        } else if currentPath == Self.profilePath, showsProfileTab, profileIsDestination {
             target = profileTab
         } else {
             target = nil
@@ -479,20 +521,25 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         attachContent(to: host)
     }
 
-    /// Profile is a tab only in the vertical bar; at the bottom it stays in the header.
+    /// On the inner screen all 5 app sections live in the bar and Profile stays
+    /// in the header; on the outer-screen vertical bar Profile is a 4th tab.
     private func refreshTabs(forceRebuild: Bool = false) {
         let vertical = hasVerticalBar
-        let modeChanged = appliedVerticalBarStyling != vertical
-        let wantedIdentifiers = Self.destinations.map(\.identifier)
-            + (vertical ? [Self.profileIdentifier] : [])
+        let allSections = supportsAllSections
+        let includeProfile = showsProfileTab
+        let destinations = activeDestinations
+        let modeChanged = appliedVerticalBarStyling != vertical || appliedAllSections != allSections
+        let wantedIdentifiers = destinations.map(\.identifier)
+            + (includeProfile ? [Self.profileIdentifier] : [])
             + [Self.addIdentifier]
         let listChanged = tabs.map(\.identifier) != wantedIdentifiers
         guard modeChanged || forceRebuild || listChanged else { return }
 
         appliedVerticalBarStyling = vertical
+        appliedAllSections = allSections
         let selected = selectedTab?.identifier
         var newHosts: [String: UIViewController] = [:]
-        destinationTabs = Self.destinations.map { destination in
+        destinationTabs = destinations.map { destination in
             let built = makeTab(identifier: destination.identifier, defaultTitle: destination.title, symbol: destination.symbol, isSelectable: true, vertical: vertical)
             newHosts[destination.identifier] = built.host
             return built.tab
@@ -519,18 +566,22 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         addTab.isEnabled = addEnabled
         hosts = newHosts
 
-        let selectable = destinationTabs + (vertical ? [profileTab] : [])
+        let selectable = destinationTabs + (includeProfile ? [profileTab] : [])
         let wanted = selectable + [addTab]
         isRebuildingTabs = true
         setTabs(wanted, animated: false)
         // Re-apply VoiceOver labels after `setTabs`, as UIKit can reset them
         // when vertical-bar tabs use empty visible titles.
-        for (destination, tab) in zip(Self.destinations, destinationTabs) {
+        for (destination, tab) in zip(destinations, destinationTabs) {
             tab.accessibilityLabel = tabTitles[destination.identifier] ?? destination.title
         }
         profileTab.accessibilityLabel = tabTitles[Self.profileIdentifier] ?? "Profile and settings"
         addTab.accessibilityLabel = tabTitles[Self.addIdentifier] ?? "Add"
         if let selected, let tab = selectable.first(where: { $0.identifier == selected }) {
+            selectedTab = tab
+        } else if let path = currentPath,
+                  let dest = destinations.first(where: { $0.path == path }),
+                  let tab = destinationTabs.first(where: { $0.identifier == dest.identifier }) {
             selectedTab = tab
         } else if selectedTab == nil || selectedTab?.identifier == Self.addIdentifier {
             selectedTab = destinationTabs.first
@@ -774,7 +825,7 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
             return true
         }
         if tab.identifier == selectedTab?.identifier,
-           let destination = Self.destinations.first(where: { $0.identifier == tab.identifier }) {
+           let destination = Self.allDestinations.first(where: { $0.identifier == tab.identifier }) {
             NativeNavigationPlugin.emit("tabSelected", ["path": destination.path, "reselected": true])
         }
         return true
@@ -788,7 +839,7 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
             NativeNavigationPlugin.emit("profileRequested", [:])
             return
         }
-        guard let destination = Self.destinations.first(where: { $0.identifier == selectedTab.identifier }),
+        guard let destination = Self.allDestinations.first(where: { $0.identifier == selectedTab.identifier }),
               let host = hosts[destination.identifier] else { return }
         currentPath = destination.path
         attachContent(to: host)
@@ -838,6 +889,8 @@ public class NativeNavigationPlugin: CAPPlugin, CAPBridgedPlugin {
     static weak var controller: UIViewController?
     private static var available = false
     private static var profileNavigation = false
+    private static var verticalBar = false
+    private static var planningNavigation = false
 
     override public func load() {
         Self.sharedInstance = self
@@ -849,16 +902,28 @@ public class NativeNavigationPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
-    static func updateAvailability(_ value: Bool, profileNavigation profile: Bool) {
-        guard available != value || profileNavigation != profile else { return }
+    static func updateAvailability(_ value: Bool, profileNavigation profile: Bool, verticalBar vertical: Bool, planningNavigation planning: Bool) {
+        guard available != value || profileNavigation != profile || verticalBar != vertical || planningNavigation != planning else { return }
         available = value
         profileNavigation = profile
-        emit("stateChanged", ["available": value, "profileNavigation": profile])
+        verticalBar = vertical
+        planningNavigation = planning
+        emit("stateChanged", [
+            "available": value,
+            "profileNavigation": profile,
+            "verticalBar": vertical,
+            "planningNavigation": planning,
+        ])
     }
 
     @objc func getState(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
-            call.resolve(["available": Self.available, "profileNavigation": Self.profileNavigation])
+            call.resolve([
+                "available": Self.available,
+                "profileNavigation": Self.profileNavigation,
+                "verticalBar": Self.verticalBar,
+                "planningNavigation": Self.planningNavigation,
+            ])
         }
     }
 

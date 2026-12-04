@@ -31,7 +31,11 @@ const BackButton = () => {
     if (!routeActive || anyDialogOpen) return undefined;
 
     const onTouchStart = (event) => {
-      if (event.touches.length !== 1 || (window.innerWidth >= 768 && document.documentElement.dataset.nativeNavigation !== "true")) {
+      if (
+        event.touches.length !== 1
+        || document.documentElement.dataset.nativePlanningNavigation === "true"
+        || (window.innerWidth >= 768 && document.documentElement.dataset.nativeNavigation !== "true")
+      ) {
         swipeRef.current = null;
         return;
       }

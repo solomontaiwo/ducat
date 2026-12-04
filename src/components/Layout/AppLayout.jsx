@@ -69,15 +69,25 @@ const AppLayout = ({ children }) => {
   // True when iOS shows its native tab bar (bottom bar or Duo vertical bar) instead of ours.
   const [nativeNavigation, setNativeNavigation] = useState(false);
   const [nativeProfileNavigation, setNativeProfileNavigation] = useState(false);
-  const handleNativeAvailability = useCallback((available, profileNavigation) => {
-    setNativeNavigation(available);
-    setNativeProfileNavigation(available && profileNavigation);
+  const [nativeVerticalBar, setNativeVerticalBar] = useState(false);
+  const [nativePlanningNavigation, setNativePlanningNavigation] = useState(false);
+  const handleNativeAvailability = useCallback((available, profileNavigation, verticalBar, planningNavigation) => {
+    const active = Boolean(available);
+    const hasProfile = active && Boolean(profileNavigation);
+    const hasVertical = active && Boolean(verticalBar !== undefined ? verticalBar : profileNavigation);
+    const hasPlanning = active && Boolean(planningNavigation);
+    setNativeNavigation(active);
+    setNativeProfileNavigation(hasProfile);
+    setNativeVerticalBar(hasVertical);
+    setNativePlanningNavigation(hasPlanning);
   }, []);
   const isPublicRoute = PUBLIC_ROUTES.includes(location.pathname);
   const showNavigation = !isPublicRoute && (currentUser || isDemo);
-  const nativeModalClose = nativeProfileNavigation;
+  const nativeModalClose = nativeVerticalBar;
   const activeNativeNavigation = showNavigation && nativeNavigation;
   const activeNativeProfileNavigation = showNavigation && nativeProfileNavigation;
+  const activeNativeVerticalBar = showNavigation && nativeVerticalBar;
+  const activeNativePlanningNavigation = showNavigation && nativePlanningNavigation;
   useEffect(() => {
     const root = document.documentElement;
     if (nativeModalClose) root.dataset.nativeModalClose = "true";
@@ -90,11 +100,17 @@ const AppLayout = ({ children }) => {
     else delete root.dataset.nativeNavigation;
     if (activeNativeProfileNavigation) root.dataset.nativeProfileNavigation = "true";
     else delete root.dataset.nativeProfileNavigation;
+    if (activeNativeVerticalBar) root.dataset.nativeVerticalBar = "true";
+    else delete root.dataset.nativeVerticalBar;
+    if (activeNativePlanningNavigation) root.dataset.nativePlanningNavigation = "true";
+    else delete root.dataset.nativePlanningNavigation;
     return () => {
       delete root.dataset.nativeNavigation;
       delete root.dataset.nativeProfileNavigation;
+      delete root.dataset.nativeVerticalBar;
+      delete root.dataset.nativePlanningNavigation;
     };
-  }, [activeNativeNavigation, activeNativeProfileNavigation]);
+  }, [activeNativeNavigation, activeNativeProfileNavigation, activeNativeVerticalBar, activeNativePlanningNavigation]);
 
   // Entering the app from a public page (sign-in, sign-up, landing) or from
   // the biometric lock: the shell settles into place instead of appearing in
@@ -276,7 +292,9 @@ const AppLayout = ({ children }) => {
         data-reveal={reveal ?? undefined}
         onAnimationEnd={reveal ? endReveal : undefined}
         data-native-navigation={activeNativeNavigation ? "true" : undefined}
-        data-native-profile-navigation={showNavigation && nativeProfileNavigation ? "true" : undefined}
+        data-native-profile-navigation={activeNativeProfileNavigation ? "true" : undefined}
+        data-native-vertical-bar={activeNativeVerticalBar ? "true" : undefined}
+        data-native-planning-navigation={activeNativePlanningNavigation ? "true" : undefined}
         style={{ "--mobile-nav-height": `${showWebBottomNav ? BOTTOM_NAV_HEIGHT_PX : 0}px` }}
       >
         {showNavigation && <div className="top-scroll-fade" aria-hidden="true" />}
@@ -290,7 +308,7 @@ const AppLayout = ({ children }) => {
         <main
           className={
             showNavigation
-              ? `app-main relative flex-1 overflow-x-clip ${showWebBottomNav ? "app-content-safe-mobile" : (isMobile || (nativeNavigation && !nativeProfileNavigation)) ? "app-content-safe-bottom" : ""}`
+              ? `app-main relative flex-1 overflow-x-clip ${showWebBottomNav ? "app-content-safe-mobile" : (isMobile || (nativeNavigation && !nativeVerticalBar)) ? "app-content-safe-bottom" : ""}`
               : "relative flex-1 overflow-x-clip p-0"
           }
         >
