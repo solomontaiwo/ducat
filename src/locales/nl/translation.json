@@ -381,6 +381,7 @@
       "description": "Wat wil je met deze transactie doen?",
       "edit": "Bewerken",
       "duplicate": "Dupliceren",
+      "makeRecurring": "Terugkerend maken",
       "delete": "Verwijderen"
     },
     "filters": {
@@ -706,7 +707,10 @@
     "editTitle": "Terugkerende transactie bewerken",
     "editHint": "Wijzigingen gelden voor toekomstige transacties; al geboekte transacties blijven zoals ze zijn.",
     "editDescriptionRequired": "Voer een omschrijving in",
-    "frequencyChangeUnavailable": "De frequentie van deze regel kan niet worden gewijzigd."
+    "frequencyChangeUnavailable": "De frequentie van deze regel kan niet worden gewijzigd.",
+    "registerAmountHint": "Als het bedrag deze keer anders is, pas het dan alleen voor deze boeking aan.",
+    "makeRecurringTitle": "Terugkerend maken",
+    "makeRecurringCreated": "{{description}} toegevoegd aan terugkerend"
   },
   "budgets": {
     "title": "Maandbudgetten",

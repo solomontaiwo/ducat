@@ -60,6 +60,15 @@ export const monthlyEquivalentMinor = (rule) => {
 /** Deterministic request id: the same occurrence never becomes two movements. */
 export const occurrenceRequestId = (ruleId, dateKey) => `rec-${ruleId}-${dateKey}`;
 
+/** True when a transaction is already linked to a recurring rule occurrence. */
+export const isRecurringTransaction = (transaction) => Boolean(
+  transaction
+  && (
+    (typeof transaction.id === "string" && transaction.id.includes("rec-"))
+    || (typeof transaction.clientRequestId === "string" && transaction.clientRequestId.startsWith("rec-"))
+  )
+);
+
 /** First occurrence index dated today or later: resuming a paused rule skips the gap. */
 export const firstIndexFrom = (rule, todayKey, limit = 10000) => {
   let index = rule.nextIndex;

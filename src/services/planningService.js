@@ -3,6 +3,7 @@ import { emitLocalChange, watchTable } from "./changeEvents.js";
 import { readOffline, writeOffline } from "../utils/offlineCache.js";
 import { currentVault, vaultRecord } from "./vaultSession.js";
 import { occurrenceDateKey, occurrenceRequestId } from "../utils/recurrence.js";
+import { MAX_AMOUNT_MINOR } from "../utils/money.js";
 import { transactionRecord } from "./transactionService.jsx";
 import { budgetLimitsSchema, preferencesSchema, recurringInputSchema, recurringPatchSchema } from "../schemas/planning.js";
 
@@ -95,13 +96,17 @@ const subscribe = (table, userId, load, onData, onError) => {
   return () => { active = false; stop(); };
 };
 
-export const registerEncryptedOccurrence = (vault, id, index) => vault.change(({ get }) => {
+const isValidAmountMinor = (value) => Number.isSafeInteger(value) && value > 0 && value <= MAX_AMOUNT_MINOR;
+
+export const registerEncryptedOccurrence = (vault, id, index, amountMinorOverride) => vault.change(({ get }) => {
   const row = get(RECURRING, id);
   if (!row) throw new Error("Recurring rule unavailable");
   if (!Number.isInteger(index) || index < 0 || index >= 10000) throw new Error("Invalid occurrence index");
+  if (amountMinorOverride !== undefined && !isValidAmountMinor(amountMinorOverride)) throw new Error("Invalid amount");
   if (index < row.next_index) return { changes: [], result: false };
   if (row.paused || index !== row.next_index) throw new Error("Recurring rule changed");
-  const { type, amount_minor, currency, description, category } = row;
+  const { type, currency, description, category } = row;
+  const amount_minor = amountMinorOverride ?? row.amount_minor;
   const date_key = occurrenceDateKey(row.anchor_date_key, row.frequency, index);
   const transactionId = `${vault.uid}_${occurrenceRequestId(id, date_key)}`;
   const result = !get("transactions", transactionId);
@@ -186,10 +191,27 @@ export const PlanningService = {
     return saved;
   },
 
-  registerOccurrence: async (id, index) => {
+  registerOccurrence: async (id, index, options = {}) => {
+    const { amountMinor, userId, dateKey } = options || {};
+    if (amountMinor !== undefined && !isValidAmountMinor(amountMinor)) throw new Error("Invalid amount");
     const vault = currentVault();
-    if (vault) return registerEncryptedOccurrence(vault, id, index);
-    const created = unwrap(await supabase.rpc("register_recurring_occurrence", { p_rule_id: id, p_index: index }));
+    if (vault) return registerEncryptedOccurrence(vault, id, index, amountMinor);
+    let created;
+    if (amountMinor === undefined) {
+      created = unwrap(await supabase.rpc("register_recurring_occurrence", { p_rule_id: id, p_index: index }));
+    } else {
+      const response = await supabase.rpc("register_recurring_occurrence", { p_rule_id: id, p_index: index, p_amount_minor: amountMinor });
+      if (response.error?.code === "PGRST202" && userId && dateKey) {
+        // Older database without the optional p_amount_minor argument: record first, then apply the override.
+        created = unwrap(await supabase.rpc("register_recurring_occurrence", { p_rule_id: id, p_index: index }));
+        if (created) {
+          const transactionId = `${userId}_${occurrenceRequestId(id, dateKey)}`;
+          unwrap(await supabase.from("transactions").update({ amount_minor: amountMinor, schema_version: 2 }).eq("id", transactionId));
+        }
+      } else {
+        created = unwrap(response);
+      }
+    }
     emitLocalChange(RECURRING);
     emitLocalChange("transactions");
     return Boolean(created);

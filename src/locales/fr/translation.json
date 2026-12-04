@@ -381,6 +381,7 @@
       "description": "Que souhaitez-vous faire avec cette opération ?",
       "edit": "Modifier",
       "duplicate": "Dupliquer",
+      "makeRecurring": "Rendre récurrent",
       "delete": "Supprimer"
     },
     "filters": {
@@ -708,7 +709,10 @@
     "editTitle": "Modifier la récurrence",
     "editHint": "Les modifications s’appliquent aux opérations futures ; celles déjà enregistrées restent telles quelles.",
     "editDescriptionRequired": "Saisissez une description",
-    "frequencyChangeUnavailable": "La fréquence de cette règle ne peut pas être modifiée."
+    "frequencyChangeUnavailable": "La fréquence de cette règle ne peut pas être modifiée.",
+    "registerAmountHint": "Si le montant diffère cette fois-ci, modifiez-le uniquement pour cette échéance.",
+    "makeRecurringTitle": "Rendre récurrent",
+    "makeRecurringCreated": "{{description}} ajouté aux récurrents"
   },
   "budgets": {
     "title": "Budgets mensuels",

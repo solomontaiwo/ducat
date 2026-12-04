@@ -381,6 +381,7 @@
       "description": "Was möchtest du mit dieser Buchung tun?",
       "edit": "Bearbeiten",
       "duplicate": "Duplizieren",
+      "makeRecurring": "Als wiederkehrend festlegen",
       "delete": "Löschen"
     },
     "filters": {
@@ -706,7 +707,10 @@
     "editTitle": "Wiederkehrende Buchung bearbeiten",
     "editHint": "Änderungen gelten für künftige Buchungen; bereits gebuchte bleiben unverändert.",
     "editDescriptionRequired": "Gib eine Beschreibung ein",
-    "frequencyChangeUnavailable": "Die Häufigkeit dieser Regel kann nicht geändert werden."
+    "frequencyChangeUnavailable": "Die Häufigkeit dieser Regel kann nicht geändert werden.",
+    "registerAmountHint": "Falls der Betrag diesmal abweicht, passe ihn nur für diese Buchung an.",
+    "makeRecurringTitle": "Als wiederkehrend festlegen",
+    "makeRecurringCreated": "{{description}} zu Wiederkehrend hinzugefügt"
   },
   "budgets": {
     "title": "Monatsbudgets",

@@ -56,6 +56,36 @@ describe("computeMonthProjection", () => {
     expect(result.remainingRecurringExpense).toBe(0);
     expect(result.projectedBalance).toBe(-600);
   });
+
+  it("excludes rec- tagged transactions from variable pace even when their amount differs from the rule", () => {
+    const recurring = [
+      { id: "r-rent", type: "expense", amountMinor: 40000, category: "casa", frequency: "monthly", anchorDateKey: "2026-11-01", nextIndex: 1, paused: false },
+    ];
+    const monthTransactions = [
+      { id: "owner_rec-r-rent-2026-11-01", type: "expense", amountMinor: 40500, category: "casa", date: new Date(2026, 10, 1) },
+      { id: "tx-food", type: "expense", amountMinor: 10000, category: "supermercato", date: new Date(2026, 10, 5) },
+    ];
+    const stats = { totalIncome: 1500, totalExpense: 505, balance: 995 };
+    const result = computeMonthProjection({ stats, monthTransactions, recurring, startDate, endDate, today });
+    expect(result.dailyVariableExpense).toBe(10);
+    expect(result.remainingVariableExpense).toBe(200);
+    expect(result.projectedBalance).toBe(795);
+  });
+
+  it("excludes a manually entered expense whose category and description match an active recurring rule", () => {
+    const recurring = [
+      { id: "r-rent", type: "expense", amountMinor: 40000, description: "Affitto", category: "casa", frequency: "monthly", anchorDateKey: "2026-11-01", nextIndex: 1, paused: false },
+    ];
+    const monthTransactions = [
+      { id: "manual-tx-1", type: "expense", amountMinor: 40500, description: "  affitto ", category: "casa", date: new Date(2026, 10, 1) },
+      { id: "tx-food", type: "expense", amountMinor: 10000, description: "Cena", category: "supermercato", date: new Date(2026, 10, 5) },
+    ];
+    const stats = { totalIncome: 1500, totalExpense: 505, balance: 995 };
+    const result = computeMonthProjection({ stats, monthTransactions, recurring, startDate, endDate, today });
+    expect(result.dailyVariableExpense).toBe(10);
+    expect(result.remainingVariableExpense).toBe(200);
+    expect(result.projectedBalance).toBe(795);
+  });
 });
 
 describe("projectBudgetRow", () => {

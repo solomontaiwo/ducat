@@ -13,6 +13,7 @@ import { DEFAULT_CURRENCY, MAX_AMOUNT_MINOR, getTransactionAmountMinor, minorToM
 import { getAccountCurrency, isSupportedCurrency } from "./currency.js";
 import { coerceDateKey, dateKeyToDate, isDateKey } from "./dateUtils.js";
 import { transactionComparator } from "./transactionOrder.js";
+import { occurrenceRequestId } from "./recurrence.js";
 
 const PREFIX = "ducat-offline-queue:";
 const MUTATIONS_PREFIX = "ducat-offline-mutations:";
@@ -351,8 +352,11 @@ export const flushOfflineMutations = async (userId, { update, remove }, onRemain
 /** Converts a queued entry into the transaction shape used by Dashboard and lists. */
 export const queuedItemToTransaction = (userId, item) => {
   const { payload, clientRequestId, queuedAt } = item;
+  const effectiveRequestId = payload.recurring
+    ? occurrenceRequestId(payload.recurring.id, payload.dateKey)
+    : clientRequestId;
   return {
-    id: `${safeId(userId)}_${safeId(clientRequestId)}`,
+    id: `${safeId(userId)}_${safeId(effectiveRequestId)}`,
     userId,
     type: payload.type,
     amountMinor: payload.amountMinor,

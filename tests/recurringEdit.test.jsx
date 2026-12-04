@@ -107,6 +107,21 @@ describe("RecurringPage editing", () => {
     await waitFor(() => expect(mocks.registerOccurrence).toHaveBeenCalledExactlyOnceWith(rule));
   });
 
+  it("allows editing the amount in the local reminder before recording", async () => {
+    vi.stubEnv("MODE", "mobile");
+    const date = todayDateKey();
+    const rule = { ...sampleRule, mode: "confirm", amountMinor: 40000, description: "Affitto", anchorDateKey: date, nextIndex: 0 };
+    mocks.rules = [rule];
+    window.history.replaceState({}, "", `/recurring?reminder=${rule.id}&occurrence=0&due=${date}`);
+    render(<RouterProvider><RecurringPage /></RouterProvider>);
+    const reminder = screen.getByRole("dialog", { name: "Affitto" });
+    const input = within(reminder).getByLabelText("transaction.amount");
+    expect(input).toHaveValue("400");
+    fireEvent.change(input, { target: { value: "405,50" } });
+    fireEvent.click(within(reminder).getByRole("button", { name: "recurring.register" }));
+    await waitFor(() => expect(mocks.registerOccurrence).toHaveBeenCalledExactlyOnceWith(rule, { amountMinor: 40550 }));
+  });
+
   it("shows a safe fallback when the reminder occurrence is already past the current index", () => {
     vi.stubEnv("MODE", "mobile");
     mocks.rules = [{ ...sampleRule, mode: "confirm", nextIndex: 4 }];

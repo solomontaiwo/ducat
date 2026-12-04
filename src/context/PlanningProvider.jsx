@@ -6,7 +6,7 @@ import { useUnifiedTransactions } from "./UnifiedTransactionProvider.jsx";
 import { useNotification } from "../utils/notificationUtils.jsx";
 import { readLocalValue, writeLocalValue } from "../utils/storage.js";
 import { dateKeyToDate, todayDateKey } from "../utils/dateUtils.js";
-import { minorToMajor } from "../utils/money.js";
+import { MAX_AMOUNT_MINOR, minorToMajor } from "../utils/money.js";
 import { dueOccurrences, nextOccurrence, occurrenceRequestId } from "../utils/recurrence.js";
 import { DEFAULT_PREFERENCES, budgetLimitsSchema, normalizePreferences, preferencesSchema, recurringInputSchema } from "../schemas/planning.js";
 import { onLocalChange } from "../services/changeEvents.js";
@@ -105,16 +105,19 @@ const readInitialPlanning = (source) => {
   return result;
 };
 
-const occurrencePayload = (rule, dateKey) => ({
-  type: rule.type,
-  amountMinor: rule.amountMinor,
-  amount: minorToMajor(rule.amountMinor),
-  description: rule.description,
-  category: rule.category,
-  dateKey,
-  date: dateKeyToDate(dateKey),
-  clientRequestId: occurrenceRequestId(rule.id, dateKey),
-});
+const occurrencePayload = (rule, dateKey, amountMinorOverride) => {
+  const amountMinor = amountMinorOverride ?? rule.amountMinor;
+  return {
+    type: rule.type,
+    amountMinor,
+    amount: minorToMajor(amountMinor),
+    description: rule.description,
+    category: rule.category,
+    dateKey,
+    date: dateKeyToDate(dateKey),
+    clientRequestId: occurrenceRequestId(rule.id, dateKey),
+  };
+};
 
 /**
  * Recurring movements and monthly budgets. Supabase for verified accounts,
@@ -298,20 +301,29 @@ export const PlanningProvider = ({ children }) => {
     }
   }, [isDemo, userId, writeDemoRecurring, notification, t]);
 
-  const registerRuleOccurrence = useCallback(async (rule, occurrence, silent = false) => {
+  const registerRuleOccurrence = useCallback(async (rule, occurrence, silent = false, amountMinorOverride) => {
     if (!mountedRef.current || sourceRef.current !== source || statusRef.current.recurring !== "ready") return { ok: false, created: false };
     try {
+      const hasOverride = amountMinorOverride !== undefined && amountMinorOverride !== rule.amountMinor;
+      if (hasOverride && (!Number.isSafeInteger(amountMinorOverride) || amountMinorOverride <= 0 || amountMinorOverride > MAX_AMOUNT_MINOR)) {
+        throw new Error("Invalid amount");
+      }
+      const overrideAmount = hasOverride ? amountMinorOverride : undefined;
       if (isDemo) {
         const ok = await addTransaction({
-          ...occurrencePayload(rule, occurrence.dateKey),
-          recurringOccurrence: { id: rule.id, index: occurrence.index },
+          ...occurrencePayload(rule, occurrence.dateKey, overrideAmount),
+          recurringOccurrence: overrideAmount !== undefined
+            ? { id: rule.id, index: occurrence.index, amountMinor: overrideAmount }
+            : { id: rule.id, index: occurrence.index },
         }, { silent });
         return { ok, created: ok };
       }
       if (!userId) return { ok: false, created: false };
       const { PlanningService } = await import("../services/planningService.js");
       if (!mountedRef.current || sourceRef.current !== source) return { ok: false, created: false };
-      const created = await PlanningService.registerOccurrence(rule.id, occurrence.index);
+      const created = overrideAmount !== undefined
+        ? await PlanningService.registerOccurrence(rule.id, occurrence.index, { amountMinor: overrideAmount, userId, dateKey: occurrence.dateKey })
+        : await PlanningService.registerOccurrence(rule.id, occurrence.index);
       if (sourceRef.current === userId) {
         setRecurring((rules) => rules.map((stored) => stored.id === rule.id
           ? { ...stored, nextIndex: Math.max(stored.nextIndex, occurrence.index + 1) }
@@ -325,8 +337,8 @@ export const PlanningProvider = ({ children }) => {
     }
   }, [isDemo, userId, source, addTransaction, notification, t]);
 
-  const registerOccurrence = useCallback(async (rule) => {
-    const result = await registerRuleOccurrence(rule, nextOccurrence(rule));
+  const registerOccurrence = useCallback(async (rule, options) => {
+    const result = await registerRuleOccurrence(rule, nextOccurrence(rule), false, options?.amountMinor);
     if (result.ok && !isDemo) notification.success(t("recurring.registered", { description: rule.description }));
     return result.ok;
   }, [registerRuleOccurrence, isDemo, notification, t]);

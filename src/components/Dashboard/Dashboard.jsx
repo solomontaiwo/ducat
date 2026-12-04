@@ -14,6 +14,7 @@ import QuickAddForm from "./QuickAddForm.jsx";
 import SpendingCard from "./SpendingCard.jsx";
 import TransactionModal from "../Transaction/TransactionModal.jsx";
 import DeleteTransactionDialog from "../Transaction/DeleteTransactionDialog.jsx";
+import MakeRecurringSheet from "../Planning/MakeRecurringSheet.jsx";
 import MonthSwitcher from "../ui/MonthSwitcher.jsx";
 import formatCurrency, { formatSignedAmount } from "../../utils/formatCurrency.jsx";
 import { calculateStats } from "../../utils/statsUtils.jsx";
@@ -65,6 +66,7 @@ const Dashboard = () => {
     data: monthData, loading: monthLoading, error: loadError, refresh: handleRefresh, removeLocally,
   } = useTransactionRange({ startDate, endDate, remember: isCurrentMonth, headStart: isCurrentMonth, trackSync: true });
   const [editing, setEditing] = useState(null);
+  const [recurringTarget, setRecurringTarget] = useState(null);
   const [deleteConfirm, setDeleteConfirm] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const deletingRef = useRef(false);
@@ -315,6 +317,14 @@ const Dashboard = () => {
         transaction={editing}
         onClose={() => setEditing(null)}
         onDelete={() => setDeleteConfirm(true)}
+        onMakeRecurring={(transaction) => {
+          setEditing(null);
+          setRecurringTarget(transaction);
+        }}
+      />
+      <MakeRecurringSheet
+        transaction={recurringTarget}
+        onClose={() => setRecurringTarget(null)}
       />
       {editing && (
         <DeleteTransactionDialog

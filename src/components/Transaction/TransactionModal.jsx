@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
-import { FiTrash2 } from "react-icons/fi";
+import { FiRepeat, FiTrash2 } from "react-icons/fi";
 import { useUnifiedTransactions } from "../../context/UnifiedTransactionProvider.jsx";
 import { Button } from "../ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "../ui/dialog";
 import TransactionForm from "./TransactionForm.jsx";
+import { isRecurringTransaction } from "../../utils/recurrence.js";
 import { isMobile } from "../../platform/index.js";
 import { useMediaQuery } from "react-responsive";
 
@@ -13,7 +14,7 @@ import { useMediaQuery } from "react-responsive";
  * Full-screen sheet on phones, centred dialog from `sm` up, wider with the
  * form in two columns on desktop-wide and on wide but short screens.
  */
-const TransactionModal = ({ show, onClose, onSubmit, onDelete, transaction, initialDraft }) => {
+const TransactionModal = ({ show, onClose, onSubmit, onDelete, onMakeRecurring, transaction, initialDraft }) => {
   // Keep the last open payload while closing so the form does not flash or reset during the exit animation.
   const [snapshot, setSnapshot] = useState({ transaction, initialDraft });
   if (show && (snapshot.transaction !== transaction || snapshot.initialDraft !== initialDraft)) {
@@ -108,11 +109,18 @@ const TransactionModal = ({ show, onClose, onSubmit, onDelete, transaction, init
             {isEdit ? t("transactionModal.editSubtitle") : t("transactionModal.newSubtitle")}
           </DialogDescription>
         </DialogHeader>
-        {isEdit && onDelete && (
-          <div className="shrink-0 px-5 pb-3">
-            <Button type="button" variant="outline" size="sm" onClick={onDelete}>
-              <FiTrash2 aria-hidden="true" /> {t("transactions.actions.delete")}
-            </Button>
+        {isEdit && (onDelete || (onMakeRecurring && !isRecurringTransaction(activeTransaction))) && (
+          <div className="flex shrink-0 flex-wrap gap-2 px-5 pb-3">
+            {onMakeRecurring && !isRecurringTransaction(activeTransaction) && (
+              <Button type="button" variant="outline" size="sm" onClick={() => onMakeRecurring(activeTransaction)}>
+                <FiRepeat aria-hidden="true" /> {t("transactions.actions.makeRecurring")}
+              </Button>
+            )}
+            {onDelete && (
+              <Button type="button" variant="outline" size="sm" onClick={onDelete}>
+                <FiTrash2 aria-hidden="true" /> {t("transactions.actions.delete")}
+              </Button>
+            )}
           </div>
         )}
         <TransactionForm
@@ -133,6 +141,7 @@ TransactionModal.propTypes = {
   onClose: PropTypes.func.isRequired,
   onSubmit: PropTypes.func,
   onDelete: PropTypes.func,
+  onMakeRecurring: PropTypes.func,
   transaction: PropTypes.object,
   initialDraft: PropTypes.object,
 };

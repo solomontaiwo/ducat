@@ -381,6 +381,7 @@
       "description": "What do you want to do with this transaction?",
       "edit": "Edit",
       "duplicate": "Duplicate",
+      "makeRecurring": "Make recurring",
       "delete": "Delete"
     },
     "filters": {
@@ -706,7 +707,10 @@
     "editTitle": "Edit recurring",
     "editHint": "Changes apply to future movements; already recorded ones stay as they are.",
     "editDescriptionRequired": "Enter a description",
-    "frequencyChangeUnavailable": "Frequency cannot be changed for this rule."
+    "frequencyChangeUnavailable": "Frequency cannot be changed for this rule.",
+    "registerAmountHint": "If this occurrence is different, adjust the amount for this time only.",
+    "makeRecurringTitle": "Make recurring",
+    "makeRecurringCreated": "{{description}} added to recurring"
   },
   "budgets": {
     "title": "Monthly budgets",

@@ -381,6 +381,7 @@
       "description": "Vad vill du göra med den här transaktionen?",
       "edit": "Redigera",
       "duplicate": "Duplicera",
+      "makeRecurring": "Gör återkommande",
       "delete": "Ta bort"
     },
     "filters": {
@@ -706,7 +707,10 @@
     "editTitle": "Redigera återkommande transaktion",
     "editHint": "Ändringarna gäller framtida transaktioner; de som redan har bokförts förblir som de är.",
     "editDescriptionRequired": "Ange en beskrivning",
-    "frequencyChangeUnavailable": "Det går inte att ändra frekvensen för den här regeln."
+    "frequencyChangeUnavailable": "Det går inte att ändra frekvensen för den här regeln.",
+    "registerAmountHint": "Om beloppet skiljer sig den här gången kan du ändra det bara för den här posten.",
+    "makeRecurringTitle": "Gör återkommande",
+    "makeRecurringCreated": "{{description}} tillagd som återkommande"
   },
   "budgets": {
     "title": "Månadsbudgetar",
