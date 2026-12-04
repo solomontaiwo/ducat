@@ -343,7 +343,7 @@ const AppLayout = ({ children }) => {
           <Suspense fallback={null}>
             <NativeNavigationBridge
               onAvailabilityChange={handleNativeAvailability}
-              visible={Boolean(showNavigation && isMobile && !showAddModal && !(hasAccount && locked))}
+              visible={Boolean(showNavigation && isMobile && !(hasAccount && locked))}
               layout={isMobile ? "phone" : "sidebar"}
               path={location.pathname}
               addEnabled={!addDisabled}

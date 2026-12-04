@@ -72,6 +72,19 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
     private var profileIsDestination = true
     /// True while a dialog or sheet is open in the web app.
     private var modalOpen = false
+    /// Localized titles sent by the web app, keyed by tab identifier.
+    private var tabTitles: [String: String] = [:]
+    /// Last profile SF Symbol name applied, to avoid redundant icon rebuilds.
+    private var currentProfileSymbol = "gearshape"
+    /// Last vertical-bar presentation mode applied to tab titles/icons.
+    private var appliedVerticalBarStyling: Bool?
+    /// Monotonic token so interrupted show/hide animations never hide the bar late.
+    private var barTransitionToken = 0
+    /// Target visibility of the native tab bar (distinct from `isTabBarHidden` while animating out).
+    private var barTargetVisible = false
+    /// Last observed frame of the prominent "+" button in `view` coordinates so
+    /// `modalCloseButton` can morph into the exact same spot.
+    private var prominentButtonFrame: CGRect?
     /// The software keyboard's frame, in screen coordinates, while it is up.
     private var keyboardScreenFrame: CGRect?
     private var keyboardObservers: [NSObjectProtocol] = []
@@ -118,7 +131,9 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
     }()
 
     private static let verticalBarButtonSize: CGFloat = 44
+    private static let modalCloseButtonSize: CGFloat = 50
     private static let verticalBarButtonSpacing: CGFloat = 12
+    private static let verticalBarIconCanvas = CGSize(width: 26, height: 26)
 
     /// Used until the web app sends its own translation (it does once its
     /// navigation is on screen; the onboarding comes before that).
@@ -233,7 +248,9 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
     /// page, whether a movement can be added, and the translated labels.
     func apply(visible: Bool, modalOpen: Bool, path: String?, addEnabled: Bool, sidebar: Bool, profileMode: String, labels: [String: String]) {
         for tab in destinationTabs + [profileTab, addTab] {
-            if let label = labels[tab.identifier], !label.isEmpty, tab.title != label { tab.title = label }
+            if let label = labels[tab.identifier], !label.isEmpty {
+                tabTitles[tab.identifier] = label
+            }
         }
         addTab.isEnabled = addEnabled
         if let label = labels["hideKeyboard"], !label.isEmpty {
@@ -250,22 +267,210 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         case "verifyEmail": profileSymbol = "envelope"
         default: profileSymbol = "gearshape"
         }
-        profileTab.image = UIImage(systemName: profileSymbol)
+        let symbolChanged = profileSymbol != currentProfileSymbol
+        currentProfileSymbol = profileSymbol
         if let path { currentPath = path }
         profileIsDestination = profileMode == "account"
         self.modalOpen = modalOpen
         webWantsBar = visible
         webUsesSidebar = sidebar
-        refreshVisibility()
+        refreshVisibility(forceTabStyling: symbolChanged)
     }
 
-    private func refreshVisibility() {
+    private func refreshVisibility(forceTabStyling: Bool = false) {
         refreshTabs()
+        applyTabStyling(force: forceTabStyling)
         syncSelection()
         let show = replacesWebNavigation && webWantsBar && !webUsesSidebar
-        if isTabBarHidden == show { setTabBarHidden(!show, animated: viewIfLoaded?.window != nil) }
+        setBarVisible(show, animated: viewIfLoaded?.window != nil)
         layoutVerticalBarButtons(animated: viewIfLoaded?.window != nil)
         NativeNavigationPlugin.updateAvailability(replacesWebNavigation, profileNavigation: hasVerticalBar)
+    }
+
+    /// Keeps vertical-bar tab slots and selection platters uniform: UIKit's
+    /// vertical bar hides titles visually yet still skews platter height by
+    /// title length and icon bounding box. On the vertical bar, use identical
+    /// square icon canvases and empty visible titles (preserving VoiceOver
+    /// accessibility labels); on the bottom bar, keep full titles and native
+    /// SF Symbols.
+    private func applyTabStyling(force: Bool) {
+        let vertical = hasVerticalBar
+        let modeChanged = appliedVerticalBarStyling != vertical
+        appliedVerticalBarStyling = vertical
+
+        let allTabs: [(tab: UITab, defaultTitle: String, symbol: String, isSelectable: Bool)] =
+            zip(Self.destinations, destinationTabs).map { ($1, $0.title, $0.symbol, true) }
+            + [(profileTab, "Profile and settings", currentProfileSymbol, true)]
+            + [(addTab, "Add", "plus", false)]
+
+        for item in allTabs {
+            let resolvedTitle = tabTitles[item.tab.identifier] ?? item.defaultTitle
+            let desiredTitle = (vertical && item.isSelectable) ? "" : resolvedTitle
+            if item.tab.title != desiredTitle {
+                item.tab.title = desiredTitle
+            }
+            if item.tab.accessibilityLabel != resolvedTitle {
+                item.tab.accessibilityLabel = resolvedTitle
+            }
+            if modeChanged || force || item.tab.image == nil {
+                if vertical && item.isSelectable {
+                    item.tab.image = Self.verticalBarIcon(named: item.symbol)
+                } else {
+                    item.tab.image = UIImage(systemName: item.symbol)
+                }
+            }
+        }
+    }
+
+    /// Renders an SF Symbol centred on a fixed square template canvas so every
+    /// vertical-bar tab shares the exact same intrinsic image size and visual weight.
+    private static func verticalBarIcon(named symbol: String) -> UIImage? {
+        let filledSymbol: String
+        let weight: UIImage.SymbolWeight
+        switch symbol {
+        case "house":
+            filledSymbol = "house.fill"
+            weight = .medium
+        case "chart.bar":
+            filledSymbol = "chart.bar.fill"
+            weight = .medium
+        case "gearshape":
+            filledSymbol = "gearshape.fill"
+            weight = .medium
+        case "list.bullet":
+            filledSymbol = "list.bullet"
+            weight = .semibold
+        default:
+            filledSymbol = symbol
+            weight = .medium
+        }
+        let config = UIImage.SymbolConfiguration(pointSize: 19, weight: weight, scale: .medium)
+        guard let glyph = (UIImage(systemName: filledSymbol, withConfiguration: config)
+            ?? UIImage(systemName: symbol, withConfiguration: config))?.withTintColor(.black, renderingMode: .alwaysOriginal) else {
+            return UIImage(systemName: symbol)
+        }
+        let canvas = verticalBarIconCanvas
+        let format = UIGraphicsImageRendererFormat()
+        format.opaque = false
+        let image = UIGraphicsImageRenderer(size: canvas, format: format).image { _ in
+            let maxSide = max(glyph.size.width, glyph.size.height)
+            let scale = maxSide > canvas.width - 2 ? (canvas.width - 2) / maxSide : 1
+            let drawSize = CGSize(width: glyph.size.width * scale, height: glyph.size.height * scale)
+            let origin = CGPoint(x: (canvas.width - drawSize.width) / 2, y: (canvas.height - drawSize.height) / 2)
+            glyph.draw(in: CGRect(origin: origin, size: drawSize))
+        }
+        return image.withRenderingMode(.alwaysTemplate)
+    }
+
+    /// Direct subviews that belong to the tab bar chrome (never the content
+    /// host hierarchy or our floating vertical-bar buttons).
+    private func barChromeViews() -> [UIView] {
+        let contentView = content.viewIfLoaded
+        return view.subviews.filter { subview in
+            guard subview !== keyboardDismissButton, subview !== modalCloseButton else { return false }
+            if let contentView, contentView === subview || contentView.isDescendant(of: subview) { return false }
+            return true
+        }
+    }
+
+    /// Animates the vertical bar in and out smoothly with spring physics rather
+    /// than snapping in a single frame when modals open or close.
+    private func setBarVisible(_ show: Bool, animated: Bool) {
+        guard show != barTargetVisible || isTabBarHidden == show else { return }
+        barTargetVisible = show
+        barTransitionToken += 1
+        let token = barTransitionToken
+
+        guard hasVerticalBar, animated, !UIAccessibility.isReduceMotionEnabled else {
+            barChromeViews().forEach {
+                $0.alpha = 1
+                $0.transform = .identity
+            }
+            if isTabBarHidden == show {
+                setTabBarHidden(!show, animated: animated && !hasVerticalBar)
+            }
+            return
+        }
+
+        let slideX: CGFloat = isVerticalBarOnRight() ? 14 : -14
+        let hiddenTransform = CGAffineTransform(translationX: slideX, y: 0)
+
+        if show {
+            let wasHidden = isTabBarHidden
+            if wasHidden {
+                setTabBarHidden(false, animated: false)
+                view.layoutIfNeeded()
+            }
+            let chrome = barChromeViews()
+            if wasHidden {
+                chrome.forEach {
+                    $0.alpha = 0
+                    $0.transform = hiddenTransform
+                }
+            }
+            UIView.animate(
+                withDuration: 0.34,
+                delay: 0.04,
+                usingSpringWithDamping: 0.86,
+                initialSpringVelocity: 0.2,
+                options: [.beginFromCurrentState, .allowUserInteraction]
+            ) {
+                chrome.forEach {
+                    $0.alpha = 1
+                    $0.transform = .identity
+                }
+            }
+        } else {
+            guard !isTabBarHidden else { return }
+            captureProminentButtonFrame()
+            let chrome = barChromeViews()
+            UIView.animate(
+                withDuration: 0.2,
+                delay: 0,
+                options: [.beginFromCurrentState, .curveEaseIn, .allowUserInteraction],
+                animations: {
+                    chrome.forEach {
+                        $0.alpha = 0
+                        $0.transform = hiddenTransform
+                    }
+                },
+                completion: { [weak self] _ in
+                    guard let self, self.barTransitionToken == token, !self.barTargetVisible else { return }
+                    self.setTabBarHidden(true, animated: false)
+                    chrome.forEach {
+                        $0.alpha = 1
+                        $0.transform = .identity
+                    }
+                }
+            )
+        }
+    }
+
+    /// Captures the frame of the bottom-most prominent control ("+") in the
+    /// vertical bar column while the bar is at rest on screen, so
+    /// `modalCloseButton` appears at the exact same pixel coordinates.
+    private func captureProminentButtonFrame() {
+        guard let column = verticalBarColumn() else { return }
+        let chrome = barChromeViews()
+        guard chrome.allSatisfy({ $0.transform.isIdentity && $0.alpha > 0.99 }) else { return }
+        var best: CGRect?
+        func visit(_ subview: UIView) {
+            guard subview !== content.view, subview !== keyboardDismissButton, subview !== modalCloseButton,
+                  !subview.isHidden, subview.alpha > 0.01 else { return }
+            let frame = view.convert(subview.bounds, from: subview)
+            let isButtonSized = frame.width >= 44 && frame.width <= 60 && frame.height >= 44 && frame.height <= 60
+                && abs(frame.width - frame.height) <= 4
+            let insideColumn = frame.minX >= column.minX && frame.maxX <= column.maxX - 6
+            if isButtonSized, insideColumn, frame.minY > view.bounds.midY,
+               subview.isUserInteractionEnabled {
+                if best == nil || frame.maxY > best!.maxY {
+                    best = frame
+                }
+            }
+            subview.subviews.forEach(visit)
+        }
+        chrome.forEach(visit)
+        if let best { prominentButtonFrame = best }
     }
 
     private func syncSelection() {
@@ -361,26 +566,70 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         return top
     }
 
-    private func applyFloatingButton(_ button: UIButton, frame: CGRect?, animated: Bool) {
+    private func applyFloatingButton(_ button: UIButton, frame: CGRect?, animated: Bool, rotateMorph: Bool = false) {
         let show = frame != nil
         let shouldAnimate = animated && !UIAccessibility.isReduceMotionEnabled
         if show { view.bringSubviewToFront(button) }
-        let frameChanged = frame != nil && button.frame != frame
+
+        let targetBounds = frame.map { CGRect(origin: .zero, size: $0.size) }
+        let targetCenter = frame.map { CGPoint(x: $0.midX, y: $0.midY) }
+        let geometryChanged = (targetBounds != nil && button.bounds != targetBounds)
+            || (targetCenter != nil && button.center != targetCenter)
         let visibilityChanged = show == button.isHidden || button.alpha != (show ? 1 : 0)
-        guard frameChanged || visibilityChanged else { return }
-        if show && button.isHidden, let frame {
-            // Position before fading in so it never flies in from the origin.
-            button.frame = frame
+        guard geometryChanged || visibilityChanged else { return }
+
+        let enterTransform = rotateMorph
+            ? CGAffineTransform(rotationAngle: -.pi / 4).scaledBy(x: 0.55, y: 0.55)
+            : CGAffineTransform(scaleX: 0.6, y: 0.6)
+        let exitTransform = rotateMorph
+            ? CGAffineTransform(rotationAngle: .pi / 5).scaledBy(x: 0.6, y: 0.6)
+            : CGAffineTransform(scaleX: 0.65, y: 0.65)
+
+        if show && button.isHidden, let targetBounds, let targetCenter {
+            // Position before springing in so it never flies in from the origin.
+            button.transform = .identity
+            button.bounds = targetBounds
+            button.center = targetCenter
+            if shouldAnimate { button.transform = enterTransform }
+            button.alpha = 0
             button.isHidden = false
         }
+
         let changes = {
-            if let frame { button.frame = frame }
+            if let targetBounds, let targetCenter {
+                button.bounds = targetBounds
+                button.center = targetCenter
+            }
+            button.transform = show ? .identity : (shouldAnimate ? exitTransform : .identity)
             button.alpha = show ? 1 : 0
         }
         // A fade-out interrupted by a fade-in must not hide the button after all.
-        let done: (Bool) -> Void = { _ in if button.alpha == 0 { button.isHidden = true } }
+        let done: (Bool) -> Void = { _ in
+            if button.alpha == 0 {
+                button.isHidden = true
+                button.transform = .identity
+            }
+        }
         if shouldAnimate {
-            UIView.animate(withDuration: 0.2, delay: 0, options: [.beginFromCurrentState, .allowUserInteraction], animations: changes, completion: done)
+            if show {
+                UIView.animate(
+                    withDuration: 0.36,
+                    delay: rotateMorph ? 0.05 : 0,
+                    usingSpringWithDamping: 0.8,
+                    initialSpringVelocity: 0.3,
+                    options: [.beginFromCurrentState, .allowUserInteraction],
+                    animations: changes,
+                    completion: done
+                )
+            } else {
+                UIView.animate(
+                    withDuration: 0.18,
+                    delay: 0,
+                    options: [.beginFromCurrentState, .curveEaseIn, .allowUserInteraction],
+                    animations: changes,
+                    completion: done
+                )
+            }
         } else {
             changes()
             done(true)
@@ -388,26 +637,39 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
     }
 
     private func layoutVerticalBarButtons(animated: Bool) {
+        if barTargetVisible && !isTabBarHidden {
+            captureProminentButtonFrame()
+        }
         let column = verticalBarColumn()
         let keyboardFrame = column.flatMap { keyboardDismissButtonFrame(in: $0) }
         let closeFrame = column.flatMap { modalCloseButtonFrame(in: $0, keyboardButtonFrame: keyboardFrame) }
-        applyFloatingButton(keyboardDismissButton, frame: keyboardFrame, animated: animated)
-        applyFloatingButton(modalCloseButton, frame: closeFrame, animated: animated)
+        applyFloatingButton(keyboardDismissButton, frame: keyboardFrame, animated: animated, rotateMorph: false)
+        applyFloatingButton(modalCloseButton, frame: closeFrame, animated: animated, rotateMorph: true)
+    }
+
+    private func isVerticalBarOnRight() -> Bool {
+        let insets = view.safeAreaInsets
+        if #available(iOS 27.1, *), traitCollection.verticalBarEdge != .unspecified {
+            let isRTL = traitCollection.layoutDirection == .rightToLeft
+            return (traitCollection.verticalBarEdge == .trailing) != isRTL
+        }
+        return insets.right >= insets.left
     }
 
     private func verticalBarColumn() -> CGRect? {
         guard hasVerticalBar else { return nil }
         let insets = view.safeAreaInsets
-        let onRight: Bool
-        if #available(iOS 27.1, *), traitCollection.verticalBarEdge != .unspecified {
-            let isRTL = traitCollection.layoutDirection == .rightToLeft
-            onRight = (traitCollection.verticalBarEdge == .trailing) != isRTL
-        } else {
-            onRight = insets.right >= insets.left
-        }
+        let onRight = isVerticalBarOnRight()
         let columnWidth = onRight ? insets.right : insets.left
         guard columnWidth >= Self.verticalBarButtonSize else { return nil }
         return CGRect(x: onRight ? view.bounds.maxX - columnWidth : 0, y: 0, width: columnWidth, height: view.bounds.height)
+    }
+
+    private func verticalBarCenterX(in column: CGRect) -> CGFloat {
+        if let prominent = prominentButtonFrame, column.contains(CGPoint(x: prominent.midX, y: column.midY)) {
+            return prominent.midX
+        }
+        return column.midX
     }
 
     /// Where the keyboard-dismiss button goes, or nil when there is no room for
@@ -417,36 +679,47 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         let size = Self.verticalBarButtonSize
         let spacing = Self.verticalBarButtonSpacing
         var bottom = keyboard.minY - spacing
-        if !isTabBarHidden, let barTop = topOfBarControls(in: column) {
+        if barTargetVisible && !isTabBarHidden, let barTop = topOfBarControls(in: column) {
             bottom = min(bottom, barTop - spacing)
         }
         let top = bottom - size
         guard top >= statusBarBottom(inColumn: column) + spacing else { return nil }
-        return CGRect(x: column.minX + (column.width - size) / 2, y: top, width: size, height: size)
+        let centerX = verticalBarCenterX(in: column)
+        return CGRect(x: centerX - size / 2, y: top, width: size, height: size)
     }
 
     /// Where the modal-close button goes while a modal or sheet is open: at the
-    /// bottom of the vertical bar's column (in the thumb zone) or stacked
-    /// directly above `keyboardDismissButton` while the keyboard is up.
+    /// exact position of the prominent "+" button (in the thumb zone) or
+    /// stacked directly above `keyboardDismissButton` while the keyboard is up.
     private func modalCloseButtonFrame(in column: CGRect, keyboardButtonFrame: CGRect?) -> CGRect? {
         guard modalOpen else { return nil }
-        let size = Self.verticalBarButtonSize
-        let spacing = Self.verticalBarButtonSpacing
+        let spacing: CGFloat = keyboardButtonFrame != nil ? 8 : Self.verticalBarButtonSpacing
         let statusTop = statusBarBottom(inColumn: column) + spacing
+        let centerX = verticalBarCenterX(in: column)
+
+        if keyboardButtonFrame == nil && keyboardFrameInView == nil,
+           let prominent = prominentButtonFrame,
+           prominent.minY >= statusTop,
+           !(barTargetVisible && !isTabBarHidden) {
+            let size = prominent.width
+            return CGRect(x: prominent.midX - size / 2, y: prominent.midY - size / 2, width: size, height: size)
+        }
+
+        let size: CGFloat = keyboardButtonFrame != nil ? Self.verticalBarButtonSize : Self.modalCloseButtonSize
         var bottom: CGFloat
         if let keyboardButtonFrame {
             bottom = keyboardButtonFrame.minY - spacing
         } else if let keyboard = keyboardFrameInView {
             bottom = keyboard.minY - spacing
         } else {
-            bottom = view.bounds.height - max(view.safeAreaInsets.bottom, 16)
+            bottom = view.bounds.height - max(view.safeAreaInsets.bottom, 14)
         }
-        if !isTabBarHidden, let barTop = topOfBarControls(in: column) {
+        if barTargetVisible && !isTabBarHidden, let barTop = topOfBarControls(in: column) {
             bottom = min(bottom, barTop - spacing)
         }
         let top = bottom - size
         guard top >= statusTop else { return nil }
-        return CGRect(x: column.minX + (column.width - size) / 2, y: top, width: size, height: size)
+        return CGRect(x: centerX - size / 2, y: top, width: size, height: size)
     }
 
     // MARK: - Tab selection

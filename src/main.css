@@ -844,20 +844,12 @@
 
 /*
  * Switching between the main tabs: a short cross-fade (View Transitions on web
- * and desktop; opacity-only GPU fade on iOS where WebKit's View Transition
- * snapshots misalign composited child scroll views). Off with reduced motion.
+ * and desktop; instant native tab switching on iOS). Off with reduced motion.
  */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: var(--motion-tab);
   animation-timing-function: ease-out;
-}
-.tab-page-fade {
-  animation: tab-page-in var(--motion-tab) ease-out backwards;
-}
-@keyframes tab-page-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
 }
 
 /*
@@ -976,8 +968,7 @@
   .app-shell-reveal,
   .app-shell-reveal .app-main,
   .auth-label-swap,
-  .page-loader,
-  .tab-page-fade {
+  .page-loader {
     animation: none;
   }
 }
