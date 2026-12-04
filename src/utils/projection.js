@@ -1,7 +1,7 @@
 import { differenceInCalendarDays, endOfDay, startOfDay } from "date-fns";
 import { coerceDateKey, todayDateKey } from "./dateUtils.js";
 import { getTransactionAmountMinor, minorToMajor } from "./money.js";
-import { firstIndexFrom, nextOccurrence, occurrenceDateKey, occurrenceRequestId } from "./recurrence.js";
+import { firstIndexFrom, isRecurringTransaction, nextOccurrence, occurrenceDateKey, occurrenceRequestId } from "./recurrence.js";
 
 const MAX_OCCURRENCES_PER_RULE = 12;
 
@@ -27,16 +27,21 @@ const sumRemainingRecurringMinor = (recurring, afterKey, upToKey, scheduled) => 
   return { incomeMinor, expenseMinor };
 };
 
+const normalizeLabel = (value) => (typeof value === "string" ? value.trim().toLowerCase() : "");
+
 const isLikelyRecurringExpense = (transaction, recurring) => {
   if (!transaction || transaction.type !== "expense") return false;
-  if (typeof transaction.id === "string" && transaction.id.includes("rec-")) return true;
-  if (typeof transaction.clientRequestId === "string" && transaction.clientRequestId.startsWith("rec-")) return true;
+  if (isRecurringTransaction(transaction)) return true;
   const minor = getTransactionAmountMinor(transaction);
+  const label = normalizeLabel(transaction.description);
   return (recurring || []).some((rule) => (
     !rule.paused
     && rule.type === "expense"
     && rule.category === transaction.category
-    && rule.amountMinor === minor
+    && (
+      rule.amountMinor === minor
+      || (label && normalizeLabel(rule.description) === label)
+    )
   ));
 };
 

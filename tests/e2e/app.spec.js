@@ -1583,8 +1583,9 @@ test("suggests the category and turns a movement into a recurring one", async ({
   await dialog.locator("#transaction-date").fill(iso(weekAgo));
   await dialog.getByRole("switch").click();
   await dialog.getByRole("radio", { name: /^settimana$/i }).click();
-  // A new rule registers itself: "ask me first" is chosen later, in Recurring.
-  await expect(dialog.getByRole("radio", { name: /chiedimi prima/i })).toHaveCount(0);
+  // A new rule defaults to automatic, with "ask me first" available right away.
+  await expect(dialog.getByRole("radio", { name: /registra da solo/i })).toHaveAttribute("aria-checked", "true");
+  await expect(dialog.getByRole("radio", { name: /chiedimi prima/i })).toBeVisible();
   await dialog.getByRole("button", { name: /13,99/ }).click();
   await expect(dialog).toBeHidden();
 

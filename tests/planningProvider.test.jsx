@@ -151,4 +151,23 @@ describe('account currency', () => {
   });
   expect(add.mock.calls[0][1]).toMatchObject({ currency: 'GBP', amountMinor: 89000 });
  });
+
+ it('forwards a one-off amount override when registering a confirm occurrence', async () => {
+  const rule = { id: 'rent-1', type: 'expense', amountMinor: 40000, currency: 'EUR', description: 'Rent', category: 'casa', frequency: 'monthly', anchorDateKey: '2026-11-01', nextIndex: 1, mode: 'confirm', paused: false };
+  mocks.rules = [rule];
+  mocks.register.mockResolvedValue(true);
+  const { result } = renderHook(() => usePlanning(), { wrapper: PlanningProvider });
+  await waitFor(() => expect(result.current.ready).toBe(true));
+
+  await act(async () => {
+   expect(await result.current.registerOccurrence(rule, { amountMinor: 40500 })).toBe(true);
+  });
+  expect(mocks.register).toHaveBeenLastCalledWith('rent-1', 1, { amountMinor: 40500, userId: 'owner', dateKey: '2026-12-01' });
+
+  const sameRule = { ...rule, nextIndex: 2 };
+  await act(async () => {
+   expect(await result.current.registerOccurrence(sameRule, { amountMinor: 40000 })).toBe(true);
+  });
+  expect(mocks.register).toHaveBeenLastCalledWith('rent-1', 2);
+ });
 });

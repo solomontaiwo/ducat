@@ -381,6 +381,7 @@
       "description": "¿Qué quieres hacer con este movimiento?",
       "edit": "Editar",
       "duplicate": "Duplicar",
+      "makeRecurring": "Hacer periódico",
       "delete": "Eliminar"
     },
     "filters": {
@@ -706,7 +707,10 @@
     "editTitle": "Editar recurrente",
     "editHint": "Los cambios se aplican a los movimientos futuros; los ya registrados se quedan como están.",
     "editDescriptionRequired": "Introduce una descripción",
-    "frequencyChangeUnavailable": "No se puede cambiar la frecuencia de esta regla."
+    "frequencyChangeUnavailable": "No se puede cambiar la frecuencia de esta regla.",
+    "registerAmountHint": "Si esta vez el importe es distinto, ajústalo solo para este registro.",
+    "makeRecurringTitle": "Hacer periódico",
+    "makeRecurringCreated": "{{description}} añadido a periódicos"
   },
   "budgets": {
     "title": "Presupuestos mensuales",

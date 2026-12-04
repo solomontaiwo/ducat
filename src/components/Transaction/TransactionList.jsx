@@ -11,7 +11,9 @@ import { transactionComparator } from "../../utils/transactionOrder.js";
 import { formatGroupDate as formatGroupDateLabel, formatRowDate, groupNetAmount, groupTransactionsByDate } from "../../utils/transactionGrouping.js";
 import { groupTransactionsByMonth } from "../../utils/transactionSearch.js";
 import { useTransactionHistory } from "../../hooks/useTransactionHistory.js";
-import { FiCheckSquare, FiChevronDown, FiCopy, FiSearch, FiSliders, FiTrash2, FiX } from "react-icons/fi";
+import { FiCheckSquare, FiChevronDown, FiCopy, FiRepeat, FiSearch, FiSliders, FiTrash2, FiX } from "react-icons/fi";
+import MakeRecurringSheet from "../Planning/MakeRecurringSheet.jsx";
+import { isRecurringTransaction } from "../../utils/recurrence.js";
 import { useCategories } from "../../utils/categories.jsx";
 import { useTranslation } from "react-i18next";
 import Skeleton from "react-loading-skeleton";
@@ -89,6 +91,7 @@ const TransactionList = () => {
   const [selectedTransaction, setSelectedTransaction] = useState(null);
   const [deleteConfirm, setDeleteConfirm] = useState(null);
   const [actionTransaction, setActionTransaction] = useState(null);
+  const [recurringTransaction, setRecurringTransaction] = useState(null);
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState(() => new Set());
   const [bulkDeleteConfirm, setBulkDeleteConfirm] = useState(false);
@@ -1028,10 +1031,15 @@ const TransactionList = () => {
               <FiX className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
-          <div className="flex gap-2 px-5 pb-3">
+          <div className="flex flex-wrap gap-2 px-5 pb-3">
             <Button variant="outline" size="sm" onClick={() => duplicate(selectedTransaction)}>
               <FiCopy aria-hidden="true" /> {t("transactions.actions.duplicate")}
             </Button>
+            {!isRecurringTransaction(selectedTransaction) && (
+              <Button variant="outline" size="sm" onClick={() => setRecurringTransaction(selectedTransaction)}>
+                <FiRepeat aria-hidden="true" /> {t("transactions.actions.makeRecurring")}
+              </Button>
+            )}
             <Button variant="outline" size="sm" onClick={() => setDeleteConfirm(selectedTransaction.id)}>
               <FiTrash2 aria-hidden="true" /> {t("transactions.actions.delete")}
             </Button>
@@ -1049,6 +1057,10 @@ const TransactionList = () => {
         show={!!editTransaction}
         onClose={() => setEditTransaction(null)}
         onSubmit={handleModalSubmit}
+        onMakeRecurring={(transaction) => {
+          setEditTransaction(null);
+          setRecurringTransaction(transaction);
+        }}
         transaction={editTransaction}
       />
 
@@ -1060,10 +1072,19 @@ const TransactionList = () => {
           setActionTransaction(null);
         }}
         onDuplicate={handleDuplicate}
+        onMakeRecurring={(transaction) => {
+          setRecurringTransaction(transaction);
+          setActionTransaction(null);
+        }}
         onDelete={(transactionId) => {
           setDeleteConfirm(transactionId);
           setActionTransaction(null);
         }}
+      />
+
+      <MakeRecurringSheet
+        transaction={recurringTransaction}
+        onClose={() => setRecurringTransaction(null)}
       />
 
       <DeleteTransactionDialog

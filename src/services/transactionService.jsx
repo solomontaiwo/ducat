@@ -9,6 +9,7 @@ import { coerceDateKey, dateKeyToDate, isDateKey } from "../utils/dateUtils.js";
 import { currentVault, vaultRecord } from "./vaultSession.js";
 import { computeOfflineTotals, filterOfflineTransactions } from "../utils/offlineQueue.js";
 import { recurringDraftSchema } from "../schemas/planning.js";
+import { occurrenceRequestId } from "../utils/recurrence.js";
 
 const TABLE = "transactions";
 const COLUMNS = "id, user_id, type, amount_minor, currency, description, category, date_key, schema_version, created_at, updated_at";
@@ -517,11 +518,14 @@ export const TransactionService = {
 
   add: async (userId, data, { requestId = crypto.randomUUID() } = {}) => {
     const input = toV2Input(data);
-    const id = `${safeId(userId)}_${safeId(requestId)}`;
+    const rule = data.recurring && recurringDraftSchema.parse(data.recurring);
+    // Tag the first occurrence with the same `rec-` prefix as future occurrences
+    // so projections still recognize it as recurring even if its amount is edited.
+    const effectiveRequestId = rule ? occurrenceRequestId(rule.id, input.dateKey) : requestId;
+    const id = `${safeId(userId)}_${safeId(effectiveRequestId)}`;
     const vault = currentVault(userId);
     if (vault) {
       const fields = toTransactionRow(input);
-      const rule = data.recurring && recurringDraftSchema.parse(data.recurring);
       return vault.change(({ get }) => {
         const changes = [];
         if (!get(TABLE, id)) changes.push(transactionRecord(id, userId, fields));
@@ -537,8 +541,7 @@ export const TransactionService = {
       });
     }
 
-    if (data.recurring) {
-      const rule = recurringDraftSchema.parse(data.recurring);
+    if (rule) {
       unwrap(await supabase.rpc("add_transaction_with_recurring", {
         p_id: id, p_rule_id: rule.id, p_transaction: toTransactionRow(input),
         p_frequency: rule.frequency, p_mode: rule.mode,

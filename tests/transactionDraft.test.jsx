@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -82,15 +82,19 @@ describe("useTransactionDraft", () => {
 });
 
 describe("TransactionForm", () => {
-  it("saves a repeating movement as an automatic rule, without asking for the mode", async () => {
+  it("defaults a repeating movement to automatic mode and lets the user choose confirm right away", async () => {
     const onSubmit = vi.fn().mockResolvedValue(true);
     render(<TransactionForm onSubmit={onSubmit} />);
     fireEvent.change(screen.getByLabelText("transactionModal.amount"), { target: { value: "30" } });
     fireEvent.click(screen.getByRole("switch", { name: "recurring.repeats" }));
-    expect(screen.queryByRole("radiogroup", { name: "recurring.modeLabel" })).toBeNull();
+    const modeGroup = screen.getByRole("radiogroup", { name: "recurring.modeLabel" });
+    expect(within(modeGroup).getByRole("radio", { name: "recurring.mode.auto" })).toHaveAttribute("aria-checked", "true");
+    fireEvent.click(within(modeGroup).getByRole("radio", { name: "recurring.mode.confirm" }));
     fireEvent.submit(screen.getByLabelText("transactionModal.amount").closest("form"));
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
-    expect(onSubmit.mock.calls[0][0].recurring).toEqual(expect.objectContaining({ frequency: "monthly", mode: "auto" }));
+    const submitted = onSubmit.mock.calls[0][0];
+    expect(submitted.recurring).toEqual(expect.objectContaining({ frequency: "monthly", mode: "confirm" }));
+    expect(submitted.clientRequestId).toBe(`rec-${submitted.recurring.id}-${submitted.dateKey}`);
   });
 
   it("preselects the suggested category without a separate hint", async () => {

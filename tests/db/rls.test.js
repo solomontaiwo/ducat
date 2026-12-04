@@ -339,7 +339,11 @@ describe('atomic planning writes', () => {
     'select public.add_transaction_with_recurring($1, $2, $3, $4, $5)',
     ['initial', ruleId, JSON.stringify({ ...row, ...overrides }), frequency, 'confirm']
   );
-  const occurrence = (index) => db.query('select public.register_recurring_occurrence($1, $2) as created', [ruleId, index]);
+  const occurrence = (index, amountMinor) => (
+    amountMinor === undefined
+      ? db.query('select public.register_recurring_occurrence($1, $2) as created', [ruleId, index])
+      : db.query('select public.register_recurring_occurrence($1, $2, $3) as created', [ruleId, index, amountMinor])
+  );
 
   it('rolls back the initial transaction if its rule is invalid', async () => {
     await asUser(ALICE);
@@ -353,11 +357,13 @@ describe('atomic planning writes', () => {
     expect((await db.query('select id from public.transactions')).rows).toHaveLength(1);
     expect((await occurrence(1)).rows).toEqual([{ created: true }]);
     expect((await occurrence(1)).rows).toEqual([{ created: false }]);
-    await occurrence(2);
-    const records = (await db.query('select id, date_key::text from public.transactions order by date_key')).rows;
+    await occurrence(2, 40500);
+    const records = (await db.query('select id, date_key::text, amount_minor::int from public.transactions order by date_key')).rows;
     expect(records.map(item => item.date_key)).toEqual(['2026-01-31', '2026-02-28', '2026-03-31']);
+    expect(records.map(item => item.amount_minor)).toEqual([row.amount_minor, row.amount_minor, 40500]);
     expect(records[1].id).toHaveLength(88);
-    expect((await db.query('select next_index from public.recurring')).rows).toEqual([{ next_index: 3 }]);
+    expect((await db.query('select next_index, amount_minor::int from public.recurring')).rows).toEqual([{ next_index: 3, amount_minor: row.amount_minor }]);
+    await expect(occurrence(3, 0)).rejects.toThrow(/invalid amount/);
   });
   it('leaves the index unchanged when inserting an occurrence fails', async () => {
     await asUser(BOB);

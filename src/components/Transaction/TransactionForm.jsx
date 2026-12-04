@@ -13,7 +13,7 @@ import { cn } from "../../lib/utils.js";
 import { handleRadioKeyDown } from "../../utils/radioGroup.js";
 import { compareTransactions } from "../../utils/transactionOrder.js";
 import { usePlanning } from "../../context/PlanningProvider.jsx";
-import { FREQUENCIES, occurrenceDateKey } from "../../utils/recurrence.js";
+import { FREQUENCIES, occurrenceDateKey, occurrenceRequestId } from "../../utils/recurrence.js";
 import { dateLocale, datePattern } from "../../utils/dateLocale.js";
 import { useMediaQuery } from "react-responsive";
 import { FiCamera, FiChevronDown, FiFileText, FiImage, FiLoader } from "react-icons/fi";
@@ -26,8 +26,8 @@ import { isMobile } from "../../platform/index.js";
 import { getCachedReceiptSources, loadReceiptSources } from "../../platform/receiptSources.js";
 import TransactionCategoryPicker from "./TransactionCategoryPicker.jsx";
 
-// A new recurring rule starts automatic; "ask me first" is chosen in Recurring.
-const DEFAULT_REPEAT = Object.freeze({ enabled: false, frequency: "monthly" });
+// A new recurring rule defaults to automatic, and can be switched to "ask me first" right away.
+const DEFAULT_REPEAT = Object.freeze({ enabled: false, frequency: "monthly", mode: "auto" });
 
 const yesterdayDateKey = () => format(subDays(new Date(), 1), DATE_KEY_FORMAT);
 
@@ -153,7 +153,9 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
     }
     setSubmitting(true);
     if (repeat.enabled && !isEdit) {
-      payload.recurring = { id: payload.clientRequestId, frequency: repeat.frequency, mode: "auto" };
+      const ruleId = payload.clientRequestId;
+      payload.recurring = { id: ruleId, frequency: repeat.frequency, mode: repeat.mode };
+      payload.clientRequestId = occurrenceRequestId(ruleId, payload.dateKey);
     }
 
     let success = false;
@@ -395,6 +397,24 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
                     onClick={() => setRepeat((current) => ({ ...current, frequency }))}
                   >
                     {t(`recurring.frequency.${frequency}`)}
+                  </button>
+                ))}
+              </div>
+              <div
+                role="radiogroup"
+                aria-label={t("recurring.modeLabel")}
+                className="segmented grid-cols-2"
+                onKeyDown={(event) => handleRadioKeyDown(event, ["auto", "confirm"], repeat.mode, (mode) => setRepeat((current) => ({ ...current, mode })))}
+              >
+                {["auto", "confirm"].map((mode) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    role="radio"
+                    aria-checked={repeat.mode === mode}
+                    onClick={() => setRepeat((current) => ({ ...current, mode }))}
+                  >
+                    {t(`recurring.mode.${mode}`)}
                   </button>
                 ))}
               </div>

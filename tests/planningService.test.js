@@ -6,7 +6,7 @@ vi.mock("../src/utils/supabaseClient.js", async (importOriginal) => {
 });
 
 import { supabase } from "../src/utils/supabaseClient.js";
-import { PlanningService } from "../src/services/planningService.js";
+import { PlanningService, registerEncryptedOccurrence } from "../src/services/planningService.js";
 import { DEFAULT_PREFERENCES } from "../src/schemas/planning.js";
 import { clearOffline } from "../src/utils/offlineCache.js";
 
@@ -51,6 +51,58 @@ describe("PlanningService", () => {
     expect(supabase.calls[0]).toMatchObject({ table: "recurring", action: "update", payload: { next_index: 4, paused: true } });
     expect(supabase.calls[0].filters).toContainEqual(["eq", "id", "r1"]);
     await expect(PlanningService.updateRecurring("r1", { nextIndex: -1 })).rejects.toBeDefined();
+  });
+
+  it("registers a recurring occurrence with or without a one-off amount override", async () => {
+    supabase.respond = () => ({ data: true, error: null });
+    expect(await PlanningService.registerOccurrence("r1", 3)).toBe(true);
+    expect(supabase.calls[0]).toMatchObject({ rpc: "register_recurring_occurrence", args: { p_rule_id: "r1", p_index: 3 } });
+
+    supabase.reset();
+    supabase.respond = () => ({ data: true, error: null });
+    expect(await PlanningService.registerOccurrence("r1", 3, { amountMinor: 40500, userId: "u1", dateKey: "2026-04-05" })).toBe(true);
+    expect(supabase.calls[0]).toMatchObject({
+      rpc: "register_recurring_occurrence",
+      args: { p_rule_id: "r1", p_index: 3, p_amount_minor: 40500 },
+    });
+
+    await expect(PlanningService.registerOccurrence("r1", 3, { amountMinor: 0 })).rejects.toThrow(/Invalid amount/);
+  });
+
+  it("falls back to updating the generated transaction when an older database lacks p_amount_minor", async () => {
+    let rpcCount = 0;
+    supabase.respond = (call) => {
+      if (call.rpc === "register_recurring_occurrence") {
+        rpcCount += 1;
+        return rpcCount === 1
+          ? { data: null, error: { code: "PGRST202", message: "function not found" } }
+          : { data: true, error: null };
+      }
+      return { data: null, error: null };
+    };
+    expect(await PlanningService.registerOccurrence("r1", 3, { amountMinor: 40500, userId: "u1", dateKey: "2026-04-05" })).toBe(true);
+    expect(supabase.calls[1]).toMatchObject({ rpc: "register_recurring_occurrence", args: { p_rule_id: "r1", p_index: 3 } });
+    expect(supabase.calls[2]).toMatchObject({
+      table: "transactions",
+      action: "update",
+      payload: { amount_minor: 40500, schema_version: 2 },
+    });
+    expect(supabase.calls[2].filters).toContainEqual(["eq", "id", "u1_rec-r1-2026-04-05"]);
+  });
+
+  it("writes a custom amount in encrypted vault occurrences without altering the rule amount", async () => {
+    const store = new Map([["recurring:r1", { ...ruleRow }]]);
+    const vault = {
+      uid: "u1",
+      change: async (fn) => {
+        const { changes, result } = fn({ get: (kind, id) => store.get(`${kind}:${id}`) });
+        for (const change of changes) store.set(`${change.kind}:${change.id}`, change.value);
+        return result;
+      },
+    };
+    expect(await registerEncryptedOccurrence(vault, "r1", 3, 91250)).toBe(true);
+    expect(store.get("transactions:u1_rec-r1-2026-04-05")).toMatchObject({ amount_minor: 91250, date_key: "2026-04-05" });
+    expect(store.get("recurring:r1")).toMatchObject({ amount_minor: 89000, next_index: 4 });
   });
 
   it("reads budgets and preferences, with empty defaults", async () => {

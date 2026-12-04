@@ -381,6 +381,7 @@
       "description": "Co chcesz zrobić z tą transakcją?",
       "edit": "Edytuj",
       "duplicate": "Duplikuj",
+      "makeRecurring": "Ustaw jako cykliczną",
       "delete": "Usuń"
     },
     "filters": {
@@ -710,7 +711,10 @@
     "editTitle": "Edytuj transakcję cykliczną",
     "editHint": "Zmiany dotyczą przyszłych transakcji; już zaksięgowane zostają bez zmian.",
     "editDescriptionRequired": "Wpisz opis",
-    "frequencyChangeUnavailable": "Nie można zmienić częstotliwości tej reguły."
+    "frequencyChangeUnavailable": "Nie można zmienić częstotliwości tej reguły.",
+    "registerAmountHint": "Jeśli tym razem kwota jest inna, zmień ją tylko dla tego wpisu.",
+    "makeRecurringTitle": "Ustaw jako cykliczną",
+    "makeRecurringCreated": "Dodano {{description}} do cyklicznych"
   },
   "budgets": {
     "title": "Budżety miesięczne",

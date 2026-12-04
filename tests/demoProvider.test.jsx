@@ -25,19 +25,20 @@ it('seeds only an empty demo and keeps retry IDs stable', async () => {
   });
   expect(result.current.transactions).toHaveLength(4);
 });
-it('persists an initial movement with its rule and consumes each occurrence once', async () => {
+it('persists an initial movement with its rule using a rec- id and supports per-occurrence amount overrides', async () => {
   const { result } = renderHook(() => useDemo(), { wrapper: DemoProvider });
   await waitFor(() => expect(result.current.loading).toBe(false));
   const payload = { ...transaction, clientRequestId: 'request', recurring: { id: ruleId, frequency: 'monthly', mode: 'confirm' } };
   await act(async () => {
     expect(await result.current.addTransaction(payload)).toBe(true);
     expect(await result.current.addTransaction(payload)).toBe(true);
-    expect(await result.current.addTransaction({ recurringOccurrence: { id: ruleId, index: 1 } })).toBe(true);
-    expect(await result.current.addTransaction({ recurringOccurrence: { id: ruleId, index: 1 } })).toBe(true);
+    expect(await result.current.addTransaction({ recurringOccurrence: { id: ruleId, index: 1, amountMinor: 1250 } })).toBe(true);
+    expect(await result.current.addTransaction({ recurringOccurrence: { id: ruleId, index: 1, amountMinor: 1250 } })).toBe(true);
   });
   expect(result.current.transactions).toHaveLength(2);
-  expect(result.current.transactions[0]).toMatchObject({ dateKey: '2026-02-28', amountMinor: 1000 });
-  expect(JSON.parse(localStorage.getItem('ducat-demo-recurring'))).toEqual([expect.objectContaining({ id: ruleId, nextIndex: 2 })]);
+  expect(result.current.transactions[1]).toMatchObject({ id: `rec-${ruleId}-2026-01-31`, dateKey: '2026-01-31', amountMinor: 1000 });
+  expect(result.current.transactions[0]).toMatchObject({ id: `rec-${ruleId}-2026-02-28`, dateKey: '2026-02-28', amountMinor: 1250 });
+  expect(JSON.parse(localStorage.getItem('ducat-demo-recurring'))).toEqual([expect.objectContaining({ id: ruleId, amountMinor: 1000, nextIndex: 2 })]);
 });
 it('rolls back the movement when storing its recurring rule fails', async () => {
   const { result } = renderHook(() => useDemo(), { wrapper: DemoProvider });

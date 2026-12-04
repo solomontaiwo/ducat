@@ -11,7 +11,7 @@ import {
     import PropTypes from "prop-types";
     import { useTranslation } from 'react-i18next';
     import { transactionV2InputSchema } from "../schemas/transaction.jsx";
-    import { getTransactionAmountMinor, minorToMajor, parseMoneyToMinor } from "../utils/money.js";
+    import { MAX_AMOUNT_MINOR, getTransactionAmountMinor, minorToMajor, parseMoneyToMinor } from "../utils/money.js";
     import { getAccountCurrency } from "../utils/currency.js";
     import { coerceDateKey, dateKeyToDate, todayDateKey } from "../utils/dateUtils.js";
     import { readLocalValue, removeLocalValue, writeLocalValue, writeLocalBatch } from "../utils/storage.js";
@@ -90,15 +90,22 @@ export const DemoProvider = ({ children, seedOnMount = false }) => {
       let payload = transactionData;
       let id = transactionData.clientRequestId || crypto.randomUUID();
       if (transactionData.recurringOccurrence) {
-        const { id: ruleId, index } = transactionData.recurringOccurrence;
+        const { id: ruleId, index, amountMinor: overrideAmountMinor } = transactionData.recurringOccurrence;
         const rule = rules.find((item) => item.id === ruleId);
         if (!rule || !Number.isInteger(index) || index < 0 || index >= 10000) throw new Error("Invalid occurrence");
+        if (overrideAmountMinor !== undefined && (!Number.isSafeInteger(overrideAmountMinor) || overrideAmountMinor <= 0 || overrideAmountMinor > MAX_AMOUNT_MINOR)) {
+          throw new Error("Invalid amount");
+        }
         if (index < rule.nextIndex) return true;
         if (rule.paused || index !== rule.nextIndex) throw new Error("Occurrence changed");
         const dateKey = occurrenceDateKey(rule.anchorDateKey, rule.frequency, index);
-        payload = { ...rule, dateKey };
+        payload = { ...rule, amountMinor: overrideAmountMinor ?? rule.amountMinor, dateKey };
         id = occurrenceRequestId(rule.id, dateKey);
         nextRules = rules.map((item) => item.id === ruleId ? { ...item, nextIndex: index + 1 } : item);
+      } else if (transactionData.recurring) {
+        const draft = recurringDraftSchema.parse(transactionData.recurring);
+        const dateKey = payload.dateKey || coerceDateKey(payload.date);
+        id = occurrenceRequestId(draft.id, dateKey);
       }
       const existing = current.find((item) => item.id === id);
       if (existing && !transactionData.recurringOccurrence && !transactionData.recurring) return true;

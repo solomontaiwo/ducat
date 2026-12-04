@@ -28,8 +28,7 @@ import { cn } from "../../lib/utils.js";
 import UpcomingList from "./UpcomingList.jsx";
 import { useFitRows, useFitScreen } from "../../hooks/useFitRows.js";
 import BackButton from "./BackButton.jsx";
-import { shortDate } from "./planningFormat.js";
-import { normalizeLanguage } from "../../utils/language.js";
+import { shortDate, toAmountInput } from "./planningFormat.js";
 
 // What the empty page shows can repeat, as examples rather than data.
 const EXAMPLES = [
@@ -37,11 +36,6 @@ const EXAMPLES = [
   { category: "stipendio", type: "income" },
   { category: "abbonamenti", type: "expense" },
 ];
-
-const toAmountInput = (minor, language) => {
-  const raw = String(minorToMajor(minor));
-  return normalizeLanguage(language) === "en" ? raw : raw.replace(".", ",");
-};
 
 const RecurringPage = () => {
   const { t, i18n } = useTranslation();
@@ -129,13 +123,32 @@ const RecurringPage = () => {
   const reminderRule = reminder && recurring.find((rule) => rule.id === reminder.ruleId && rule.mode === "confirm" && !rule.paused);
   const reminderNext = reminderRule && nextOccurrence(reminderRule);
   const currentReminder = reminderNext && reminderNext.index === reminder.index && reminderNext.dateKey === reminder.dateKey;
+  const reminderKey = currentReminder ? `${reminderRule.id}:${reminder.index}` : null;
+  const [reminderAmountState, setReminderAmountState] = useState({ key: null, value: "" });
+  const reminderAmount = reminderAmountState.key === reminderKey
+    ? reminderAmountState.value
+    : (currentReminder ? toAmountInput(reminderRule.amountMinor, i18n.language) : "");
+  const setReminderAmount = (value) => setReminderAmountState({ key: reminderKey, value });
   const closeReminder = () => navigate?.("/recurring", { replace: true });
 
   const actOnReminder = async (register) => {
     if (!ready || busy || !currentReminder || (register && reminder.dateKey > todayDateKey())) return;
+    let amountMinor;
+    if (register) {
+      try {
+        amountMinor = parseMoneyToMinor(reminderAmount.replace(",", "."));
+      } catch (error) {
+        notification.error(error.i18nKey ? t(error.i18nKey) : t("transaction.invalidAmount"));
+        return;
+      }
+    }
     setBusy(true);
     try {
-      const completed = await (register ? registerOccurrence(reminderRule) : skipOccurrence(reminderRule));
+      const completed = await (register
+        ? (amountMinor === reminderRule.amountMinor
+          ? registerOccurrence(reminderRule)
+          : registerOccurrence(reminderRule, { amountMinor }))
+        : skipOccurrence(reminderRule));
       if (completed) {
         hapticSuccess();
         closeReminder();
@@ -321,16 +334,35 @@ const RecurringPage = () => {
           title={currentReminder ? reminderRule.description : t("ios:reminders.occurrenceTitle")}
           description={currentReminder ? shortDate(reminder.dateKey, i18n.language) : t("ios:reminders.occurrenceUnavailable")}>
           {currentReminder && (
-            <div className="space-y-3">
-              <p className="amount font-display text-3xl font-extrabold">{formatCurrency(minorToMajor(reminderRule.amountMinor), moneyLocale(i18n.language), currency)}</p>
-              {reminder.dateKey > today && <p className="text-sm text-muted-foreground">{t("ios:reminders.occurrenceFuture")}</p>}
-              <Button className="w-full" disabled={busy || reminder.dateKey > today} onClick={() => actOnReminder(true)}>
+            <form onSubmit={(event) => { event.preventDefault(); actOnReminder(true); }} className="space-y-3">
+              {reminder.dateKey > today ? (
+                <>
+                  <p className="amount font-display text-3xl font-extrabold">{formatCurrency(minorToMajor(reminderRule.amountMinor), moneyLocale(i18n.language), currency)}</p>
+                  <p className="text-sm text-muted-foreground">{t("ios:reminders.occurrenceFuture")}</p>
+                </>
+              ) : (
+                <div className="space-y-2">
+                  <Label htmlFor="reminder-recurring-amount">
+                    {t("transaction.amount", { symbol: currencySymbol(currency, moneyLocale(i18n.language)) })}
+                  </Label>
+                  <Input
+                    id="reminder-recurring-amount"
+                    inputMode="decimal"
+                    autoComplete="off"
+                    value={reminderAmount}
+                    onChange={(event) => setReminderAmount(event.target.value.replace(/[^0-9.,]/g, ""))}
+                    disabled={busy}
+                  />
+                  <p className="text-xs text-muted-foreground">{t("recurring.registerAmountHint")}</p>
+                </div>
+              )}
+              <Button type="submit" className="w-full" disabled={busy || reminder.dateKey > today || !reminderAmount.trim()}>
                 {t("recurring.register")}
               </Button>
-              <Button variant="outline" className="w-full" disabled={busy} onClick={() => actOnReminder(false)}>
+              <Button type="button" variant="outline" className="w-full" disabled={busy} onClick={() => actOnReminder(false)}>
                 {t("ios:reminders.occurrenceSkip")}
               </Button>
-            </div>
+            </form>
           )}
         </Sheet>
       )}
