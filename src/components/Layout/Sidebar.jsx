@@ -110,7 +110,7 @@ const Sidebar = ({ onAdd, addDisabled = false }) => {
       )}
 
       {isLocal && (
-        <div className="sidebar-demo space-y-3 rounded-2xl bg-foreground/5 p-4 short:space-y-2 short:p-3">
+        <div className="sidebar-local space-y-3 rounded-2xl bg-foreground/5 p-4 short:space-y-2 short:p-3">
           <p className="sidebar-label text-sm font-semibold">{t("local.badge")}</p>
           <p className="sidebar-label text-xs text-muted-foreground">{t("local.sidebarHint")}</p>
           <Button

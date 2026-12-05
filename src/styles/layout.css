@@ -193,7 +193,7 @@
       clip-path: inset(50%);
       white-space: nowrap;
     }
-    .sidebar-demo { padding: 0; background: transparent; }
+    .sidebar-local { padding: 0; background: transparent; }
     .sidebar-compact-icon { display: block; }
   }
 }

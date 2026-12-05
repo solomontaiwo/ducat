@@ -8,7 +8,7 @@
     "category": "Finance",
     "copyright": "© 2026 Ducat",
     "shortDescription": "Personal finance tracker",
-    "longDescription": "Track income and expenses, set monthly budgets and see where your money goes. Data syncs across devices through your account; demo mode works offline.",
+    "longDescription": "Track income and expenses, set monthly budgets and see where your money goes. Use it without an account, with your data on this Mac only, or sign in to sync across your devices.",
     "macOS": {
       "entitlements": "entitlements/AppStore.entitlements",
       "infoPlist": "Info.mas.plist",

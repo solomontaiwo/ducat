@@ -143,7 +143,7 @@ export const AuthProvider = ({ children }) => {
   /**
    * Applies the session the sign-in page just obtained, without waiting for
    * the auth client's event (which follows, and changes nothing then). The
-   * app is entered with the account, never through a moment of demo data.
+   * app is entered with the account, never through a moment of local data.
    */
   const adoptSession = useCallback((user) => {
     if (user?.uid) applySessionUser(user);
@@ -272,7 +272,7 @@ export const AuthProvider = ({ children }) => {
       // The remembered user is already using the app: nothing to recover.
       if (rememberedUserRef.current) return;
       // A stored session means a signed-in user is waiting: avoid the landing
-      // page flash. Otherwise the app is simply offline and can still demo.
+      // page flash. Otherwise the app is simply offline, and the local mode still works.
       markStalledIfStored();
     }, 10000);
     let answered = false;

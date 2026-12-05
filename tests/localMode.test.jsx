@@ -119,6 +119,15 @@ describe("local store", () => {
     second.close();
   });
 
+  it("never writes back data deleted in another tab", async () => {
+    const first = await createLocalStore({ backend });
+    await first.change(() => ({ changes: [vaultRecord("transactions", "local_a", row("local_a"))] }));
+    await backend.clear();
+    await expect(first.change(() => ({ changes: [vaultRecord("transactions", "local_b", row("local_b"))] }))).rejects.toThrow(/deleted/);
+    expect(backend.peek()).toBeNull();
+    first.close();
+  });
+
   it("refuses writes once closed", async () => {
     const store = await createLocalStore({ backend });
     store.close();
@@ -308,6 +317,15 @@ describe("local mode in the app", () => {
     act(() => { window.dispatchEvent(new Event("ducat:logout")); });
     await waitFor(() => expect(result.current.isLocal).toBe(false));
     expect(backend.peek()).not.toBeNull();
+  });
+
+  it("leaves the local mode when another tab ends it", async () => {
+    localStorage.setItem(LOCAL_MODE_KEY, "true");
+    const { result } = renderHook(() => useUnifiedTransactions(), { wrapper: UnifiedTransactionProvider });
+    await waitFor(() => expect(result.current.ownerId).toBe("local"));
+    localStorage.removeItem(LOCAL_MODE_KEY);
+    act(() => { window.dispatchEvent(new StorageEvent("storage", { key: LOCAL_MODE_KEY, newValue: null })); });
+    await waitFor(() => expect(result.current.isLocal).toBe(false));
   });
 
   it("deletes everything from the device on request", async () => {

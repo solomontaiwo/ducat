@@ -59,7 +59,7 @@ ensureLanguage().finally(() => {
     <ErrorBoundary>
       <ThemeProvider>
         <NotificationProvider>
-          {/* The router sits above the data providers: switching between demo and
+          {/* The router sits above the data providers: switching between local mode and
               account mode remounts them, and must not reset the current route. */}
           <RouterProvider basename={import.meta.env.BASE_URL}>
             <AuthProvider>

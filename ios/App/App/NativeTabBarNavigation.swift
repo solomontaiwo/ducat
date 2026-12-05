@@ -281,7 +281,7 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
     private var replacesWebNavigation: Bool { Self.supportsBottomBar || hasVerticalBar }
 
     /// Applies the state sent by the web app: whether its navigation is showing
-    /// (signed in or demo, no modal open), whether a modal is open, the current
+    /// (signed in or in local mode, no modal open), whether a modal is open, the current
     /// page, whether a movement can be added, and the translated labels.
     func apply(visible: Bool, modalOpen: Bool, path: String?, addEnabled: Bool, sidebar: Bool, profileMode: String, labels: [String: String]) {
         var titlesChanged = false

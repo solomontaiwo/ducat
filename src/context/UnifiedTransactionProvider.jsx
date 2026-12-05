@@ -17,7 +17,7 @@ import { usePendingTransactions } from "../hooks/usePendingTransactions.js";
 import { readLocalValue } from "../utils/storage.js";
 import { wasLegacyDemoEnabled } from "../utils/legacyDemo.js";
 import { currentVault, setCurrentVault } from "../services/vaultSession.js";
-import { LOCAL_USER_ID, LOGOUT_EVENT, isLocalModeEnabled, setLocalModeEnabled } from "../utils/localMode.js";
+import { LOCAL_MODE_KEY, LOCAL_USER_ID, LOGOUT_EVENT, isLocalModeEnabled, setLocalModeEnabled } from "../utils/localMode.js";
 import { isNetworkFailure } from "../utils/networkFailure.js";
 
 const OFFLINE_QUEUE_PREFIX = "ducat-offline-queue:";
@@ -817,6 +817,18 @@ export const UnifiedTransactionProvider = ({ children }) => {
     window.addEventListener(LOGOUT_EVENT, stopLocal);
     return () => window.removeEventListener(LOGOUT_EVENT, stopLocal);
   }, [stopLocal]);
+
+  // The local mode ended in another tab (data deleted, or moved into an account).
+  useEffect(() => {
+    const onStorage = (event) => {
+      if (event.key !== LOCAL_MODE_KEY && event.key !== null) return;
+      if (isLocalModeEnabled()) return;
+      setLocalEnabled(false);
+      setSeedRequested(false);
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
 
   useEffect(() => {
     // Remember once authentication has completed so later refreshes do not reset it.

@@ -68,10 +68,12 @@ export const createLocalStore = async ({ backend = localBackend() } = {}) => {
     byKind = toMaps(snapshot?.records || {});
     revision = snapshot?.revision ?? 0;
   };
-  // Another tab wrote since this one last read: take its copy.
+  // Another tab wrote since this one last read: take its copy. Data deleted
+  // in another tab is never written back from the copy held here.
   const catchUp = async () => {
     if (!backend.readRevision) return false;
     const latest = await backend.readRevision();
+    if (latest === null && revision > 0) throw new Error("The local data was deleted");
     if (latest === null || latest === revision) return false;
     const snapshot = await backend.load();
     if (snapshot !== null && !isSnapshot(snapshot)) throw new Error("The local data is damaged");
