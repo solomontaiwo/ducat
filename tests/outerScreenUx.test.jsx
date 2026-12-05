@@ -29,6 +29,8 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  delete document.documentElement.dataset.keyboard;
+  vi.unstubAllEnvs();
   vi.restoreAllMocks();
 });
 
@@ -140,5 +142,96 @@ describe("Sheet drag-to-dismiss", () => {
     expect(closeTopDialog()).toBe(true);
     expect(onOpenChange).toHaveBeenCalledWith(false);
     delete document.documentElement.dataset.nativeModalClose;
+  });
+});
+
+const pointerOutsideSequence = (target, { pointerType = "touch", onBeforeClick } = {}) => {
+  const pointerDown = new MouseEvent("pointerdown", { bubbles: true, cancelable: true, button: 0 });
+  Object.defineProperty(pointerDown, "pointerType", { value: pointerType });
+  target.dispatchEvent(pointerDown);
+  onBeforeClick?.();
+  fireEvent.click(target);
+};
+
+describe("Dialog outside tap while keyboard is open", () => {
+  it("blurs the focused input on the first touch outside without closing the modal, then closes on the second tap", async () => {
+    const onOpenChange = vi.fn();
+    render(
+      <Sheet open onOpenChange={onOpenChange} title="Confirm amount">
+        <input aria-label="Amount" defaultValue="42" />
+      </Sheet>
+    );
+    await act(async () => {
+      await new Promise((resolve) => window.setTimeout(resolve, 0));
+    });
+
+    const dialog = screen.getByRole("dialog", { name: "Confirm amount" });
+    const input = screen.getByLabelText("Amount");
+    const overlay = document.querySelector(".dialog-overlay");
+    input.focus();
+    expect(input).toHaveFocus();
+
+    // First tap outside (simulating WebKit blurring the field on mousedown before click):
+    // keeps the modal open and moves focus off the input.
+    pointerOutsideSequence(overlay, {
+      pointerType: "touch",
+      onBeforeClick: () => input.blur(),
+    });
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(input).not.toHaveFocus();
+    expect(dialog).toHaveFocus();
+
+    // Second tap outside with no active input closes the modal.
+    pointerOutsideSequence(overlay, { pointerType: "touch" });
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("keeps the modal open when the native software keyboard is open and hides during the tap", async () => {
+    vi.stubEnv("MODE", "mobile");
+    document.documentElement.dataset.keyboard = "open";
+    const onOpenChange = vi.fn();
+    render(
+      <Sheet open onOpenChange={onOpenChange} title="Edit transaction">
+        <input aria-label="Description" defaultValue="Coffee" />
+      </Sheet>
+    );
+    await act(async () => {
+      await new Promise((resolve) => window.setTimeout(resolve, 0));
+    });
+
+    const input = screen.getByLabelText("Description");
+    const overlay = document.querySelector(".dialog-overlay");
+    input.focus();
+
+    pointerOutsideSequence(overlay, {
+      pointerType: "touch",
+      onBeforeClick: () => {
+        delete document.documentElement.dataset.keyboard;
+      },
+    });
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(input).not.toHaveFocus();
+
+    pointerOutsideSequence(overlay, { pointerType: "touch" });
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("still closes in one mouse click on desktop even when an input inside the modal has initial focus", async () => {
+    const onOpenChange = vi.fn();
+    render(
+      <Sheet open onOpenChange={onOpenChange} title="Desktop modal">
+        <input aria-label="Amount" defaultValue="10" />
+      </Sheet>
+    );
+    await act(async () => {
+      await new Promise((resolve) => window.setTimeout(resolve, 0));
+    });
+
+    const input = screen.getByLabelText("Amount");
+    const overlay = document.querySelector(".dialog-overlay");
+    input.focus();
+
+    pointerOutsideSequence(overlay, { pointerType: "mouse" });
+    expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 });

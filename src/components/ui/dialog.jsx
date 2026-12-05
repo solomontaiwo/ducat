@@ -4,7 +4,43 @@ import { FiX } from "react-icons/fi";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { cn } from "../../lib/utils.js";
+import { isMobile } from "../../platform/index.js";
 import { trackOpenDialog } from "./dialogStack.js";
+
+const NON_TEXT_INPUT_TYPES = new Set([
+  "button",
+  "checkbox",
+  "color",
+  "file",
+  "hidden",
+  "image",
+  "radio",
+  "range",
+  "reset",
+  "submit",
+]);
+
+const isEditableField = (element) => {
+  if (!(element instanceof HTMLElement)) return false;
+  if (element instanceof HTMLTextAreaElement) return !element.disabled && !element.readOnly;
+  if (element instanceof HTMLInputElement) {
+    return !element.disabled && !element.readOnly && !NON_TEXT_INPUT_TYPES.has(element.type);
+  }
+  if (element instanceof HTMLSelectElement) return !element.disabled;
+  return element.isContentEditable;
+};
+
+const shouldDismissKeyboardOnly = (contentEl, pointerEvent) => {
+  if (!contentEl) return false;
+  if (document.documentElement.dataset.keyboard === "open") return true;
+  const active = document.activeElement;
+  if (!contentEl.contains(active) || !isEditableField(active)) return false;
+  return (
+    pointerEvent?.pointerType === "touch"
+    || pointerEvent?.pointerType === "pen"
+    || (isMobile() && document.documentElement.dataset.host !== "macos")
+  );
+};
 
 const Dialog = DialogPrimitive.Root;
 const DialogPortal = DialogPrimitive.Portal;
@@ -37,9 +73,57 @@ OpenDialogTracker.propTypes = { closeRef: PropTypes.shape({ current: PropTypes.a
  *   - "sheet"   – full-screen sheet on mobile, centered modal on sm+
  *   - "bottom"  – bottom sheet on mobile, centered modal on sm+
  */
-const DialogContent = React.forwardRef(({ className, children, variant = "default", ...props }, ref) => {
+const DialogContent = React.forwardRef(({ className, children, variant = "default", onPointerDownOutside, ...props }, ref) => {
   const { t } = useTranslation();
   const closeRef = React.useRef(null);
+  const contentRef = React.useRef(null);
+  const dismissKeyboardOnlyRef = React.useRef(false);
+
+  const setContentRef = React.useCallback((node) => {
+    contentRef.current = node;
+    if (typeof ref === "function") {
+      ref(node);
+    } else if (ref) {
+      ref.current = node;
+    }
+  }, [ref]);
+
+  // Capture keyboard/input state at `pointerdown` time: Radix defers
+  // `onPointerDownOutside` until `click`, after `mousedown` may have already
+  // blurred the active field and started hiding the software keyboard.
+  React.useEffect(() => {
+    const handlePointerDownCapture = (event) => {
+      const contentEl = contentRef.current;
+      if (!contentEl) return;
+      if (event.target instanceof Node && contentEl.contains(event.target)) {
+        dismissKeyboardOnlyRef.current = false;
+        return;
+      }
+      dismissKeyboardOnlyRef.current = shouldDismissKeyboardOnly(contentEl, event);
+    };
+    document.addEventListener("pointerdown", handlePointerDownCapture, true);
+    return () => document.removeEventListener("pointerdown", handlePointerDownCapture, true);
+  }, []);
+
+  const handlePointerDownOutside = (event) => {
+    const originalEvent = event.detail?.originalEvent;
+    const shouldKeepOpen =
+      dismissKeyboardOnlyRef.current || shouldDismissKeyboardOnly(contentRef.current, originalEvent);
+    dismissKeyboardOnlyRef.current = false;
+
+    if (shouldKeepOpen) {
+      event.preventDefault();
+      const contentEl = contentRef.current;
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && active !== contentEl) {
+        active.blur();
+      }
+      contentEl?.focus({ preventScroll: true });
+    }
+
+    onPointerDownOutside?.(event);
+  };
+
   // `cn` does not merge conflicting classes: the default width cap applies
   // only when the caller does not set its own.
   const ownMaxWidth = /(^|\s)(sm:)?max-w-/.test(className ?? "");
@@ -47,7 +131,8 @@ const DialogContent = React.forwardRef(({ className, children, variant = "defaul
   <DialogPortal>
     <DialogOverlay className={variant === "sheet" ? "dialog-overlay-full-sheet" : undefined} />
     <DialogPrimitive.Content
-      ref={ref}
+      ref={setContentRef}
+      onPointerDownOutside={handlePointerDownOutside}
       className={cn(
         "text-foreground motion-reduce:animate-none",
         // Placement (`dialog-place-*` in main.css): centred within the safe
@@ -71,7 +156,7 @@ const DialogContent = React.forwardRef(({ className, children, variant = "defaul
         ],
         // ── default variant ────────────────────────────────────────────────
         variant === "default" && [
-          "dialog-place-center dialog-motion-center z-50 grid gap-4 overflow-y-auto overscroll-contain",
+          "dialog-place-center dialog-motion-center z-50 grid gap-4 overflow-y-auto overscroll-contain outline-none",
           !ownMaxWidth && "max-w-2xl",
           "glass-thick p-5 sm:p-6",
           "rounded-[28px]",
@@ -102,6 +187,7 @@ DialogContent.propTypes = {
   className: PropTypes.string,
   children: PropTypes.node,
   variant: PropTypes.oneOf(["default", "sheet", "bottom"]),
+  onPointerDownOutside: PropTypes.func,
 };
 
 const DialogHeader = ({ className, ...props }) => (
