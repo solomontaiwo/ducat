@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { cycleMonthFor, cycleRange, suggestMonthStartDay } from "../src/utils/monthCycle.js";
 

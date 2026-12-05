@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { it as itLocale } from "date-fns/locale";
 import { buildAnnualSummary } from "../src/utils/analyticsModel.js";

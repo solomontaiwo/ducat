@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { computeMonthProjection, projectBudgetRow } from "../src/utils/projection.js";
 

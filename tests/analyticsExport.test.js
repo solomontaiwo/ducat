@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { buildAnalyticsCsv } from "../src/utils/analyticsExport.js";
 

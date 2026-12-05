@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { generateExportFileName, getUserName, sanitizeFilename } from "../src/utils/exportFilename.js";
 import { APP_SLUG } from "../src/utils/brand.js";

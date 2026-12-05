@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { MAX_AMOUNT_MINOR, MoneyError, getTransactionAmountMinor, minorToMajor, parseMoneyToMinor } from "../src/utils/money.js";
 import { setAccountCurrency } from "../src/utils/currency.js";

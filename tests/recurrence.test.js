@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import {
   dueOccurrences, monthlyEquivalentMinor, nextOccurrence, occurrenceDateKey, occurrenceRequestId, upcomingOccurrences,

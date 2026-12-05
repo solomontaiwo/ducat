@@ -13,6 +13,10 @@ on:
         description: "Upload the build to TestFlight"
         type: boolean
         default: false
+      skip:
+        description: "Report the job as skipped (no native changes)"
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
       upload:
@@ -26,6 +30,8 @@ permissions:
 jobs:
   ios:
     name: Build iOS app
+    # `skip` is unset on a manual run, so only an explicit true skips.
+    if: ${{ inputs.skip != true }}
     runs-on: xcode-27
     timeout-minutes: 30
     concurrency:

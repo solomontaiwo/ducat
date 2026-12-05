@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { profileNameSchema, registrationSchema } from "../src/schemas/profile.js";
 import { transactionV2InputSchema, transactionV2PatchSchema } from "../src/schemas/transaction.jsx";
