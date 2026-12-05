@@ -25,7 +25,4 @@ export const isSectionPath = (pathname) => SECTION_PATHS.includes(pathname);
  * first so secondary sections (Recurring, Monthly Budgets) open immediately,
  * followed shortly by Insights and Profile.
  */
-export const warmSectionWaves = ({ isDemo = false } = {}) => [
-  LIGHT_SECTION_PATHS,
-  isDemo ? ["/analytics"] : HEAVY_SECTION_PATHS,
-];
+export const warmSectionWaves = () => [LIGHT_SECTION_PATHS, HEAVY_SECTION_PATHS];

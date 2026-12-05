@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { SUPPORTED_LANGUAGES } from "../src/utils/language.js";
 import { MoneyError, parseMoneyToMinor } from "../src/utils/money.js";

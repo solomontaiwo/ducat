@@ -2,7 +2,7 @@ import { Suspense, useState, useCallback, useEffect, useLayoutEffect, useMemo } 
 import lazyWithRetry from "../../utils/lazyWithRetry.js";
 import { useLocation, useNavigate } from "../../router/RouterProvider";
 import { useAuth } from "../../context/AuthProvider";
-import { useUnifiedTransactions } from "../../context/UnifiedTransactionProvider";
+import { useTransactionActions } from "../../context/UnifiedTransactionProvider";
 import { usePlanning } from "../../context/PlanningProvider.jsx";
 import { usePrivacy } from "../../context/PrivacyProvider.jsx";
 import { AddTransactionContext } from "../../context/AddTransactionContext.jsx";
@@ -16,7 +16,7 @@ import { loadReceiptSources } from "../../platform/receiptSources.js";
 import { prefersReducedMotion } from "../../platform/motion.js";
 import { isAppEntranceRunning } from "../../utils/appEntrance.js";
 import { whenAppActive } from "../../platform/appActivity.js";
-import { useMediaQuery } from "react-responsive";
+import { useMediaQuery } from "../../hooks/useMediaQuery.js";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { ONBOARDING_DRAFT_KEY, hasStoredSetup } from "../../utils/onboardingKeys.js";
@@ -34,7 +34,8 @@ const loadTransactionModal = () => import("../Transaction/TransactionModal").the
 const LazyTransactionModal = lazyWithRetry(loadTransactionModal);
 const AppLockOverlay = lazyWithRetry(() => import("./AppLockOverlay"));
 const ShortcutsDialog = lazyWithRetry(() => import("./ShortcutsDialog"));
-const DemoImportPrompt = lazyWithRetry(() => import("./DemoImportPrompt"));
+const LocalImportPrompt = lazyWithRetry(() => import("./LocalImportPrompt"));
+const LocalModeNotices = lazyWithRetry(() => import("./LocalModeNotices"));
 const OnboardingSetupApplier = lazyWithRetry(() => import("./OnboardingSetupApplier"));
 const NativeNavigationBridge = lazyWithRetry(() => import("./NativeNavigationBridge"));
 const QuickLoginOfferHost = lazyWithRetry(() => import("./QuickLoginOfferHost"));
@@ -51,7 +52,7 @@ const AppLayout = ({ children }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const { currentUser } = useAuth();
-  const { isDemo, canAddMoreTransactions, pendingOfflineCount = 0 } = useUnifiedTransactions();
+  const { isLocal, ownerId, pendingOfflineCount = 0 } = useTransactionActions();
   const { error: planningError, retry: retryPlanning } = usePlanning();
   const { locked, toggleHideAmounts } = usePrivacy();
   const online = useOnlineStatus();
@@ -82,7 +83,7 @@ const AppLayout = ({ children }) => {
     setNativePlanningNavigation(hasPlanning);
   }, []);
   const isPublicRoute = PUBLIC_ROUTES.includes(location.pathname);
-  const showNavigation = !isPublicRoute && (currentUser || isDemo);
+  const showNavigation = !isPublicRoute && (currentUser || isLocal);
   const nativeModalClose = nativeVerticalBar;
   const activeNativeNavigation = showNavigation && nativeNavigation;
   const activeNativeProfileNavigation = showNavigation && nativeProfileNavigation;
@@ -114,7 +115,7 @@ const AppLayout = ({ children }) => {
 
   // Entering the app from a public page (sign-in, sign-up, landing) or from
   // the biometric lock: the shell settles into place instead of appearing in
-  // a single frame. "enter" and "unlock" pick the keyframes in main.css.
+  // a single frame. "enter" and "unlock" pick the keyframes in src/styles/motion.css.
   const [reveal, setReveal] = useState(null);
   useLayoutEffect(() => {
     const visible = Boolean(showNavigation);
@@ -163,12 +164,15 @@ const AppLayout = ({ children }) => {
     const timer = window.setTimeout(() => { loadReceiptSources(); }, 150);
     return () => window.clearTimeout(timer);
   }, [showNavigation]);
-  const addDisabled = isDemo && !canAddMoreTransactions;
-  // Signed up, email not confirmed yet, trying the app with local data only.
-  const pendingTrial = isDemo && Boolean(currentUser?.pending);
-  // A real, verified account (the demo never runs for one).
-  const hasAccount = Boolean(currentUser) && !isDemo;
+  // The local data is still opening (or failed to): nothing to write to yet.
+  const addDisabled = isLocal && !ownerId;
+  // Signed up, email not confirmed yet, using the app with local data only.
+  const pendingTrial = isLocal && Boolean(currentUser?.pending);
+  // A real, verified account (the local mode never runs for one).
+  const hasAccount = Boolean(currentUser) && !isLocal;
   const verifiedAccount = hasAccount && Boolean(currentUser?.emailVerified);
+  // Without an account the profile holds the settings and the local data.
+  const hasProfile = hasAccount || isLocal;
   // Read once per account: the setup the onboarding kept for a new account.
   const [onboardingSetup, setOnboardingSetup] = useState(false);
   useEffect(() => {
@@ -221,7 +225,7 @@ const AppLayout = ({ children }) => {
       if (mod && key === "k") { event.preventDefault(); focusSearch(); return; }
       if (mod && key === "n") { event.preventDefault(); openAddTransaction(); return; }
       if (mod && event.shiftKey && key === "p") { event.preventDefault(); toggleHideAmounts(); return; }
-      if (mod && key === "," && hasAccount) { event.preventDefault(); navigate("/profile"); return; }
+      if (mod && key === "," && hasProfile) { event.preventDefault(); navigate("/profile"); return; }
       if (mod) return;
       if (key === "n") { event.preventDefault(); openAddTransaction(); }
       else if (key === "/") { event.preventDefault(); focusSearch(); }
@@ -229,14 +233,14 @@ const AppLayout = ({ children }) => {
       else if (key === "1") navigate("/dashboard");
       else if (key === "2") navigate("/transactions");
       else if (key === "3") navigate("/analytics");
-      else if (key === "4" && hasAccount) navigate("/profile");
+      else if (key === "4" && hasProfile) navigate("/profile");
       else if (key === "5") navigate("/recurring");
       else if (key === "6") navigate("/budgets");
       else if (event.key === "?") { event.preventDefault(); setShowShortcuts(true); }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [showNavigation, locked, location.pathname, navigate, openAddTransaction, toggleHideAmounts, hasAccount]);
+  }, [showNavigation, locked, location.pathname, navigate, openAddTransaction, toggleHideAmounts, hasProfile]);
 
   // Native macOS/desktop menu actions emitted by Tauri.
   useEffect(() => {
@@ -251,7 +255,7 @@ const AppLayout = ({ children }) => {
           if (location.pathname !== "/transactions") navigate("/transactions");
           window.setTimeout(() => document.querySelector("input[type='search']")?.focus(), 60);
         } else if (payload === "toggle-privacy") toggleHideAmounts();
-        else if (payload === "open-profile" && hasAccount) navigate("/profile");
+        else if (payload === "open-profile" && hasProfile) navigate("/profile");
         else if (payload === "nav-dashboard") navigate("/dashboard");
         else if (payload === "nav-transactions") navigate("/transactions");
         else if (payload === "nav-analytics") navigate("/analytics");
@@ -268,7 +272,7 @@ const AppLayout = ({ children }) => {
       cancelled = true;
       unlisten?.();
     };
-  }, [showNavigation, locked, location.pathname, navigate, openAddTransaction, toggleHideAmounts, hasAccount]);
+  }, [showNavigation, locked, location.pathname, navigate, openAddTransaction, toggleHideAmounts, hasProfile]);
 
   const sendVerificationEmail = async () => {
     if (!currentUser?.email) return;
@@ -333,19 +337,24 @@ const AppLayout = ({ children }) => {
             )}
             {showNavigation && pendingTrial && (
               <div role="status" className="workspace-width flex flex-col gap-3 rounded-2xl border border-warning/50 bg-warning/10 p-4 text-sm sm:flex-row sm:items-center sm:justify-between">
-                <p>{t("demo.pendingTrialNotice", { email: currentUser.email })}</p>
+                <p>{t("local.pendingNotice", { email: currentUser.email })}</p>
                 <button
                   type="button"
                   onClick={() => navigate("/verify-email")}
                   className="shrink-0 rounded-xl border border-warning/50 px-3 py-2 font-semibold"
                 >
-                  {t("demo.confirmEmail")}
+                  {t("local.confirmEmail")}
                 </button>
               </div>
             )}
-            {showNavigation && hasAccount && currentUser.emailVerified && (
+            {showNavigation && isLocal && !locked && (
               <Suspense fallback={null}>
-                <DemoImportPrompt />
+                <LocalModeNotices />
+              </Suspense>
+            )}
+            {showNavigation && hasAccount && currentUser.emailVerified && !locked && (
+              <Suspense fallback={null}>
+                <LocalImportPrompt />
               </Suspense>
             )}
             {verifiedAccount && onboardingSetup && (
@@ -375,11 +384,11 @@ const AppLayout = ({ children }) => {
           <Suspense fallback={null}>
             <NativeNavigationBridge
               onAvailabilityChange={handleNativeAvailability}
-              visible={Boolean(showNavigation && !(hasAccount && locked) && (isMobile || nativeNavigation))}
+              visible={Boolean(showNavigation && !(hasProfile && locked) && (isMobile || nativeNavigation))}
               layout={showWebSidebar ? "sidebar" : "phone"}
               path={location.pathname}
               addEnabled={!addDisabled}
-              profilePath={hasAccount ? "/profile" : pendingTrial ? "/verify-email" : "/register"}
+              profilePath={isLocal || verifiedAccount ? "/profile" : currentUser ? "/verify-email" : "/register"}
               onNavigate={navigate}
               onAdd={openAddTransaction}
             />
@@ -396,7 +405,7 @@ const AppLayout = ({ children }) => {
             <ShortcutsDialog open={showShortcuts} onClose={() => setShowShortcuts(false)} />
           </Suspense>
         )}
-        {showNavigation && hasAccount && (locked || lockOpened) && (
+        {showNavigation && hasProfile && (locked || lockOpened) && (
           <Suspense fallback={null}>
             <AppLockOverlay held={lockOpened} leaving={lockLeaving} onExited={finishLockExit} />
           </Suspense>

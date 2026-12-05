@@ -4,7 +4,7 @@ import { PlanningProvider, usePlanning } from '../src/context/PlanningProvider.j
 import { getAccountCurrency } from '../src/utils/currency.js';
 const mocks=vi.hoisted(()=>({failLoads:false,save:vi.fn(),notification:{error:vi.fn(),info:vi.fn(),success:vi.fn()},add:vi.fn(),register:vi.fn(),count:vi.fn(),rules:[],budgets:{casa:10000},stored:{monthStartDay:1,currency:'EUR'},user:{uid:'owner',emailVerified:true},t:k=>k}));
 vi.mock('../src/context/AuthProvider.jsx',()=>({useAuth:()=>({currentUser:mocks.user})}));
-vi.mock('../src/context/UnifiedTransactionProvider.jsx',()=>({useUnifiedTransactions:()=>({isDemo:false,addTransaction:mocks.add,getTotalTransactionCount:mocks.count})}));
+vi.mock('../src/context/UnifiedTransactionProvider.jsx',()=>({useUnifiedTransactions:()=>({get ownerId(){return mocks.user?.uid??null;},isLocal:false,addTransaction:mocks.add,getTotalTransactionCount:mocks.count}), useTransactionActions: ()=>({get ownerId(){return mocks.user?.uid??null;},isLocal:false,addTransaction:mocks.add,getTotalTransactionCount:mocks.count})}));
 vi.mock('../src/utils/notificationUtils.jsx',()=>({useNotification:()=>mocks.notification}));
 vi.mock('react-i18next',()=>({useTranslation:()=>({t:mocks.t})}));
 vi.mock('../src/services/planningService.js',()=>({PlanningService:{

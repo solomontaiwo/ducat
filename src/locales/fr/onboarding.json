@@ -103,7 +103,6 @@
   "ready": {
     "title": "Votre Ducat est prêt",
     "body": "Créez votre compte et retrouvez exactement ceci, sur tous vos appareils.",
-    "demoNote": "Sans compte, les données restent sur cet appareil, jusqu’à {{limit}} mouvements.",
     "income": "Revenus mensuels",
     "incomeValue": "{{amount}} · le {{day}}",
     "fixed": "Dépenses fixes",
@@ -115,8 +114,9 @@
     "perDay": "Vous pouvez dépenser",
     "perDayValue": "{{amount}} par jour",
     "create": "Créer le compte",
-    "demo": "Continuer sans compte",
-    "error": "Impossible de préparer la démo sur cet appareil. Réessayez."
+    "error": "Impossible de préparer Ducat sur cet appareil. Réessayez.",
+    "localNote": "Sans compte, vos données restent uniquement sur cet appareil : vous pourrez les transférer vers un compte quand vous voulez.",
+    "local": "Continuer sans compte"
   },
   "applied": "Votre Ducat est prêt : les choix faits au départ sont dans votre compte.",
   "applyFailed": "La configuration initiale n’a pas pu être terminée. Nous réessaierons à la prochaine ouverture.",

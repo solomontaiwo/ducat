@@ -28,13 +28,13 @@ describe("route access policy", () => {
   const unverified = { emailVerified: false };
 
   it.each([
-    [{ access: "app", currentUser: null, isDemo: false, pathname: "/dashboard" }, "/login"],
-    [{ access: "app", currentUser: unverified, isDemo: false, pathname: "/dashboard" }, "/verify-email"],
-    [{ access: "app", currentUser: verified, isDemo: false, pathname: "/dashboard" }, null],
-    [{ access: "app", currentUser: null, isDemo: true, pathname: "/dashboard" }, null],
-    [{ access: "authenticated", currentUser: null, isDemo: false, pathname: "/profile" }, "/login"],
-    [{ access: "public-only", currentUser: verified, isDemo: false, pathname: "/login" }, "/dashboard"],
-    [{ access: "authenticated-unverified", currentUser: unverified, isDemo: false, pathname: "/verify-email" }, null],
+    [{ access: "app", currentUser: null, isLocal: false, pathname: "/dashboard" }, "/login"],
+    [{ access: "app", currentUser: unverified, isLocal: false, pathname: "/dashboard" }, "/verify-email"],
+    [{ access: "app", currentUser: verified, isLocal: false, pathname: "/dashboard" }, null],
+    [{ access: "app", currentUser: null, isLocal: true, pathname: "/dashboard" }, null],
+    [{ access: "authenticated", currentUser: null, isLocal: false, pathname: "/profile" }, "/login"],
+    [{ access: "public-only", currentUser: verified, isLocal: false, pathname: "/login" }, "/dashboard"],
+    [{ access: "authenticated-unverified", currentUser: unverified, isLocal: false, pathname: "/verify-email" }, null],
   ])("resolves %o to %s", (input, expected) => {
     expect(resolveRouteAccess(input)).toBe(expected);
   });

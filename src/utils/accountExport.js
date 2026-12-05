@@ -32,7 +32,7 @@ export const parseAccountBackupFile = async (raw, userId) => {
   const backup = JSON.parse(raw);
   if (backup?.format !== "ducat-encrypted-backup") return parseAccountBackup(backup, userId);
   const vault = currentVault(userId);
-  if (!vault || backup.version !== 1 || typeof backup.ciphertext !== "string") throw new Error("Invalid encrypted backup");
+  if (!vault?.open || backup.version !== 1 || typeof backup.ciphertext !== "string") throw new Error("Invalid encrypted backup");
   return parseAccountBackup(await vault.open(backup.ciphertext, "backup"), userId);
 };
 

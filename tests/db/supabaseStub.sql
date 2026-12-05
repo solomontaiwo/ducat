@@ -27,3 +27,31 @@ grant execute on function auth.uid() to anon, authenticated, service_role;
 grant execute on function auth.jwt() to anon, authenticated, service_role;
 
 create publication supabase_realtime;
+
+-- Realtime broadcast: `realtime.send` stores the message the way Supabase
+-- does, and `realtime.topic()` reads the topic a client is joining.
+create schema realtime;
+grant usage on schema realtime to anon, authenticated, service_role;
+
+create table realtime.messages (
+  id bigserial primary key,
+  topic text not null,
+  extension text not null,
+  payload jsonb,
+  event text,
+  private boolean default true,
+  inserted_at timestamptz not null default now()
+);
+alter table realtime.messages enable row level security;
+grant select on realtime.messages to authenticated;
+
+create function realtime.topic() returns text language sql stable as $$
+  select nullif(current_setting('realtime.topic', true), '')
+$$;
+grant execute on function realtime.topic() to anon, authenticated, service_role;
+
+create function realtime.send(payload jsonb, event text, topic text, private boolean default true)
+returns void language sql as $$
+  insert into realtime.messages (topic, extension, payload, event, private)
+  values (topic, 'broadcast', payload, event, private)
+$$;

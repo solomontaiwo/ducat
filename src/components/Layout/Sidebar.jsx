@@ -1,12 +1,10 @@
-import { useState } from "react";
 import PropTypes from "prop-types";
 import { Link, useLocation, useNavigate } from "../../router/RouterProvider";
 import { useAuth } from "../../context/AuthProvider";
 import { useUnifiedTransactions } from "../../context/UnifiedTransactionProvider";
-import { FiBarChart2, FiHome, FiList, FiLogOut, FiPlus, FiRefreshCw, FiRepeat, FiTarget, FiUserPlus } from "react-icons/fi";
+import { FiBarChart2, FiHome, FiList, FiLogOut, FiPlus, FiRefreshCw, FiRepeat, FiSmartphone, FiTarget, FiUserPlus } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "../ui/dialog";
 import { cn } from "../../lib/utils.js";
 import { isDesktop, isStoreBuild } from "../../platform/index.js";
 
@@ -15,11 +13,10 @@ const logo = `${import.meta.env.BASE_URL}icon-192.png`;
 /** Desktop navigation column; tighter on short screens (iPhone Duo inner screen). */
 const Sidebar = ({ onAdd, addDisabled = false }) => {
   const { currentUser, logout, profileName } = useAuth();
-  const { isDemo, transactions, maxTransactions, clearTransactions, stopDemo } = useUnifiedTransactions();
+  const { isLocal } = useUnifiedTransactions();
   const location = useLocation();
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const [confirmExitDemo, setConfirmExitDemo] = useState(false);
 
   const items = [
     { label: t("navbar.dashboard"), path: "/dashboard", icon: FiHome },
@@ -36,16 +33,8 @@ const Sidebar = ({ onAdd, addDisabled = false }) => {
     navigate("/");
   };
 
-  const handleExitDemo = async () => {
-    setConfirmExitDemo(false);
-    await clearTransactions?.();
-    stopDemo?.();
-    navigate("/");
-  };
-
-  const displayName = profileName || currentUser?.email || "";
-  const demoAccountLabel = t(currentUser?.pending ? "demo.confirmEmail" : "navbar.register");
-  const demoCount = transactions.filter((item) => !item.isSample).length;
+  const displayName = isLocal ? t("local.profileName") : profileName || currentUser?.email || "";
+  const accountLabel = t(currentUser?.pending ? "local.confirmEmail" : "local.createAccount");
 
   return (
     <aside className="app-sidebar glass fixed z-30 flex flex-col gap-6 rounded-[28px] px-3.5 pb-4 pt-5 short:gap-3 short:pb-3 short:pt-4">
@@ -120,40 +109,22 @@ const Sidebar = ({ onAdd, addDisabled = false }) => {
         </Link>
       )}
 
-      {isDemo && (
-        <div className="sidebar-demo space-y-3 rounded-2xl bg-foreground/5 p-4 short:space-y-2 short:p-3">
-          <p className="sidebar-label text-sm font-semibold">
-            {t("navbar.demoBadge", { count: demoCount, max: maxTransactions })}
-          </p>
+      {isLocal && (
+        <div className="sidebar-local space-y-3 rounded-2xl bg-foreground/5 p-4 short:space-y-2 short:p-3">
+          <p className="sidebar-label text-sm font-semibold">{t("local.badge")}</p>
+          <p className="sidebar-label text-xs text-muted-foreground">{t("local.sidebarHint")}</p>
           <Button
             className="sidebar-action w-full short:h-9"
-            title={demoAccountLabel}
+            title={accountLabel}
             onClick={() => navigate(currentUser?.pending ? "/verify-email" : "/register")}
           >
             <FiUserPlus className="sidebar-compact-icon" aria-hidden="true" />
-            <span className="sidebar-label">{demoAccountLabel}</span>
-          </Button>
-          <Button variant="ghost" title={t("navbar.backToHome")} className="sidebar-action w-full short:h-9" onClick={() => setConfirmExitDemo(true)}>
-            <FiLogOut className="sidebar-compact-icon" aria-hidden="true" />
-            <span className="sidebar-label">{t("navbar.backToHome")}</span>
+            <span className="sidebar-label">{accountLabel}</span>
           </Button>
         </div>
       )}
 
-      <Dialog open={confirmExitDemo} onOpenChange={setConfirmExitDemo}>
-        <DialogContent className="max-w-sm">
-          <DialogHeader>
-            <DialogTitle className="pr-10">{t("navbar.backToHome")}</DialogTitle>
-            <DialogDescription>{t("navbar.demoExitConfirm")}</DialogDescription>
-          </DialogHeader>
-          <div className="flex gap-2 pt-2 sm:justify-end">
-            <Button variant="outline" className="flex-1 sm:flex-none" onClick={() => setConfirmExitDemo(false)}>{t("cancel")}</Button>
-            <Button variant="destructive" className="flex-1 sm:flex-none" onClick={handleExitDemo}>{t("navbar.backToHome")}</Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {currentUser && !isDemo && (
+      {(isLocal || currentUser) && (
         <div className="flex flex-col gap-2">
           <Link
             to="/profile"
@@ -165,14 +136,14 @@ const Sidebar = ({ onAdd, addDisabled = false }) => {
             )}
           >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent font-display text-sm font-bold text-accent-foreground">
-              {(displayName || "?").charAt(0).toUpperCase()}
+              {isLocal ? <FiSmartphone className="h-4 w-4" aria-hidden="true" /> : (displayName || "?").charAt(0).toUpperCase()}
             </span>
             <span className="sidebar-label flex min-w-0 flex-col">
               <span className="text-sm font-bold leading-tight [overflow-wrap:anywhere]">{displayName}</span>
               <span className="text-xs font-medium leading-tight text-muted-foreground">{t("navbar.profileAndSettings")}</span>
             </span>
           </Link>
-          <button
+          {!isLocal && <button
             type="button"
             onClick={handleLogout}
             title={t("navbar.logout")}
@@ -180,7 +151,7 @@ const Sidebar = ({ onAdd, addDisabled = false }) => {
           >
             <FiLogOut className="h-[18px] w-[18px]" aria-hidden="true" />
             <span className="sidebar-label">{t("navbar.logout")}</span>
-          </button>
+          </button>}
         </div>
       )}
     </aside>

@@ -1,0 +1,21 @@
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** A backup older than this is worth renewing. */
+export const BACKUP_STALE_DAYS = 30;
+/** Never backed up: the reminder waits until there is something worth saving. */
+export const BACKUP_MIN_ITEMS = 5;
+/** "Later" hides the reminder for this long. */
+export const BACKUP_SNOOZE_DAYS = 7;
+export const BACKUP_SNOOZE_KEY = "ducat-local-backup-snooze";
+
+/**
+ * Without an account the data lives on this device only: losing the device,
+ * clearing the browser or removing the app takes it away. The reminder asks for
+ * a backup file once there is data worth keeping and none was made in a while.
+ */
+export const needsBackupReminder = ({ itemCount, lastBackupAt, snoozedUntil, now = Date.now() }) => {
+  if (snoozedUntil && now < snoozedUntil) return false;
+  if (!lastBackupAt) return itemCount >= BACKUP_MIN_ITEMS;
+  return itemCount > 0 && now - lastBackupAt > BACKUP_STALE_DAYS * DAY_MS;
+};
+
+export const snoozeUntil = (now = Date.now()) => now + BACKUP_SNOOZE_DAYS * DAY_MS;

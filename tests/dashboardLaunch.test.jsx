@@ -52,7 +52,7 @@ const launch = async (respond) => {
 };
 
 const summary = () => screen.getByRole("region", { name: "dashboard.summary" });
-const skeleton = () => summary().querySelector(".react-loading-skeleton");
+const skeleton = () => summary().querySelector(".skeleton");
 const income = () => within(summary()).queryByText(/dashboard\.income/)?.nextElementSibling?.textContent ?? null;
 const isMonthCall = (call) => call.table === "transactions" && call.options?.head !== true
   && call.filters.some(([method, field]) => method === "gte" && field === "date_key");
@@ -176,5 +176,28 @@ describe("Dashboard on launch", () => {
     await launch(() => { throw new TypeError("Failed to fetch"); });
     await waitFor(() => expect(euros(income())).toBe("3000,00"));
     expect(skeleton()).toBeNull();
+  });
+
+  it("greets by name, or without one, for the time of day", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(new Date(2026, 11, 5, 9, 0));
+      await launch(answer([]));
+      expect(await screen.findByText("dashboard.greetingMorning Ada")).toBeInTheDocument();
+      cleanup();
+
+      auth.value = { ...auth.value, profileName: "" };
+      vi.setSystemTime(new Date(2026, 11, 5, 15, 0));
+      await launch(answer([]));
+      expect(await screen.findByText("dashboard.greetingAfternoonPlain")).toBeInTheDocument();
+      cleanup();
+
+      vi.setSystemTime(new Date(2026, 11, 5, 2, 0));
+      await launch(answer([]));
+      expect(await screen.findByText("dashboard.greetingEveningPlain")).toBeInTheDocument();
+    } finally {
+      auth.value = { ...auth.value, profileName: "Ada" };
+      vi.useRealTimers();
+    }
   });
 });

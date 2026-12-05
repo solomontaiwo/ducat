@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { mergeTransactions, MIN_SEARCH_LENGTH } from "../utils/transactionSearch.js";
 
 export const useTransactionHistory = ({
-  searchTerm, isDemo, userId, recentRevision, transactions, visibleTransactions,
+  searchTerm, userId, recentRevision, transactions,
   removedIds, startDate, endDate, reloadKey, fetchAllTransactions, setLoadError, t,
 }) => {
   const [historyIndex, setHistoryIndex] = useState(null);
@@ -14,13 +14,13 @@ export const useTransactionHistory = ({
   const isSearching = searchTerm.trim().length >= MIN_SEARCH_LENGTH;
   const searchScope = isSearching ? "history" : `${startDate?.getTime() ?? "start"}:${endDate?.getTime() ?? "end"}`;
   const historyReady = historyOwner === userId && historyRevision === recentRevision && historyScope === searchScope;
-  const searchSource = useMemo(() => {
-    if (isDemo) return visibleTransactions;
-    return mergeTransactions(historyOwner === userId && historyRevision === recentRevision ? historyIndex || [] : [], transactions, removedIds);
-  }, [isDemo, visibleTransactions, historyIndex, historyOwner, userId, historyRevision, recentRevision, transactions, removedIds]);
+  const searchSource = useMemo(
+    () => mergeTransactions(historyOwner === userId && historyRevision === recentRevision ? historyIndex || [] : [], transactions, removedIds),
+    [historyIndex, historyOwner, userId, historyRevision, recentRevision, transactions, removedIds],
+  );
 
   useEffect(() => {
-    if (!hasSearch || isDemo || !userId) {
+    if (!hasSearch || !userId) {
       setIsLoadingHistory(false);
       return undefined;
     }
@@ -44,7 +44,7 @@ export const useTransactionHistory = ({
       .catch(() => { if (!cancelled) setLoadError(t("transactions.loadError")); })
       .finally(() => { if (!cancelled) setIsLoadingHistory(false); });
     return () => { cancelled = true; };
-  }, [hasSearch, isSearching, isDemo, userId, historyIndex, historyReady, searchScope, startDate, endDate, recentRevision, reloadKey, fetchAllTransactions, setLoadError, t]);
+  }, [hasSearch, isSearching, userId, historyIndex, historyReady, searchScope, startDate, endDate, recentRevision, reloadKey, fetchAllTransactions, setLoadError, t]);
 
   return { searchSource, historyReady, isLoadingHistory, setHistoryIndex };
 };

@@ -3,7 +3,7 @@ import PropTypes from "prop-types";
 import { DialogClose, DialogTrigger } from "@radix-ui/react-dialog";
 import { useTranslation } from "react-i18next";
 import { FiCheck, FiChevronDown } from "react-icons/fi";
-import { useMediaQuery } from "react-responsive";
+import { useMediaQuery } from "../../hooks/useMediaQuery.js";
 import { cn } from "../../lib/utils.js";
 import { getCategoryIcon } from "../../utils/categoryIcons.jsx";
 import { handleRadioKeyDown } from "../../utils/radioGroup.js";

@@ -14,15 +14,20 @@ import {
 const EMPTY_TOTALS = Object.freeze({ count: 0, incomeMinor: 0, expenseMinor: 0 });
 export const useTransactions = () => useContext(TransactionContext);
 
-export const TransactionProvider = ({ children }) => {
+/**
+ * The recent movements and the readers of one owner: the signed-in account,
+ * or `userId` when given (the local mode, see services/localStore.js).
+ */
+export const TransactionProvider = ({ children, userId }) => {
   const { currentUser } = useAuth();
+  const uid = userId ?? currentUser?.uid ?? null;
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [recentRevision, setRecentRevision] = useState(0);
 
   // Fetch recent transactions for the UI (limit 50)
   useEffect(() => {
-    if (!currentUser) {
+    if (!uid) {
       setLoading(false);
       setTransactions([]);
       return;
@@ -42,7 +47,7 @@ export const TransactionProvider = ({ children }) => {
     };
     import("../services/transactionService.jsx").then(({ TransactionService }) => {
       if (cancelled) return;
-      unsubscribe = TransactionService.subscribeToRecent(currentUser.uid, 50,
+      unsubscribe = TransactionService.subscribeToRecent(uid, 50,
         (data, _unused, meta) => {
           setTransactions(data);
           setRecentRevision((revision) => revision + 1);
@@ -57,45 +62,45 @@ export const TransactionProvider = ({ children }) => {
     }).catch((error) => { console.error("Error loading transaction service:", error); setLoading(false); settle(true); });
 
     return () => { cancelled = true; unsubscribe(); settle(false); };
-  }, [currentUser]);
+  }, [uid]);
 
   // Expose a way to fetch all transactions for analytics if needed
   const fetchAllTransactions = useCallback(async (options = {}) => {
-    if (!currentUser) return [];
+    if (!uid) return [];
     const { TransactionService } = await import("../services/transactionService.jsx");
-    return TransactionService.fetchAll(currentUser.uid, options);
-  }, [currentUser]);
+    return TransactionService.fetchAll(uid, options);
+  }, [uid]);
 
   // The copy of a range saved by the last launch, if any (see TransactionService.readRangeCopy).
   const readCachedTransactions = useCallback(async (options = {}) => {
-    if (!currentUser) return null;
+    if (!uid) return null;
     const { TransactionService } = await import("../services/transactionService.jsx");
-    return TransactionService.readRangeCopy(currentUser.uid, options);
-  }, [currentUser]);
+    return TransactionService.readRangeCopy(uid, options);
+  }, [uid]);
 
   const getTotalTransactionCount = useCallback(async (options = {}) => {
-    if (!currentUser) return 0;
+    if (!uid) return 0;
     const { TransactionService } = await import("../services/transactionService.jsx");
-    return TransactionService.getTotalCount(currentUser.uid, options);
-  }, [currentUser]);
+    return TransactionService.getTotalCount(uid, options);
+  }, [uid]);
 
   const getTransactionTotals = useCallback(async (options = {}) => {
-    if (!currentUser) return EMPTY_TOTALS;
+    if (!uid) return EMPTY_TOTALS;
     const { TransactionService } = await import("../services/transactionService.jsx");
-    return TransactionService.getTotals(currentUser.uid, options);
-  }, [currentUser]);
+    return TransactionService.getTotals(uid, options);
+  }, [uid]);
 
   const getFirstTransactionDate = useCallback(async () => {
-    if (!currentUser) return null;
+    if (!uid) return null;
     const { TransactionService } = await import("../services/transactionService.jsx");
-    return TransactionService.getFirstDate(currentUser.uid);
-  }, [currentUser]);
+    return TransactionService.getFirstDate(uid);
+  }, [uid]);
 
   const fetchTransactionPage = useCallback(async (options = {}) => {
-    if (!currentUser) return { items: [], nextCursor: null, hasMore: false };
+    if (!uid) return { items: [], nextCursor: null, hasMore: false };
     const { TransactionService } = await import("../services/transactionService.jsx");
-    return TransactionService.fetchPage(currentUser.uid, options);
-  }, [currentUser]);
+    return TransactionService.fetchPage(uid, options);
+  }, [uid]);
 
   const value = useMemo(
     () => ({ transactions, loading, recentRevision, fetchAllTransactions, readCachedTransactions, fetchTransactionPage, getTotalTransactionCount, getTransactionTotals, getFirstTransactionDate }),
@@ -111,4 +116,5 @@ export const TransactionProvider = ({ children }) => {
 
 TransactionProvider.propTypes = {
   children: PropTypes.node.isRequired,
+  userId: PropTypes.string,
 };

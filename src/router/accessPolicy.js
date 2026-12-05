@@ -1,4 +1,8 @@
-export const resolveRouteAccess = ({ access, currentUser, isDemo, pathname }) => {
+/**
+ * Where a route sends whoever may not see it (null: stay). `isLocal` is the
+ * local mode, which uses every app page without an account.
+ */
+export const resolveRouteAccess = ({ access, currentUser, isLocal, pathname }) => {
   if (access === "public") return null;
   if (access === "public-only") {
     if (!currentUser) return null;
@@ -14,7 +18,7 @@ export const resolveRouteAccess = ({ access, currentUser, isDemo, pathname }) =>
     return currentUser.emailVerified ? "/dashboard" : null;
   }
   if (access === "app") {
-    if (isDemo) return null;
+    if (isLocal) return null;
     if (!currentUser) return "/login";
     if (!currentUser.emailVerified) return "/verify-email";
     return null;

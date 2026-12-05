@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 import { parseRetryArgs, runWithRetry } from "../scripts/retry.mjs";
 import { nextBuildNumber } from "../scripts/next-ios-build-number.mjs";

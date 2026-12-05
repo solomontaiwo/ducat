@@ -22,6 +22,7 @@ const DEFAULT_PRIVACY = Object.freeze({
   locked: false,
   unlocking: false,
   unlock: async () => false,
+  dismissLock: () => {},
 });
 
 const PrivacyContext = createContext(DEFAULT_PRIVACY);
@@ -148,6 +149,10 @@ export const PrivacyProvider = ({ children }) => {
     return true;
   }, [promptBiometric]);
 
+  // Another unlock just proved who is there (the code of the local data):
+  // the biometric prompt would only ask again.
+  const dismissLock = useCallback(() => setLocked(false), []);
+
   const enableBiometricLock = useCallback((reason) => setBiometricLock(true, reason), [setBiometricLock]);
   const disableBiometricLock = useCallback((reason) => setBiometricLock(false, reason), [setBiometricLock]);
 
@@ -164,11 +169,12 @@ export const PrivacyProvider = ({ children }) => {
     locked,
     unlocking,
     unlock,
+    dismissLock,
   }), [
     hideAmounts, toggleHideAmounts, setHideAmounts,
     biometricAvailable, biometricType, biometricEnabled, systemAppLock,
     enableBiometricLock, disableBiometricLock,
-    locked, unlocking, unlock,
+    locked, unlocking, unlock, dismissLock,
   ]);
 
   return <PrivacyContext.Provider value={value}>{children}</PrivacyContext.Provider>;

@@ -9,12 +9,15 @@ import { Button } from "../components/ui/button";
 import { Navigate, RouteLocationScope, useLocation, useRememberedScroll } from "./RouterProvider";
 import { resolveRouteAccess } from "./accessPolicy";
 import { isSectionPath, isTabPath, warmSectionWaves } from "./tabs.js";
-import { isSlowConnection, preloadAppSections, routeLoaders } from "./routeLoaders.js";
+import { isSlowConnection, loadLocalUnlock, preloadAppSections, routeLoaders } from "./routeLoaders.js";
 import { isWeb } from "../platform/index.js";
 
 const pages = Object.fromEntries(
   Object.entries(routeLoaders).map(([key, loader]) => [key, lazyWithRetry(loader)])
 );
+
+// Asks for the code of the protected local data: its own chunk.
+const LocalUnlockScreen = lazyWithRetry(loadLocalUnlock);
 
 const PageLoader = () => {
   const { t } = useTranslation();
@@ -96,7 +99,7 @@ const routeDefinitions = [
   { path: "/dashboard", page: "dashboard", access: "app" },
   { path: "/transactions", page: "transactions", access: "app" },
   { path: "/analytics", page: "analytics", access: "app" },
-  { path: "/profile", page: "profile", access: "authenticated" },
+  { path: "/profile", page: "profile", access: "app" },
   { path: "/updates", page: "updates", access: "app" },
   { path: "/plan", page: "plan", access: "app" },
   { path: "/recurring", page: "recurring", access: "app" },
@@ -105,21 +108,21 @@ const routeDefinitions = [
 
 const AppRouter = () => {
   const { currentUser, loading: authLoading, authStalled } = useAuth();
-  const { isDemo, loading: transactionLoading } = useUnifiedTransactions();
+  const { isLocal, localLocked, ownerId, loading: transactionLoading } = useUnifiedTransactions();
   const location = useLocation();
 
-  // App sections kept mounted once opened, per signed-in account (or the demo).
-  const session = currentUser?.emailVerified ? currentUser.uid : isDemo ? "demo" : null;
+  // App sections kept mounted once opened, per data owner (an account or the local mode).
+  const session = ownerId || null;
   const [kept, setKept] = useState({ session: null, paths: [] });
   const keptPaths = useMemo(() => (kept.session === session ? kept.paths : []), [kept, session]);
-  const [wave1Paths, wave2Paths] = useMemo(() => warmSectionWaves({ isDemo }), [isDemo]);
+  const [wave1Paths, wave2Paths] = useMemo(() => warmSectionWaves(), []);
 
   useEffect(() => {
     if (isSlowConnection()) return undefined;
 
     const preload = () => {
       if (session) {
-        preloadAppSections({ includeProfile: Boolean(currentUser?.emailVerified) });
+        preloadAppSections({ includeProfile: true });
       } else if (currentUser) {
         routeLoaders.verifyEmail().catch(() => {});
       } else {
@@ -137,14 +140,18 @@ const AppRouter = () => {
   }, [currentUser, session]);
 
   const route = routeDefinitions.find((candidate) => candidate.path === location.pathname);
-  const redirect = route ? resolveRouteAccess({
-    access: route.access,
-    currentUser,
-    isDemo,
-    pathname: location.pathname,
-  }) : null;
+  // `/` only sends a signed-in or local user on to the app: going straight
+  // there skips loading the landing page's chunk on every cold start.
+  const redirect = !route ? null
+    : route.path === "/" && (currentUser || isLocal) ? "/dashboard"
+      : resolveRouteAccess({
+        access: route.access,
+        currentUser,
+        isLocal,
+        pathname: location.pathname,
+      });
   const ready = !authLoading && !transactionLoading && !(authStalled && !currentUser);
-  const activeTab = ready && route && !redirect && session && isSectionPath(route.path) && (!isDemo || route.path !== "/profile")
+  const activeTab = ready && route && !redirect && session && isSectionPath(route.path)
     ? route.path
     : null;
   // Pages inside the app shell keep the opened sections alive; leaving the app
@@ -197,6 +204,14 @@ const AppRouter = () => {
 
   if (authStalled && !currentUser) return <AuthUnavailable />;
   if (authLoading || transactionLoading) return <PageLoader />;
+  if (localLocked) {
+    return (
+      <Suspense fallback={<PageLoader />}>
+        <LocalUnlockScreen />
+        <ReadySignal />
+      </Suspense>
+    );
+  }
 
   if (!route) return <Navigate to="/" replace />;
   if (redirect) {

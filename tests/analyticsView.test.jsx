@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({
   recent: [],
   t: (key, options) => options?.defaultValue ?? key,
   i18n: { language: "it" },
-  state: { isDemo: false, user: { uid: "owner" } },
+  state: { user: { uid: "owner" } },
   search: "",
   planning: { recurring: [], budgets: {}, preferences: { monthStartDay: 1 }, ready: true },
   exportCsv: vi.fn(async () => {}),
@@ -18,17 +18,17 @@ vi.mock("../src/components/Layout/HeaderProfileButton.jsx", () => ({ default: ()
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: mocks.t, i18n: mocks.i18n }),
 }));
-vi.mock("recharts", () => {
-  const Box = ({ children }) => <div>{children}</div>;
-  return {
-    ResponsiveContainer: Box, PieChart: Box, Pie: () => null, Sector: () => null, AreaChart: Box, Area: () => null,
-    BarChart: Box, Bar: () => null, XAxis: () => null, YAxis: () => null, CartesianGrid: () => null,
-    Tooltip: () => null, Legend: () => null,
-  };
-});
 vi.mock("../src/context/UnifiedTransactionProvider.jsx", () => ({
   useUnifiedTransactions: () => ({
-    isDemo: mocks.state.isDemo,
+    ownerId: mocks.state.user?.uid ?? null,
+    isLocal: false,
+    transactions: mocks.recent,
+    maxTransactions: 10,
+    loading: false,
+    fetchAllTransactions: mocks.fetchAll,
+  }), useTransactionActions: () => ({
+    ownerId: mocks.state.user?.uid ?? null,
+    isLocal: false,
     transactions: mocks.recent,
     maxTransactions: 10,
     loading: false,
@@ -70,7 +70,6 @@ const tx = (id, type, category, amountMinor, day) => ({
 beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   localStorage.clear();
-  mocks.state.isDemo = false;
   mocks.state.user = { uid: "owner" };
   mocks.fetchAll.mockReset();
   mocks.search = "";

@@ -103,7 +103,6 @@
   "ready": {
     "title": "Je Ducat staat klaar",
     "body": "Maak je account aan en vind precies dit terug, op al je apparaten.",
-    "demoNote": "Zonder account blijven je gegevens op dit apparaat, tot {{limit}} transacties.",
     "income": "Inkomsten per maand",
     "incomeValue": "{{amount}} · op de {{day}}e",
     "fixed": "Vaste lasten",
@@ -115,8 +114,9 @@
     "perDay": "Je kunt uitgeven",
     "perDayValue": "{{amount}} per dag",
     "create": "Account aanmaken",
-    "demo": "Doorgaan zonder account",
-    "error": "De demo kon op dit apparaat niet worden voorbereid. Probeer het opnieuw."
+    "error": "Ducat kon niet worden ingesteld op dit apparaat. Probeer het opnieuw.",
+    "localNote": "Zonder account blijven je gegevens alleen op dit apparaat: je kunt ze altijd naar een account overzetten.",
+    "local": "Doorgaan zonder account"
   },
   "applied": "Je Ducat staat klaar: je keuzes van het begin staan in je account.",
   "applyFailed": "De eerste instelling kon niet worden afgerond. We proberen het opnieuw als je Ducat weer opent.",

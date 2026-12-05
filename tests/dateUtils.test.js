@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { dateKeyToDate, dateToDateKey, todayDateKey } from "../src/utils/dateUtils.js";
 

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { toInAppPath } from "../src/platform/deepLinks.js";
 import { parseQuickAddSearch } from "../src/utils/quickAddDraft.js";

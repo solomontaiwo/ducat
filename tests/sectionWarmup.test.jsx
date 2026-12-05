@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   auth: { currentUser: { uid: "u1", emailVerified: true }, loading: false, authStalled: false },
-  transactions: { isDemo: false, loading: false },
+  transactions: { ownerId: "u1", isLocal: false, loading: false },
 }));
 
 vi.mock("react-i18next", () => {
@@ -11,7 +11,7 @@ vi.mock("react-i18next", () => {
   return { useTranslation: () => value };
 });
 vi.mock("../src/context/AuthProvider", () => ({ useAuth: () => mocks.auth }));
-vi.mock("../src/context/UnifiedTransactionProvider", () => ({ useUnifiedTransactions: () => mocks.transactions }));
+vi.mock("../src/context/UnifiedTransactionProvider", () => ({ useUnifiedTransactions: () => mocks.transactions , useTransactionActions: () => mocks.transactions}));
 vi.mock("../src/components/Layout/AppLayout", () => ({ default: ({ children }) => <main>{children}</main> }));
 vi.mock("../src/components/Dashboard/Dashboard", () => ({ default: () => <h1>Dashboard view</h1> }));
 vi.mock("../src/components/Transaction/TransactionList", () => ({ default: () => <h1>Transactions view</h1> }));
@@ -42,7 +42,7 @@ beforeEach(() => {
   delete window.__ducatReady;
   delete navigator.connection;
   mocks.auth = { currentUser: { uid: "u1", emailVerified: true }, loading: false, authStalled: false };
-  mocks.transactions = { isDemo: false, loading: false };
+  mocks.transactions = { ownerId: "u1", isLocal: false, loading: false };
 });
 
 afterEach(() => {
@@ -84,9 +84,9 @@ describe("app section warming and keep-alive", () => {
     expect(screen.queryByRole("status")).toBeNull();
   });
 
-  it("warms Recurring, Budgets and Insights in demo mode without mounting Profile", async () => {
+  it("warms every section, Profile included, without an account", async () => {
     mocks.auth = { currentUser: null, loading: false, authStalled: false };
-    mocks.transactions = { isDemo: true, loading: false };
+    mocks.transactions = { ownerId: "local", isLocal: true, loading: false };
     mount();
     await act(async () => { await vi.advanceTimersByTimeAsync(1500); });
 
@@ -95,7 +95,7 @@ describe("app section warming and keep-alive", () => {
     expect(document.querySelector('[data-tab-page="/recurring"]')).not.toBeNull();
     expect(document.querySelector('[data-tab-page="/budgets"]')).not.toBeNull();
     expect(document.querySelector('[data-tab-page="/analytics"]')).not.toBeNull();
-    expect(document.querySelector('[data-tab-page="/profile"]')).toBeNull();
+    expect(document.querySelector('[data-tab-page="/profile"]')).not.toBeNull();
   });
 
   it("respects saveData / slow connections and avoids eager background mounting", async () => {

@@ -1,4 +1,4 @@
-import { lazy } from "react";
+import { createElement, lazy, useState } from "react";
 
 const RELOAD_KEY = "ducat:chunk-reload";
 const RELOAD_WINDOW_MS = 30_000;
@@ -41,15 +41,48 @@ export const retryImport = async (loader, { retries = 2, delayMs = 600 } = {}) =
   }
 };
 
-/** `React.lazy` with retries, and a single page reload as a last resort. */
-const lazyWithRetry = (loader) => lazy(async () => {
-  try {
-    return await retryImport(loader);
-  } catch (error) {
-    // Keep the boundary from flashing while the page reloads.
-    if (isChunkLoadError(error) && reloadOnceForChunkError()) return new Promise(() => {});
-    throw error;
-  }
-});
+/**
+ * Wraps a module loader so it remembers the module once loaded (`loaded`).
+ * Prefetching through the same loader lets `lazyWithRetry` render the page
+ * at once, without going through its Suspense fallback.
+ */
+export const trackModule = (loader) => {
+  const tracked = () => loader().then((module) => {
+    tracked.loaded = module;
+    return module;
+  });
+  tracked.loaded = null;
+  return tracked;
+};
+
+/**
+ * `React.lazy` with retries, and a single page reload as a last resort.
+ *
+ * A component whose module is already loaded (prefetched with a tracked
+ * loader, or rendered before) is rendered directly: `React.lazy` would still
+ * suspend once, and React then holds the Suspense fallback on screen for up
+ * to 300 ms before revealing the content, which on a cold start keeps the
+ * splash screen up for nothing.
+ */
+const lazyWithRetry = (loader) => {
+  let loaded = null;
+  const Lazy = lazy(async () => {
+    try {
+      loaded = await retryImport(loader);
+      return loaded;
+    } catch (error) {
+      // Keep the boundary from flashing while the page reloads.
+      if (isChunkLoadError(error) && reloadOnceForChunkError()) return new Promise(() => {});
+      throw error;
+    }
+  });
+  // Decided once per mounted instance, so a component never switches type
+  // (which would remount it and lose its state).
+  const Preloadable = (props) => {
+    const [Component] = useState(() => (loaded ?? loader.loaded)?.default ?? Lazy);
+    return createElement(Component, props);
+  };
+  return Preloadable;
+};
 
 export default lazyWithRetry;

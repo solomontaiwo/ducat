@@ -1,8 +1,7 @@
 import { useMemo } from "react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
-import Skeleton from "react-loading-skeleton";
-import "react-loading-skeleton/dist/skeleton.css";
+import Skeleton from "../ui/skeleton.jsx";
 import { compareTransactions } from "../../utils/transactionOrder.js";
 import { formatRowDate } from "../../utils/transactionGrouping.js";
 import TransactionRow from "../Transaction/TransactionRow.jsx";

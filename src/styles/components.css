@@ -1,0 +1,648 @@
+/* Shared component classes (surfaces, chips, segmented controls, dialogs…). */
+
+@layer components {
+  /* Generic surface used by cards across the app. */
+  .surface {
+    @apply rounded-[var(--radius)] border border-border bg-card text-card-foreground;
+    box-shadow: var(--shadow-card);
+  }
+  /*
+   * Liquid glass. Translucent, blurred material for the layer that floats
+   * above the content. Content (cards, lists, forms) stays solid so amounts
+   * keep their contrast. Falls back to an opaque surface when the browser
+   * cannot blur or the user asked for less transparency.
+   */
+  .glass,
+  .glass-thick {
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
+    backdrop-filter: blur(20px) saturate(170%);
+  }
+  .glass {
+    background: rgb(var(--glass-bg));
+    border: 1px solid rgb(var(--glass-border));
+    box-shadow: inset 0 1px 0 rgb(var(--glass-highlight)), var(--glass-shadow);
+  }
+  .glass-thick {
+    background: rgb(var(--glass-thick-bg));
+    border: 1px solid rgb(var(--glass-border));
+    box-shadow: inset 0 1px 0 rgb(var(--glass-highlight)), 0 20px 50px rgb(20 25 36 / 0.2);
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+    backdrop-filter: blur(22px) saturate(170%);
+  }
+  .glass-tint {
+    background: linear-gradient(180deg, hsl(var(--primary) / 0.92), hsl(var(--hero) / 0.94));
+    border: 1px solid rgb(255 255 255 / 0.4);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 8px 20px hsl(var(--primary) / 0.28);
+  }
+  /*
+   * On a dark page a coloured shadow reads as a glow, not as depth: the
+   * button casts the same neutral shadow as the glass bar beside it.
+   */
+  .dark .glass-tint {
+    border-color: rgb(255 255 255 / 0.14);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), var(--glass-shadow);
+  }
+  /* The pill that marks the active item inside a glass bar. */
+  .glass-active {
+    background: rgb(var(--glass-active));
+    box-shadow: inset 0 1px 0 rgb(var(--glass-highlight)), 0 2px 8px rgb(20 25 36 / 0.08);
+  }
+  /* Page headers float as glass on narrow phones; on Duo inner screen (portrait
+     and landscape) and larger screens they stay flat and full-width. */
+  /* When native navigation replaces the sidebar on wide phones (Duo inner landscape, wide iPhones)
+     without Profile as a tab, keep the header profile link visible. */
+  [data-native-navigation="true"]:not([data-native-profile-navigation="true"]) .header-profile-link {
+    display: flex;
+  }
+  [data-native-navigation="true"][data-native-profile-navigation="true"] .header-profile-link,
+  [data-native-profile-navigation="true"] .header-profile-link {
+    display: none;
+  }
+  /* Sub-pages (standalone Recurring, Budgets) keep their back button when native navigation replaces the web sidebar. */
+  [data-native-navigation="true"] .subpage-back-slot {
+    display: block;
+  }
+  .transaction-period-bar .transactions-month-switcher button {
+    height: 2.25rem;
+    width: 2.25rem;
+  }
+  .transaction-period-bar .transactions-month-switcher span {
+    font-size: 0.9375rem;
+  }
+  @media (max-width: 599.98px) {
+    .mobile-glass-header {
+      position: sticky;
+      top: calc(env(safe-area-inset-top) + 0.5rem);
+      z-index: 30;
+      padding: 0.75rem 0.75rem 0.75rem 1rem;
+      border-radius: 28px;
+      background: rgb(var(--glass-bg));
+      border: 1px solid rgb(var(--glass-border));
+      box-shadow: inset 0 1px 0 rgb(var(--glass-highlight)), var(--glass-shadow);
+      -webkit-backdrop-filter: blur(20px) saturate(170%);
+      backdrop-filter: blur(20px) saturate(170%);
+    }
+  }
+  /* Short narrow screens (iPhone Duo outer screen, phones in landscape). */
+  @media (max-width: 599.98px) and (max-height: 740px) {
+    .mobile-glass-header {
+      top: calc(env(safe-area-inset-top) + 0.375rem);
+      padding: 0.5rem 0.625rem 0.5rem 0.875rem;
+      border-radius: 22px;
+    }
+    .mobile-glass-header h1 {
+      font-size: 1.375rem;
+      line-height: 1.2;
+    }
+  }
+  /*
+   * iPhone Duo inner screen in portrait (669×951): flat full-width headers
+   * cleanly below the top-right status/Live Activity cluster, matching inner
+   * landscape with generous gutters and zero pill squeezing.
+   */
+  @media (min-width: 600px) and (max-width: 767.98px) {
+    .mobile-glass-header h1,
+    .dashboard-header .dashboard-greeting,
+    .dashboard-header .dashboard-cycle-range {
+      padding-left: 0;
+    }
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass, .mobile-glass-header { background: hsl(var(--card)); }
+    .glass-thick { background: hsl(var(--card)); }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .glass, .glass-thick, .mobile-glass-header {
+      background: hsl(var(--card));
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .glass-tint { background: hsl(var(--primary)); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+  /*
+   * Behind a dialog: the page stays recognisable but recedes, blurred and
+   * lightly tinted, so the dialog reads first. Only the opacity animates
+   * (dialog-overlay-in/out), never the blur radius, which is costly to
+   * redraw on older iPhones. A darker tint replaces the blur when the
+   * browser cannot blur or the person asked for less transparency.
+   */
+  .dialog-overlay {
+    background: hsl(var(--foreground) / 0.22);
+    -webkit-backdrop-filter: blur(8px) saturate(120%);
+    backdrop-filter: blur(8px) saturate(120%);
+  }
+  .dark .dialog-overlay { background: rgb(0 0 0 / 0.5); }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .dialog-overlay { background: hsl(var(--foreground) / 0.4); }
+    .dark .dialog-overlay { background: rgb(0 0 0 / 0.65); }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .dialog-overlay {
+      background: hsl(var(--foreground) / 0.45);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .dark .dialog-overlay { background: rgb(0 0 0 / 0.7); }
+  }
+  .workspace-width {
+    @apply mx-auto w-full;
+    max-width: var(--workspace-max, 96rem);
+  }
+  .dashboard-page,
+  .recent-card,
+  .analytics-workspace,
+  .transactions-workspace,
+  .budgets-workspace,
+  .settings-group {
+    container-type: inline-size;
+  }
+  .profile-summary {
+    container-type: inline-size;
+  }
+  .profile-summary-list {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .profile-summary-item {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    text-align: left;
+  }
+  @container (min-width: 32rem) {
+    .profile-summary-list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0;
+    }
+    .profile-summary-item {
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 0.125rem;
+      padding-inline: 0.25rem;
+      text-align: center;
+    }
+    .profile-summary-item:not(:last-child) {
+      border-right: 1px solid hsl(var(--border));
+    }
+  }
+  /* On wider screens keep the quick-entry form at the full available width. */
+  @container (min-width: 34em) {
+    .dashboard-summary {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .dashboard-summary > .recent-card {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+    .dashboard-summary > .spending-card {
+      grid-column: 2;
+      grid-row: 1;
+    }
+  }
+  /* Wider, the summary card takes a little more room. */
+  @container (min-width: 44em) {
+    .dashboard-summary {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    }
+  }
+  /*
+   * In a narrow spending card the amount and share stack on the right,
+   * so the category name keeps room.
+   */
+  .spending-card,
+  .category-card {
+    container-type: inline-size;
+  }
+  /*
+   * Adapt analytics KPIs to actual container width (not viewport width), so
+   * narrow panes beside the iPhone Duo vertical bar never crowd figures.
+   */
+  @container (max-width: 22.5rem) {
+    .analytics-summary > div {
+      padding: 0.875rem;
+    }
+    .analytics-summary .amount {
+      font-size: clamp(1.125rem, 16cqi, 1.5rem);
+      white-space: nowrap;
+    }
+  }
+  @container (max-width: 19rem) {
+    .analytics-summary { grid-template-columns: minmax(0, 1fr); }
+  }
+  /* Narrow Insights header: keep title, export and privacy controls on one row in every language. */
+  @container (max-width: 24rem) {
+    .analytics-compact-export {
+      width: 2.25rem;
+      height: 2.25rem;
+      padding: 0;
+      border-radius: 9999px;
+    }
+    .analytics-export-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+  /* Narrow Transactions pane: keep the search box roomy by collapsing the Filters label. */
+  @container (max-width: 23rem) {
+    .chip.filters-toggle-btn {
+      width: 3rem;
+      height: 3rem;
+      padding-inline: 0;
+    }
+    .filters-toggle-dot {
+      position: absolute;
+      top: 0.625rem;
+      right: 0.625rem;
+    }
+    .filters-toggle-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+  /* Narrow Budgets pane: trim input and card padding so category names stay readable. */
+  @container (max-width: 22rem) {
+    .budgets-workspace .budget-categories {
+      padding-inline: 0.75rem;
+    }
+    .budgets-workspace .budget-category {
+      gap: 0.5rem;
+    }
+    .budgets-workspace .budget-category .budget-input {
+      width: 6rem;
+    }
+  }
+  /* Narrow Settings card: wrapped inline segmented controls span full width cleanly. */
+  @container (max-width: 23rem) {
+    .settings-group .settings-row-static:has(.inline-segmented) {
+      row-gap: 0.625rem;
+    }
+    .settings-group .inline-segmented {
+      width: 100%;
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+    }
+  }
+  @media (min-width: 1280px) {
+    .analytics-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  }
+  @container (max-width: 24rem) {
+    .category-card .category-heading {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.125rem;
+    }
+  }
+  /* Scoped to the card so these win over the rows' utility classes. */
+  @container (max-width: 17.5rem) {
+    .spending-card .spending-line {
+      gap: 0.5rem;
+    }
+    .spending-card .spending-figures {
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0;
+      line-height: 1.2;
+    }
+    .spending-card .spending-figures > :last-child {
+      width: auto;
+      font-size: 0.75rem;
+    }
+    /* The row is two lines tall anyway: the name may use both. */
+    .spending-card .spending-name {
+      display: -webkit-box;
+      white-space: normal;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-height: 1.2;
+    }
+  }
+  .quick-add {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .quick-add :is(input, select, button) {
+    height: 2.75rem;
+  }
+  @container (max-width: 24em) {
+    .quick-add :is(input, select) {
+      padding-inline: 0.625rem;
+      font-size: 0.875rem;
+    }
+    .quick-add select {
+      padding-right: 1.75rem;
+    }
+    .quick-add select + svg {
+      right: 0.5rem;
+    }
+  }
+  @container (min-width: 36em) {
+    .quick-add {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @container (min-width: 56em) {
+    .quick-add {
+      grid-template-columns: 8em 7em minmax(10em, 1fr) 10em 11em auto;
+    }
+  }
+  .page-shell {
+    @apply workspace-width space-y-5 md:space-y-6 short:space-y-4;
+  }
+  /*
+   * App frame. Every edge honours the safe area: besides the notch and the
+   * home indicator, the iPhone Duo keeps its camera and status cluster in the
+   * top-right corner, and phones in landscape inset the sides.
+   */
+  .app-main {
+    --page-gutter-left: max(1rem, calc(env(safe-area-inset-left) + 0.5rem));
+    --page-gutter-right: max(1rem, calc(env(safe-area-inset-right) + 0.5rem));
+    padding-top: calc(env(safe-area-inset-top) + 1rem);
+    padding-left: var(--page-gutter-left);
+    padding-right: var(--page-gutter-right);
+  }
+  /*
+   * Alongside the iPhone Duo's native vertical bar, a slightly tighter extra
+   * gutter balances the opposite edge visually and frees horizontal room.
+   */
+  [data-native-vertical-bar="true"] .app-main,
+  [data-native-profile-navigation="true"] .app-main {
+    --page-gutter-left: max(1rem, calc(env(safe-area-inset-left) + 0.25rem));
+    --page-gutter-right: max(1rem, calc(env(safe-area-inset-right) + 0.25rem));
+  }
+  @media (min-width: 600px) and (max-width: 767.98px) {
+    .app-main {
+      --page-gutter-left: max(1.25rem, calc(env(safe-area-inset-left) + 0.5rem));
+      --page-gutter-right: max(1.25rem, calc(env(safe-area-inset-right) + 0.5rem));
+      padding-top: calc(env(safe-area-inset-top) + 0.75rem);
+    }
+  }
+  /*
+   * Touch screens with a top status bar: content scrolling up fades out under
+   * the top status bar instead of clashing with it. Wide screens (>= 768px,
+   * e.g. iPhone Duo inner landscape) use side status bars, so the fade stays
+   * off there.
+   */
+  .top-scroll-fade { display: none; }
+  @media (max-width: 599.98px) and (hover: none) and (pointer: coarse) {
+    .top-scroll-fade {
+      display: block;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      height: calc(env(safe-area-inset-top) + 1.25rem);
+      pointer-events: none;
+      /* Opaque down to where the floating header starts, then fading. */
+      background: linear-gradient(
+        to bottom,
+        hsl(var(--background)) 0,
+        hsl(var(--background)) calc(env(safe-area-inset-top) + 0.5rem),
+        hsl(var(--background) / 0) 100%
+      );
+    }
+  }
+  @media (min-width: 600px) and (max-width: 767.98px) and (hover: none) and (pointer: coarse) {
+    .top-scroll-fade {
+      display: block;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      height: calc(env(safe-area-inset-top) + 0.75rem);
+      pointer-events: none;
+      background: linear-gradient(
+        to bottom,
+        hsl(var(--background)) 0,
+        hsl(var(--background)) calc(env(safe-area-inset-top) * 0.75),
+        hsl(var(--background) / 0) 100%
+      );
+    }
+  }
+  /*
+   * Monthly budgets floating save pill: shown only when there are unsaved
+   * changes, floating cleanly above the web/native tab bar, safe area, or
+   * software keyboard without adding a permanent footer in read-only state.
+   */
+  .budgets-workspace[data-dirty="true"] {
+    padding-bottom: 5rem;
+  }
+  .budget-save-pill {
+    position: fixed;
+    left: max(1rem, calc(env(safe-area-inset-left) + 0.5rem));
+    right: max(1rem, calc(env(safe-area-inset-right) + 0.5rem));
+    bottom: calc(var(--mobile-nav-height, 0px) + env(safe-area-inset-bottom) + var(--keyboard-inset, 0px) + 0.75rem);
+    z-index: 35;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+  html[data-keyboard="open"] .budget-save-pill {
+    bottom: calc(var(--keyboard-inset, 0px) + 0.75rem);
+  }
+  .budget-save-pill-inner {
+    pointer-events: auto;
+    width: 100%;
+    max-width: 26rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .budget-save-pill-inner {
+      animation: dialog-pop-in var(--motion-short) var(--ease-enter) backwards;
+    }
+  }
+  @media (min-width: 768px) {
+    .budget-save-pill {
+      left: calc(1rem + var(--sidebar-width) + var(--workspace-gutter) + env(safe-area-inset-left));
+      right: calc(var(--workspace-gutter) + env(safe-area-inset-right));
+      bottom: max(1.25rem, calc(env(safe-area-inset-bottom) + 0.75rem));
+    }
+    [data-native-navigation="true"] .budget-save-pill {
+      left: max(1.25rem, calc(env(safe-area-inset-left) + 0.5rem));
+      right: max(1.25rem, calc(env(safe-area-inset-right) + 0.5rem));
+    }
+    [data-native-navigation="true"][data-native-vertical-bar="true"] .budget-save-pill {
+      left: max(1.25rem, calc(env(safe-area-inset-left) + 0.25rem));
+      right: max(1.25rem, calc(env(safe-area-inset-right) + 0.25rem));
+    }
+  }
+  /*
+   * A horizontally scrolling row (filter and period chips) that runs to the
+   * screen's edges, past the page margins and under the side safe areas, such
+   * as the iPhone Duo's vertical bar, instead of being cut off where the
+   * margin starts. Its first and last items still rest inside the margins, so
+   * they stay clear of the camera and remain easy to tap.
+   */
+  .scroll-row-bleed {
+    margin-left: calc(-1 * var(--page-gutter-left, 1rem));
+    margin-right: calc(-1 * var(--page-gutter-right, 1rem));
+    padding-left: var(--page-gutter-left, 1rem);
+    padding-right: var(--page-gutter-right, 1rem);
+    overscroll-behavior-x: contain;
+  }
+  :root {
+    --sidebar-width: clamp(12rem, 18vw, 17rem);
+    --workspace-gutter: clamp(1rem, 2vw, 2.5rem);
+  }
+  html[data-host="macos"] {
+    --workspace-max: none;
+    --sidebar-width: clamp(12rem, 17vw, 14rem);
+    --workspace-gutter: clamp(1rem, 1.5vw, 1.5rem);
+  }
+  .app-sidebar {
+    width: var(--sidebar-width);
+    overflow-y: auto;
+    top: max(1rem, calc(env(safe-area-inset-top) + 0.5rem));
+    bottom: max(1rem, calc(env(safe-area-inset-bottom) + 0.5rem));
+    left: calc(1rem + env(safe-area-inset-left));
+  }
+  .app-sidebar > :not(.flex-1) {
+    flex-shrink: 0;
+  }
+  @media (min-width: 768px) {
+    .app-main {
+      padding-top: max(2rem, calc(env(safe-area-inset-top) + 1rem));
+      padding-left: calc(1rem + var(--sidebar-width) + var(--workspace-gutter) + env(safe-area-inset-left));
+      padding-right: calc(var(--workspace-gutter) + env(safe-area-inset-right));
+      padding-bottom: max(3rem, calc(env(safe-area-inset-bottom) + 1.5rem));
+    }
+    /* When the native iOS tab bar (vertical bar on Duo landscape, bottom bar on wide iPhones) replaces the web sidebar. */
+    [data-native-navigation="true"] .app-main {
+      --page-gutter-left: max(1.25rem, calc(env(safe-area-inset-left) + 0.5rem));
+      --page-gutter-right: max(1.25rem, calc(env(safe-area-inset-right) + 0.5rem));
+      padding-left: var(--page-gutter-left);
+      padding-right: var(--page-gutter-right);
+    }
+    [data-native-navigation="true"][data-native-vertical-bar="true"] .app-main {
+      --page-gutter-left: max(1.25rem, calc(env(safe-area-inset-left) + 0.25rem));
+      --page-gutter-right: max(1.25rem, calc(env(safe-area-inset-right) + 0.25rem));
+      padding-left: var(--page-gutter-left);
+      padding-right: var(--page-gutter-right);
+    }
+  }
+  @media (min-width: 768px) and (max-height: 740px) and (max-width: 1023.98px) {
+    .app-main {
+      padding-top: max(1.25rem, calc(env(safe-area-inset-top) + 0.75rem));
+      padding-bottom: max(1.5rem, calc(env(safe-area-inset-bottom) + 1rem));
+    }
+  }
+  /* Amounts: display face with tabular figures so columns line up. */
+  .amount {
+    @apply font-display font-bold;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  /* Privacy mode: softly masks balances and amounts when viewed in public. */
+  .privacy-masked .amount,
+  .privacy-masked [data-amount="true"],
+  .privacy-masked .chart-y-axis {
+    filter: blur(8px);
+    user-select: none;
+    transition: filter 150ms ease;
+  }
+  .chip {
+    @apply inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-input bg-card px-4 text-sm font-semibold text-foreground transition-colors hover:bg-muted;
+  }
+  .chip:disabled {
+    @apply cursor-default opacity-50 hover:bg-card;
+  }
+  .chip[aria-pressed="true"],
+  .chip[aria-checked="true"],
+  .chip[data-active="true"] {
+    @apply border-foreground bg-foreground text-background hover:bg-foreground;
+  }
+  .segmented {
+    @apply grid gap-1 rounded-2xl bg-muted p-1;
+  }
+  .segmented > button {
+    @apply h-10 rounded-xl px-3 text-sm font-semibold text-muted-foreground transition-colors;
+  }
+  .segmented > button[aria-checked="true"],
+  .segmented > button[aria-pressed="true"],
+  .segmented > button[aria-selected="true"] {
+    @apply bg-card text-foreground shadow-sm;
+  }
+  .dark .segmented > button[aria-checked="true"],
+  .dark .segmented > button[aria-pressed="true"],
+  .dark .segmented > button[aria-selected="true"] {
+    @apply bg-input;
+  }
+
+  /*
+   * Dialog placement. Centred cards sit in the middle of the safe area, not of
+   * the whole screen, so they never run under the iPhone Duo vertical bar or
+   * the notch of a phone in landscape, and they scroll inside instead of
+   * growing past a short screen. Placement uses inset and margin only, which
+   * leaves `transform` free for the open and close animations.
+   */
+  /*
+   * `--keyboard-inset` is the height of a keyboard the web view did not
+   * shrink for (the iPhone Duo's outer screen): every dialog stays above it.
+   *
+   * Centred without `height: fit-content` against four insets: older iOS
+   * WebKit (iPhone XR and similar) ignores it and stretches the box to the
+   * full height. `translate` composes with the `transform` animations.
+   */
+  .dialog-place-center {
+    position: fixed;
+    top: calc(50% - var(--keyboard-inset, 0px) / 2 + (env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 2);
+    bottom: auto;
+    left: env(safe-area-inset-left);
+    right: env(safe-area-inset-right);
+    margin: 0 auto;
+    height: auto;
+    translate: 0 -50%;
+    align-content: start;
+    width: calc(92vw - env(safe-area-inset-left) - env(safe-area-inset-right));
+    max-height: calc(100vh - var(--keyboard-inset, 0px) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2rem);
+    max-height: calc(100dvh - var(--keyboard-inset, 0px) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2rem);
+  }
+  /* Phones: full-screen sheet. */
+  .dialog-place-sheet {
+    position: fixed;
+    inset: 0 0 var(--keyboard-inset, 0px);
+    width: 100%;
+  }
+  /* Phones: sheet rising from the bottom edge. */
+  .dialog-place-bottom {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: var(--keyboard-inset, 0px);
+    max-height: min(92vh, calc(100dvh - var(--keyboard-inset, 0px) - env(safe-area-inset-top) - 0.5rem));
+  }
+  @media (min-width: 640px) {
+    .dialog-place-sheet,
+    .dialog-place-bottom {
+      top: calc(50% - var(--keyboard-inset, 0px) / 2 + (env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 2);
+      bottom: auto;
+      left: env(safe-area-inset-left);
+      right: env(safe-area-inset-right);
+      margin: 0 auto;
+      height: auto;
+      translate: 0 -50%;
+      width: calc(92vw - env(safe-area-inset-left) - env(safe-area-inset-right));
+      max-height: calc(100vh - var(--keyboard-inset, 0px) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2rem);
+      max-height: calc(100dvh - var(--keyboard-inset, 0px) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2rem);
+    }
+
+    /* Keep the header in place as the iPhone keyboard changes viewport height. */
+    :root[data-ios-phone="true"][data-keyboard="open"] .transaction-dialog.dialog-place-sheet {
+      top: calc(env(safe-area-inset-top) + 1rem);
+      translate: none;
+    }
+  }
+}

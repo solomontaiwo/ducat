@@ -49,7 +49,7 @@ const DialogOverlay = React.forwardRef(({ className, ...props }, ref) => (
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      // Tint and blur live in main.css (`.dialog-overlay`), with their fallbacks.
+      // Tint and blur live in src/styles/components.css (`.dialog-overlay`), with their fallbacks.
       // Same z-50 layer as DialogContent so nested dialog overlays paint above parent dialogs.
       "dialog-overlay fixed inset-0 z-50 motion-reduce:animate-none",
       className
@@ -135,7 +135,7 @@ const DialogContent = React.forwardRef(({ className, children, variant = "defaul
       onPointerDownOutside={handlePointerDownOutside}
       className={cn(
         "text-foreground motion-reduce:animate-none",
-        // Placement (`dialog-place-*` in main.css): centred within the safe
+        // Placement (`dialog-place-*` in src/styles/): centred within the safe
         // area, so nothing runs under the iPhone Duo vertical bar or a notch.
         // ── bottom sheet variant ───────────────────────────────────────────
         variant === "bottom" && [

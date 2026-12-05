@@ -2,11 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
 import { FiChevronRight, FiEye, FiEyeOff } from "react-icons/fi";
-import Skeleton from "react-loading-skeleton";
-import "react-loading-skeleton/dist/skeleton.css";
-import { useMediaQuery } from "react-responsive";
+import Skeleton from "../ui/skeleton.jsx";
+import { useMediaQuery } from "../../hooks/useMediaQuery.js";
 import { useAuth } from "../../context/AuthProvider.jsx";
-import { useUnifiedTransactions } from "../../context/UnifiedTransactionProvider.jsx";
+import { useTransactionActions } from "../../context/UnifiedTransactionProvider.jsx";
 import { useAddTransaction } from "../../context/AddTransactionContext.jsx";
 import { Link } from "../../router/RouterProvider";
 import RecentTransactions from "./RecentTransactions";
@@ -36,10 +35,13 @@ import { upcomingOccurrences } from "../../utils/recurrence.js";
 import { computeMonthProjection } from "../../utils/projection.js";
 import { formatGroupDate } from "../../utils/transactionGrouping.js";
 
-const getGreetingKey = (hour) => {
-  if (hour < 12) return "greetingMorning";
-  if (hour < 18) return "greetingAfternoon";
-  return "greetingEvening";
+const getGreetingKey = (hour, named = true) => {
+  const key = hour >= 5 && hour < 12
+    ? "greetingMorning"
+    : hour >= 12 && hour < 18 ? "greetingAfternoon" : "greetingEvening";
+  // Without a name (the local mode, an account that never set one) the
+  // greeting stands on its own instead of addressing a generic "User".
+  return named ? key : `${key}Plain`;
 };
 
 // Height of a recent-transaction row, divider included, and of the month's
@@ -55,7 +57,7 @@ const formatExpense = (value) => formatSignedAmount(value, "expense");
 
 const Dashboard = () => {
   const { profileName, profileNameLoading } = useAuth();
-  const { loading: transactionsLoading, deleteTransaction } = useUnifiedTransactions();
+  const { loading: transactionsLoading, deleteTransaction } = useTransactionActions();
   const { openAddTransaction, canAdd } = useAddTransaction();
   const { recurring } = usePlanning();
   const { hideAmounts, toggleHideAmounts } = usePrivacy();
@@ -266,7 +268,7 @@ const Dashboard = () => {
           <p className="dashboard-greeting pl-1 text-sm font-semibold text-muted-foreground md:pl-0">
             {profileNameLoading
               ? <Skeleton width={140} height={14} />
-              : t(`dashboard.${getGreetingKey(localHour)}`, { name: profileName || t("profile.user") })}
+              : t(`dashboard.${getGreetingKey(localHour, Boolean(profileName))}`, { name: profileName })}
           </p>
           <MonthSwitcher
             as="h1"

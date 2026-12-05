@@ -103,7 +103,6 @@
   "ready": {
     "title": "Din Ducat är klar",
     "body": "Skapa ditt konto så hittar du exakt det här, på alla dina enheter.",
-    "demoNote": "Utan konto stannar dina data på den här enheten, upp till {{limit}} transaktioner.",
     "income": "Inkomst per månad",
     "incomeValue": "{{amount}} · den {{day}}:e",
     "fixed": "Fasta kostnader",
@@ -115,8 +114,9 @@
     "perDay": "Du kan spendera",
     "perDayValue": "{{amount}} per dag",
     "create": "Skapa konto",
-    "demo": "Fortsätt utan konto",
-    "error": "Demon kunde inte förberedas på den här enheten. Försök igen."
+    "error": "Ducat kunde inte förberedas på den här enheten. Försök igen.",
+    "localNote": "Utan konto stannar dina data bara på den här enheten: du kan flytta dem till ett konto när du vill.",
+    "local": "Fortsätt utan konto"
   },
   "applied": "Din Ducat är klar: valen du gjorde i början finns nu i ditt konto.",
   "applyFailed": "Den första inställningen kunde inte slutföras. Vi försöker igen nästa gång du öppnar Ducat.",

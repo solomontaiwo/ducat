@@ -18,13 +18,53 @@ concurrency:
 
 jobs:
   quality:
+    # A pull request from dev carries the commit the dev push already checked:
+    # that run reports `quality / quality` on the same commit, so the pull
+    # request does not check it a second time.
+    if: github.event_name != 'pull_request' || github.head_ref != 'dev'
     uses: ./.github/workflows/quality.yml
     secrets: inherit
 
+  native-changes:
+    name: Native changes
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ios: ${{ steps.filter.outputs.ios }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # The web bundle does not change what Xcode compiles: the simulator build
+      # runs only when the native project, its plugins or its build inputs
+      # change. Release builds iOS on every push to main regardless.
+      - name: Detect native changes
+        id: filter
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          pattern='^(ios/|capacitor\.config\.|package(-lock)?\.json$|vite\.config\.js$|scripts/sync-ios-version\.mjs$|\.github/workflows/(ci|ios)\.yml$)'
+          changed=$(git diff --name-only "$BASE_SHA"...HEAD)
+          if grep -qE "$pattern" <<< "$changed"; then
+            echo "ios=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ios=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No native changes: the iOS simulator build is skipped."
+          fi
+
   ios-simulator:
     name: iOS simulator
+    needs: [native-changes]
     if: github.event_name == 'pull_request'
     uses: ./.github/workflows/ios.yml
+    with:
+      # Skipped inside the called workflow, so the required
+      # `iOS simulator / Build iOS app` check still reports (as skipped).
+      skip: ${{ needs.native-changes.outputs.ios != 'true' }}
 
   deploy-dev:
     name: Deploy dev to Cloudflare

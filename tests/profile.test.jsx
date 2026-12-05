@@ -36,6 +36,8 @@ const mocks = vi.hoisted(() => {
     biometric: { biometricAvailable: false, biometricType: "none", biometricEnabled: false, systemAppLock: false },
     recoveryStatus: { passkeys: null, devices: null, recoveryUpdatedAt: null },
     recoveryStatusArgs: [],
+    local: false,
+    clearLocalData: vi.fn(async () => true),
   };
 });
 vi.mock("../src/utils/recoveryTranslations.js", () => ({}));
@@ -53,22 +55,29 @@ vi.mock("react-i18next", () => {
   };
   return { useTranslation: () => value };
 });
-vi.mock("../src/context/AuthProvider.jsx", () => ({
-  useAuth: () => ({
-    currentUser: { uid: "u1", email: "ada@example.com", emailVerified: true, metadata: { creationTime: "2025-03-01T10:00:00Z" } },
-    loading: false, logout: vi.fn(), profileName: "Ada", profileNameLoading: false, refreshProfileName: mocks.refreshProfileName,
-  }),
-}));
+vi.mock("../src/context/AuthProvider.jsx", () => {
+  const account = { uid: "u1", email: "ada@example.com", emailVerified: true, metadata: { creationTime: "2025-03-01T10:00:00Z" } };
+  return {
+    useAuth: () => ({
+      currentUser: mocks.local ? null : account,
+      loading: false, logout: vi.fn(), profileName: mocks.local ? "" : "Ada", profileNameLoading: false, refreshProfileName: mocks.refreshProfileName,
+    }),
+  };
+});
 // Context values must keep their identity between renders, as they do in the app.
 const stable = vi.hoisted(() => ({}));
 vi.mock("../src/context/UnifiedTransactionProvider.jsx", () => {
   const value = {
-    isDemo: true, loading: false, transactions: mocks.transactions, recentRevision: 1,
+    ownerId: "u1", isLocal: false, loading: false, transactions: mocks.transactions, recentRevision: 1,
     addTransaction: mocks.addTransaction,
     fetchAllTransactions: async () => mocks.transactions,
-    getTotalTransactionCount: async () => 0, getTransactionTotals: async () => ({}), getFirstTransactionDate: async () => null,
+    getTotalTransactionCount: async () => mocks.transactions.length,
+    getTransactionTotals: async () => ({ count: mocks.transactions.length, incomeMinor: 0, expenseMinor: 0 }),
+    getFirstTransactionDate: async () => mocks.transactions.map((item) => item.date).sort((a, b) => a - b)[0] ?? null,
   };
-  return { useUnifiedTransactions: () => value };
+  const local = { ...value, ownerId: "local", isLocal: true, clearLocalData: mocks.clearLocalData };
+  const pick = () => (mocks.local ? local : value);
+  return { useUnifiedTransactions: pick, useTransactionActions: pick };
 });
 vi.mock("../src/context/PlanningProvider.jsx", () => {
   stable.planning = {
@@ -113,6 +122,8 @@ import { setCurrentVault } from "../src/services/vaultSession.js";
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.local = false;
+  mocks.clearLocalData.mockResolvedValue(true);
   mocks.savePreferences.mockResolvedValue(true);
   mocks.biometric = { biometricAvailable: false, biometricType: "none", biometricEnabled: false, systemAppLock: false };
   mocks.mobile = false;
@@ -127,6 +138,23 @@ afterEach(() => {
 });
 
 describe("Profile", () => {
+  it("shows the device data, the account offers and the local delete without an account", async () => {
+    mocks.local = true;
+    render(<Profile />);
+    expect(screen.getByText("local.profileName")).toBeInTheDocument();
+    expect(screen.getByText("local.profile.subtitle")).toBeInTheDocument();
+    expect(screen.getByTestId("row-local-register").closest("a")).toHaveAttribute("href", "/register");
+    expect(screen.getByTestId("row-local-login").closest("a")).toHaveAttribute("href", "/login");
+    expect(screen.queryByText("navbar.logout")).toBeNull();
+
+    fireEvent.click(screen.getByTestId("row-delete-local"));
+    const sheet = await screen.findByRole("dialog", { name: "local.profile.deleteTitle" });
+    expect(within(sheet).getByText("local.profile.deleteHelp")).toBeInTheDocument();
+    fireEvent.click(within(sheet).getByTestId("confirm-delete-local"));
+    await waitFor(() => expect(mocks.clearLocalData).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(mocks.navigate).toHaveBeenLastCalledWith("/", { replace: true }));
+  });
+
   it("shows the summary and the planning previews", async () => {
     render(<Profile />);
     expect(screen.getByRole("heading", { level: 1, name: "profilePage.title" })).toBeInTheDocument();

@@ -145,7 +145,10 @@
     "noTransactionsInMonth": "Keine Buchungen im {{month}}.",
     "quickAdd": "Schnell hinzufügen",
     "quickAddSubmit": "Hinzufügen",
-    "projectionLabel": "Prognose zum Monatsende"
+    "projectionLabel": "Prognose zum Monatsende",
+    "greetingMorningPlain": "Guten Morgen",
+    "greetingAfternoonPlain": "Guten Tag",
+    "greetingEveningPlain": "Guten Abend"
   },
   "transaction": {
     "amount": "Betrag ({{symbol}})",
@@ -157,11 +160,8 @@
     "analytics": "Auswertungen",
     "logout": "Abmelden",
     "register": "Registrieren",
-    "backToHome": "Zurück zur Startseite",
-    "demoExitConfirm": "Du verlässt den Demo-Modus und kehrst zur Startseite zurück. Fortfahren?",
     "add": "Neue Buchung",
     "mainNavigation": "Hauptnavigation",
-    "demoBadge": "Demo: {{count}} von {{max}} Buchungen",
     "profileAndSettings": "Profil und Einstellungen",
     "hideKeyboard": "Tastatur ausblenden",
     "recurring": "Wiederkehrend",
@@ -175,9 +175,7 @@
     "lead": "Erfasse eine Ausgabe in 3 Sekunden. Ducat zeigt dir, was übrig ist, wohin dein Geld fließt und was ansteht.",
     "register": "Konto erstellen",
     "start": "In einer Minute starten",
-    "tryDemo": "Demo ausprobieren",
     "login": "Anmelden",
-    "demoNote": "Die Demo verlangt keine E-Mail-Adresse: Deine Daten bleiben auf deinem Gerät.",
     "sections": "Bereiche",
     "preview": {
       "desktop": "Ducat-Übersicht in einem Desktop-Fenster mit Beispieldaten",
@@ -191,13 +189,13 @@
       "privacy": "Datenschutzerklärung lesen"
     },
     "faq": {
+      "local": {
+        "question": "Kann ich Ducat ohne Konto nutzen?",
+        "answer": "Ja, mit allen Funktionen. Ohne Konto bleiben deine Daten nur auf dem Gerät, das du nutzt, und wir sehen sie nie. Wenn du später ein Konto erstellst, kannst du sie dorthin übertragen und auf allen deinen Geräten nutzen."
+      },
       "title": "Häufige Fragen",
       "intro": "Das Wichtigste für den Start mit Ducat.",
       "support": "Zum Hilfecenter",
-      "demo": {
-        "question": "Kann ich Ducat ohne Konto ausprobieren?",
-        "answer": "Ja. Die Demo braucht keine E-Mail-Adresse und speichert ihre Daten auf deinem Gerät. Du kannst bis zu 10 eigene Buchungen hinzufügen."
-      },
       "security": {
         "question": "Wie werden meine Daten geschützt?",
         "answer": "Wenn du das verschlüsselte Archiv aktivierst, verschlüsselt Ducat deine Finanzdaten auf deinem Gerät, bevor sie synchronisiert werden. Zum Lesen musst du das Archiv entsperren."
@@ -240,9 +238,8 @@
       "everywhereDesc": "Handy und Computer, hell und dunkel"
     },
     "compare": {
-      "title": "Demo oder Konto?",
+      "title": "Mit oder ohne Konto?",
       "feature": "Funktion",
-      "demo": "Demo",
       "account": "Konto",
       "features": "Alle Funktionen",
       "movements": "Buchungen",
@@ -251,11 +248,13 @@
       "unlimited": "unbegrenzt",
       "yes": "ja",
       "no": "nein",
-      "note": "Du kannst jederzeit von der Demo zu einem Konto wechseln."
+      "note": "Erstelle ein Konto, wann du willst: Was du ohne Konto eingegeben hast, kommt mit.",
+      "local": "Ohne Konto",
+      "fileBackup": "Backup und Export als Datei"
     },
     "final": {
       "title": "Deine erste Buchung dauert 3 Sekunden.",
-      "demo": "oder die Demo ausprobieren →"
+      "local": "oder ohne Konto nutzen →"
     },
     "download": {
       "nav": "Apps",
@@ -297,6 +296,35 @@
       "support": "Hilfe",
       "privacy": "Datenschutz",
       "terms": "Nutzungsbedingungen"
+    },
+    "useLocal": "Ohne Konto nutzen",
+    "localNote": "Ohne Konto bleiben deine Daten nur auf diesem Gerät. Du kannst jederzeit ein Konto erstellen.",
+    "localMode": {
+      "nav": "Ohne Konto",
+      "eyebrow": "Lokaler Modus",
+      "title": "Starte ohne Konto. Wechsle in die Cloud, wann du willst.",
+      "body": "Öffne Ducat und leg sofort los, ohne E-Mail oder Passwort. Buchungen, Daueraufträge, Budgets, Auswertungen und Exporte funktionieren wie mit einem Konto, aber alles bleibt auf diesem Gerät, im Browser oder in der App, und erreicht nie unsere Server.",
+      "points": {
+        "deviceTitle": "Nur auf deinem Gerät",
+        "deviceDesc": "Keine Registrierung, kein Server: deine Daten bleiben, wo du sie eingibst.",
+        "fullTitle": "Alles, ohne Grenzen",
+        "fullDesc": "Dieselben Funktionen wie mit Konto, mit unbegrenzten Buchungen.",
+        "backupTitle": "Backup als Datei",
+        "backupDesc": "Speichere jederzeit eine Kopie – Ducat erinnert dich ab und zu daran.",
+        "lockTitle": "Geschützt mit Face ID und Code",
+        "lockDesc": "Sperre die App mit Face ID und verschlüssle die Daten auf Wunsch mit einem eigenen Code."
+      },
+      "switchTitle": "Vom Gerät in die Cloud, ohne etwas zu verlieren",
+      "switchBody": "Wenn du deine Daten auch auf Handy, Computer und im Browser haben willst, erstelle einfach ein Konto: Alles, was du eingegeben hast, kommt mit.",
+      "steps": {
+        "createTitle": "Konto erstellen",
+        "createDesc": "Im Profil oder hier, wann du willst. Bis dahin nutzt du Ducat ganz normal weiter.",
+        "moveTitle": "Ducat überträgt deine Daten",
+        "moveDesc": "Nach der Anmeldung bietet Ducat an, Buchungen, Daueraufträge, Budgets und Einstellungen ins Konto zu übernehmen. Keine Duplikate, auch wenn du es erneut versuchst.",
+        "everywhereTitle": "Überall verfügbar",
+        "everywhereDesc": "Deine Daten werden auf allen Geräten synchronisiert, im verschlüsselten Archiv, wenn du es aktivierst."
+      },
+      "safe": "Die Kopie auf dem Gerät wird erst gelöscht, wenn alles im Konto angekommen ist."
     }
   },
   "analytics": {
@@ -304,7 +332,6 @@
     "custom": "Benutzerdefiniert...",
     "from": "Von",
     "to": "bis",
-    "demoDescription": "Demo-Modus: {{current}} von {{max}} Buchungen. Registriere dich, um deinen gesamten Verlauf zu behalten.",
     "export": "Exportieren",
     "exportDescription": "Welches Format möchtest du für den ausgewählten Zeitraum?",
     "exportCsv": "CSV exportieren",
@@ -480,28 +507,6 @@
     "investimenti": "Geldanlagen",
     "tasse": "Steuern und Gebühren"
   },
-  "demo": {
-    "limitReached": "Du hast das Limit von {{limit}} Buchungen im Demo-Modus erreicht. Registriere dich für den vollen Funktionsumfang!",
-    "sampleSalary": "Gehalt",
-    "sampleGroceries": "Lebensmittel",
-    "sampleFuel": "Kraftstoff",
-    "deleteError": "Deine Änderungen konnten nicht gespeichert werden. Prüfe den verfügbaren Speicherplatz.",
-    "pendingTrialNotice": "Du probierst Ducat aus, während du die Bestätigung von {{email}} abwartest: Deine Daten bleiben nur auf diesem Gerät. Sobald du bestätigt und dich angemeldet hast, kannst du sie in dein Konto importieren.",
-    "confirmEmail": "E-Mail bestätigen",
-    "import": {
-      "title": "Buchungen aus der Testphase importieren",
-      "description": "Dieses Gerät enthält {{count}} Buchungen, die du während der Testphase erfasst hast. Zu deinem Konto hinzufügen? Beispiele, wiederkehrende Regeln und Budgets aus der Testphase werden nicht importiert.",
-      "action": "In mein Konto importieren",
-      "importing": "Wird importiert…",
-      "discard": "Von diesem Gerät löschen",
-      "later": "Später",
-      "discardConfirm": "Die Buchungen aus der Testphase werden von diesem Gerät gelöscht und können nicht wiederhergestellt werden. Fortfahren?",
-      "done": "Buchungen in dein Konto importiert: {{count}}.",
-      "partial": "{{imported}} Buchungen importiert; {{remaining}} bleiben auf diesem Gerät. Versuche es später erneut.",
-      "failed": "Der Import ist fehlgeschlagen. Die Buchungen sind weiterhin auf diesem Gerät: Versuche es erneut.",
-      "offline": "Du bist offline. Verbinde dich mit dem Internet, um die Buchungen zu importieren."
-    }
-  },
   "notifications": {
     "addError": "Fehler beim Hinzufügen der Buchung",
     "updateError": "Fehler beim Aktualisieren der Buchung",
@@ -609,9 +614,9 @@
       "sendFailed": "Das Senden ist fehlgeschlagen. Bitte versuche es später erneut.",
       "desktopHint": "Kehre nach der Bestätigung deiner E-Mail-Adresse im Browser hierher zurück und melde dich mit E-Mail-Adresse und Passwort an.",
       "desktopLogin": "Zur Anmeldung",
-      "tryHint": "In der Zwischenzeit kannst du Ducat ausprobieren: Deine Daten bleiben nur auf diesem Gerät, bis du die E-Mail-Adresse bestätigst, dich anmeldest und sie in dein Konto importierst.",
+      "tryHint": "In der Zwischenzeit kannst du Ducat nutzen: Deine Daten bleiben nur auf diesem Gerät, bis du die E-Mail bestätigst, dich anmeldest und sie in dein Konto überträgst.",
       "tryWhileWaiting": "Entdecke Ducat, während du wartest",
-      "continueTrial": "Testphase fortsetzen"
+      "continueTrial": "Auf diesem Gerät weitermachen"
     },
     "resetPassword": {
       "title": "Neues Passwort",
@@ -1058,5 +1063,103 @@
     "title": "Dieser Monat bisher",
     "perDay": "Pro Tag",
     "count": "Buchungen"
+  },
+  "local": {
+    "badge": "Nur auf diesem Gerät",
+    "sidebarHint": "Erstelle ein Konto, um deine Daten auf allen deinen Geräten zu haben.",
+    "createAccount": "Konto erstellen",
+    "confirmEmail": "E-Mail bestätigen",
+    "profileName": "Auf diesem Gerät",
+    "pendingNotice": "Du nutzt Ducat, während du auf die Bestätigung von {{email}} wartest: Deine Daten bleiben nur auf diesem Gerät. Nach der Bestätigung und Anmeldung kannst du sie in dein Konto übertragen.",
+    "saveError": "Speichern auf diesem Gerät nicht möglich. Prüfe den freien Speicher und versuche es erneut.",
+    "openError": "Die auf diesem Gerät gespeicherten Daten konnten nicht geöffnet werden.",
+    "deleteError": "Die Daten konnten nicht von diesem Gerät gelöscht werden. Versuche es erneut.",
+    "samplesNotice_one": "Es gibt eine Beispielbuchung, damit du siehst, wie Ducat funktioniert.",
+    "samplesNotice_other": "Es gibt {{count}} Beispielbuchungen, damit du siehst, wie Ducat funktioniert.",
+    "removeSamples": "Beispiele entfernen",
+    "samples": {
+      "salary": "Gehalt",
+      "groceries": "Lebensmittel",
+      "fuel": "Benzin"
+    },
+    "import": {
+      "title": "Auf diesem Gerät gespeicherte Daten",
+      "description": "Du hast Ducat auf diesem Gerät ohne Konto genutzt: {{summary}}. Möchtest du diese Daten in dein Konto übertragen? Beispiele werden nicht kopiert.",
+      "movements_one": "{{count}} Buchung",
+      "movements_other": "{{count}} Buchungen",
+      "rules_one": "{{count}} wiederkehrende Buchung",
+      "rules_other": "{{count}} wiederkehrende Buchungen",
+      "budgets_one": "{{count}} Budget",
+      "budgets_other": "{{count}} Budgets",
+      "action": "In mein Konto übertragen",
+      "importing": "Wird übertragen… {{progress}} %",
+      "discard": "Vom Gerät löschen",
+      "later": "Später",
+      "discardConfirm": "Die auf diesem Gerät gespeicherten Daten werden gelöscht und können nicht wiederhergestellt werden. Fortfahren?",
+      "done_one": "In dein Konto übertragen: {{count}} Buchung.",
+      "done_other": "In dein Konto übertragen: {{count}} Buchungen.",
+      "partial": "Nicht alles konnte übertragen werden ({{count}} Elemente offen). Die Daten bleiben auf diesem Gerät: Versuche es erneut.",
+      "failed": "Übertragung fehlgeschlagen. Die Daten bleiben auf diesem Gerät: Versuche es erneut.",
+      "offline": "Du bist offline. Verbinde dich mit dem Internet, um die Daten in dein Konto zu übertragen.",
+      "lockedDescription": "Du hast Ducat auf diesem Gerät ohne Konto genutzt und die Daten sind mit einem Code geschützt. Gib ihn ein, um sie in dein Konto zu übertragen."
+    },
+    "profile": {
+      "subtitle": "Du nutzt Ducat ohne Konto: Deine Daten sind nur hier gespeichert. Denk daran, ab und zu ein Backup zu machen.",
+      "accountTitle": "Konto",
+      "confirmSummary": "Bestätige {{email}} und melde dich an, um diese Daten in dein Konto zu übertragen.",
+      "createSummary": "Synchronisiere auf allen deinen Geräten. Die Daten dieses Geräts werden ins Konto übertragen.",
+      "signIn": "Anmelden",
+      "signInSummary": "Du hast schon ein Konto? Nach der Anmeldung kannst du diese Daten dorthin übertragen.",
+      "deleteTitle": "Daten vom Gerät löschen",
+      "deleteSummary": "Hier gespeicherte Buchungen, wiederkehrende Buchungen, Budgets und Einstellungen",
+      "deleteHelp": "Alle auf diesem Gerät gespeicherten Daten werden gelöscht. Es gibt keine Kopie in der Cloud: Sie können nicht wiederhergestellt werden.",
+      "deleteButton": "Endgültig löschen",
+      "deleteBackupHint": "Wenn du sie behalten möchtest, exportiere zuerst ein Backup unter „Deine Daten“."
+    },
+    "backup": {
+      "title": "Sichere deine Daten",
+      "staleTitle": "Dein letztes Backup ist über einen Monat alt",
+      "body": "Ohne Konto gibt es deine Daten nur auf diesem Gerät: Eine Backup-Datei schützt sie, falls du es verlierst oder zurücksetzt.",
+      "save": "Backup speichern",
+      "later": "Später",
+      "saved": "Backup gespeichert."
+    },
+    "lock": {
+      "title": "{{app}} entsperren",
+      "subtitle": "Die Daten auf diesem Gerät sind mit einem Code geschützt.",
+      "field": "Code",
+      "unlock": "Entsperren",
+      "unlocking": "Wird entsperrt…",
+      "wrong": "Falscher Code.",
+      "wait": "Zu viele Versuche. Versuche es in {{seconds}} s erneut.",
+      "forgot": "Code vergessen?",
+      "forgotTitle": "Code vergessen",
+      "forgotBody": "Ohne den Code kann niemand diese Daten öffnen, auch wir nicht. Du kannst sie nur von diesem Gerät löschen und neu beginnen; ein Backup kannst du danach wiederherstellen.",
+      "deleteButton": "Daten löschen und neu beginnen"
+    },
+    "passcode": {
+      "title": "Schutzcode",
+      "onSummary": "Aktiv: Die Daten auf diesem Gerät sind verschlüsselt",
+      "offSummary": "Verschlüssle die Daten auf diesem Gerät mit einem Code",
+      "help": "Der Code verschlüsselt die auf diesem Gerät gespeicherten Daten und wird bei jedem Start von Ducat abgefragt.",
+      "removeHelp": "Die Daten bleiben unverschlüsselt auf diesem Gerät. Die Face-ID-Sperre bleibt, falls aktiv.",
+      "changeTitle": "Code ändern",
+      "removeTitle": "Code entfernen",
+      "current": "Aktueller Code",
+      "new": "Neuer Code",
+      "confirm": "Code wiederholen",
+      "rule": "Mindestens {{min}} Zeichen.",
+      "tooShort": "Der Code muss mindestens {{min}} Zeichen haben.",
+      "mismatch": "Die beiden Codes stimmen nicht überein.",
+      "currentRequired": "Gib den aktuellen Code ein.",
+      "warning": "Wenn du den Code vergisst, kann niemand die Daten wiederherstellen, auch wir nicht. Speichere zur Sicherheit ein Backup.",
+      "enableAction": "Code aktivieren",
+      "changeAction": "Code ändern",
+      "removeAction": "Code entfernen",
+      "saving": "Wird gespeichert…",
+      "enabled": "Code aktiv: Die Daten sind verschlüsselt.",
+      "changed": "Code geändert.",
+      "removed": "Code entfernt."
+    }
   }
 }

@@ -1,3 +1,4 @@
+import { closeUserTopics } from "../../src/services/changeEvents.js";
 import { vi } from "vitest";
 
 /**
@@ -73,6 +74,8 @@ export const createFakeSupabase = () => {
     onAuthStateChange: vi.fn(() => ({ data: { subscription: { unsubscribe: vi.fn() } } })),
   };
   fake.reset = () => {
+    // Shared private topics outlive a test by design; start each one afresh.
+    closeUserTopics();
     fake.calls.length = 0;
     fake.channels.length = 0;
     fake.respond = () => ({ data: [], error: null });

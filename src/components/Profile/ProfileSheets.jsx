@@ -209,7 +209,7 @@ QuickLoginSheet.propTypes = {
 /* ── Month start ───────────────────────────────────────────────────────── */
 export const MonthStartSheet = ({ open, onClose }) => {
   const { t, i18n } = useTranslation();
-  const { isDemo, transactions, fetchAllTransactions } = useUnifiedTransactions();
+  const { transactions, fetchAllTransactions } = useUnifiedTransactions();
   const { preferences, ready, savePreferences } = usePlanning();
   const [mode, setMode] = useState("calendar");
   const [day, setDay] = useState(27);
@@ -227,7 +227,7 @@ export const MonthStartSheet = ({ open, onClose }) => {
     let cancelled = false;
     const load = async () => {
       try {
-        const data = isDemo ? transactions : await fetchAllTransactions({ startDate: subMonths(new Date(), 6), endDate: new Date() });
+        const data = await fetchAllTransactions({ startDate: subMonths(new Date(), 6), endDate: new Date() });
         if (!cancelled) setSuggested(suggestMonthStartDay(data));
       } catch {
         if (!cancelled) setSuggested(null);
@@ -235,7 +235,8 @@ export const MonthStartSheet = ({ open, onClose }) => {
     };
     load();
     return () => { cancelled = true; };
-  }, [open, isDemo, transactions, fetchAllTransactions]);
+    // `transactions` changes with every live update: suggest again then.
+  }, [open, transactions, fetchAllTransactions]);
 
   const effectiveDay = mode === "payday" ? day : 1;
   const preview = useMemo(() => {
@@ -410,7 +411,7 @@ QuickAddSheet.propTypes = { open: PropTypes.bool.isRequired, onClose: PropTypes.
 export const ExportSheet = ({ open, onClose, firstDate, onBackup, backupStatus, initialFormat = "csv" }) => {
   const { t, i18n } = useTranslation();
   const { currentUser } = useAuth();
-  const { isDemo, transactions, fetchAllTransactions } = useUnifiedTransactions();
+  const { transactions, fetchAllTransactions } = useUnifiedTransactions();
   const notification = useNotification();
   const thisYear = new Date().getFullYear();
   // `Math.min`: the oldest year available must not be capped to the last five.
@@ -447,9 +448,7 @@ export const ExportSheet = ({ open, onClose, firstDate, onBackup, backupStatus, 
     setPreviewError("");
     const load = async () => {
       try {
-        const data = isDemo
-          ? transactions.filter((item) => item.date >= range.startDate && item.date <= range.endDate)
-          : await fetchAllTransactions(period === "all" ? {} : range);
+        const data = await fetchAllTransactions(period === "all" ? {} : range);
         if (!cancelled) setPreview(data);
       } catch {
         if (!cancelled) {
@@ -460,7 +459,7 @@ export const ExportSheet = ({ open, onClose, firstDate, onBackup, backupStatus, 
     };
     load();
     return () => { cancelled = true; };
-  }, [open, isBackup, period, previewKey, range, isDemo, transactions, fetchAllTransactions, previewRevision, t]);
+  }, [open, isBackup, period, previewKey, range, transactions, fetchAllTransactions, previewRevision, t]);
 
   const label = period === "all" ? t("profilePage.export.all") : period;
   const download = async () => {

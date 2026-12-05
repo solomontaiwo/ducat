@@ -30,7 +30,7 @@ const HIGHLIGHTS = [
 
 /**
  * Shared frame for the sign-in, sign-up and password recovery pages. The
- * layout (see `.auth-*` in main.css) fits the whole page on screen on the
+ * layout (see `.auth-*` in src/styles/auth.css) fits the whole page on screen on the
  * iPhone Duo: edge to edge on the outer screen, in two panels on the inner
  * screen in landscape, and with a brand band on top in portrait.
  */

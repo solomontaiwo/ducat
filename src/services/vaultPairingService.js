@@ -15,7 +15,7 @@ export const requestVaultPairing = async (uid) => {
 const table = "vault_pairings";
 
 export const watchVaultPairings = (uid, reload) =>
-  watchTable({ supabase, table, userId: uid, reload, watchDeletes: false });
+  watchTable({ supabase, table, userId: uid, reload });
 
 export const listPendingVaultPairings = async (uid) => unwrap(await supabase.from(table)
   .select("id,expires_at,request_session").eq("user_id", uid).is("ciphertext", null).is("rejected_at", null)

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { buildReportModel } from "../src/utils/reportModel.js";
 import { dateKeyToDate } from "../src/utils/dateUtils.js";

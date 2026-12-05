@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { afterEach, describe, expect, it } from "vitest";
 import formatCurrency, {
   formatCompactCurrency, formatSignedAmount, formatSignedCompact, moneyLocale, setMoneyLanguage,

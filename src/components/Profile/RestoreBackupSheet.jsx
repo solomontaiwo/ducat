@@ -2,6 +2,8 @@ import { useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../../context/AuthProvider.jsx";
+import { useTransactionActions } from "../../context/UnifiedTransactionProvider.jsx";
+import { LOCAL_USER } from "../../utils/localMode.js";
 import { useNotification } from "../../utils/notificationUtils.jsx";
 import { parseAccountBackupFile } from "../../utils/accountExport.js";
 import { BackupService } from "../../services/backupService.js";
@@ -15,6 +17,9 @@ const MAX_FILE_SIZE = 14 * 1024 * 1024;
 
 const RestoreBackupSheet = ({ onClose }) => {
   const { currentUser } = useAuth();
+  const { isLocal } = useTransactionActions();
+  // A backup made without an account restores only into the local mode, and an account's only into that account.
+  const owner = isLocal ? LOCAL_USER : currentUser;
   const { t } = useTranslation();
   const notification = useNotification();
   const [backup, setBackup] = useState(null);
@@ -36,7 +41,7 @@ const RestoreBackupSheet = ({ onClose }) => {
     if (file.size > MAX_FILE_SIZE) { setError(t("backupRestore.tooLarge")); return; }
     setReading(true);
     try {
-      const parsed = await parseAccountBackupFile(await file.text(), currentUser.uid);
+      const parsed = await parseAccountBackupFile(await file.text(), owner.uid);
       if (request === requestRef.current) setBackup(parsed);
     } catch (error) {
       if (request === requestRef.current) setError(t(error.code === "backup/wrong-account" ? "backupRestore.wrongAccount" : "backupRestore.invalid"));
@@ -51,7 +56,7 @@ const RestoreBackupSheet = ({ onClose }) => {
     setBusy(true);
     setError("");
     try {
-      const result = await BackupService.restore(currentUser, backup, { restoreSettings });
+      const result = await BackupService.restore(owner, backup, { restoreSettings });
       notification.success(t("backupRestore.success", result));
       onClose();
     } catch (error) {

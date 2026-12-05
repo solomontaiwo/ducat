@@ -47,7 +47,7 @@ import {
   removeOfflineTransaction,
 } from "../src/utils/offlineQueue.js";
 import { setAccountCurrency } from "../src/utils/currency.js";
-import { UnifiedTransactionProvider, useUnifiedTransactions } from "../src/context/UnifiedTransactionProvider.jsx";
+import { UnifiedTransactionProvider, useTransactionActions, useUnifiedTransactions } from "../src/context/UnifiedTransactionProvider.jsx";
 import OfflineNotice from "../src/components/Layout/OfflineNotice.jsx";
 
 const setNavigatorOnline = (value) => {
@@ -151,6 +151,89 @@ describe("UnifiedTransactionProvider offline write queue", () => {
     ));
     await waitFor(() => expect(result.current.pendingOfflineCount).toBe(0));
     expect(mocks.notification.success).not.toHaveBeenCalled();
+  });
+
+  it("queues a save whose request cannot reach the server although the device looks online, and retries it", async () => {
+    // Captive portal or dropped signal: navigator.onLine stays true.
+    mocks.add.mockRejectedValueOnce(Object.assign(new Error("TypeError: Load failed"), { code: "unavailable" }));
+    mocks.add.mockResolvedValue({ id: "owner_req-flaky" });
+
+    const { result } = renderHook(() => useUnifiedTransactions(), { wrapper: UnifiedTransactionProvider });
+    await waitFor(() => expect(result.current.isAuthenticated).toBe(true));
+
+    let saved;
+    await act(async () => {
+      saved = await result.current.addTransaction({
+        type: "expense", amountMinor: 420, description: "Caffè", category: "alimentazione", dateKey: "2026-11-24",
+      });
+    });
+
+    expect(saved).toBe(true);
+    expect(mocks.notification.error).not.toHaveBeenCalled();
+    expect(result.current.pendingOfflineCount).toBe(1);
+    const firstRequestId = mocks.add.mock.calls[0][2].requestId;
+    expect(firstRequestId).toEqual(expect.any(String));
+
+    // Back in the foreground: the replay reuses the id of the first attempt.
+    act(() => { window.dispatchEvent(new Event("focus")); });
+    await waitFor(() => expect(mocks.add).toHaveBeenCalledTimes(2));
+    expect(mocks.add.mock.calls[1][2]).toEqual({ requestId: firstRequestId });
+    await waitFor(() => expect(result.current.pendingOfflineCount).toBe(0));
+  });
+
+  it("keeps the actions context stable while the movements change", async () => {
+    setNavigatorOnline(false);
+    const { result } = renderHook(() => ({ actions: useTransactionActions(), data: useUnifiedTransactions() }), { wrapper: UnifiedTransactionProvider });
+    await waitFor(() => expect(result.current.data.isAuthenticated).toBe(true));
+    const { actions: before } = result.current;
+
+    await act(async () => {
+      await result.current.actions.addTransaction({
+        type: "expense", amountMinor: 300, description: "Pane", category: "alimentazione", dateKey: "2026-11-24",
+      });
+    });
+
+    expect(result.current.data.transactions).toHaveLength(1);
+    expect(result.current.actions.pendingOfflineCount).toBe(1);
+    for (const key of ["addTransaction", "updateTransaction", "deleteTransaction", "syncOfflineQueue", "getTotalTransactionCount"]) {
+      expect(result.current.actions[key]).toBe(before[key]);
+    }
+    // Calls reach the current functions, which see the queued item.
+    await act(async () => {
+      expect(await result.current.actions.deleteTransaction(result.current.data.transactions[0].id)).toBe(true);
+    });
+    expect(result.current.actions.pendingOfflineCount).toBe(0);
+  });
+
+  it("does not queue a save the server refused", async () => {
+    mocks.add.mockRejectedValueOnce(Object.assign(new Error("denied"), { code: "permission-denied" }));
+    const { result } = renderHook(() => useUnifiedTransactions(), { wrapper: UnifiedTransactionProvider });
+    await waitFor(() => expect(result.current.isAuthenticated).toBe(true));
+
+    let saved;
+    await act(async () => {
+      saved = await result.current.addTransaction({
+        type: "expense", amountMinor: 420, description: "Caffè", category: "alimentazione", dateKey: "2026-11-24",
+      });
+    });
+
+    expect(saved).toBe(false);
+    expect(mocks.notification.error).toHaveBeenCalledWith("notifications.addError");
+    expect(result.current.pendingOfflineCount).toBe(0);
+  });
+
+  it("queues an update and a delete whose requests fail on the network", async () => {
+    const networkDown = () => Object.assign(new TypeError("Failed to fetch"));
+    mocks.update.mockRejectedValueOnce(networkDown());
+    mocks.remove.mockRejectedValueOnce(networkDown());
+    const { result } = renderHook(() => useUnifiedTransactions(), { wrapper: UnifiedTransactionProvider });
+    await waitFor(() => expect(result.current.isAuthenticated).toBe(true));
+
+    await act(async () => {
+      expect(await result.current.updateTransaction("owner_a", { description: "Nuova" })).toBe(true);
+      expect(await result.current.deleteTransaction("owner_b")).toBe(true);
+    });
+    expect(result.current.pendingOfflineCount).toBe(2);
   });
 
   it("falls back to local cached + pending transactions for page, count and totals while offline", async () => {

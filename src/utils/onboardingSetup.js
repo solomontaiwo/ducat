@@ -2,8 +2,7 @@ import { differenceInCalendarDays, getDaysInMonth, startOfDay } from "date-fns";
 import { cycleMonthFor, cycleRange } from "./monthCycle.js";
 import { dateToDateKey } from "./dateUtils.js";
 import { currencyFractionDigits, isSupportedCurrency, DEFAULT_CURRENCY } from "./currency.js";
-import { readLocalValue, removeLocalValue, writeLocalBatch, writeLocalValue } from "./storage.js";
-import { DEMO_PREFERENCES_KEY, DEMO_RECURRING_KEY, DEMO_TRANSACTIONS_KEY } from "./demoStorage.js";
+import { readLocalValue, removeLocalValue, writeLocalValue } from "./storage.js";
 import { recurringInputSchema } from "../schemas/planning.js";
 import { ONBOARDING_DRAFT_KEY, ONBOARDING_SETUP_KEY } from "./onboardingKeys.js";
 import { transactionV2InputSchema } from "../schemas/transaction.jsx";
@@ -11,8 +10,9 @@ import { transactionV2InputSchema } from "../schemas/transaction.jsx";
 /**
  * First-run setup. The onboarding lets a visitor try Ducat with their own
  * numbers (first expense, income and payday, fixed costs). What they chose
- * becomes real data: written to the demo right away, or kept on the device
- * and applied to the account on the first verified sign-in.
+ * becomes real data: written to the local mode right away (services/localData.js,
+ * applyPlanToLocal), or kept on the device and applied to the account on the
+ * first verified sign-in.
  */
 
 // The draft (in-progress onboarding, so a relaunch resumes where the person
@@ -171,28 +171,6 @@ const readJson = (key, fallback) => {
   } catch {
     return fallback;
   }
-};
-
-/**
- * Writes a plan into the demo storage in one batch. Returns whether the demo
- * now holds something, so the caller knows if the sample movements are needed.
- */
-export const applyPlanToDemo = (plan) => {
-  const preferences = readJson(DEMO_PREFERENCES_KEY, {});
-  const rules = readJson(DEMO_RECURRING_KEY, []);
-  const transactions = readJson(DEMO_TRANSACTIONS_KEY, []);
-  if (!Array.isArray(rules) || !Array.isArray(transactions)) throw new Error("Invalid demo storage");
-  const nextRules = [...rules, ...plan.rules.map(({ input }) => ({ ...input, id: crypto.randomUUID() }))];
-  const nextTransactions = plan.transaction && !transactions.some((item) => item?.id === plan.transaction.id)
-    ? [{ ...plan.transaction, createdAt: new Date().toISOString(), isSample: false }, ...transactions]
-    : transactions;
-  const ok = writeLocalBatch([
-    [DEMO_PREFERENCES_KEY, JSON.stringify({ ...(preferences && typeof preferences === "object" ? preferences : {}), ...plan.preferences })],
-    [DEMO_RECURRING_KEY, JSON.stringify(nextRules)],
-    [DEMO_TRANSACTIONS_KEY, JSON.stringify(nextTransactions)],
-  ]);
-  if (!ok) throw new Error("Demo storage unavailable");
-  return plan.rules.length > 0 || Boolean(plan.transaction);
 };
 
 /* ---------- draft and pending setup ---------- */

@@ -1,19 +1,16 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
-import { useAuth } from "./AuthProvider.jsx";
-import { useUnifiedTransactions } from "./UnifiedTransactionProvider.jsx";
+import { useTransactionActions } from "./UnifiedTransactionProvider.jsx";
 import { useNotification } from "../utils/notificationUtils.jsx";
-import { readLocalValue, writeLocalValue } from "../utils/storage.js";
-import { dateKeyToDate, todayDateKey } from "../utils/dateUtils.js";
-import { MAX_AMOUNT_MINOR, minorToMajor } from "../utils/money.js";
-import { dueOccurrences, nextOccurrence, occurrenceRequestId } from "../utils/recurrence.js";
+import { todayDateKey } from "../utils/dateUtils.js";
+import { MAX_AMOUNT_MINOR } from "../utils/money.js";
+import { dueOccurrences, nextOccurrence } from "../utils/recurrence.js";
 import { DEFAULT_PREFERENCES, budgetLimitsSchema, normalizePreferences, preferencesSchema, recurringInputSchema } from "../schemas/planning.js";
-import { onLocalChange } from "../services/changeEvents.js";
+import { LOCAL_USER_ID } from "../utils/localMode.js";
 import { currentVault } from "../services/vaultSession.js";
 import { readOffline } from "../utils/offlineCache.js";
 import { DEFAULT_CURRENCY, getAccountCurrency, isSupportedCurrency, notifyAccountCurrency, syncAccountCurrency } from "../utils/currency.js";
-import { DEMO_BUDGETS_KEY, DEMO_PREFERENCES_KEY, DEMO_RECURRING_KEY } from "../utils/demoStorage.js";
 
 
 const INERT = Object.freeze({
@@ -36,14 +33,9 @@ const PlanningContext = createContext(INERT);
 
 export const usePlanning = () => useContext(PlanningContext);
 
-const readDemo = (key, fallback) => {
-  const parsed = JSON.parse(readLocalValue(key) || "null");
-  return parsed ?? fallback;
-};
-
 /**
  * Hydrates recurring rules, budgets and full preferences synchronously from
- * local storage (demo) or the offline read cache (non-vault accounts), so
+ * the offline read cache (non-vault accounts), so
  * Monthly Budgets, Recurring and payday-aligned cycles render at t=0ms on
  * relaunch while live subscriptions refresh quietly in the background.
  */
@@ -54,21 +46,7 @@ const readInitialPlanning = (source) => {
     preferences: DEFAULT_PREFERENCES,
     status: { recurring: "loading", budgets: "loading", preferences: "loading" },
   };
-  if (!source) return empty;
-  if (source === "demo") {
-    try {
-      const storedPreferences = readDemo(DEMO_PREFERENCES_KEY, {});
-      return {
-        recurring: readDemo(DEMO_RECURRING_KEY, []).map((rule) => ({ ...recurringInputSchema.parse(rule), id: rule.id })),
-        budgets: budgetLimitsSchema.parse(readDemo(DEMO_BUDGETS_KEY, {})),
-        preferences: normalizePreferences(storedPreferences),
-        status: { recurring: "ready", budgets: "ready", preferences: "ready" },
-      };
-    } catch {
-      return empty;
-    }
-  }
-  if (currentVault(source)) return empty;
+  if (!source || source === LOCAL_USER_ID || currentVault(source)) return empty;
   const result = {
     recurring: [],
     budgets: {},
@@ -105,33 +83,18 @@ const readInitialPlanning = (source) => {
   return result;
 };
 
-const occurrencePayload = (rule, dateKey, amountMinorOverride) => {
-  const amountMinor = amountMinorOverride ?? rule.amountMinor;
-  return {
-    type: rule.type,
-    amountMinor,
-    amount: minorToMajor(amountMinor),
-    description: rule.description,
-    category: rule.category,
-    dateKey,
-    date: dateKeyToDate(dateKey),
-    clientRequestId: occurrenceRequestId(rule.id, dateKey),
-  };
-};
-
 /**
- * Recurring movements and monthly budgets. Supabase for verified accounts,
- * local storage in demo mode. Automatic rules are registered here, on the
- * device, when the app opens, so no scheduled job is needed.
+ * Recurring movements and monthly budgets of the data owner: Supabase or the
+ * encrypted archive for a verified account, the store on this device in the
+ * local mode. Automatic rules are registered here, on the device, when the
+ * app opens, so no scheduled job is needed.
  */
 export const PlanningProvider = ({ children }) => {
-  const { currentUser } = useAuth();
-  const { isDemo, loading: transactionsLoading, addTransaction, getTotalTransactionCount } = useUnifiedTransactions();
+  const { loading: transactionsLoading, getTotalTransactionCount, ownerId } = useTransactionActions();
   const notification = useNotification();
   const { t, i18n } = useTranslation();
-  const userId = !isDemo && currentUser?.emailVerified ? currentUser.uid : null;
-
-  const source = isDemo ? "demo" : userId;
+  const userId = ownerId || null;
+  const source = userId;
   const initialRef = useRef(null);
   if (!initialRef.current) initialRef.current = readInitialPlanning(source);
 
@@ -177,26 +140,6 @@ export const PlanningProvider = ({ children }) => {
     } else if (reloadRevision > 0) {
       setStatus({ recurring: "loading", budgets: "loading", preferences: "loading" });
     }
-    if (isDemo) {
-      const loadDemo = () => {
-        try {
-          const rules = readDemo(DEMO_RECURRING_KEY, []);
-          setRecurring(rules.map((rule) => ({ ...recurringInputSchema.parse(rule), id: rule.id })));
-          setBudgets(budgetLimitsSchema.parse(readDemo(DEMO_BUDGETS_KEY, {})));
-          const storedPreferences = readDemo(DEMO_PREFERENCES_KEY, {});
-          setPreferences(normalizePreferences(storedPreferences));
-          setCurrencyMissing(!isSupportedCurrency(storedPreferences?.currency));
-          setLoadErrors({});
-          setStatus({ recurring: "ready", budgets: "ready", preferences: "ready" });
-        } catch (error) {
-          console.error("Demo planning data unavailable", error);
-          setLoadErrors({ demo: true });
-          setStatus({ recurring: "error", budgets: "error", preferences: "error" });
-        }
-      };
-      loadDemo();
-      return onLocalChange("demo-recurring", loadDemo);
-    }
     if (!userId) return undefined;
 
     let cancelled = false;
@@ -234,22 +177,13 @@ export const PlanningProvider = ({ children }) => {
       ];
     }).catch(onError("service"));
     return () => { cancelled = true; unsubscribers.forEach((unsubscribe) => unsubscribe()); };
-  }, [isDemo, userId, source, reloadRevision]);
-
-  const writeDemoRecurring = useCallback((updater) => {
-    const next = updater(recurringRef.current);
-    if (!writeLocalValue(DEMO_RECURRING_KEY, JSON.stringify(next))) throw new Error("Demo storage unavailable");
-    recurringRef.current = next;
-    setRecurring(next);
-  }, []);
+  }, [userId, source, reloadRevision]);
 
   const addRecurring = useCallback(async (data) => {
     try {
       if (statusRef.current.recurring !== "ready") throw new Error("Recurring rules have not loaded");
       const input = recurringInputSchema.parse({ currency: getAccountCurrency(), nextIndex: 1, paused: false, ...data });
-      if (isDemo) {
-        writeDemoRecurring((rules) => [...rules, { ...input, id: crypto.randomUUID() }]);
-      } else if (userId) {
+      if (userId) {
         const { PlanningService } = await import("../services/planningService.js");
         await PlanningService.addRecurring(userId, input);
       } else {
@@ -261,14 +195,12 @@ export const PlanningProvider = ({ children }) => {
       notification.error(t("recurring.saveError"));
       return false;
     }
-  }, [isDemo, userId, writeDemoRecurring, notification, t]);
+  }, [userId, notification, t]);
 
   const updateRecurring = useCallback(async (id, patch) => {
     try {
       if (statusRef.current.recurring !== "ready") throw new Error("Recurring rules have not loaded");
-      if (isDemo) {
-        writeDemoRecurring((rules) => rules.map((rule) => (rule.id === id ? { ...rule, ...patch } : rule)));
-      } else if (userId) {
+      if (userId) {
         const { PlanningService } = await import("../services/planningService.js");
         await PlanningService.updateRecurring(id, patch);
       } else {
@@ -280,14 +212,12 @@ export const PlanningProvider = ({ children }) => {
       notification.error(t("recurring.saveError"));
       return false;
     }
-  }, [isDemo, userId, writeDemoRecurring, notification, t]);
+  }, [userId, notification, t]);
 
   const deleteRecurring = useCallback(async (id) => {
     try {
       if (statusRef.current.recurring !== "ready") throw new Error("Recurring rules have not loaded");
-      if (isDemo) {
-        writeDemoRecurring((rules) => rules.filter((rule) => rule.id !== id));
-      } else if (userId) {
+      if (userId) {
         const { PlanningService } = await import("../services/planningService.js");
         await PlanningService.deleteRecurring(id);
       } else {
@@ -299,9 +229,9 @@ export const PlanningProvider = ({ children }) => {
       notification.error(t("recurring.saveError"));
       return false;
     }
-  }, [isDemo, userId, writeDemoRecurring, notification, t]);
+  }, [userId, notification, t]);
 
-  const registerRuleOccurrence = useCallback(async (rule, occurrence, silent = false, amountMinorOverride) => {
+  const registerRuleOccurrence = useCallback(async (rule, occurrence, amountMinorOverride) => {
     if (!mountedRef.current || sourceRef.current !== source || statusRef.current.recurring !== "ready") return { ok: false, created: false };
     try {
       const hasOverride = amountMinorOverride !== undefined && amountMinorOverride !== rule.amountMinor;
@@ -309,15 +239,6 @@ export const PlanningProvider = ({ children }) => {
         throw new Error("Invalid amount");
       }
       const overrideAmount = hasOverride ? amountMinorOverride : undefined;
-      if (isDemo) {
-        const ok = await addTransaction({
-          ...occurrencePayload(rule, occurrence.dateKey, overrideAmount),
-          recurringOccurrence: overrideAmount !== undefined
-            ? { id: rule.id, index: occurrence.index, amountMinor: overrideAmount }
-            : { id: rule.id, index: occurrence.index },
-        }, { silent });
-        return { ok, created: ok };
-      }
       if (!userId) return { ok: false, created: false };
       const { PlanningService } = await import("../services/planningService.js");
       if (!mountedRef.current || sourceRef.current !== source) return { ok: false, created: false };
@@ -335,13 +256,13 @@ export const PlanningProvider = ({ children }) => {
       notification.error(t("recurring.saveError"));
       return { ok: false, created: false };
     }
-  }, [isDemo, userId, source, addTransaction, notification, t]);
+  }, [userId, source, notification, t]);
 
   const registerOccurrence = useCallback(async (rule, options) => {
-    const result = await registerRuleOccurrence(rule, nextOccurrence(rule), false, options?.amountMinor);
-    if (result.ok && !isDemo) notification.success(t("recurring.registered", { description: rule.description }));
+    const result = await registerRuleOccurrence(rule, nextOccurrence(rule), options?.amountMinor);
+    if (result.ok) notification.success(t("recurring.registered", { description: rule.description }));
     return result.ok;
-  }, [registerRuleOccurrence, isDemo, notification, t]);
+  }, [registerRuleOccurrence, notification, t]);
 
   const skipOccurrence = useCallback(
     (rule) => updateRecurring(rule.id, { nextIndex: rule.nextIndex + 1 }),
@@ -352,10 +273,7 @@ export const PlanningProvider = ({ children }) => {
     try {
       if (statusRef.current.budgets !== "ready") throw new Error("Budgets have not loaded");
       const parsed = budgetLimitsSchema.parse(limits);
-      if (isDemo) {
-        if (!writeLocalValue(DEMO_BUDGETS_KEY, JSON.stringify(parsed))) throw new Error("Demo storage unavailable");
-        setBudgets(parsed);
-      } else if (userId) {
+      if (userId) {
         const { PlanningService } = await import("../services/planningService.js");
         await PlanningService.saveBudgets(userId, parsed);
       } else {
@@ -367,7 +285,7 @@ export const PlanningProvider = ({ children }) => {
       notification.error(t("budgets.saveError"));
       return false;
     }
-  }, [isDemo, userId, notification, t]);
+  }, [userId, notification, t]);
 
   /**
    * Merges a partial change into the preferences and saves the result.
@@ -381,9 +299,7 @@ export const PlanningProvider = ({ children }) => {
         }
         const parsedPatch = preferencesSchema.partial().parse(patch);
         let next = preferencesSchema.parse({ ...preferencesRef.current, ...parsedPatch });
-        if (isDemo) {
-          if (!writeLocalValue(DEMO_PREFERENCES_KEY, JSON.stringify(next))) throw new Error("Demo storage unavailable");
-        } else if (userId) {
+        if (userId) {
           const { PlanningService } = await import("../services/planningService.js");
           if (!mountedRef.current || sourceRef.current !== source) return false;
           next = normalizePreferences(await PlanningService.savePreferences(userId, parsedPatch));
@@ -406,7 +322,7 @@ export const PlanningProvider = ({ children }) => {
     });
     preferencesQueueRef.current = task;
     return task;
-  }, [isDemo, userId, source, notification, t]);
+  }, [userId, source, notification, t]);
 
   // Formatting and new records read the account currency from a module, like
   // the language. Set it before the children render, so they never format
@@ -433,7 +349,8 @@ export const PlanningProvider = ({ children }) => {
     (async () => {
       const { deviceCurrency } = await import("../utils/currencyRegions.js");
       let initial = deviceCurrency();
-      if (!isDemo) {
+      // The local mode is always new: only old accounts keep euro by default.
+      if (source !== LOCAL_USER_ID) {
         const hasData = recurringRef.current.length > 0
           || Object.keys(budgetsRef.current).length > 0
           || (await countRef.current()) > 0;
@@ -446,7 +363,7 @@ export const PlanningProvider = ({ children }) => {
       console.warn("Unable to choose the account currency", error);
       retryLater();
     });
-  }, [ready, currencyMissing, source, isDemo, savePreferences]);
+  }, [ready, currencyMissing, source, savePreferences]);
 
   // Register the occurrences of automatic rules that came due while the app
   // was closed. Deterministic request ids keep this safe across devices.
@@ -468,7 +385,7 @@ export const PlanningProvider = ({ children }) => {
       for (const { rule, due } of work) {
         for (const occurrence of due) {
           if (!mountedRef.current || sourceRef.current !== source) return;
-          const result = await registerRuleOccurrence(rule, occurrence, true);
+          const result = await registerRuleOccurrence(rule, occurrence);
           if (!result.ok) { succeeded = false; break; }
           if (result.created) registered += 1;
         }
@@ -486,12 +403,12 @@ export const PlanningProvider = ({ children }) => {
 
   // Keep native iOS local reminders in sync with active `confirm` recurring rules.
   useEffect(() => {
-    if (import.meta.env.MODE !== "mobile" || !ready || isDemo || !userId) return;
+    if (import.meta.env.MODE !== "mobile" || !ready || !userId) return;
     import("../platform/reminders.js").then(({ isRecurringRemindersEnabled, syncLocalizedRecurringReminders }) => {
       if (!isRecurringRemindersEnabled()) return;
       syncLocalizedRecurringReminders(recurring, { t, language: i18n?.language, currency });
     }).catch(() => {});
-  }, [ready, isDemo, userId, recurring, t, i18n?.language, currency]);
+  }, [ready, userId, recurring, t, i18n?.language, currency]);
 
   const value = useMemo(() => ({
     recurring, budgets, preferences, ready, error, retry,

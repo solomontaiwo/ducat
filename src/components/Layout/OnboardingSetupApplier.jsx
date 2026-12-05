@@ -2,7 +2,7 @@ import "../../utils/onboardingTranslations.js";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { usePlanning } from "../../context/PlanningProvider.jsx";
-import { useUnifiedTransactions } from "../../context/UnifiedTransactionProvider.jsx";
+import { useTransactionActions } from "../../context/UnifiedTransactionProvider.jsx";
 import { useNotification } from "../../utils/notificationUtils.jsx";
 import { hapticSuccess } from "../../platform/haptics.js";
 import { applyPendingSetup } from "../../utils/onboardingSetup.js";
@@ -15,14 +15,14 @@ import { applyPendingSetup } from "../../utils/onboardingSetup.js";
 const OnboardingSetupApplier = () => {
   const { t } = useTranslation("onboarding");
   const notification = useNotification();
-  const { isDemo, isAuthenticated, addTransaction, getTotalTransactionCount } = useUnifiedTransactions();
+  const { isLocal, isAuthenticated, addTransaction, getTotalTransactionCount } = useTransactionActions();
   const { ready, recurring, savePreferences, addRecurring } = usePlanning();
   const startedRef = useRef(false);
   const latest = useRef({});
   latest.current = { recurring, savePreferences, addRecurring, addTransaction, getTotalTransactionCount };
 
   useEffect(() => {
-    if (!ready || isDemo || !isAuthenticated || startedRef.current) return;
+    if (!ready || isLocal || !isAuthenticated || startedRef.current) return;
     // Offline: the account cannot be checked or written now; try on the next start.
     if (typeof navigator !== "undefined" && navigator.onLine === false) return;
     startedRef.current = true;
@@ -44,7 +44,7 @@ const OnboardingSetupApplier = () => {
       console.error("Unable to apply the onboarding setup", error);
       notification.error(t("applyFailed"));
     });
-  }, [ready, isDemo, isAuthenticated, notification, t]);
+  }, [ready, isLocal, isAuthenticated, notification, t]);
 
   return null;
 };

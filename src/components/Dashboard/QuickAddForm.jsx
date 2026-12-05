@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
-import { useUnifiedTransactions } from "../../context/UnifiedTransactionProvider.jsx";
+import { useTransactionActions } from "../../context/UnifiedTransactionProvider.jsx";
 import { useNotification } from "../../utils/notificationUtils.jsx";
 import { evaluateAmountExpression, formatEvaluatedAmount, hasAmountExpression, sanitizeAmountInput } from "../../utils/amountExpression.js";
 import { currencySymbol } from "../../utils/currency.js";
@@ -20,13 +20,14 @@ import { hapticSuccess } from "../../platform/haptics.js";
 const QuickAddForm = ({ visible = false }) => {
   const { t, i18n } = useTranslation();
   const currency = useAccountCurrency();
-  const { addTransaction, isDemo, canAddMoreTransactions } = useUnifiedTransactions();
+  const { addTransaction, isLocal, ownerId } = useTransactionActions();
   const notification = useNotification();
   const { draft, setDraft, setField, chooseCategory, setCategoryTouched, categories, buildPayload, markSaved } = useTransactionDraft();
   const { type, amount, description, category, date } = draft;
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
-  const disabled = isDemo && !canAddMoreTransactions;
+  // The local data is still opening (or failed to): nothing to write to yet.
+  const disabled = isLocal && !ownerId;
 
   const handleSubmit = async (event) => {
     event.preventDefault();

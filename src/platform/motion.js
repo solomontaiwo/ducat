@@ -1,6 +1,6 @@
 /**
  * Motion style of the platform the app runs on. The CSS motion tokens in
- * main.css (`--ease-*`, `--motion-*`) follow `data-motion` on <html>:
+ * src/styles/motion.css (`--ease-*`, `--motion-*`) follow `data-motion` on <html>:
  * - `apple`  — iOS app and macOS desktop app: the long, soft deceleration of
  *              UIKit springs and sheets;
  * - `fluent` — Windows desktop app: Fluent 2 decelerate curves and its short,

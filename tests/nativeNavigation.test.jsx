@@ -119,11 +119,11 @@ describe("app layout with the native tab bar", () => {
       useNavigate: () => mocks.navigate,
     }));
     vi.doMock("../src/context/AuthProvider", () => ({ useAuth: () => ({ currentUser: mocks.user }) }));
-    vi.doMock("../src/context/UnifiedTransactionProvider", () => ({ useUnifiedTransactions: () => mocks.unified }));
+    vi.doMock("../src/context/UnifiedTransactionProvider", () => ({ useUnifiedTransactions: () => mocks.unified , useTransactionActions: () => mocks.unified}));
     vi.doMock("../src/context/PlanningProvider.jsx", () => ({ usePlanning: () => ({ error: "", retry: vi.fn() }) }));
     vi.doMock("../src/context/PrivacyProvider.jsx", () => ({ usePrivacy: () => ({ locked: mocks.locked, toggleHideAmounts: vi.fn() }) }));
     vi.doMock("../src/hooks/useOnlineStatus.js", () => ({ useOnlineStatus: () => true }));
-    vi.doMock("react-responsive", () => ({ useMediaQuery: () => mocks.mobileLayout }));
+    vi.doMock("../src/hooks/useMediaQuery.js", () => ({ useMediaQuery: () => mocks.mobileLayout }));
     vi.doMock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key, i18n: { language: "it" } }) }));
     vi.doMock("../src/components/Layout/BottomNavigation", () => ({
       default: () => <nav data-testid="web-tab-bar" />,
@@ -136,7 +136,8 @@ describe("app layout with the native tab bar", () => {
     };
     MockTransactionModal.propTypes = { show: PropTypes.bool, onClose: PropTypes.func };
     vi.doMock("../src/components/Transaction/TransactionModal", () => ({ default: MockTransactionModal }));
-    vi.doMock("../src/components/Layout/DemoImportPrompt", () => ({ default: () => null }));
+    vi.doMock("../src/components/Layout/LocalImportPrompt", () => ({ default: () => null }));
+    vi.doMock("../src/components/Layout/LocalModeNotices", () => ({ default: () => null }));
     vi.doMock("../src/components/Layout/Sidebar", () => ({ default: () => <aside data-testid="web-sidebar" /> }));
     const { default: AppLayout } = await import("../src/components/Layout/AppLayout.jsx");
     const view = render(<AppLayout><p>page</p></AppLayout>);
@@ -157,7 +158,7 @@ describe("app layout with the native tab bar", () => {
     mocks.user = { uid: "u1", emailVerified: true };
     mocks.locked = false;
     mocks.mobileLayout = true;
-    mocks.unified = { isDemo: false, canAddMoreTransactions: true, pendingOfflineCount: 0, transactions: [], maxTransactions: Infinity };
+    mocks.unified = { ownerId: "u1", isLocal: false, canAddMoreTransactions: true, pendingOfflineCount: 0, transactions: [], maxTransactions: Infinity };
     mocks.native.subscribe = null;
   });
 
@@ -243,27 +244,38 @@ describe("app layout with the native tab bar", () => {
     expect(mocks.native.update).toHaveBeenLastCalledWith(expect.objectContaining({ visible: true, modalOpen: false }));
   });
 
-  it("disables adding at the demo limit and keeps registration available", async () => {
+  it("disables adding while the local data opens, and opens the profile without an account", async () => {
     mocks.user = null;
-    mocks.unified = {
-      ...mocks.unified,
-      isDemo: true,
-      canAddMoreTransactions: false,
-    };
-    await renderLayout();
+    mocks.unified = { ...mocks.unified, ownerId: null, isLocal: true };
+    const view = await renderLayout();
     act(() => mocks.native.subscribe.onAvailability(true));
-    expect(mocks.native.update).toHaveBeenLastCalledWith(expect.objectContaining({ addEnabled: false, profileMode: "register", labels: expect.objectContaining({ profile: "navbar.register" }) }));
-    act(() => mocks.native.subscribe.onProfile());
-    expect(mocks.navigate).toHaveBeenLastCalledWith("/register");
+    expect(mocks.native.update).toHaveBeenLastCalledWith(expect.objectContaining({ addEnabled: false, profileMode: "account", labels: expect.objectContaining({ profile: "navbar.profileAndSettings" }) }));
     act(() => mocks.native.subscribe.onAdd());
     expect(screen.queryByTestId("add-modal")).toBeNull();
+    act(() => mocks.native.subscribe.onProfile());
+    expect(mocks.navigate).toHaveBeenLastCalledWith("/profile");
+    view.unmount();
   });
 
-  it("opens email confirmation from the profile action for a pending trial", async () => {
-    mocks.user = { pending: true, email: "test@example.com" };
-    mocks.unified = { ...mocks.unified, isDemo: true };
+  it("offers registration to a visitor without the local mode", async () => {
+    mocks.user = null;
+    mocks.unified = { ...mocks.unified, ownerId: null, isLocal: false };
     await renderLayout();
-    expect(mocks.native.update).toHaveBeenLastCalledWith(expect.objectContaining({ profileMode: "verifyEmail", labels: expect.objectContaining({ profile: "demo.confirmEmail" }) }));
+    expect(mocks.native.update).toHaveBeenLastCalledWith(expect.objectContaining({ profileMode: "register", labels: expect.objectContaining({ profile: "navbar.register" }) }));
+  });
+
+  it("opens the profile of the local mode for a sign-up waiting for the confirmation", async () => {
+    mocks.user = { pending: true, email: "test@example.com" };
+    mocks.unified = { ...mocks.unified, ownerId: "local", isLocal: true };
+    await renderLayout();
+    expect(mocks.native.update).toHaveBeenLastCalledWith(expect.objectContaining({ profileMode: "account" }));
+  });
+
+  it("opens email confirmation from the profile action for a pending sign-up", async () => {
+    mocks.user = { pending: true, email: "test@example.com" };
+    mocks.unified = { ...mocks.unified, ownerId: null, isLocal: false };
+    await renderLayout();
+    expect(mocks.native.update).toHaveBeenLastCalledWith(expect.objectContaining({ profileMode: "verifyEmail", labels: expect.objectContaining({ profile: "local.confirmEmail" }) }));
     act(() => mocks.native.subscribe.onProfile());
     expect(mocks.navigate).toHaveBeenCalledWith("/verify-email");
   });

@@ -15,12 +15,12 @@ const mocks = vi.hoisted(() => ({
   markPendingVerification: vi.fn(),
   currentUser: { email: "ada@example.com" },
   authLoading: false,
-  isDemo: false,
-  startDemo: vi.fn(),
+  isLocal: false,
+  startLocal: vi.fn(),
 }));
 
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key, values) => (values ? `${key}|${JSON.stringify(values)}` : key) }) }));
-vi.mock("react-responsive", () => ({ useMediaQuery: () => false }));
+vi.mock("../src/hooks/useMediaQuery.js", () => ({ useMediaQuery: () => false }));
 vi.mock("../src/router/RouterProvider", () => ({
   useNavigate: () => mocks.navigate,
   Link: ({ children, to }) => <a href={to}>{children}</a>,
@@ -46,7 +46,7 @@ vi.mock("../src/context/AuthProvider", () => ({
 }));
 
 vi.mock("../src/context/UnifiedTransactionProvider", () => ({
-  useUnifiedTransactions: () => ({ isDemo: mocks.isDemo, startDemo: mocks.startDemo }),
+  useUnifiedTransactions: () => ({ isLocal: mocks.isLocal, startLocal: mocks.startLocal }), useTransactionActions: () => ({ isLocal: mocks.isLocal, startLocal: mocks.startLocal }),
 }));
 
 import Login from "../src/components/Auth/Login.jsx";
@@ -61,7 +61,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.currentUser = { email: "ada@example.com" };
   mocks.authLoading = false;
-  mocks.isDemo = false;
+  mocks.isLocal = false;
   vi.spyOn(console, "error").mockImplementation(() => {});
   vi.spyOn(console, "warn").mockImplementation(() => {});
 });
@@ -272,17 +272,17 @@ describe("VerifyEmail", () => {
     render(<VerifyEmail />);
     expect(screen.getByText("auth.verifyEmail.tryHint")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "auth.verifyEmail.tryWhileWaiting" }));
-    expect(mocks.startDemo).toHaveBeenCalledTimes(1);
+    expect(mocks.startLocal).toHaveBeenCalledTimes(1);
     expect(mocks.navigate).toHaveBeenCalledWith("/dashboard", { replace: true });
     expect(mocks.logout).not.toHaveBeenCalled();
   });
 
   it("resumes an ongoing trial without seeding it again", () => {
     mocks.currentUser = { email: "ada@example.com", pending: true };
-    mocks.isDemo = true;
+    mocks.isLocal = true;
     render(<VerifyEmail />);
     fireEvent.click(screen.getByRole("button", { name: "auth.verifyEmail.continueTrial" }));
-    expect(mocks.startDemo).not.toHaveBeenCalled();
+    expect(mocks.startLocal).not.toHaveBeenCalled();
     expect(mocks.navigate).toHaveBeenCalledWith("/dashboard", { replace: true });
   });
 

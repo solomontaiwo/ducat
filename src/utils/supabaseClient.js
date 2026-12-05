@@ -16,6 +16,7 @@ if (missing.length > 0) {
 }
 
 import { AUTH_STORAGE_KEY } from "./authStorageKey.js";
+import { looksLikeNetworkFailure } from "./networkFailure.js";
 import { authStorage } from "../platform/authStorage.js";
 
 export const supabase = createClient(supabaseUrl, supabaseKey, {
@@ -24,6 +25,9 @@ export const supabase = createClient(supabaseUrl, supabaseKey, {
     autoRefreshToken: true,
     // Confirmation and password-reset links come back with the session in the URL.
     detectSessionInUrl: true,
+    // Sign-up and password-reset emails link to the app with a `token_hash`
+    // (src/utils/authLink.js), so no session travels in their URL. The
+    // implicit flow still serves the email-change link and older emails.
     flowType: "implicit",
     storageKey: AUTH_STORAGE_KEY,
     // iOS keeps the session in native preferences: WKWebView localStorage can
@@ -44,7 +48,10 @@ const DATA_ERROR_CODES = {
 
 export const toDataError = (error) => {
   const mapped = new Error(error?.message || "Database request failed");
-  mapped.code = DATA_ERROR_CODES[error?.code] || error?.code || "unknown";
+  // supabase-js answers a failed fetch with an error without a code, whose
+  // message names the fetch failure ("TypeError: Failed to fetch").
+  mapped.code = DATA_ERROR_CODES[error?.code] || error?.code
+    || (looksLikeNetworkFailure(error?.message) ? "unavailable" : "unknown");
   mapped.cause = error;
   return mapped;
 };

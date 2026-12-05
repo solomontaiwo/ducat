@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { endOfDay } from "date-fns";
 import { averageByCategory, averageRange, budgetRows, suggestLimitMinor } from "../src/utils/budgets.js";

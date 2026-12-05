@@ -1,12 +1,11 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import lazyWithRetry from "../../utils/lazyWithRetry.js";
-import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
-import { differenceInCalendarDays, differenceInCalendarMonths, format } from "date-fns";
+import { differenceInCalendarDays, format } from "date-fns";
 import { dateLocale, datePattern } from "../../utils/dateLocale.js";
 import {
-  FiBell, FiCalendar, FiDatabase, FiDownload, FiEdit2, FiEyeOff, FiFileText, FiGlobe, FiGrid, FiKey, FiLock, FiMail, FiMessageSquare, FiMoon, FiPlusCircle,
-  FiRepeat, FiShield, FiSmartphone, FiTarget, FiTrash2, FiUpload,
+  FiBell, FiCalendar, FiDatabase, FiDownload, FiEdit2, FiEyeOff, FiFileText, FiGlobe, FiGrid, FiKey, FiLock, FiLogIn, FiMail, FiMessageSquare, FiMoon, FiPlusCircle,
+  FiRepeat, FiShield, FiSmartphone, FiTarget, FiTrash2, FiUpload, FiUserPlus,
 } from "react-icons/fi";
 import { useAuth } from "../../context/AuthProvider.jsx";
 import { useUnifiedTransactions } from "../../context/UnifiedTransactionProvider.jsx";
@@ -22,32 +21,27 @@ import { Label } from "../ui/label";
 import Sheet from "../ui/sheet";
 import Switch from "../ui/switch";
 import { SettingsGroup, SettingsRow, InlineSegmented } from "./SettingsList.jsx";
+import CurrencyGlyph from "./CurrencyGlyph.jsx";
+import { useAccountSummary, useBudgetStatus } from "../../hooks/useAccountSummary.js";
 import { CategoriesSheet } from "./CategoriesSheet.jsx";
 import { CurrencySheet } from "./CurrencySheet.jsx";
 import { DownloadAppSheet, EmailSheet, ExportSheet, InstallSheet, MonthStartSheet, NameSheet, PasswordSheet, QuickAddSheet, QuickLoginSheet } from "./ProfileSheets.jsx";
-import { currencySymbol } from "../../utils/currency.js";
 import { currencyName } from "../../utils/currencyRegions.js";
-import { useAccountCurrency } from "../../hooks/useAccountCurrency.js";
 import UpdateChecker from "../Update/UpdateChecker";
 import { downloadJson } from "../../utils/accountExport.js";
 import { deleteCurrentAccount } from "../../services/accountService.js";
 import { currentVault } from "../../services/vaultSession.js";
 import { useVaultRecoveryStatus } from "../../hooks/useVaultRecoveryStatus.js";
 import "../../utils/recoveryTranslations.js";
-import { removeLocalValue } from "../../utils/storage.js";
-import { readOffline, writeOffline } from "../../utils/offlineCache.js";
+import { LOCAL_USER } from "../../utils/localMode.js";
 import { loadLanguage } from "../../utils/loadLanguage.js";
 import { LANGUAGES, normalizeLanguage } from "../../utils/language.js";
 import { LanguageSheet } from "./LanguageSheet.jsx";
 import { useAppDownloads } from "../../utils/appDownloads.js";
 import { useInstallPrompt } from "../../utils/installPrompt.js";
 import { useCategories } from "../../utils/categories.jsx";
-import { calculateStats } from "../../utils/statsUtils.jsx";
-import { useTransactionRange } from "../../hooks/useTransactionRange.js";
-import { budgetRows } from "../../utils/budgets.js";
 import { monthlyEquivalentMinor } from "../../utils/recurrence.js";
-import { cycleMonthFor, cycleRange } from "../../utils/monthCycle.js";
-import { formatCompactCurrency, formatSignedCompact, moneyLocale } from "../../utils/formatCurrency.jsx";
+import { formatCompactCurrency, formatSignedCompact } from "../../utils/formatCurrency.jsx";
 import { minorToMajor } from "../../utils/money.js";
 import { cn } from "../../lib/utils.js";
 import { APP_VERSION } from "../../utils/appVersion";
@@ -73,107 +67,18 @@ import {
 // lets people create an account, so it is on unless it is explicitly disabled.
 const ACCOUNT_DELETION_ENABLED = import.meta.env.VITE_ENABLE_ACCOUNT_DELETION !== "false";
 
-/** The account currency's symbol, drawn where the other rows have an icon. */
-const CurrencyGlyph = ({ className }) => {
-  const { i18n } = useTranslation();
-  const currency = useAccountCurrency();
-  const symbol = currencySymbol(currency, moneyLocale(i18n.language));
-  return (
-    <span className={cn(className, "flex items-center justify-center font-display font-extrabold leading-none", symbol.length > 1 ? "whitespace-nowrap text-[10px]" : "text-[16px]")}>
-      {symbol}
-    </span>
-  );
-};
-
-CurrencyGlyph.propTypes = { className: PropTypes.string };
 const ApproveDeviceSheet = lazyWithRetry(() => import("./ApproveDeviceSheet.jsx"));
 const VaultRecoverySheet = lazyWithRetry(() => import("./VaultRecoverySheets.jsx"));
 const RestoreBackupSheet = lazyWithRetry(() => import("./RestoreBackupSheet.jsx"));
 const ImportCsvSheet = lazyWithRetry(() => import("./ImportCsvSheet.jsx"));
+const LocalPasscodeSheet = lazyWithRetry(() => import("./LocalPasscodeSheet.jsx"));
 const BACKUP_REMINDER_DAYS = 30;
-
-const readCachedSummary = (uid) => {
-  if (!uid || currentVault(uid)) return null;
-  const cached = readOffline(`account-summary:${uid}`);
-  if (!cached || typeof cached.count !== "number") return null;
-  return {
-    count: cached.count,
-    months: cached.months || 0,
-    firstDate: cached.firstDate ? new Date(cached.firstDate) : null,
-    averageSaving: cached.averageSaving || 0,
-  };
-};
-
-/** Movements, months tracked and average monthly saving across the whole history. */
-const useAccountSummary = () => {
-  const { currentUser } = useAuth();
-  const uid = currentUser?.uid ?? null;
-  const { isDemo, transactions, getTotalTransactionCount, getTransactionTotals, getFirstTransactionDate, recentRevision } = useUnifiedTransactions();
-  const [summary, setSummary] = useState(() => (isDemo ? null : readCachedSummary(uid)));
-
-  useEffect(() => {
-    let cancelled = false;
-    if (!isDemo && uid) {
-      const cached = readCachedSummary(uid);
-      if (cached) setSummary((previous) => previous ?? cached);
-    }
-    const load = async () => {
-      try {
-        let count; let incomeMinor; let expenseMinor; let firstDate;
-        if (isDemo) {
-          count = transactions.length;
-          incomeMinor = transactions.filter((item) => item.type === "income").reduce((sum, item) => sum + item.amountMinor, 0);
-          expenseMinor = transactions.filter((item) => item.type === "expense").reduce((sum, item) => sum + item.amountMinor, 0);
-          firstDate = transactions.reduce((min, item) => (!min || item.date < min ? item.date : min), null);
-        } else {
-          const [totals, first] = await Promise.all([getTransactionTotals({}), getFirstTransactionDate()]);
-          count = totals.count;
-          incomeMinor = totals.incomeMinor;
-          expenseMinor = totals.expenseMinor;
-          firstDate = first;
-        }
-        const months = firstDate ? Math.max(1, differenceInCalendarMonths(new Date(), firstDate) + 1) : 0;
-        const next = { count, months, firstDate, averageSaving: months ? minorToMajor(Math.round((incomeMinor - expenseMinor) / months)) : 0 };
-        if (!isDemo && uid && !currentVault(uid)) {
-          writeOffline(`account-summary:${uid}`, {
-            count: next.count,
-            months: next.months,
-            firstDate: next.firstDate ? next.firstDate.toISOString() : null,
-            averageSaving: next.averageSaving,
-          });
-        }
-        if (!cancelled) {
-          setSummary(next);
-        }
-      } catch (error) {
-        console.error("Unable to load the account summary", error);
-        if (!cancelled) setSummary((previous) => previous ?? null);
-      }
-    };
-    load();
-    return () => { cancelled = true; };
-  }, [uid, isDemo, transactions, getTotalTransactionCount, getTransactionTotals, getFirstTransactionDate, recentRevision]);
-
-  return summary;
-};
-
-/** "2 su 4 sotto controllo" for the current cycle (the overview's month, already loaded). */
-const useBudgetStatus = () => {
-  const { budgets, preferences } = usePlanning();
-  const hasBudgets = Object.values(budgets).some((value) => value > 0);
-  const startDay = preferences.monthStartDay || 1;
-  const { startDate, endDate } = cycleRange(cycleMonthFor(new Date(), startDay), startDay);
-  const { data } = useTransactionRange({ startDate, endDate, enabled: hasBudgets, headStart: true });
-  return useMemo(
-    () => (hasBudgets ? budgetRows(budgets, calculateStats(data, startDate, endDate).categoryBreakdown) : []),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [hasBudgets, budgets, data, startDate.getTime(), endDate.getTime()]
-  );
-};
 
 const Profile = () => {
   const { currentUser, loading: userLoading, logout, profileName, profileNameLoading, refreshProfileName } = useAuth();
-  const { loading: transactionsLoading } = useUnifiedTransactions();
+  const { loading: transactionsLoading, isLocal, clearLocalData, localProtected } = useUnifiedTransactions();
+  // Without an account (local mode) the data owner is this device.
+  const owner = isLocal ? LOCAL_USER : currentUser;
   const { recurring, budgets, preferences, savePreferences } = usePlanning();
   const {
     biometricAvailable,
@@ -205,12 +110,13 @@ const Profile = () => {
   const [deviceAlertsEnabled, setDeviceAlertsEnabled] = useState(() => isDeviceApprovalNotificationsEnabled(currentUser?.uid));
   const [deletePassword, setDeletePassword] = useState("");
   const [deleting, setDeleting] = useState(false);
+  const [deletingLocal, setDeletingLocal] = useState(false);
 
   const archiveManaged = Boolean(currentUser?.emailVerified && currentVault(currentUser.uid)?.canPair());
   const recoveryStatus = useVaultRecoveryStatus(currentUser?.uid, archiveManaged);
 
-  const loading = userLoading || transactionsLoading || profileNameLoading;
-  const displayName = profileName || currentUser?.displayName || "";
+  const loading = userLoading || transactionsLoading || (!isLocal && profileNameLoading);
+  const displayName = isLocal ? t("local.profileName") : profileName || currentUser?.displayName || "";
   const locale = dateLocale(i18n.language);
   const close = useCallback(() => setSheet(null), []);
 
@@ -260,7 +166,7 @@ const Profile = () => {
     setBackingUp(true);
     try {
       const { BackupService } = await import("../../services/backupService.js");
-      const payload = await BackupService.fetch(currentUser, displayName);
+      const payload = await BackupService.fetch(owner, isLocal ? "" : displayName);
       const saved = await downloadJson(payload, `ducat-backup-${new Date().toISOString().slice(0, 10)}.json`);
       if (!saved) return false;
       await savePreferences({ lastBackupAt: Date.now() });
@@ -365,11 +271,13 @@ const Profile = () => {
   // the password. On iOS 18+ the system locks apps itself, so the in-app lock is
   // offered only to whoever already had it on.
   const lockAvailable = biometricAvailable && (!systemAppLock || biometricEnabled);
-  const faceIdAvailable = lockAvailable || quickLogin.available;
-  const faceIdOn = (lockAvailable && biometricEnabled) || (quickLogin.available && quickLogin.configured);
+  // The saved sign-in needs an account: the local mode only has the lock.
+  const quickLoginAvailable = !isLocal && quickLogin.available;
+  const faceIdAvailable = lockAvailable || quickLoginAvailable;
+  const faceIdOn = (lockAvailable && biometricEnabled) || (quickLoginAvailable && quickLogin.configured);
   const faceIdSubtitle = !lockAvailable && systemAppLock
     ? t("privacy.faceId.summarySystem", { app: APP_NAME, method: biometricLabel })
-    : lockAvailable && quickLogin.available
+    : lockAvailable && quickLoginAvailable
       ? t("privacy.faceId.summary")
       : lockAvailable ? t("privacy.biometric.summary") : t("privacy.quickLogin.summary");
 
@@ -388,7 +296,7 @@ const Profile = () => {
     hapticTap();
     if (!faceIdOn) {
       // The saved sign-in needs the password once; the lock follows it.
-      if (quickLogin.available && !quickLogin.configured) setSheet("quickLogin");
+      if (quickLoginAvailable && !quickLogin.configured) setSheet("quickLogin");
       else await enableAppLock();
       return;
     }
@@ -426,7 +334,6 @@ const Profile = () => {
     setDeleting(true);
     try {
       await deleteCurrentAccount(deletePassword);
-      removeLocalValue("ducat-demo-enabled");
       navigate("/", { replace: true });
     } catch (error) {
       console.error("Unable to delete account", error);
@@ -434,6 +341,20 @@ const Profile = () => {
     } finally {
       setDeletePassword("");
       setDeleting(false);
+    }
+  };
+
+  const handleDeleteLocal = async () => {
+    setDeletingLocal(true);
+    try {
+      if (!(await clearLocalData())) {
+        notification.error(t("local.deleteError"));
+        return;
+      }
+      close();
+      navigate("/", { replace: true });
+    } finally {
+      setDeletingLocal(false);
     }
   };
 
@@ -460,17 +381,26 @@ const Profile = () => {
               className="mb-1 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-primary to-hero font-display text-3xl font-extrabold text-white shadow-[0_10px_24px_hsl(var(--primary)/0.3)] short:mb-0.5 short:h-14 short:w-14 short:text-2xl"
               aria-hidden="true"
             >
-              {(displayName || currentUser?.email || "?").charAt(0).toUpperCase()}
+              {isLocal ? <FiSmartphone className="h-8 w-8" /> : (displayName || currentUser?.email || "?").charAt(0).toUpperCase()}
             </span>
-            <button type="button" onClick={() => setSheet("name")} className="flex items-center gap-2 rounded-xl px-2 font-display text-2xl font-extrabold hover:bg-muted/60 short:text-xl">
-              {displayName || t("profile.user")}
-              <FiEdit2 className="h-4 w-4 text-primary" aria-label={t("profilePage.name.title")} />
-            </button>
-            <p className="max-w-full truncate text-sm text-muted-foreground">
-              {currentUser?.email}
-              {currentUser?.emailVerified && <span className="ml-1.5 font-semibold text-income">· {t("profilePage.verified")}</span>}
-            </p>
-            {memberSince && <p className="text-[13px] text-muted-foreground/80">{t("profilePage.memberSince", { date: memberSince })}</p>}
+            {isLocal ? (
+              <>
+                <p className="px-2 font-display text-2xl font-extrabold short:text-xl">{displayName}</p>
+                <p className="max-w-xs text-sm text-muted-foreground">{t("local.profile.subtitle")}</p>
+              </>
+            ) : (
+              <>
+                <button type="button" onClick={() => setSheet("name")} className="flex items-center gap-2 rounded-xl px-2 font-display text-2xl font-extrabold hover:bg-muted/60 short:text-xl">
+                  {displayName || t("profile.user")}
+                  <FiEdit2 className="h-4 w-4 text-primary" aria-label={t("profilePage.name.title")} />
+                </button>
+                <p className="max-w-full truncate text-sm text-muted-foreground">
+                  {currentUser?.email}
+                  {currentUser?.emailVerified && <span className="ml-1.5 font-semibold text-income">· {t("profilePage.verified")}</span>}
+                </p>
+                {memberSince && <p className="text-[13px] text-muted-foreground/80">{t("profilePage.memberSince", { date: memberSince })}</p>}
+              </>
+            )}
 
             <div className="profile-summary mt-4 w-full border-t border-border pt-4 short:mt-3 short:pt-3">
               <dl className="profile-summary-list short:gap-1.5" aria-label={t("profilePage.summary")}>
@@ -497,6 +427,40 @@ const Profile = () => {
             </div>
           </section>
 
+          {isLocal && (
+            <SettingsGroup title={t("local.profile.accountTitle")}>
+              {currentUser?.pending ? (
+                <SettingsRow
+                  icon={FiMail}
+                  tone="blue"
+                  title={t("local.confirmEmail")}
+                  subtitle={t("local.profile.confirmSummary", { email: currentUser.email })}
+                  subtitleWrap
+                  to="/verify-email"
+                  testId="row-local-confirm"
+                />
+              ) : (
+                <SettingsRow
+                  icon={FiUserPlus}
+                  tone="blue"
+                  title={t("local.createAccount")}
+                  subtitle={t("local.profile.createSummary")}
+                  subtitleWrap
+                  to="/register"
+                  testId="row-local-register"
+                />
+              )}
+              <SettingsRow
+                icon={FiLogIn}
+                title={t("local.profile.signIn")}
+                subtitle={t("local.profile.signInSummary")}
+                subtitleWrap
+                to="/login"
+                testId="row-local-login"
+              />
+            </SettingsGroup>
+          )}
+
           <SettingsGroup title={t("budgets.planning")}>
             <SettingsRow
               icon={FiRepeat}
@@ -521,9 +485,11 @@ const Profile = () => {
             />
           </SettingsGroup>
 
-          <Button variant="outline" size="lg" onClick={handleLogout} className="hidden w-full text-warning-strong hover:text-warning-strong lg:flex">
-            {t("navbar.logout")}
-          </Button>
+          {!isLocal && (
+            <Button variant="outline" size="lg" onClick={handleLogout} className="hidden w-full text-warning-strong hover:text-warning-strong lg:flex">
+              {t("navbar.logout")}
+            </Button>
+          )}
         </div>
 
         <div className="space-y-6 short:space-y-4">
@@ -659,7 +625,7 @@ const Profile = () => {
               />
             )}
             {/* iOS 18+ locks apps itself: without a saved sign-in there is nothing to switch here. */}
-            {biometricAvailable && systemAppLock && !biometricEnabled && !quickLogin.available && (
+            {biometricAvailable && systemAppLock && !biometricEnabled && !quickLoginAvailable && (
               <SettingsRow
                 icon={FiShield}
                 tone="blue"
@@ -687,18 +653,45 @@ const Profile = () => {
                 )}
               />
             )}
-            <SettingsRow icon={FiKey} title={t("profilePage.password.title")} subtitle={t("profilePage.password.summary")} subtitleWrap onClick={() => setSheet("password")} />
-            <SettingsRow icon={FiMail} title={t("profilePage.email.title")} subtitle={currentUser?.email} onClick={() => setSheet("email")} />
-            {ACCOUNT_DELETION_ENABLED && (
+            {isLocal && (
+              <SettingsRow
+                icon={FiLock}
+                tone="amber"
+                title={t("local.passcode.title")}
+                subtitle={localProtected ? t("local.passcode.onSummary") : t("local.passcode.offSummary")}
+                subtitleWrap
+                onClick={() => setSheet("localPasscode")}
+                testId="row-local-passcode"
+              />
+            )}
+            {!isLocal && (
+              <>
+                <SettingsRow icon={FiKey} title={t("profilePage.password.title")} subtitle={t("profilePage.password.summary")} subtitleWrap onClick={() => setSheet("password")} />
+                <SettingsRow icon={FiMail} title={t("profilePage.email.title")} subtitle={currentUser?.email} onClick={() => setSheet("email")} />
+              </>
+            )}
+            {!isLocal && ACCOUNT_DELETION_ENABLED && (
               <SettingsRow icon={FiTrash2} title={t("profile.deleteAccountTitle")} subtitle={t("profile.deleteAccountDescription")} subtitleWrap onClick={() => setSheet("delete")} />
+            )}
+            {isLocal && (
+              <SettingsRow
+                icon={FiTrash2}
+                title={t("local.profile.deleteTitle")}
+                subtitle={t("local.profile.deleteSummary")}
+                subtitleWrap
+                onClick={() => setSheet("deleteLocal")}
+                testId="row-delete-local"
+              />
             )}
           </SettingsGroup>
 
-          <div className="space-y-3 pb-4 lg:hidden">
-            <Button variant="outline" size="lg" onClick={handleLogout} className="w-full text-warning-strong hover:text-warning-strong">
-              {t("navbar.logout")}
-            </Button>
-          </div>
+          {!isLocal && (
+            <div className="space-y-3 pb-4 lg:hidden">
+              <Button variant="outline" size="lg" onClick={handleLogout} className="w-full text-warning-strong hover:text-warning-strong">
+                {t("navbar.logout")}
+              </Button>
+            </div>
+          )}
           <p className="flex justify-center gap-3 text-xs text-muted-foreground">
             <FiLock className="h-3.5 w-3.5" aria-hidden="true" />
             <Link to="/privacy" className="hover:underline">{t("landing.footer.privacy", { defaultValue: "Privacy" })}</Link>
@@ -789,7 +782,23 @@ const Profile = () => {
       )}
       {sheet === "restore" && <Suspense fallback={null}><RestoreBackupSheet onClose={close} /></Suspense>}
       {sheet === "importCsv" && <Suspense fallback={null}><ImportCsvSheet onClose={close} /></Suspense>}
-      {ACCOUNT_DELETION_ENABLED && (
+      {isLocal && sheet === "localPasscode" && <Suspense fallback={null}><LocalPasscodeSheet open onClose={close} /></Suspense>}
+      {isLocal && (
+        <Sheet
+          open={sheet === "deleteLocal"}
+          onOpenChange={(next) => !next && close()}
+          title={t("local.profile.deleteTitle")}
+          description={t("local.profile.deleteHelp")}
+          footer={(
+            <Button variant="destructive" size="lg" className="w-full" onClick={handleDeleteLocal} disabled={deletingLocal} data-testid="confirm-delete-local">
+              {deletingLocal ? t("profile.deleting") : t("local.profile.deleteButton")}
+            </Button>
+          )}
+        >
+          <p className="text-sm text-muted-foreground">{t("local.profile.deleteBackupHint")}</p>
+        </Sheet>
+      )}
+      {ACCOUNT_DELETION_ENABLED && !isLocal && (
         <Sheet
           open={sheet === "delete"}
           onOpenChange={(next) => !next && close()}

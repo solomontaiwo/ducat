@@ -145,7 +145,10 @@
     "noTransactionsInMonth": "Nessun movimento a {{month}}.",
     "quickAdd": "Aggiunta rapida",
     "quickAddSubmit": "Aggiungi",
-    "projectionLabel": "Proiezione fine mese"
+    "projectionLabel": "Proiezione fine mese",
+    "greetingMorningPlain": "Buongiorno",
+    "greetingAfternoonPlain": "Buon pomeriggio",
+    "greetingEveningPlain": "Buonasera"
   },
   "transaction": {
     "amount": "Importo ({{symbol}})",
@@ -157,11 +160,8 @@
     "analytics": "Analisi",
     "logout": "Logout",
     "register": "Registrati",
-    "backToHome": "Torna alla Home",
-    "demoExitConfirm": "Uscirai dalla modalità demo e tornerai alla pagina iniziale. Continuare?",
     "add": "Nuovo movimento",
     "mainNavigation": "Navigazione principale",
-    "demoBadge": "Demo: {{count}} di {{max}} movimenti",
     "profileAndSettings": "Profilo e impostazioni",
     "hideKeyboard": "Nascondi tastiera",
     "recurring": "Ricorrenti",
@@ -175,9 +175,7 @@
     "lead": "Registri una spesa in 3 secondi. Ducat ti dice quanto ti resta, dove vanno i soldi e cosa sta per arrivare.",
     "register": "Crea il tuo account",
     "start": "Inizia in un minuto",
-    "tryDemo": "Prova la demo",
     "login": "Accedi",
-    "demoNote": "La demo non chiede email: i dati restano sul tuo dispositivo.",
     "sections": "Sezioni",
     "preview": {
       "desktop": "Panoramica di Ducat in una finestra desktop con dati di esempio",
@@ -191,13 +189,13 @@
       "privacy": "Leggi l’informativa privacy"
     },
     "faq": {
+      "local": {
+        "question": "Posso usare Ducat senza creare un account?",
+        "answer": "Sì, con tutte le funzioni. Senza account i dati restano solo sul dispositivo che usi e noi non li vediamo mai. Se poi crei un account, puoi spostarli lì e ritrovarli su tutti i tuoi dispositivi."
+      },
       "title": "Domande frequenti",
       "intro": "Le risposte essenziali per iniziare con Ducat.",
       "support": "Visita il centro di supporto",
-      "demo": {
-        "question": "Posso provare Ducat senza creare un account?",
-        "answer": "Sì. La demo non richiede un’email e conserva i dati sul dispositivo. Puoi aggiungere fino a 10 movimenti personali."
-      },
       "security": {
         "question": "Come sono protetti i miei dati?",
         "answer": "Se attivi l’archivio cifrato, Ducat cifra i dati finanziari sul dispositivo prima di sincronizzarli. Per leggerli devi sbloccare l’archivio."
@@ -240,9 +238,8 @@
       "everywhereDesc": "Telefono e computer, in chiaro e scuro"
     },
     "compare": {
-      "title": "Demo o account?",
+      "title": "Con o senza account?",
       "feature": "Funzione",
-      "demo": "Demo",
       "account": "Account",
       "features": "Tutte le funzioni",
       "movements": "Movimenti",
@@ -251,11 +248,13 @@
       "unlimited": "illimitati",
       "yes": "sì",
       "no": "no",
-      "note": "Puoi passare dalla demo all'account quando vuoi."
+      "note": "Puoi creare un account quando vuoi: i dati inseriti senza account vengono con te.",
+      "local": "Senza account",
+      "fileBackup": "Backup ed export su file"
     },
     "final": {
       "title": "Il primo movimento ti prende 3 secondi.",
-      "demo": "oppure prova la demo →"
+      "local": "oppure usalo senza account →"
     },
     "download": {
       "nav": "App",
@@ -297,6 +296,35 @@
       "support": "Supporto",
       "privacy": "Privacy",
       "terms": "Termini d’uso"
+    },
+    "useLocal": "Usa senza account",
+    "localNote": "Senza account i dati restano solo su questo dispositivo. Puoi creare un account quando vuoi.",
+    "localMode": {
+      "nav": "Senza account",
+      "eyebrow": "Modalità locale",
+      "title": "Inizia senza account. Passa al cloud quando vuoi.",
+      "body": "Apri Ducat e usalo subito, senza email né password. Movimenti, ricorrenze, budget, analisi ed export funzionano come con un account, ma tutto resta salvato su questo dispositivo, nel browser o nell’app, e non arriva mai ai nostri server.",
+      "points": {
+        "deviceTitle": "Solo sul tuo dispositivo",
+        "deviceDesc": "Nessuna registrazione e nessun server: i dati restano dove li inserisci.",
+        "fullTitle": "Tutto, senza limiti",
+        "fullDesc": "Le stesse funzioni dell’account, con movimenti illimitati.",
+        "backupTitle": "Backup su file",
+        "backupDesc": "Salvi una copia quando vuoi, e Ducat ti ricorda di farlo ogni tanto.",
+        "lockTitle": "Protetti da Face ID e codice",
+        "lockDesc": "Blocca l’app con Face ID e, se vuoi, cifra i dati con un codice tutto tuo."
+      },
+      "switchTitle": "Dal dispositivo al cloud, senza perdere nulla",
+      "switchBody": "Quando vuoi ritrovare i dati anche su telefono, computer e browser, ti basta creare un account: quello che hai inserito viene con te.",
+      "steps": {
+        "createTitle": "Crea l’account",
+        "createDesc": "Dal profilo o da qui, quando vuoi. Nel frattempo continui a usare Ducat come sempre.",
+        "moveTitle": "Ducat sposta i tuoi dati",
+        "moveDesc": "Dopo l’accesso ti propone di portare nell’account movimenti, ricorrenze, budget e preferenze. Niente doppioni, anche se riprovi.",
+        "everywhereTitle": "Ritrovali ovunque",
+        "everywhereDesc": "I dati si sincronizzano su tutti i tuoi dispositivi, nell’archivio cifrato se lo attivi."
+      },
+      "safe": "La copia sul dispositivo viene eliminata solo quando tutto è arrivato nell’account."
     }
   },
   "analytics": {
@@ -304,7 +332,6 @@
     "custom": "Personalizzato...",
     "from": "Dal",
     "to": "al",
-    "demoDescription": "Modalità demo: {{current}} di {{max}} movimenti. Registrati per conservare lo storico completo.",
     "export": "Esporta",
     "exportDescription": "In che formato vuoi esportare il periodo selezionato?",
     "exportCsv": "Esporta CSV",
@@ -480,28 +507,6 @@
     "investimenti": "Investimenti",
     "tasse": "Tasse e commissioni"
   },
-  "demo": {
-    "limitReached": "Hai raggiunto il limite di {{limit}} movimenti nella modalità demo. Registrati per funzionalità complete!",
-    "sampleSalary": "Stipendio",
-    "sampleGroceries": "Spesa alimentare",
-    "sampleFuel": "Benzina",
-    "deleteError": "Impossibile salvare le modifiche. Controlla lo spazio disponibile.",
-    "pendingTrialNotice": "Stai provando Ducat mentre aspetti la conferma di {{email}}: i dati restano solo su questo dispositivo. Dopo la conferma e l’accesso potrai importarli nel tuo account.",
-    "confirmEmail": "Conferma email",
-    "import": {
-      "title": "Importa i movimenti della prova",
-      "description": "Su questo dispositivo ci sono {{count}} movimenti inseriti durante la prova. Vuoi aggiungerli al tuo account? Gli esempi, le ricorrenze e i budget della prova non vengono importati.",
-      "action": "Importa nel mio account",
-      "importing": "Importazione…",
-      "discard": "Elimina dal dispositivo",
-      "later": "Più tardi",
-      "discardConfirm": "I movimenti della prova verranno eliminati da questo dispositivo e non potranno essere recuperati. Continuare?",
-      "done": "Movimenti importati nel tuo account: {{count}}.",
-      "partial": "Importati {{imported}} movimenti; {{remaining}} restano su questo dispositivo. Riprova più tardi.",
-      "failed": "Importazione non riuscita. I movimenti restano su questo dispositivo: riprova.",
-      "offline": "Sei offline. Collegati a Internet per importare i movimenti."
-    }
-  },
   "notifications": {
     "addError": "Errore nell'aggiunta del movimento",
     "updateError": "Errore nell'aggiornamento del movimento",
@@ -609,9 +614,9 @@
       "sendFailed": "Invio non riuscito. Riprova più tardi.",
       "desktopHint": "Dopo aver confermato l’indirizzo nel browser, torna qui e accedi con email e password.",
       "desktopLogin": "Vai al login",
-      "tryHint": "Nel frattempo puoi provare Ducat: i dati restano solo su questo dispositivo finché non confermi l’email, accedi e li importi nel tuo account.",
+      "tryHint": "Nel frattempo puoi usare Ducat: i dati restano solo su questo dispositivo finché non confermi l’email, accedi e li sposti nel tuo account.",
       "tryWhileWaiting": "Esplora Ducat mentre aspetti",
-      "continueTrial": "Continua la prova"
+      "continueTrial": "Continua su questo dispositivo"
     },
     "resetPassword": {
       "title": "Nuova password",
@@ -1058,5 +1063,103 @@
     "title": "Il mese finora",
     "perDay": "Al giorno",
     "count": "Movimenti"
+  },
+  "local": {
+    "badge": "Solo su questo dispositivo",
+    "sidebarHint": "Crea un account per ritrovare i dati su tutti i tuoi dispositivi.",
+    "createAccount": "Crea un account",
+    "confirmEmail": "Conferma email",
+    "profileName": "Su questo dispositivo",
+    "pendingNotice": "Stai usando Ducat mentre aspetti la conferma di {{email}}: i dati restano solo su questo dispositivo. Dopo la conferma e l’accesso potrai spostarli nel tuo account.",
+    "saveError": "Impossibile salvare su questo dispositivo. Controlla lo spazio disponibile e riprova.",
+    "openError": "Impossibile aprire i dati salvati su questo dispositivo.",
+    "deleteError": "Impossibile eliminare i dati da questo dispositivo. Riprova.",
+    "samplesNotice_one": "C’è un movimento di esempio, per mostrarti come funziona Ducat.",
+    "samplesNotice_other": "Ci sono {{count}} movimenti di esempio, per mostrarti come funziona Ducat.",
+    "removeSamples": "Rimuovi gli esempi",
+    "samples": {
+      "salary": "Stipendio",
+      "groceries": "Spesa alimentare",
+      "fuel": "Benzina"
+    },
+    "import": {
+      "title": "Dati salvati su questo dispositivo",
+      "description": "Hai usato Ducat su questo dispositivo senza account: {{summary}}. Vuoi spostare questi dati nel tuo account? Gli esempi non vengono copiati.",
+      "movements_one": "{{count}} movimento",
+      "movements_other": "{{count}} movimenti",
+      "rules_one": "{{count}} ricorrenza",
+      "rules_other": "{{count}} ricorrenze",
+      "budgets_one": "{{count}} budget",
+      "budgets_other": "{{count}} budget",
+      "action": "Sposta nel mio account",
+      "importing": "Spostamento… {{progress}}%",
+      "discard": "Elimina dal dispositivo",
+      "later": "Più tardi",
+      "discardConfirm": "I dati salvati su questo dispositivo verranno eliminati e non potranno essere recuperati. Continuare?",
+      "done_one": "Dati spostati nel tuo account: {{count}} movimento.",
+      "done_other": "Dati spostati nel tuo account: {{count}} movimenti.",
+      "partial": "Non è stato possibile spostare tutto ({{count}} elementi in sospeso). I dati restano su questo dispositivo: riprova.",
+      "failed": "Spostamento non riuscito. I dati restano su questo dispositivo: riprova.",
+      "offline": "Sei offline. Collegati a Internet per spostare i dati nel tuo account.",
+      "lockedDescription": "Hai usato Ducat su questo dispositivo senza account e i dati sono protetti da un codice. Inseriscilo per spostarli nel tuo account."
+    },
+    "profile": {
+      "subtitle": "Usi Ducat senza account: i dati sono salvati solo qui. Ricordati di fare un backup ogni tanto.",
+      "accountTitle": "Account",
+      "confirmSummary": "Conferma {{email}} e accedi per spostare questi dati nel tuo account.",
+      "createSummary": "Sincronizza su tutti i tuoi dispositivi. I dati di questo dispositivo si spostano nell’account.",
+      "signIn": "Accedi",
+      "signInSummary": "Hai già un account? Dopo l’accesso potrai spostarci questi dati.",
+      "deleteTitle": "Elimina i dati dal dispositivo",
+      "deleteSummary": "Movimenti, ricorrenze, budget e preferenze salvati qui",
+      "deleteHelp": "Tutti i dati salvati su questo dispositivo verranno eliminati. Non esiste una copia nel cloud: non potranno essere recuperati.",
+      "deleteButton": "Elimina definitivamente",
+      "deleteBackupHint": "Se vuoi conservarli, esporta prima un backup dalla sezione «I tuoi dati»."
+    },
+    "backup": {
+      "title": "Salva un backup dei tuoi dati",
+      "staleTitle": "Il tuo ultimo backup ha più di un mese",
+      "body": "Senza account i dati esistono solo su questo dispositivo: un file di backup li protegge se lo perdi o lo reimposti.",
+      "save": "Salva backup",
+      "later": "Più tardi",
+      "saved": "Backup salvato."
+    },
+    "lock": {
+      "title": "Sblocca {{app}}",
+      "subtitle": "I dati su questo dispositivo sono protetti da un codice.",
+      "field": "Codice",
+      "unlock": "Sblocca",
+      "unlocking": "Sblocco…",
+      "wrong": "Codice errato.",
+      "wait": "Troppi tentativi. Riprova tra {{seconds}} s.",
+      "forgot": "Hai dimenticato il codice?",
+      "forgotTitle": "Codice dimenticato",
+      "forgotBody": "Senza il codice nessuno può aprire questi dati, nemmeno noi. Puoi solo eliminarli da questo dispositivo e ricominciare; se hai un file di backup, potrai ripristinarlo dopo.",
+      "deleteButton": "Elimina i dati e ricomincia"
+    },
+    "passcode": {
+      "title": "Codice di protezione",
+      "onSummary": "Attivo: i dati su questo dispositivo sono cifrati",
+      "offSummary": "Cifra i dati su questo dispositivo con un codice",
+      "help": "Il codice cifra i dati salvati su questo dispositivo e viene chiesto a ogni avvio di Ducat.",
+      "removeHelp": "I dati resteranno su questo dispositivo senza cifratura. Il blocco con Face ID, se attivo, resta.",
+      "changeTitle": "Cambia codice",
+      "removeTitle": "Rimuovi codice",
+      "current": "Codice attuale",
+      "new": "Nuovo codice",
+      "confirm": "Ripeti il codice",
+      "rule": "Almeno {{min}} caratteri.",
+      "tooShort": "Il codice deve avere almeno {{min}} caratteri.",
+      "mismatch": "I due codici non coincidono.",
+      "currentRequired": "Inserisci il codice attuale.",
+      "warning": "Se dimentichi il codice nessuno potrà recuperare i dati, nemmeno noi. Salva un backup su file per sicurezza.",
+      "enableAction": "Attiva il codice",
+      "changeAction": "Cambia codice",
+      "removeAction": "Rimuovi codice",
+      "saving": "Salvataggio…",
+      "enabled": "Codice attivato: i dati sono cifrati.",
+      "changed": "Codice cambiato.",
+      "removed": "Codice rimosso."
+    }
   }
 }

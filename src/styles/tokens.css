@@ -1,0 +1,107 @@
+/* Design tokens: colours, radii, shadows and glass, for light and dark. */
+
+/*
+ * Design tokens. Colours are HSL triplets consumed through Tailwind
+ * (`bg-primary`, `text-income`, …). The brand stays blue; expenses are shown
+ * in the neutral text colour and only income gets a colour of its own, so the
+ * interface never looks permanently "in alarm".
+ */
+:root {
+  --background: 220 20% 97%;
+  --foreground: 222 30% 11%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 30% 11%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222 30% 11%;
+  --muted: 220 16% 93%;
+  --muted-foreground: 220 9% 40%;
+  --border: 220 14% 89%;
+  --input: 220 13% 82%;
+  --primary: 221 83% 53%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 220 16% 94%;
+  --secondary-foreground: 222 30% 11%;
+  --accent: 221 90% 96%;
+  --accent-foreground: 224 76% 40%;
+  --destructive: 0 72% 46%;
+  --destructive-foreground: 0 0% 100%;
+  --ring: 221 83% 53%;
+  --income: 160 84% 26%;
+  --warning: 38 92% 50%;
+  --warning-strong: 28 90% 34%;
+  --hero: 224 76% 48%;
+  --hero-foreground: 0 0% 100%;
+  --hero-muted: 221 100% 90%;
+  --chart-expense: 220 13% 78%;
+  --cat-1: 221 83% 53%;
+  --cat-2: 213 94% 68%;
+  --cat-3: 226 71% 30%;
+  --cat-4: 212 96% 85%;
+  --cat-5: 220 9% 62%;
+  --radius: 18px;
+  --mobile-nav-height: 76px;
+  --shadow-card: 0 1px 2px rgb(20 25 36 / 0.05), 0 8px 24px rgb(20 25 36 / 0.05);
+  /* Liquid glass: only for floating chrome (bars, header, sheets, toasts). */
+  --glass-bg: 255 255 255 / 0.72;
+  --glass-thick-bg: 248 250 255 / 0.86;
+  --glass-border: 255 255 255 / 0.7;
+  --glass-highlight: 255 255 255 / 0.9;
+  --glass-shadow: 0 10px 30px rgb(20 25 36 / 0.12);
+  --glass-active: 255 255 255 / 0.8;
+  /* Trend chart (components/Analytics/TrendBarChart.jsx): complete colours. */
+  --trend-income: #0b7a55;
+  --trend-expense: #c3c8d2;
+  --trend-axis: #5d6370;
+  --trend-grid: #e6e8ec;
+  --trend-tooltip-bg: #ffffff;
+  --trend-tooltip-border: #e0e3e9;
+  --trend-tooltip-text: #141924;
+}
+
+.dark {
+  --background: 225 25% 6%;
+  --foreground: 220 20% 94%;
+  --card: 224 20% 10%;
+  --card-foreground: 220 20% 94%;
+  --popover: 224 20% 11%;
+  --popover-foreground: 220 20% 94%;
+  --muted: 224 16% 15%;
+  --muted-foreground: 220 12% 64%;
+  --border: 224 14% 19%;
+  --input: 224 13% 26%;
+  --primary: 217 91% 64%;
+  --primary-foreground: 225 30% 8%;
+  --secondary: 224 16% 15%;
+  --secondary-foreground: 220 20% 94%;
+  --accent: 221 50% 18%;
+  --accent-foreground: 217 91% 78%;
+  --destructive: 0 70% 62%;
+  --destructive-foreground: 225 30% 8%;
+  --ring: 217 91% 64%;
+  --income: 156 60% 52%;
+  --warning: 38 92% 60%;
+  --warning-strong: 38 92% 64%;
+  --hero: 224 56% 22%;
+  --hero-foreground: 220 20% 96%;
+  --hero-muted: 220 60% 82%;
+  --chart-expense: 220 10% 40%;
+  --trend-income: #3dcd93;
+  --trend-expense: #5c6370;
+  --trend-axis: #9aa1ae;
+  --trend-grid: #232834;
+  --trend-tooltip-bg: #1a1e27;
+  --trend-tooltip-border: #2a303c;
+  --trend-tooltip-text: #eceff4;
+  --cat-1: 217 91% 64%;
+  --cat-2: 213 94% 82%;
+  --cat-3: 228 75% 52%;
+  --cat-4: 214 45% 38%;
+  --cat-5: 220 9% 52%;
+  --shadow-card: none;
+  --glass-bg: 28 33 46 / 0.72;
+  --glass-thick-bg: 24 29 40 / 0.88;
+  --glass-border: 255 255 255 / 0.12;
+  --glass-highlight: 255 255 255 / 0.16;
+  --glass-shadow: 0 10px 30px rgb(0 0 0 / 0.45);
+  --glass-active: 255 255 255 / 0.1;
+}

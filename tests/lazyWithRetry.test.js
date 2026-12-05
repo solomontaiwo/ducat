@@ -28,3 +28,29 @@ describe("retryImport", () => {
     expect(loader).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("lazyWithRetry", () => {
+  it("renders a module already loaded through its tracked loader at once", async () => {
+    const { createElement, Suspense } = await import("react");
+    const { render, screen, cleanup } = await import("@testing-library/react");
+    const { default: lazyWithRetry, trackModule } = await import("../src/utils/lazyWithRetry.js");
+    const loader = trackModule(async () => ({ default: () => createElement("p", null, "Ready page") }));
+    const Page = lazyWithRetry(loader);
+    await loader();
+    render(createElement(Suspense, { fallback: createElement("p", null, "Loading") }, createElement(Page)));
+    expect(screen.getByText("Ready page")).toBeTruthy();
+    expect(screen.queryByText("Loading")).toBeNull();
+    cleanup();
+  });
+
+  it("still waits for a module that is not loaded yet", async () => {
+    const { createElement, Suspense } = await import("react");
+    const { render, screen, cleanup } = await import("@testing-library/react");
+    const { default: lazyWithRetry, trackModule } = await import("../src/utils/lazyWithRetry.js");
+    const Page = lazyWithRetry(trackModule(async () => ({ default: () => createElement("p", null, "Later page") })));
+    render(createElement(Suspense, { fallback: createElement("p", null, "Loading") }, createElement(Page)));
+    expect(screen.getByText("Loading")).toBeTruthy();
+    expect(await screen.findByText("Later page")).toBeTruthy();
+    cleanup();
+  });
+});

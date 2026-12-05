@@ -67,7 +67,7 @@ const NativeNavigationBridge = ({ onAvailabilityChange, visible, layout, path, a
         transactions: t("navbar.transactions"),
         analytics: t("navbar.analytics"),
         plan: t("navbar.plan", { defaultValue: t("budgets.planning") }),
-        profile: t(profilePath === "/profile" ? "navbar.profileAndSettings" : profilePath === "/verify-email" ? "demo.confirmEmail" : "navbar.register"),
+        profile: t(profilePath === "/profile" ? "navbar.profileAndSettings" : profilePath === "/verify-email" ? "local.confirmEmail" : "navbar.register"),
         add: t("navbar.add"),
         hideKeyboard: t("navbar.hideKeyboard"),
         close: t("common.close"),

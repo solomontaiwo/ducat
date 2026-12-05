@@ -95,7 +95,7 @@ const Login = () => {
       }
     }
     // La sessione si applica prima di cambiare pagina: navigando senza, l'app
-    // si aprirebbe un istante con i dati della demo. Durante la dissolvenza
+    // si aprirebbe un istante con i dati locali. Durante la dissolvenza
     // verso l'app ci pensa il reindirizzamento di questa pagina pubblica.
     adoptSession?.(user);
     if (!isAppEntranceRunning()) goToDashboard();

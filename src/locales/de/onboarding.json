@@ -103,7 +103,6 @@
   "ready": {
     "title": "Dein Ducat ist bereit",
     "body": "Erstelle dein Konto und finde genau das wieder, auf all deinen Geräten.",
-    "demoNote": "Ohne Konto bleiben die Daten auf diesem Gerät, bis zu {{limit}} Buchungen.",
     "income": "Monatliche Einnahmen",
     "incomeValue": "{{amount}} · am {{day}}.",
     "fixed": "Fixkosten",
@@ -115,8 +114,9 @@
     "perDay": "Du kannst ausgeben",
     "perDayValue": "{{amount}} pro Tag",
     "create": "Konto erstellen",
-    "demo": "Ohne Konto weiter",
-    "error": "Die Demo konnte auf diesem Gerät nicht vorbereitet werden. Versuche es erneut."
+    "error": "Ducat konnte auf diesem Gerät nicht eingerichtet werden. Versuche es erneut.",
+    "localNote": "Ohne Konto bleiben deine Daten nur auf diesem Gerät: Du kannst sie jederzeit in ein Konto übertragen.",
+    "local": "Ohne Konto weiter"
   },
   "applied": "Dein Ducat ist bereit: Deine Auswahl vom Start ist jetzt in deinem Konto.",
   "applyFailed": "Die Ersteinrichtung konnte nicht abgeschlossen werden. Wir versuchen es beim nächsten Öffnen erneut.",

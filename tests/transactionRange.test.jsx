@@ -12,7 +12,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key }) }));
 vi.mock("../src/context/AuthProvider.jsx", () => ({ useAuth: () => ({ currentUser: mocks.user }) }));
-vi.mock("../src/context/UnifiedTransactionProvider.jsx", () => ({ useUnifiedTransactions: () => mocks.context }));
+vi.mock("../src/context/UnifiedTransactionProvider.jsx", () => ({ useUnifiedTransactions: () => mocks.context , useTransactionActions: () => mocks.context}));
 vi.mock("../src/utils/syncActivity.js", () => ({ beginSync: mocks.beginSync, endSync: mocks.endSync, failSync: mocks.failSync }));
 vi.mock("../src/services/transactionService.jsx", () => ({ TransactionService: { invalidateCache: mocks.invalidateCache } }));
 
@@ -24,7 +24,8 @@ const range = { startDate, endDate };
 const recent = [];
 
 const account = (overrides = {}) => ({
-  isDemo: false,
+  get ownerId() { return mocks.user?.uid ?? null; },
+  isLocal: false,
   transactions: recent,
   recentRevision: 1,
   rangeCache: new Map(),
@@ -142,12 +143,12 @@ describe("useTransactionRange", () => {
     expect(mocks.context.fetchAllTransactions).toHaveBeenLastCalledWith(expect.objectContaining({ forceRefresh: true }));
   });
 
-  it("returns the local movements as they are in the demo, without requests", () => {
-    const local = [{ id: "demo" }];
-    mocks.context = account({ isDemo: true, transactions: local });
+  it("reads the local data like an account's, without the network cache", async () => {
+    mocks.user = null;
+    mocks.context = account({ ownerId: "local", isLocal: true });
     const { result } = renderHook(() => useTransactionRange(range));
-    expect(result.current).toEqual(expect.objectContaining({ data: local, loading: false, error: "" }));
-    expect(mocks.context.fetchAllTransactions).not.toHaveBeenCalled();
+    await waitFor(() => expect(result.current.data).toEqual([{ id: "fresh" }]));
+    expect(mocks.context.fetchAllTransactions).toHaveBeenCalledTimes(1);
   });
 
   it("does nothing while disabled or signed out", () => {

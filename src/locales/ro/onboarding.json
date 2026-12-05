@@ -104,7 +104,6 @@
   "ready": {
     "title": "Ducat-ul tău e gata",
     "body": "Creează contul și regăsești exact asta, pe toate dispozitivele tale.",
-    "demoNote": "Fără cont, datele rămân pe acest dispozitiv, până la {{limit}} tranzacții.",
     "income": "Venituri pe lună",
     "incomeValue": "{{amount}} · pe {{day}}",
     "fixed": "Cheltuieli fixe",
@@ -117,8 +116,9 @@
     "perDay": "Poți cheltui",
     "perDayValue": "{{amount}} pe zi",
     "create": "Creează contul",
-    "demo": "Continuă fără cont",
-    "error": "Demo-ul nu a putut fi pregătit pe acest dispozitiv. Încearcă din nou."
+    "error": "Ducat nu a putut fi pregătit pe acest dispozitiv. Încearcă din nou.",
+    "localNote": "Fără cont, datele rămân doar pe acest dispozitiv: le poți muta într-un cont oricând.",
+    "local": "Continuă fără cont"
   },
   "applied": "Ducat-ul tău e gata: alegerile făcute la început sunt acum în cont.",
   "applyFailed": "Configurarea inițială nu a putut fi finalizată. Vom încerca din nou data viitoare când deschizi Ducat.",

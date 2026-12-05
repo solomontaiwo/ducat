@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { escapeCsvCell, neutralizeSpreadsheetFormula, serializeCsv } from "../src/utils/csvUtils.js";
 
