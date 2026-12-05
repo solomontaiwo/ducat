@@ -795,15 +795,16 @@ export const UnifiedTransactionProvider = ({ children }) => {
     setSeedRequested(false);
   }, []);
 
-  // Removes every local movement, rule and setting from this device.
+  // Removes every local movement, rule and setting from this device. The
+  // local mode ends only once the data is gone: after a failure it stays open.
   const clearLocalData = useCallback(async () => {
-    stopLocal();
     try {
       const [{ localBackend }, { releaseLocalStore }] = await Promise.all([
         import("../utils/localArchive.js"),
         import("../services/localStore.js"),
       ]);
       await localBackend().clear();
+      stopLocal();
       await releaseLocalStore();
       return true;
     } catch (error) {

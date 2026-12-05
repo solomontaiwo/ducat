@@ -1711,7 +1711,7 @@ test("local data stays after a reload and leaves the device from the profile", a
   await page.getByTestId("row-delete-local").click();
   await page.getByTestId("confirm-delete-local").click();
   await expect(page).not.toHaveURL(/\/(dashboard|profile)$/);
-  expect(await readLocalData(page)).toBeNull();
+  await expect.poll(() => readLocalData(page)).toBeNull();
   expect(await page.evaluate(() => localStorage.getItem("ducat-local-mode"))).toBeNull();
   await page.goto("dashboard");
   await expect(page).toHaveURL(/\/login$/);

@@ -321,6 +321,17 @@ describe("local mode in the app", () => {
     expect(localStorage.getItem(LOCAL_MODE_KEY)).toBeNull();
   });
 
+  it("stays in the local mode when the data cannot be deleted", async () => {
+    const { result } = renderHook(() => useUnifiedTransactions(), { wrapper: UnifiedTransactionProvider });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    act(() => { result.current.startLocal(); });
+    await waitFor(() => expect(result.current.sampleCount).toBe(3));
+    backend.clear = async () => { throw new Error("disk"); };
+    await act(async () => { expect(await result.current.clearLocalData()).toBe(false); });
+    expect(result.current.isLocal).toBe(true);
+    expect(localStorage.getItem(LOCAL_MODE_KEY)).toBe("true");
+  });
+
   it("shows an error, with a retry, when the data cannot be opened", async () => {
     setLocalBackend(createMemoryBackend({ format: "broken" }));
     localStorage.setItem(LOCAL_MODE_KEY, "true");
