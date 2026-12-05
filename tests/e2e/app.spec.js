@@ -177,7 +177,7 @@ test("the landing page lets visitors log a first expense and carry it into the o
   expect(pageErrors).toEqual([]);
 });
 
-test("unsafe deep links fall back to home", async ({ page }) => {
+test("unsafe deep links fall back to home", { tag: "@desktop-only" }, async ({ page }) => {
   await page.goto("does-not-exist");
   await expect(page).toHaveURL(/\/$/);
 });
@@ -1436,7 +1436,7 @@ for (const viewport of [{ width: 2000, height: 1000 }, { width: 1440, height: 90
   });
 }
 
-test("landing page offers platform download links on web", async ({ page }) => {
+test("landing page offers platform download links on web", { tag: "@desktop-only" }, async ({ page }) => {
   // The links are fixed redirects on our domain: the page must not ask GitHub.
   const githubApiCalls = [];
   page.on("request", (request) => {
@@ -1685,7 +1685,7 @@ test("mobile header keeps the profile shortcut clear of other controls", async (
   }
 });
 
-test("a payday month start moves the overview period", async ({ page }) => {
+test("a payday month start moves the overview period", { tag: "@desktop-only" }, async ({ page }) => {
   await page.goto(".");
   // Kept by the old demo: carried into the local data when it starts.
   await page.evaluate(() => localStorage.setItem("ducat-demo-preferences", JSON.stringify({ monthStartDay: 27 })));
@@ -1756,7 +1756,7 @@ test("a code encrypts the local data and is asked for after a reload", async ({ 
   await expect(page.getByTestId("row-local-passcode")).toContainText(/attivo/i);
 });
 
-test("old demo data becomes local data and survives a reload", async ({ page }) => {
+test("old demo data becomes local data and survives a reload", { tag: "@desktop-only" }, async ({ page }) => {
   await page.goto(".");
   await page.evaluate(() => {
     localStorage.setItem("ducat-demo-enabled", "true");
