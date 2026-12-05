@@ -11,9 +11,12 @@ const mocks = vi.hoisted(() => ({
 vi.mock("../src/components/Layout/HeaderProfileButton.jsx", () => ({ default: () => null }));
 vi.mock("../src/context/AuthProvider.jsx", () => ({ useAuth: () => ({ currentUser: mocks.user, loading: false }) }));
 vi.mock("../src/context/UnifiedTransactionProvider.jsx", () => ({ useUnifiedTransactions: () => ({
-  transactions: mocks.transactions, loading: false, isDemo: false,
+  transactions: mocks.transactions, loading: false, get ownerId() { return mocks.user?.uid ?? null; }, isLocal: false,
   fetchTransactionPage: mocks.fetch, getTotalTransactionCount: mocks.count, getTransactionTotals: mocks.totals, recentRevision: 0,
-}) }));
+}) , useTransactionActions: () => ({
+  transactions: mocks.transactions, loading: false, get ownerId() { return mocks.user?.uid ?? null; }, isLocal: false,
+  fetchTransactionPage: mocks.fetch, getTotalTransactionCount: mocks.count, getTransactionTotals: mocks.totals, recentRevision: 0,
+})}));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: mocks.t, i18n: { language: "it" } }) }));
 vi.mock("../src/components/Transaction/TransactionModal.jsx", () => ({ default: () => null }));
 

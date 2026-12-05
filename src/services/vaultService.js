@@ -59,7 +59,7 @@ export const vaultAuthSession = async (uid) => {
   }
 };
 
-export const watchVaultAccount = (uid, reload) => watchTable({ supabase, table: TABLE, userId: uid, reload, watchDeletes: false });
+export const watchVaultAccount = (uid, reload) => watchTable({ supabase, table: TABLE, userId: uid, reload });
 
 export const startVault = (uid, keys) => call("start_vault", { p_user: uid, p_keys: keys });
 

@@ -7,7 +7,9 @@ const ASSET_LIST = "/sw-assets.json";
 const STATIC_FILES = new Set(["/manifest.json", "/theme-init.js", "/icon-32.png", "/icon-192.png", "/icon-512.png"]);
 
 // Cache only the application shell and versioned static assets. Account data
-// continues to be handled by the application's encrypted offline storage.
+// never goes through this cache: the app keeps its own offline copy
+// (src/utils/offlineCache.js), in plain localStorage for standard accounts and
+// only inside the encrypted archive for encrypted ones, and clears it at sign-out.
 const saveShell = async (response) => {
   if (!response.ok || new URL(response.url).origin !== self.location.origin || !response.headers.get("content-type")?.includes("text/html")) return response;
   const html = await response.clone().text();

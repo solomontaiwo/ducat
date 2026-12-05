@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useAuth } from "../context/AuthProvider.jsx";
 import { useUnifiedTransactions } from "../context/UnifiedTransactionProvider.jsx";
 import { beginSync, endSync, failSync } from "../utils/syncActivity.js";
 
@@ -29,20 +28,18 @@ const remember = (cache, key, data) => {
  * - Answers that arrive after a newer request are ignored.
  *
  * `loading` is true only while there is nothing correct to show yet.
- * In the demo every movement is local and returned as is.
  */
 export const useTransactionRange = ({ startDate, endDate, enabled = true, remember: saveCopy = false, headStart = false, trackSync = false }) => {
   const { t } = useTranslation();
-  const { currentUser } = useAuth();
   const {
-    isDemo, transactions, fetchAllTransactions, readCachedTransactions, syncOfflineQueue, recentRevision, rangeCache: sharedCache,
+    ownerId, transactions, fetchAllTransactions, readCachedTransactions, syncOfflineQueue, recentRevision, rangeCache: sharedCache,
   } = useUnifiedTransactions();
   const localCache = useRef(new Map()).current;
   const cache = sharedCache || localCache;
-  const uid = currentUser?.uid ?? null;
+  const uid = ownerId ?? null;
   const start = startDate?.getTime?.() ?? null;
   const end = endDate?.getTime?.() ?? null;
-  const key = enabled && !isDemo && uid && start !== null && end !== null ? `${uid}|${start}|${end}` : null;
+  const key = enabled && uid && start !== null && end !== null ? `${uid}|${start}|${end}` : null;
 
   const [result, setResult] = useState(() => ({ key, data: key ? cache.get(key)?.data ?? null : null }));
   const [error, setError] = useState("");
@@ -123,9 +120,6 @@ export const useTransactionRange = ({ startDate, endDate, enabled = true, rememb
     });
   }, [key, range, fetchAllTransactions, saveCopy, store, describeError]);
 
-  if (isDemo) {
-    return { data: enabled ? transactions : EMPTY, loading: false, error: "", refresh: async () => {}, removeLocally: () => {} };
-  }
   if (!key) return { data: EMPTY, loading: false, error: "", refresh, removeLocally };
   const visible = result.key === key ? result.data : cache.get(key)?.data ?? null;
   return { data: visible ?? EMPTY, loading: visible === null, error, refresh, removeLocally };

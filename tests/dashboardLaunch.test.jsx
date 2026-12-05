@@ -52,7 +52,7 @@ const launch = async (respond) => {
 };
 
 const summary = () => screen.getByRole("region", { name: "dashboard.summary" });
-const skeleton = () => summary().querySelector(".react-loading-skeleton");
+const skeleton = () => summary().querySelector(".skeleton");
 const income = () => within(summary()).queryByText(/dashboard\.income/)?.nextElementSibling?.textContent ?? null;
 const isMonthCall = (call) => call.table === "transactions" && call.options?.head !== true
   && call.filters.some(([method, field]) => method === "gte" && field === "date_key");

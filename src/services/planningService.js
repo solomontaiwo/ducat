@@ -5,9 +5,11 @@ import { currentVault, vaultRecord } from "./vaultSession.js";
 import { occurrenceDateKey, occurrenceRequestId } from "../utils/recurrence.js";
 import { MAX_AMOUNT_MINOR } from "../utils/money.js";
 import { transactionRecord } from "./transactionService.jsx";
-import { budgetLimitsSchema, preferencesSchema, recurringInputSchema, recurringPatchSchema } from "../schemas/planning.js";
+import { budgetLimitsSchema, preferencesSchema, recurringDraftSchema, recurringInputSchema, recurringPatchSchema } from "../schemas/planning.js";
 
 const RECURRING = "recurring";
+const MAX_BUDGETS = 40;
+const recurringIdSchema = recurringDraftSchema.shape.id;
 const BUDGETS = "budgets";
 const PREFERENCES = "preferences";
 
@@ -92,7 +94,7 @@ const subscribe = (table, userId, load, onData, onError) => {
       onError?.(error);
     }
   };
-  const stop = vault ? vault.watch(reload) : watchTable({ supabase, table, userId, reload });
+  const stop = vault ? vault.watch(reload) : watchTable({ supabase, table, userId, reload, privateTopic: true });
   return () => { active = false; stop(); };
 };
 
@@ -215,6 +217,58 @@ export const PlanningService = {
     emitLocalChange(RECURRING);
     emitLocalChange("transactions");
     return Boolean(created);
+  },
+
+  /**
+   * Adds a rule with its own id unless the account already has it, so moving
+   * the local data into an account can be retried without duplicates.
+   */
+  importRecurring: async (userId, rule) => {
+    const input = recurringInputSchema.parse(rule);
+    const id = recurringIdSchema.parse(rule.id);
+    const vault = currentVault(userId);
+    if (vault) {
+      return vault.change(({ get }) => {
+        if (get(RECURRING, id)) return { changes: [] };
+        const timestamp = new Date().toISOString();
+        return { changes: [vaultRecord(RECURRING, id, { ...toRecurringRow(input), id, user_id: userId, created_at: timestamp, updated_at: timestamp })] };
+      });
+    }
+    unwrap(await supabase.from(RECURRING)
+      .upsert({ ...toRecurringRow(input), id, user_id: userId }, { onConflict: "id", ignoreDuplicates: true }));
+    emitLocalChange(RECURRING);
+  },
+
+  /** Adds the limits of categories the account has no budget for. */
+  mergeBudgets: async (userId, limits) => {
+    const incoming = budgetLimitsSchema.parse(limits);
+    const merge = (stored) => {
+      const result = { ...(stored || {}) };
+      for (const [category, value] of Object.entries(incoming)) {
+        if (!(category in result) && Object.keys(result).length < MAX_BUDGETS) result[category] = value;
+      }
+      return budgetLimitsSchema.parse(result);
+    };
+    const vault = currentVault(userId);
+    if (vault) return vault.change(({ get }) => ({ changes: [vaultRecord(BUDGETS, "settings", merge(get(BUDGETS, "settings")))] }));
+    const row = unwrap(await supabase.from(BUDGETS).select("limits").eq("user_id", userId).maybeSingle());
+    unwrap(await supabase.from(BUDGETS).upsert({ user_id: userId, limits: merge(row?.limits) }, { onConflict: "user_id" }));
+    emitLocalChange(BUDGETS);
+  },
+
+  /** Saves the preferences the account has not set yet; the account's own values win. */
+  mergePreferences: async (userId, preferences) => {
+    const incoming = preferencesSchema.partial().parse(preferences);
+    const vault = currentVault(userId);
+    if (vault) return vault.change(({ get }) => ({
+      changes: [vaultRecord(PREFERENCES, "settings", { ...incoming, ...(get(PREFERENCES, "settings") || {}) })],
+    }));
+    const row = unwrap(await supabase.from(PREFERENCES).select("data").eq("user_id", userId).maybeSingle());
+    const stored = row?.data && typeof row.data === "object" ? row.data : {};
+    const patch = Object.fromEntries(Object.entries(incoming).filter(([key]) => !(key in stored)));
+    if (!Object.keys(patch).length) return;
+    unwrap(await supabase.rpc("save_preferences_patch", { p_patch: patch }));
+    emitLocalChange(PREFERENCES);
   },
 
   saveBudgets: async (userId, limits) => {

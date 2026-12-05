@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  DRAFT_MAX_AGE_MS, SETUP_MAX_AGE_MS, applyPendingSetup, applyPlanToDemo, buildPlan, clearOnboardingDraft,
+  DRAFT_MAX_AGE_MS, SETUP_MAX_AGE_MS, applyPendingSetup, buildPlan, clearOnboardingDraft,
   cycleInfo, incomeRange, occurrenceInCycle, readOnboardingDraft, readPendingSetup, saveOnboardingDraft,
   savePendingSetup, suggestedAmountMinor, summarize,
 } from "../src/utils/onboardingSetup.js";
@@ -89,30 +89,6 @@ describe("plan", () => {
 
   it("falls back to euro for an unknown currency", () => {
     expect(buildPlan(setup({ currency: "XYZ" }), TODAY).preferences.currency).toBe("EUR");
-  });
-});
-
-describe("demo", () => {
-  it("writes the plan next to what the demo already holds", () => {
-    localStorage.setItem("ducat-demo-preferences", JSON.stringify({ quickAmounts: [5] }));
-    localStorage.setItem("ducat-demo-transactions", JSON.stringify([{ id: "old" }]));
-    expect(applyPlanToDemo(buildPlan(setup(), TODAY))).toBe(true);
-    expect(JSON.parse(localStorage.getItem("ducat-demo-preferences"))).toEqual({ quickAmounts: [5], monthStartDay: 27, currency: "EUR" });
-    const rules = JSON.parse(localStorage.getItem("ducat-demo-recurring"));
-    expect(rules).toHaveLength(3);
-    expect(rules.every((rule) => typeof rule.id === "string" && rule.nextIndex === 0)).toBe(true);
-    const transactions = JSON.parse(localStorage.getItem("ducat-demo-transactions"));
-    expect(transactions.map((item) => item.id)).toEqual(["tx-1", "old"]);
-    expect(transactions[0]).toMatchObject({ isSample: false, dateKey: "2026-12-02" });
-  });
-
-  it("reports an empty plan so the demo can add its samples", () => {
-    expect(applyPlanToDemo(buildPlan(setup({ incomeMinor: 0, fixed: [], transaction: null }), TODAY))).toBe(false);
-  });
-
-  it("refuses corrupted demo storage instead of overwriting it", () => {
-    localStorage.setItem("ducat-demo-recurring", JSON.stringify({ broken: true }));
-    expect(() => applyPlanToDemo(buildPlan(setup(), TODAY))).toThrow("Invalid demo storage");
   });
 });
 

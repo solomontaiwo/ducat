@@ -1,5 +1,6 @@
 import { AUTH_STORAGE_KEY } from "../utils/authStorageKey.js";
-import { DEMO_FLAG_KEY } from "../utils/demoStorage.js";
+import { LEGACY_DEMO_FLAG_KEY } from "../utils/legacyDemo.js";
+import { LOCAL_MODE_KEY } from "../utils/localMode.js";
 import { readLocalValue } from "../utils/storage.js";
 import { isDesktop, isStoreBuild, isWeb } from "../platform/index.js";
 
@@ -91,16 +92,18 @@ export const preloadBootChunks = () => {
   if (typeof window === "undefined" || isSlowConnection()) return;
   const pathname = window.location.pathname || "/";
   const hasStoredAuth = Boolean(readLocalValue(AUTH_STORAGE_KEY));
-  const hasDemo = readLocalValue(DEMO_FLAG_KEY) === "true";
+  // The local mode (and the old demo, converted to it on start).
+  const hasLocal = readLocalValue(LOCAL_MODE_KEY) === "true" || readLocalValue(LEGACY_DEMO_FLAG_KEY) === "true";
 
   // AuthProvider always imports authService on mount.
   safePreload("svc:auth", () => import("../services/authService.js"));
 
-  if (hasStoredAuth || hasDemo) {
+  if (hasStoredAuth || hasLocal) {
     if (hasStoredAuth) safePreload("ui:vaultGate", () => import("../components/Auth/VaultGate.jsx"));
-    if (hasStoredAuth) safePreload("svc:transactions", () => import("../services/transactionService.jsx"));
-    if (hasStoredAuth) safePreload("svc:planning", () => import("../services/planningService.js"));
-    // `/` redirects straight into `/dashboard` when signed in or in demo mode.
+    safePreload("svc:transactions", () => import("../services/transactionService.jsx"));
+    safePreload("svc:planning", () => import("../services/planningService.js"));
+    if (hasLocal) safePreload("svc:localData", () => import("../services/localData.js"));
+    // `/` redirects straight into `/dashboard` when signed in or in the local mode.
     const initialPath = pathname === "/" || pathname === "/login" || pathname === "/landing" ? "/dashboard" : pathname;
     preloadRoute(initialPath);
     const wide = typeof window.matchMedia === "function" && window.matchMedia("(min-width: 768px)").matches;

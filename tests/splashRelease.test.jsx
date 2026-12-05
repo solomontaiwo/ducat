@@ -8,7 +8,7 @@ const mocks = vi.hoisted(() => {
     chunk,
     release,
     auth: { currentUser: { uid: "u1", emailVerified: true }, loading: false, authStalled: false },
-    transactions: { isDemo: false, loading: false },
+    transactions: { isLocal: false, loading: false },
   };
 });
 
@@ -17,7 +17,7 @@ vi.mock("react-i18next", () => {
   return { useTranslation: () => value };
 });
 vi.mock("../src/context/AuthProvider", () => ({ useAuth: () => mocks.auth }));
-vi.mock("../src/context/UnifiedTransactionProvider", () => ({ useUnifiedTransactions: () => mocks.transactions }));
+vi.mock("../src/context/UnifiedTransactionProvider", () => ({ useUnifiedTransactions: () => mocks.transactions , useTransactionActions: () => mocks.transactions}));
 vi.mock("../src/components/Layout/AppLayout", () => ({ default: ({ children }) => <main>{children}</main> }));
 // The page's code arrives later, like a lazy chunk on a cold start.
 vi.mock("../src/components/Dashboard/Dashboard", async () => {
@@ -40,7 +40,7 @@ beforeEach(() => {
   // Keep the idle preloading of other pages out of the way.
   Object.defineProperty(navigator, "connection", { value: { saveData: true }, configurable: true });
   mocks.auth = { currentUser: { uid: "u1", emailVerified: true }, loading: false, authStalled: false };
-  mocks.transactions = { isDemo: false, loading: false };
+  mocks.transactions = { isLocal: false, loading: false };
 });
 afterEach(() => {
   cleanup();
@@ -66,7 +66,7 @@ describe("splash screen release", () => {
   });
 
   it("does not announce while the account data is still loading", async () => {
-    mocks.transactions = { isDemo: false, loading: true };
+    mocks.transactions = { isLocal: false, loading: true };
     mount();
     await frame();
     expect(screen.queryByText("Dashboard page")).toBeNull();

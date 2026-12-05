@@ -103,7 +103,6 @@
   "ready": {
     "title": "Your Ducat is ready",
     "body": "Create your account and find exactly this, on all your devices.",
-    "demoNote": "Without an account your data stays on this device, up to {{limit}} movements.",
     "income": "Monthly income",
     "incomeValue": "{{amount}} · on the {{day}}",
     "fixed": "Fixed costs",
@@ -115,8 +114,9 @@
     "perDay": "You can spend",
     "perDayValue": "{{amount}} a day",
     "create": "Create account",
-    "demo": "Continue without an account",
-    "error": "The demo could not be prepared on this device. Please try again."
+    "error": "Ducat could not be set up on this device. Please try again.",
+    "localNote": "Without an account your data stays on this device only: you can move it into an account whenever you like.",
+    "local": "Continue without an account"
   },
   "applied": "Your Ducat is ready: the choices you made at the start are in your account.",
   "applyFailed": "The initial setup could not be completed. We will try again next time you open Ducat.",

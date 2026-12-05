@@ -157,11 +157,8 @@
     "analytics": "Inzichten",
     "logout": "Uitloggen",
     "register": "Registreren",
-    "backToHome": "Terug naar start",
-    "demoExitConfirm": "Je verlaat de demomodus en gaat terug naar de startpagina. Doorgaan?",
     "add": "Nieuwe transactie",
     "mainNavigation": "Hoofdnavigatie",
-    "demoBadge": "Demo: {{count}} van {{max}} transacties",
     "profileAndSettings": "Profiel en instellingen",
     "hideKeyboard": "Toetsenbord verbergen",
     "recurring": "Terugkerend",
@@ -175,9 +172,7 @@
     "lead": "Boek een uitgave in 3 seconden. Ducat laat zien wat er over is, waar je geld naartoe gaat en wat er aankomt.",
     "register": "Maak je account aan",
     "start": "Begin in één minuut",
-    "tryDemo": "Probeer de demo",
     "login": "Inloggen",
-    "demoNote": "De demo vraagt geen e-mailadres: je gegevens blijven op je apparaat.",
     "sections": "Onderdelen",
     "preview": {
       "desktop": "Ducat-overzicht in een computervenster met voorbeeldgegevens",
@@ -191,13 +186,13 @@
       "privacy": "Lees het privacybeleid"
     },
     "faq": {
+      "local": {
+        "question": "Kan ik Ducat gebruiken zonder account?",
+        "answer": "Ja, met alle functies. Zonder account blijven je gegevens alleen op het apparaat dat je gebruikt, en wij zien ze nooit. Maak je later een account aan, dan kun je ze daarheen overzetten en op al je apparaten gebruiken."
+      },
       "title": "Veelgestelde vragen",
       "intro": "Het belangrijkste om met Ducat te beginnen.",
       "support": "Naar het helpcentrum",
-      "demo": {
-        "question": "Kan ik Ducat zonder account proberen?",
-        "answer": "Ja. De demo heeft geen e-mailadres nodig en bewaart zijn gegevens op je apparaat. Je kunt maximaal 10 eigen transacties toevoegen."
-      },
       "security": {
         "question": "Hoe worden mijn gegevens beschermd?",
         "answer": "Als je het versleutelde archief inschakelt, versleutelt Ducat je financiële gegevens op je apparaat voordat ze worden gesynchroniseerd. Om ze te lezen, moet je het archief ontgrendelen."
@@ -240,9 +235,8 @@
       "everywhereDesc": "Telefoon en computer, licht en donker"
     },
     "compare": {
-      "title": "Demo of account?",
+      "title": "Met of zonder account?",
       "feature": "Functie",
-      "demo": "Demo",
       "account": "Account",
       "features": "Alle functies",
       "movements": "Transacties",
@@ -251,11 +245,13 @@
       "unlimited": "onbeperkt",
       "yes": "ja",
       "no": "nee",
-      "note": "Je kunt van de demo naar een account overstappen wanneer je maar wilt."
+      "note": "Maak een account aan wanneer je wilt: wat je zonder account invoerde, gaat mee.",
+      "local": "Zonder account",
+      "fileBackup": "Back-up en export als bestand"
     },
     "final": {
       "title": "Je eerste transactie kost 3 seconden.",
-      "demo": "of probeer de demo →"
+      "local": "of gebruik het zonder account →"
     },
     "download": {
       "nav": "Apps",
@@ -297,14 +293,15 @@
       "support": "Hulp",
       "privacy": "Privacy",
       "terms": "Gebruiksvoorwaarden"
-    }
+    },
+    "useLocal": "Gebruiken zonder account",
+    "localNote": "Zonder account blijven je gegevens alleen op dit apparaat. Je kunt altijd later een account aanmaken."
   },
   "analytics": {
     "title": "Inzichten",
     "custom": "Aangepast...",
     "from": "Van",
     "to": "tot",
-    "demoDescription": "Demomodus: {{current}} van {{max}} transacties. Registreer je om je volledige geschiedenis te bewaren.",
     "export": "Exporteren",
     "exportDescription": "Welk formaat wil je voor de geselecteerde periode?",
     "exportCsv": "CSV exporteren",
@@ -480,28 +477,6 @@
     "investimenti": "Beleggingen",
     "tasse": "Belastingen en kosten"
   },
-  "demo": {
-    "limitReached": "Je hebt de limiet van {{limit}} transacties in de demomodus bereikt. Registreer je voor alle functies!",
-    "sampleSalary": "Salaris",
-    "sampleGroceries": "Boodschappen",
-    "sampleFuel": "Brandstof",
-    "deleteError": "Je wijzigingen konden niet worden opgeslagen. Controleer de beschikbare opslagruimte.",
-    "pendingTrialNotice": "Je probeert Ducat terwijl je wacht op de bevestiging van {{email}}: je gegevens blijven alleen op dit apparaat. Zodra je bevestigt en inlogt, kun je ze in je account importeren.",
-    "confirmEmail": "E-mailadres bevestigen",
-    "import": {
-      "title": "Importeer je transacties uit de proefperiode",
-      "description": "Dit apparaat bevat {{count}} transacties die je tijdens de proefperiode hebt ingevoerd. Toevoegen aan je account? Voorbeelden, terugkerende regels en budgetten uit de proefperiode worden niet geïmporteerd.",
-      "action": "Importeren in mijn account",
-      "importing": "Importeren…",
-      "discard": "Van dit apparaat verwijderen",
-      "later": "Later",
-      "discardConfirm": "De transacties uit de proefperiode worden van dit apparaat verwijderd en kunnen niet worden hersteld. Doorgaan?",
-      "done": "Transacties geïmporteerd in je account: {{count}}.",
-      "partial": "{{imported}} transacties geïmporteerd; {{remaining}} blijven op dit apparaat. Probeer het later opnieuw.",
-      "failed": "Importeren is mislukt. De transacties staan nog op dit apparaat: probeer het opnieuw.",
-      "offline": "Je bent offline. Maak verbinding met internet om de transacties te importeren."
-    }
-  },
   "notifications": {
     "addError": "Fout bij het toevoegen van de transactie",
     "updateError": "Fout bij het bijwerken van de transactie",
@@ -609,9 +584,9 @@
       "sendFailed": "Verzenden is mislukt. Probeer het later opnieuw.",
       "desktopHint": "Ga nadat je je e-mailadres in de browser hebt bevestigd terug naar hier en log in met je e-mailadres en wachtwoord.",
       "desktopLogin": "Naar inloggen",
-      "tryHint": "Ondertussen kun je Ducat proberen: je gegevens blijven alleen op dit apparaat totdat je het e-mailadres bevestigt, inlogt en ze in je account importeert.",
+      "tryHint": "Ondertussen kun je Ducat gebruiken: je gegevens blijven alleen op dit apparaat tot je de e-mail bevestigt, inlogt en ze naar je account overzet.",
       "tryWhileWaiting": "Ontdek Ducat terwijl je wacht",
-      "continueTrial": "Proefperiode voortzetten"
+      "continueTrial": "Doorgaan op dit apparaat"
     },
     "resetPassword": {
       "title": "Nieuw wachtwoord",
@@ -1058,5 +1033,57 @@
     "title": "Deze maand tot nu",
     "perDay": "Per dag",
     "count": "Transacties"
+  },
+  "local": {
+    "badge": "Alleen op dit apparaat",
+    "sidebarHint": "Maak een account aan om je gegevens op al je apparaten te hebben.",
+    "createAccount": "Account aanmaken",
+    "confirmEmail": "E-mail bevestigen",
+    "profileName": "Op dit apparaat",
+    "pendingNotice": "Je gebruikt Ducat terwijl je wacht op de bevestiging van {{email}}: je gegevens blijven alleen op dit apparaat. Na de bevestiging en het inloggen kun je ze naar je account overzetten.",
+    "saveError": "Opslaan op dit apparaat lukt niet. Controleer de beschikbare opslag en probeer het opnieuw.",
+    "openError": "De gegevens op dit apparaat kunnen niet worden geopend.",
+    "deleteError": "De gegevens kunnen niet van dit apparaat worden verwijderd. Probeer het opnieuw.",
+    "samplesNotice_one": "Er is één voorbeeldtransactie, om je te laten zien hoe Ducat werkt.",
+    "samplesNotice_other": "Er zijn {{count}} voorbeeldtransacties, om je te laten zien hoe Ducat werkt.",
+    "removeSamples": "Voorbeelden verwijderen",
+    "samples": {
+      "salary": "Salaris",
+      "groceries": "Boodschappen",
+      "fuel": "Brandstof"
+    },
+    "import": {
+      "title": "Gegevens op dit apparaat",
+      "description": "Je hebt Ducat op dit apparaat zonder account gebruikt: {{summary}}. Wil je deze gegevens naar je account overzetten? Voorbeelden worden niet gekopieerd.",
+      "movements_one": "{{count}} transactie",
+      "movements_other": "{{count}} transacties",
+      "rules_one": "{{count}} terugkerende post",
+      "rules_other": "{{count}} terugkerende posten",
+      "budgets_one": "{{count}} budget",
+      "budgets_other": "{{count}} budgetten",
+      "action": "Naar mijn account overzetten",
+      "importing": "Overzetten… {{progress}}%",
+      "discard": "Van dit apparaat verwijderen",
+      "later": "Later",
+      "discardConfirm": "De gegevens op dit apparaat worden verwijderd en kunnen niet worden hersteld. Doorgaan?",
+      "done_one": "Overgezet naar je account: {{count}} transactie.",
+      "done_other": "Overgezet naar je account: {{count}} transacties.",
+      "partial": "Niet alles kon worden overgezet ({{count}} items over). De gegevens blijven op dit apparaat: probeer het opnieuw.",
+      "failed": "Overzetten mislukt. De gegevens blijven op dit apparaat: probeer het opnieuw.",
+      "offline": "Je bent offline. Maak verbinding met internet om de gegevens naar je account over te zetten."
+    },
+    "profile": {
+      "subtitle": "Je gebruikt Ducat zonder account: je gegevens staan alleen hier. Maak af en toe een back-up.",
+      "accountTitle": "Account",
+      "confirmSummary": "Bevestig {{email}} en log in om deze gegevens naar je account over te zetten.",
+      "createSummary": "Synchroniseer op al je apparaten. De gegevens van dit apparaat gaan mee naar het account.",
+      "signIn": "Inloggen",
+      "signInSummary": "Heb je al een account? Na het inloggen kun je deze gegevens daarheen overzetten.",
+      "deleteTitle": "Gegevens van dit apparaat verwijderen",
+      "deleteSummary": "Transacties, terugkerende posten, budgetten en voorkeuren die hier zijn opgeslagen",
+      "deleteHelp": "Alle gegevens op dit apparaat worden verwijderd. Er is geen kopie in de cloud: ze kunnen niet worden hersteld.",
+      "deleteButton": "Definitief verwijderen",
+      "deleteBackupHint": "Wil je ze bewaren? Exporteer dan eerst een back-up via ‘Je gegevens’."
+    }
   }
 }

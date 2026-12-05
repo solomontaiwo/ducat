@@ -39,11 +39,8 @@ describe("PlanningService", () => {
     });
     await vi.waitFor(() => expect(onData).toHaveBeenCalledTimes(2));
     stop();
-    expect(supabase.channels[0].on).toHaveBeenCalledWith(
-      "postgres_changes",
-      { event: "*", schema: "public", table: "recurring", filter: "user_id=eq.u1" },
-      expect.any(Function)
-    );
+    expect(supabase.channel).toHaveBeenCalledWith("user:u1", { config: { private: true } });
+    expect(supabase.channels[0].on).toHaveBeenCalledWith("broadcast", { event: "change" }, expect.any(Function));
   });
 
   it("updates only the allowed fields of a rule", async () => {
@@ -170,14 +167,18 @@ it('ignores a slow obsolete response after a more recent reload', async () => {
   stop();
 });
 
-it('reloads after a remote deletion without a user filter and on reconnect', async () => {
-  vi.clearAllMocks(); supabase.reset();
+it('reloads on a private change notice for its table and on reconnect', async () => {
+  vi.clearAllMocks(); supabase.reset(); clearOffline();
   supabase.respond = () => ({ data: { limits: { casa: 1000 } } });
   const onData = vi.fn(), stop = PlanningService.subscribeBudgets('u1', onData);
   await vi.waitFor(() => expect(onData).toHaveBeenCalledOnce());
-  expect(supabase.channels[0].on).toHaveBeenCalledWith('postgres_changes', { event: 'DELETE', schema: 'public', table: 'budgets' }, expect.any(Function));
+  // No Postgres Changes subscription: DELETE events cannot be filtered per user.
+  expect(supabase.channels[0].on).not.toHaveBeenCalledWith('postgres_changes', expect.anything(), expect.any(Function));
   supabase.respond = () => ({ data: null });
-  supabase.channels[0].handlers[1]();
+  supabase.channels[0].handlers[0]({ payload: { table: 'transactions' } });
+  await new Promise(done => setTimeout(done, 80));
+  expect(onData).toHaveBeenCalledOnce();
+  supabase.channels[0].handlers[0]({ payload: { table: 'budgets' } });
   window.dispatchEvent(new Event('focus'));
   await vi.waitFor(() => expect(onData).toHaveBeenLastCalledWith({}));
   expect(onData).toHaveBeenCalledTimes(2);

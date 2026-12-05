@@ -56,7 +56,8 @@ export const toInAppPath = (value) => {
   return `${cleanPath}${parsed.search}${parsed.hash}`;
 };
 
-const needsFullReload = (target) => /(access_token|refresh_token|type=recovery|code=|error_description)/.test(target);
+// Links that sign in are handled once, when the app starts.
+const needsFullReload = (target) => /(access_token|refresh_token|type=recovery|token_hash=|code=|error_description)/.test(target);
 
 const navigateInApp = (target) => {
   if (needsFullReload(target)) {

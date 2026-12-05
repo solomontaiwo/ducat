@@ -21,7 +21,7 @@ const EXIT_FALLBACK_MS = 900;
  * and once Face ID / Touch ID succeeds it stays mounted for one more moment:
  * `held` keeps it on screen until the app is active again, `leaving` plays the
  * exit while the app settles in behind it (see `.app-lock` and
- * `.app-shell-reveal` in main.css), then `onExited` removes it.
+ * `.app-shell-reveal` in src/styles/motion.css), then `onExited` removes it.
  */
 const AppLockOverlay = ({ held = false, leaving = false, onExited }) => {
   const { locked, unlocking, unlock, biometricType } = usePrivacy();

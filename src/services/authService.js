@@ -174,6 +174,15 @@ export const reloadUser = async () => {
   return toAppUser(data.user);
 };
 
+/**
+ * Signs in with the one-time token of an email link (sign-up confirmation or
+ * password recovery). A recovery link emits PASSWORD_RECOVERY.
+ */
+export const completeEmailLink = async ({ tokenHash, type }) => {
+  const data = unwrapAuth(await supabase.auth.verifyOtp({ token_hash: tokenHash, type }));
+  return toAppUser(data.user);
+};
+
 export const onAuthChange = (callback) => {
   const { data } = supabase.auth.onAuthStateChange((event, session) => {
     callback(toAppUser(session?.user), event);

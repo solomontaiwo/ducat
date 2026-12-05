@@ -4,11 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   navigate: vi.fn(),
-  startDemo: vi.fn(),
+  startLocal: vi.fn(),
   hapticTap: vi.fn(async () => true),
   hapticSuccess: vi.fn(async () => true),
   currentUser: null,
-  isDemo: false,
+  isLocal: false,
   // Keys come back as text, with the options that matter to the assertions.
   t: (key, options = {}) => {
     if (options.count !== undefined) return `${key}:${options.count}`;
@@ -30,7 +30,7 @@ vi.mock("../src/context/AuthProvider.jsx", () => ({
   useAuth: () => ({ currentUser: mocks.currentUser, loading: false }),
 }));
 vi.mock("../src/context/UnifiedTransactionProvider.jsx", () => ({
-  useUnifiedTransactions: () => ({ isDemo: mocks.isDemo, loading: false, startDemo: mocks.startDemo }),
+  useUnifiedTransactions: () => ({ isLocal: mocks.isLocal, loading: false, startLocal: mocks.startLocal }), useTransactionActions: () => ({ isLocal: mocks.isLocal, loading: false, startLocal: mocks.startLocal }),
 }));
 vi.mock("../src/platform/haptics.js", () => ({ hapticTap: mocks.hapticTap, hapticSuccess: mocks.hapticSuccess }));
 vi.mock("../src/utils/currencyRegions.js", () => ({ deviceCurrency: () => "EUR" }));
@@ -38,6 +38,8 @@ vi.mock("../src/utils/currencyRegions.js", () => ({ deviceCurrency: () => "EUR" 
 import Home from "../src/components/Home/Home.jsx";
 import Onboarding from "../src/components/Onboarding/Onboarding.jsx";
 import LandingTry from "../src/components/Home/LandingTry.jsx";
+import { createMemoryBackend, setLocalBackend } from "../src/utils/localArchive.js";
+import { releaseLocalStore } from "../src/services/localStore.js";
 
 const reducedMotion = (matches) => {
   window.matchMedia = vi.fn((query) => ({
@@ -57,7 +59,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   localStorage.clear();
   mocks.currentUser = null;
-  mocks.isDemo = false;
+  mocks.isLocal = false;
   reducedMotion(true);
 });
 
@@ -91,8 +93,8 @@ describe("Home shell selection", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "welcome.title" })).toBeInTheDocument();
   });
 
-  it("sends signed-in people and the demo to the dashboard", () => {
-    mocks.isDemo = true;
+  it("sends signed-in people and the local mode to the dashboard", () => {
+    mocks.isLocal = true;
     render(<Home onboarding />);
     expect(mocks.navigate).toHaveBeenCalledWith("/dashboard", { replace: true });
     expect(screen.queryByRole("heading", { level: 1 })).not.toBeInTheDocument();
@@ -308,6 +310,18 @@ describe("Onboarding steps", () => {
 });
 
 describe("Onboarding exits", () => {
+  let backend;
+  beforeEach(() => {
+    backend = createMemoryBackend();
+    setLocalBackend(backend);
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+  afterEach(async () => {
+    await releaseLocalStore();
+    setLocalBackend(null);
+    vi.restoreAllMocks();
+  });
+
   const finish = () => {
     localStorage.setItem("ducat-onboarding-draft", JSON.stringify({
       v: 1, updatedAt: Date.now(), currency: "EUR", step: 5, payday: 27, incomeMinor: 200000,
@@ -323,30 +337,31 @@ describe("Onboarding exits", () => {
     expect(screen.getByText(/Esselunga/)).toBeInTheDocument();
   });
 
-  it("fills the demo with the choices and skips the samples", () => {
+  it("fills the local data with the choices and skips the samples", async () => {
     finish();
-    fireEvent.click(screen.getByRole("button", { name: "ready.demo" }));
-    expect(mocks.startDemo).toHaveBeenCalledWith({ seed: false });
+    fireEvent.click(screen.getByRole("button", { name: "ready.local" }));
+    await waitFor(() => expect(mocks.startLocal).toHaveBeenCalledWith({ seed: false }));
     expect(mocks.navigate).toHaveBeenCalledWith("/dashboard");
-    expect(JSON.parse(localStorage.getItem("ducat-demo-recurring")).map((rule) => rule.description))
-      .toEqual(["categories.stipendio", "fixed.presets.rent"]);
-    expect(JSON.parse(localStorage.getItem("ducat-demo-preferences"))).toEqual({ monthStartDay: 27, currency: "EUR" });
+    const { records } = backend.peek();
+    expect(Object.values(records.recurring).map((rule) => rule.description)).toEqual(["categories.stipendio", "fixed.presets.rent"]);
+    expect(records.preferences.settings).toEqual({ monthStartDay: 27, currency: "EUR" });
+    expect(Object.values(records.transactions).map((item) => item.description)).toEqual(["Esselunga"]);
     expect(localStorage.getItem("ducat-onboarding-draft")).toBeNull();
   });
 
-  it("keeps the samples for a demo started with nothing chosen", () => {
+  it("keeps the samples for the local mode started with nothing chosen", async () => {
     localStorage.setItem("ducat-onboarding-draft", JSON.stringify({ v: 1, updatedAt: Date.now(), currency: "EUR", step: 5, incomeMinor: 0 }));
     render(<Onboarding />);
-    fireEvent.click(screen.getByRole("button", { name: "ready.demo" }));
-    expect(mocks.startDemo).toHaveBeenCalledWith({ seed: true });
+    fireEvent.click(screen.getByRole("button", { name: "ready.local" }));
+    await waitFor(() => expect(mocks.startLocal).toHaveBeenCalledWith({ seed: true }));
   });
 
-  it("shows an error when the demo cannot be written", () => {
-    localStorage.setItem("ducat-demo-recurring", "{}");
+  it("shows an error when the local data cannot be written", async () => {
+    setLocalBackend(createMemoryBackend({ format: "broken" }));
     finish();
-    fireEvent.click(screen.getByRole("button", { name: "ready.demo" }));
-    expect(screen.getByRole("alert")).toHaveTextContent("ready.error");
-    expect(mocks.startDemo).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "ready.local" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("ready.error");
+    expect(mocks.startLocal).not.toHaveBeenCalled();
   });
 
   it("keeps the setup for the account about to be created", () => {
@@ -381,7 +396,6 @@ describe("First expense on the landing page", () => {
     expect(draft()).toMatchObject({
       currency: "EUR", step: 0, transaction: { description: "Esselunga", amountMinor: 4230, category: "supermercato" },
     });
-    expect(localStorage.getItem("ducat-demo-transactions")).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "landing.continue" }));
     expect(draft().step).toBe(2);

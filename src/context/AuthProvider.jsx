@@ -8,8 +8,11 @@ import { toEmailLanguage } from "../utils/emailLanguage.js";
 import { setBiometricLockEnabled } from "../platform/biometricLock.js";
 import { blockQuickLoginAutoStart, setPendingQuickLogin } from "../utils/quickLoginOffer.js";
 import { clearOfflineForUser } from "../utils/offlineCache.js";
-import { DEMO_FLAG_KEY } from "../utils/demoStorage.js";
+import { LEGACY_DEMO_FLAG_KEY } from "../utils/legacyDemo.js";
+import { LOCAL_MODE_KEY, LOGOUT_EVENT } from "../utils/localMode.js";
 import { runAppEntrance } from "../utils/appEntrance.js";
+import { clearEmailLinkParams, hasPendingAuthLink, isLegacyAuthHash, readEmailLink } from "../utils/authLink.js";
+import { useNotification } from "../utils/notificationUtils.jsx";
 
 const AuthContext = createContext();
 const PENDING_KEY = "ducat-pending-verification";
@@ -33,8 +36,6 @@ const sameUser = (left, right) => Boolean(left && right)
   && left.displayName === right.displayName
   && left.language === right.language;
 
-const AUTH_HASH = /(access_token|refresh_token|error_description|type=recovery)/;
-
 /**
  * Synchronously reads a verified user remembered in localStorage on desktop and
  * web shells so startup never blocks on an expired-token network refresh.
@@ -42,7 +43,7 @@ const AUTH_HASH = /(access_token|refresh_token|error_description|type=recovery)/
  */
 const readStoredLocalUser = () => {
   if (import.meta.env.MODE === "mobile") return null;
-  if (typeof window !== "undefined" && AUTH_HASH.test(window.location.hash)) return null;
+  if (hasPendingAuthLink()) return null;
   try {
     const raw = readLocalValue(AUTH_STORAGE_KEY);
     if (!raw) return null;
@@ -67,7 +68,7 @@ const readStoredLocalUser = () => {
 /** Removes OAuth/recovery tokens from the address bar once the session exists. */
 const clearAuthHash = () => {
   if (!window.location.hash) return;
-  if (!AUTH_HASH.test(window.location.hash)) return;
+  if (!isLegacyAuthHash(window.location.hash)) return;
   window.history.replaceState(
     window.history.state,
     "",
@@ -76,6 +77,10 @@ const clearAuthHash = () => {
 };
 
 export const AuthProvider = ({ children }) => {
+  // Read through a ref: the startup effect must not restart when it changes.
+  const notification = useNotification();
+  const notificationRef = useRef(notification);
+  notificationRef.current = notification;
   const initialUserRef = useRef(undefined);
   if (initialUserRef.current === undefined) initialUserRef.current = readStoredLocalUser();
   const initialUser = initialUserRef.current;
@@ -162,7 +167,11 @@ export const AuthProvider = ({ children }) => {
     setBiometricLockEnabled(false);
     setPendingQuickLogin(null);
     blockQuickLoginAutoStart();
-    removeLocalValue(DEMO_FLAG_KEY);
+    // Signing out leaves the local mode too (its data stays on the device and
+    // comes back with "Use without an account").
+    removeLocalValue(LOCAL_MODE_KEY);
+    removeLocalValue(LEGACY_DEMO_FLAG_KEY);
+    window.dispatchEvent(new Event(LOGOUT_EVENT));
     if (import.meta.env.MODE === "mobile") {
       try {
         const { clearRecurringReminders, setDeviceApprovalNotificationsEnabled, setRecurringReminderDetails } = await import("../platform/reminders.js");
@@ -275,7 +284,7 @@ export const AuthProvider = ({ children }) => {
     // token, which needs the network (a round trip, or up to ~25 s without a
     // connection). The device already knows who signed in, so open the app for
     // that user at once; the client confirms or revokes the session later.
-    if (import.meta.env.MODE === "mobile" && !AUTH_HASH.test(window.location.hash)) {
+    if (import.meta.env.MODE === "mobile" && !hasPendingAuthLink()) {
       import("../services/authService.js")
         .then(({ readStoredSessionUser }) => readStoredSessionUser())
         .then((user) => {
@@ -292,7 +301,24 @@ export const AuthProvider = ({ children }) => {
         .catch(() => {});
     }
 
+    // An email link is exchanged for its session before listening, so the
+    // first state reported is already the signed-in one and no route sends
+    // the user to the login meanwhile.
+    const emailLink = readEmailLink();
     import("../services/authService.js")
+      .then(async (service) => {
+        if (emailLink) {
+          try {
+            await service.completeEmailLink(emailLink);
+          } catch (error) {
+            console.warn("Unable to use the email link", error);
+            notificationRef.current?.error?.(i18n.t("auth.resetPassword.invalidLink"));
+          } finally {
+            clearEmailLinkParams();
+          }
+        }
+        return service;
+      })
       .then(({ onAuthChange }) => {
         if (cancelled) return;
         unsubscribe = onAuthChange((user, event) => {

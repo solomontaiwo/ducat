@@ -181,6 +181,15 @@ const selectAll = async (filters, columns = COLUMNS) => {
   }
 };
 
+// PostgREST "no function matches these arguments" and Postgres "undefined function".
+const MISSING_FUNCTION_CODES = new Set(["PGRST202", "42883"]);
+
+const rpcTotals = async (args) => {
+  const rows = unwrap(await supabase.rpc("transaction_totals", args));
+  const row = (Array.isArray(rows) ? rows[0] : rows) || {};
+  return { count: Number(row.count || 0), incomeMinor: Number(row.income_minor || 0), expenseMinor: Number(row.expense_minor || 0) };
+};
+
 const isAlreadyCreated = async (id) => {
   try {
     const existing = unwrap(await supabase.from(TABLE).select("id").eq("id", id).maybeSingle());
@@ -295,7 +304,7 @@ export const TransactionService = {
         onError?.(error);
       }
     };
-    const stop = vault ? vault.watch(reload) : watchTable({ supabase, table: TABLE, userId, reload });
+    const stop = vault ? vault.watch(reload) : watchTable({ supabase, table: TABLE, userId, reload, privateTopic: true });
     return () => { active = false; stop(); };
   },
 
@@ -443,18 +452,18 @@ export const TransactionService = {
 
     const load = () => dedupe(`totals:${key}`, async () => {
       const revision = cacheRevision;
+      const range = {
+        p_type: type,
+        p_start: startDate ? coerceDateKey(startDate) : null,
+        p_end: endDate ? coerceDateKey(endDate) : null,
+      };
       let totals;
-      if (category === "all") {
-        const rows = unwrap(await supabase.rpc("transaction_totals", {
-          p_type: type,
-          p_start: startDate ? coerceDateKey(startDate) : null,
-          p_end: endDate ? coerceDateKey(endDate) : null,
-        }));
-        const row = (Array.isArray(rows) ? rows[0] : rows) || {};
-        totals = { count: Number(row.count || 0), incomeMinor: Number(row.income_minor || 0), expenseMinor: Number(row.expense_minor || 0) };
-      } else {
-        // The installed totals RPC has no category argument. Read only the
-        // two accounting columns, including matches beyond the first page.
+      try {
+        totals = await rpcTotals(category === "all" ? range : { ...range, p_category: category });
+      } catch (error) {
+        // A database without the `p_category` argument yet: sum the two
+        // accounting columns of the matching rows instead.
+        if (category === "all" || !MISSING_FUNCTION_CODES.has(error?.code)) throw error;
         const rows = await selectAll({ userId, type, category, startDate, endDate }, "type,amount_minor");
         totals = { count: rows.length, incomeMinor: 0, expenseMinor: 0 };
         for (const row of rows) {
@@ -558,12 +567,17 @@ export const TransactionService = {
     return { id };
   },
 
-  /** Bulk idempotent insert for CSV imports (chunks of 100 rows, one cache invalidation). */
+  /**
+   * Bulk idempotent insert for CSV imports (chunks of 100 rows, one cache
+   * invalidation). Rows that already exist are counted as `duplicates`, not
+   * as imported.
+   */
   addBatch: async (userId, items = [], { chunkSize = 100, onProgress } = {}) => {
-    if (!items.length) return { imported: 0, failed: [] };
+    if (!items.length) return { imported: 0, duplicates: 0, failed: [] };
     const vault = currentVault(userId);
     const failed = [];
     let imported = 0;
+    let duplicates = 0;
     for (let offset = 0; offset < items.length; offset += chunkSize) {
       const slice = items.slice(offset, offset + chunkSize);
       const rows = [];
@@ -578,25 +592,35 @@ export const TransactionService = {
           failed.push(item);
         }
       }
-      if (rows.length) {
-        const { error } = vault ? await vault.change(({ get }) => {
-          const unique = new Map(rows.map((row) => [row.id, row]));
-          return {
-            changes: [...unique.values()].filter((row) => !get(TABLE, row.id))
-              .map((row) => transactionRecord(row.id, userId, row)),
-            result: {},
-          };
-        }).catch((error) => ({ error })) : await supabase.from(TABLE).upsert(rows, { onConflict: "id", ignoreDuplicates: true });
-        if (error) {
-          failed.push(...validSlice);
+      if (!rows.length) {
+        onProgress?.(Math.min(100, Math.round(((offset + slice.length) / items.length) * 100)));
+        continue;
+      }
+      try {
+        let inserted;
+        if (vault) {
+          inserted = await vault.change(({ get }) => {
+            const unique = new Map(rows.map((row) => [row.id, row]));
+            const changes = [...unique.values()].filter((row) => !get(TABLE, row.id))
+              .map((row) => transactionRecord(row.id, userId, row));
+            return { changes, result: changes.length };
+          });
         } else {
-          imported += rows.length;
+          // `ignoreDuplicates` skips existing ids; the returned ids are the rows actually written.
+          const written = unwrap(await supabase.from(TABLE)
+            .upsert(rows, { onConflict: "id", ignoreDuplicates: true })
+            .select("id"));
+          inserted = Array.isArray(written) ? written.length : rows.length;
         }
+        imported += inserted;
+        duplicates += rows.length - inserted;
+      } catch {
+        failed.push(...validSlice);
       }
       onProgress?.(Math.min(100, Math.round(((offset + slice.length) / items.length) * 100)));
     }
     if (imported > 0) afterWrite();
-    return { imported, failed };
+    return { imported, duplicates, failed };
   },
 
   update: async (id, data) => {

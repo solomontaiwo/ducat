@@ -102,7 +102,12 @@ const ImportCsvSheet = ({ onClose }) => {
     try {
       if (typeof addTransactionsBatch === "function") {
         const outcome = await addTransactionsBatch(batch, { onProgress: setProgress });
-        setResult({ imported: (result?.imported ?? 0) + outcome.imported, failed: outcome.failed });
+        setResult({
+          imported: (result?.imported ?? 0) + outcome.imported,
+          // Rows the account already had, found by the server rather than the preview.
+          duplicates: (result?.duplicates ?? 0) + (outcome.duplicates ?? 0),
+          failed: outcome.failed,
+        });
         return;
       }
       const failed = [];
@@ -114,7 +119,7 @@ const ImportCsvSheet = ({ onClose }) => {
         }
         setProgress(Math.round(((index + 1) / batch.length) * 100));
       }
-      setResult({ imported: (result?.imported ?? 0) + batch.length - failed.length, failed });
+      setResult({ imported: (result?.imported ?? 0) + batch.length - failed.length, duplicates: result?.duplicates ?? 0, failed });
     } finally {
       saving.current = false;
       setBusy(false);
@@ -183,7 +188,7 @@ const ImportCsvSheet = ({ onClose }) => {
         {csv?.rows.length > MAX_IMPORT_ROWS && <p className="text-sm">{t("csvImport.limit", { count: MAX_IMPORT_ROWS, extra: csv.rows.length - MAX_IMPORT_ROWS })}</p>}
         {result && (
           <div className="space-y-3 text-sm">
-            <p role="status" className="font-semibold">{t("csvImport.outcome", { imported: result.imported, duplicates: preview.duplicates, skipped: preview.skipped, failed: result.failed.length })}</p>
+            <p role="status" className="font-semibold">{t("csvImport.outcome", { imported: result.imported, duplicates: preview.duplicates + (result.duplicates ?? 0), skipped: preview.skipped, failed: result.failed.length })}</p>
             {result.failed.length > 0 && <ul className="divide-y divide-border">
               {result.failed.map(item => (
                 <li key={item.clientRequestId} className="py-2">

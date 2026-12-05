@@ -157,11 +157,8 @@
     "analytics": "Análisis",
     "logout": "Cerrar sesión",
     "register": "Registrarse",
-    "backToHome": "Volver al inicio",
-    "demoExitConfirm": "Saldrás del modo demo y volverás a la página de inicio. ¿Continuar?",
     "add": "Nuevo movimiento",
     "mainNavigation": "Navegación principal",
-    "demoBadge": "Demo: {{count}} de {{max}} movimientos",
     "profileAndSettings": "Perfil y ajustes",
     "hideKeyboard": "Ocultar teclado",
     "recurring": "Recurrentes",
@@ -175,9 +172,7 @@
     "lead": "Registra un gasto en 3 segundos. Ducat te dice cuánto te queda, en qué se va tu dinero y qué viene después.",
     "register": "Crea tu cuenta",
     "start": "Empieza en un minuto",
-    "tryDemo": "Probar la demo",
     "login": "Iniciar sesión",
-    "demoNote": "La demo no pide correo: tus datos se quedan en tu dispositivo.",
     "sections": "Secciones",
     "preview": {
       "desktop": "Resumen de Ducat en una ventana de escritorio con datos de ejemplo",
@@ -191,13 +186,13 @@
       "privacy": "Lee la política de privacidad"
     },
     "faq": {
+      "local": {
+        "question": "¿Puedo usar Ducat sin crear una cuenta?",
+        "answer": "Sí, con todas las funciones. Sin cuenta, tus datos se quedan solo en el dispositivo que usas y nunca los vemos. Si después creas una cuenta, puedes trasladarlos a ella y tenerlos en todos tus dispositivos."
+      },
       "title": "Preguntas frecuentes",
       "intro": "Lo esencial para empezar con Ducat.",
       "support": "Ir al centro de ayuda",
-      "demo": {
-        "question": "¿Puedo probar Ducat sin cuenta?",
-        "answer": "Sí. La demo no necesita correo y guarda sus datos en tu dispositivo. Puedes añadir hasta 10 movimientos personales."
-      },
       "security": {
         "question": "¿Cómo se protegen mis datos?",
         "answer": "Si activas el archivo cifrado, Ducat cifra tus datos financieros en tu dispositivo antes de sincronizarlos. Para leerlos, tienes que desbloquear el archivo."
@@ -240,9 +235,8 @@
       "everywhereDesc": "Móvil y ordenador, claro y oscuro"
     },
     "compare": {
-      "title": "¿Demo o cuenta?",
+      "title": "¿Con o sin cuenta?",
       "feature": "Función",
-      "demo": "Demo",
       "account": "Cuenta",
       "features": "Todas las funciones",
       "movements": "Movimientos",
@@ -251,11 +245,13 @@
       "unlimited": "ilimitados",
       "yes": "sí",
       "no": "no",
-      "note": "Puedes pasar de la demo a una cuenta cuando quieras."
+      "note": "Crea una cuenta cuando quieras: lo que hayas introducido sin cuenta viene contigo.",
+      "local": "Sin cuenta",
+      "fileBackup": "Copia y exportación en archivo"
     },
     "final": {
       "title": "Tu primer movimiento lleva 3 segundos.",
-      "demo": "o prueba la demo →"
+      "local": "o úsalo sin cuenta →"
     },
     "download": {
       "nav": "Apps",
@@ -297,14 +293,15 @@
       "support": "Ayuda",
       "privacy": "Privacidad",
       "terms": "Condiciones de uso"
-    }
+    },
+    "useLocal": "Usar sin cuenta",
+    "localNote": "Sin cuenta, tus datos se quedan solo en este dispositivo. Puedes crear una cuenta cuando quieras."
   },
   "analytics": {
     "title": "Análisis",
     "custom": "Personalizado...",
     "from": "Desde",
     "to": "hasta",
-    "demoDescription": "Modo demo: {{current}} de {{max}} movimientos. Regístrate para conservar todo tu historial.",
     "export": "Exportar",
     "exportDescription": "¿Qué formato quieres para el periodo seleccionado?",
     "exportCsv": "Exportar CSV",
@@ -480,28 +477,6 @@
     "investimenti": "Inversiones",
     "tasse": "Impuestos y tasas"
   },
-  "demo": {
-    "limitReached": "Has alcanzado el límite de {{limit}} movimientos en el modo demo. ¡Regístrate para disfrutar de todas las funciones!",
-    "sampleSalary": "Nómina",
-    "sampleGroceries": "Supermercado",
-    "sampleFuel": "Gasolina",
-    "deleteError": "No se han podido guardar los cambios. Comprueba el espacio disponible.",
-    "pendingTrialNotice": "Estás probando Ducat mientras esperas confirmar {{email}}: tus datos se quedan solo en este dispositivo. Cuando confirmes e inicies sesión, podrás importarlos a tu cuenta.",
-    "confirmEmail": "Confirmar correo",
-    "import": {
-      "title": "Importa los movimientos de la prueba",
-      "description": "Este dispositivo guarda {{count}} movimientos que introdujiste durante la prueba. ¿Quieres añadirlos a tu cuenta? Los ejemplos, las reglas recurrentes y los presupuestos de la prueba no se importan.",
-      "action": "Importar a mi cuenta",
-      "importing": "Importando…",
-      "discard": "Eliminar de este dispositivo",
-      "later": "Más tarde",
-      "discardConfirm": "Los movimientos de la prueba se eliminarán de este dispositivo y no se podrán recuperar. ¿Continuar?",
-      "done": "Movimientos importados a tu cuenta: {{count}}.",
-      "partial": "Se han importado {{imported}} movimientos; {{remaining}} siguen en este dispositivo. Inténtalo de nuevo más tarde.",
-      "failed": "No se ha podido importar. Los movimientos siguen en este dispositivo: inténtalo de nuevo.",
-      "offline": "No tienes conexión. Conéctate a Internet para importar los movimientos."
-    }
-  },
   "notifications": {
     "addError": "Error al añadir el movimiento",
     "updateError": "Error al actualizar el movimiento",
@@ -609,9 +584,9 @@
       "sendFailed": "No se ha podido enviar. Inténtalo de nuevo más tarde.",
       "desktopHint": "Después de confirmar tu correo en el navegador, vuelve aquí e inicia sesión con tu correo y tu contraseña.",
       "desktopLogin": "Ir al inicio de sesión",
-      "tryHint": "Mientras tanto puedes probar Ducat: tus datos se quedan solo en este dispositivo hasta que confirmes el correo, inicies sesión y los importes a tu cuenta.",
+      "tryHint": "Mientras tanto puedes usar Ducat: tus datos se quedan solo en este dispositivo hasta que confirmes el correo, inicies sesión y los traslades a tu cuenta.",
       "tryWhileWaiting": "Explora Ducat mientras esperas",
-      "continueTrial": "Continuar la prueba"
+      "continueTrial": "Seguir en este dispositivo"
     },
     "resetPassword": {
       "title": "Contraseña nueva",
@@ -1058,5 +1033,57 @@
     "title": "Este mes hasta ahora",
     "perDay": "Al día",
     "count": "Movimientos"
+  },
+  "local": {
+    "badge": "Solo en este dispositivo",
+    "sidebarHint": "Crea una cuenta para tener tus datos en todos tus dispositivos.",
+    "createAccount": "Crear una cuenta",
+    "confirmEmail": "Confirmar correo",
+    "profileName": "En este dispositivo",
+    "pendingNotice": "Estás usando Ducat mientras esperas la confirmación de {{email}}: tus datos se quedan solo en este dispositivo. Después de confirmar e iniciar sesión podrás trasladarlos a tu cuenta.",
+    "saveError": "No se puede guardar en este dispositivo. Comprueba el espacio disponible e inténtalo de nuevo.",
+    "openError": "No se pueden abrir los datos guardados en este dispositivo.",
+    "deleteError": "No se pueden eliminar los datos de este dispositivo. Inténtalo de nuevo.",
+    "samplesNotice_one": "Hay un movimiento de ejemplo, para mostrarte cómo funciona Ducat.",
+    "samplesNotice_other": "Hay {{count}} movimientos de ejemplo, para mostrarte cómo funciona Ducat.",
+    "removeSamples": "Quitar los ejemplos",
+    "samples": {
+      "salary": "Sueldo",
+      "groceries": "Compra",
+      "fuel": "Gasolina"
+    },
+    "import": {
+      "title": "Datos guardados en este dispositivo",
+      "description": "Has usado Ducat en este dispositivo sin cuenta: {{summary}}. ¿Quieres trasladar estos datos a tu cuenta? Los ejemplos no se copian.",
+      "movements_one": "{{count}} movimiento",
+      "movements_other": "{{count}} movimientos",
+      "rules_one": "{{count}} recurrente",
+      "rules_other": "{{count}} recurrentes",
+      "budgets_one": "{{count}} presupuesto",
+      "budgets_other": "{{count}} presupuestos",
+      "action": "Trasladar a mi cuenta",
+      "importing": "Trasladando… {{progress}} %",
+      "discard": "Eliminar del dispositivo",
+      "later": "Más tarde",
+      "discardConfirm": "Los datos guardados en este dispositivo se eliminarán y no se podrán recuperar. ¿Continuar?",
+      "done_one": "Trasladado a tu cuenta: {{count}} movimiento.",
+      "done_other": "Trasladados a tu cuenta: {{count}} movimientos.",
+      "partial": "No se ha podido trasladar todo ({{count}} elementos pendientes). Los datos se quedan en este dispositivo: inténtalo de nuevo.",
+      "failed": "No se ha podido trasladar. Los datos se quedan en este dispositivo: inténtalo de nuevo.",
+      "offline": "No tienes conexión. Conéctate a Internet para trasladar los datos a tu cuenta."
+    },
+    "profile": {
+      "subtitle": "Usas Ducat sin cuenta: tus datos se guardan solo aquí. Recuerda hacer una copia de seguridad de vez en cuando.",
+      "accountTitle": "Cuenta",
+      "confirmSummary": "Confirma {{email}} e inicia sesión para trasladar estos datos a tu cuenta.",
+      "createSummary": "Sincroniza en todos tus dispositivos. Los datos de este dispositivo pasan a la cuenta.",
+      "signIn": "Iniciar sesión",
+      "signInSummary": "¿Ya tienes una cuenta? Después de iniciar sesión podrás trasladar estos datos.",
+      "deleteTitle": "Eliminar los datos del dispositivo",
+      "deleteSummary": "Movimientos, recurrentes, presupuestos y preferencias guardados aquí",
+      "deleteHelp": "Se eliminarán todos los datos guardados en este dispositivo. No hay ninguna copia en la nube: no se podrán recuperar.",
+      "deleteButton": "Eliminar definitivamente",
+      "deleteBackupHint": "Si quieres conservarlos, exporta antes una copia de seguridad desde «Tus datos»."
+    }
   }
 }

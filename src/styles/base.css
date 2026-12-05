@@ -1,0 +1,53 @@
+/* Base element styles. */
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    font-size: max(100%, var(--system-text-size, 0px));
+    -webkit-text-size-adjust: 100%;
+  }
+  #system-text-size {
+    position: fixed;
+    visibility: hidden;
+    width: 1em;
+    height: 0;
+    font: -apple-system-body;
+  }
+  html[data-mode="desktop"],
+  html[data-host="macos"] {
+    font-size: max(112.5%, var(--system-text-size, 0px));
+  }
+  @media (min-width: 768px) and (max-width: 1023px) {
+    html[data-mode="mobile"] { --sidebar-width: 10rem; }
+  }
+  @media (min-width: 1024px) {
+    html[data-host="macos"] {
+      font-size: max(125%, calc(var(--system-text-size, 0px) * 1.25));
+    }
+  }
+  @media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+    html:not([data-mode="desktop"], [data-mode="mobile"]) {
+      font-size: max(93.75%, var(--system-text-size, 0px));
+      --workspace-max: max(96rem, 1536px);
+    }
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased min-h-screen;
+    font-feature-settings: "ss01";
+  }
+  h1, h2, h3, h4, h5 {
+    @apply font-display tracking-tight;
+  }
+  button,
+  a,
+  select {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+}

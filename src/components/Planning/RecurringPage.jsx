@@ -50,7 +50,9 @@ const RecurringPage = ({ embedded = false }) => {
   const { openAddTransaction, canAdd } = useAddTransaction();
   const { expenseCategories, incomeCategories } = useCategories();
   const notification = useNotification();
-  const [selected, setSelected] = useState(null);
+  // The id, not a copy: the sheet always shows the rule as it is now.
+  const [selectedId, setSelectedId] = useState(null);
+  const selected = useMemo(() => (selectedId ? recurring.find((rule) => rule.id === selectedId) ?? null : null), [recurring, selectedId]);
   const [editing, setEditing] = useState(null);
   const [editForm, setEditForm] = useState({ description: "", amount: "", category: "", frequency: "monthly", mode: "auto" });
   const [confirmDelete, setConfirmDelete] = useState(null);
@@ -67,7 +69,7 @@ const RecurringPage = ({ embedded = false }) => {
   }, [editing, expenseCategories, incomeCategories, t]);
 
   const startEdit = (rule) => {
-    setSelected(null);
+    setSelectedId(null);
     setEditing(rule);
     setEditForm({
       description: rule.description,
@@ -195,7 +197,7 @@ const RecurringPage = ({ embedded = false }) => {
     setBusy(true);
     try {
       const ok = await action();
-      if (ok) setSelected(null);
+      if (ok) setSelectedId(null);
     } finally {
       setBusy(false);
     }
@@ -207,7 +209,7 @@ const RecurringPage = ({ embedded = false }) => {
     try {
       if (await deleteRecurring(confirmDelete.id)) {
         setConfirmDelete(null);
-        setSelected(null);
+        setSelectedId(null);
       }
     } finally {
       setBusy(false);
@@ -282,7 +284,7 @@ const RecurringPage = ({ embedded = false }) => {
                 <li key={rule.id}>
                   <button
                     type="button"
-                    onClick={() => setSelected(rule)}
+                    onClick={() => setSelectedId(rule.id)}
                     disabled={!ready}
                     className={cn("flex w-full min-w-0 items-center gap-3 rounded-xl px-2 py-3 text-left transition-colors hover:bg-muted/60", rule.paused && "opacity-60")}
                   >
@@ -372,7 +374,7 @@ const RecurringPage = ({ embedded = false }) => {
 
       <Sheet
         open={!!selected}
-        onOpenChange={(open) => !open && setSelected(null)}
+        onOpenChange={(open) => !open && setSelectedId(null)}
         title={selected?.description ?? ""}
         description={selected ? `${formatCurrency(minorToMajor(selected.amountMinor))} · ${t(`recurring.every.${selected.frequency}`)}` : undefined}
         className="sm:max-w-sm"
@@ -409,7 +411,7 @@ const RecurringPage = ({ embedded = false }) => {
               disabled={!ready || busy}
               onClick={() => {
                 const target = selected;
-                setSelected(null);
+                setSelectedId(null);
                 setConfirmDelete(target);
               }}
             >

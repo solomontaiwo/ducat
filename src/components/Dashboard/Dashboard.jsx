@@ -2,11 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
 import { FiChevronRight, FiEye, FiEyeOff } from "react-icons/fi";
-import Skeleton from "react-loading-skeleton";
-import "react-loading-skeleton/dist/skeleton.css";
-import { useMediaQuery } from "react-responsive";
+import Skeleton from "../ui/skeleton.jsx";
+import { useMediaQuery } from "../../hooks/useMediaQuery.js";
 import { useAuth } from "../../context/AuthProvider.jsx";
-import { useUnifiedTransactions } from "../../context/UnifiedTransactionProvider.jsx";
+import { useTransactionActions } from "../../context/UnifiedTransactionProvider.jsx";
 import { useAddTransaction } from "../../context/AddTransactionContext.jsx";
 import { Link } from "../../router/RouterProvider";
 import RecentTransactions from "./RecentTransactions";
@@ -55,7 +54,7 @@ const formatExpense = (value) => formatSignedAmount(value, "expense");
 
 const Dashboard = () => {
   const { profileName, profileNameLoading } = useAuth();
-  const { loading: transactionsLoading, deleteTransaction } = useUnifiedTransactions();
+  const { loading: transactionsLoading, deleteTransaction } = useTransactionActions();
   const { openAddTransaction, canAdd } = useAddTransaction();
   const { recurring } = usePlanning();
   const { hideAmounts, toggleHideAmounts } = usePrivacy();

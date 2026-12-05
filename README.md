@@ -13,7 +13,7 @@ was the currency of Mediterranean trade. The name comes from Latin *ducatus*,
 
 ## Features
 
-- **Accounts and login** — email/password accounts with password reset and email change, plus a local demo mode that needs no backend.
+- **Accounts and login** — email/password accounts with password reset and email change, plus a local mode: the whole app without an account, with the data kept on the device (IndexedDB on web and desktop, a file in the app's Library folder on iOS) and an idempotent move into an account later.
 - **Income and expenses** — add, edit and delete transactions with categories, search and a chronological view.
 - **Any currency** — each account works in one currency, proposed from the device region and changeable in Settings; amounts are never converted.
 - **Budgets and recurring expenses** — monthly limits per category and recurring rules.
@@ -46,7 +46,7 @@ cp .env.example .env   # fill in VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE
 npm run dev
 ```
 
-The app is served at `http://localhost:5173/`. Demo mode works without any backend.
+The app is served at `http://localhost:5173/`. The local mode ("Use without an account") works without any backend.
 
 For the shared web development environment, see [the dev setup guide](docs/DEV_ENVIRONMENT.md).
 

@@ -38,7 +38,12 @@ vi.mock("../src/context/UnifiedTransactionProvider.jsx", () => ({
   useUnifiedTransactions: () => ({
     transactions: [],
     addTransaction: mocks.addTransaction,
-    isDemo: false,
+    isLocal: false,
+    canAddMoreTransactions: true,
+  }), useTransactionActions: () => ({
+    transactions: [],
+    addTransaction: mocks.addTransaction,
+    isLocal: false,
     canAddMoreTransactions: true,
   }),
 }));

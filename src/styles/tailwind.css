@@ -1,0 +1,6 @@
+/* Tailwind layers. Imported first: the rules in the other files are placed
+   into these layers (`@layer`) or follow them. */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

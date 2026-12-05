@@ -103,7 +103,6 @@
   "ready": {
     "title": "O teu Ducat está pronto",
     "body": "Cria a conta e encontras exatamente isto, em todos os teus dispositivos.",
-    "demoNote": "Sem conta, os dados ficam neste dispositivo, até {{limit}} movimentos.",
     "income": "Receitas por mês",
     "incomeValue": "{{amount}} · dia {{day}}",
     "fixed": "Despesas fixas",
@@ -115,8 +114,9 @@
     "perDay": "Podes gastar",
     "perDayValue": "{{amount}} por dia",
     "create": "Criar conta",
-    "demo": "Continuar sem conta",
-    "error": "Não foi possível preparar a demo neste dispositivo. Tenta de novo."
+    "error": "Não foi possível preparar a Ducat neste dispositivo. Tenta novamente.",
+    "localNote": "Sem conta, os teus dados ficam só neste dispositivo: podes transferi-los para uma conta quando quiseres.",
+    "local": "Continuar sem conta"
   },
   "applied": "O teu Ducat está pronto: as escolhas que fizeste no início estão na tua conta.",
   "applyFailed": "Não foi possível concluir a configuração inicial. Vamos tentar de novo na próxima vez que abrires o Ducat.",

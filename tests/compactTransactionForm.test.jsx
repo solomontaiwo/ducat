@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({
   t: (key, options) => (options && Object.keys(options).length ? `${key}:${JSON.stringify(options)}` : key),
 }));
 
-vi.mock("react-responsive", () => ({ useMediaQuery: () => mocks.compact }));
+vi.mock("../src/hooks/useMediaQuery.js", () => ({ useMediaQuery: () => mocks.compact }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: mocks.t, i18n: { language: "en" } }) }));
 vi.mock("../src/utils/notificationUtils.jsx", () => ({ useNotification: () => ({ success: vi.fn(), error: vi.fn(), info: vi.fn() }) }));
 vi.mock("../src/utils/categories.jsx", () => {
@@ -29,7 +29,7 @@ vi.mock("../src/context/PlanningProvider.jsx", () => ({
   usePlanning: () => ({ preferences: { defaultType: "expense", defaultCategory: "supermercato", quickAmounts: [5, 10] }, ready: true }),
 }));
 vi.mock("../src/context/UnifiedTransactionProvider.jsx", () => ({
-  useUnifiedTransactions: () => ({ transactions: [], isDemo: false, canAddMoreTransactions: true }),
+  useUnifiedTransactions: () => ({ transactions: [], isLocal: false, canAddMoreTransactions: true }), useTransactionActions: () => ({ transactions: [], isLocal: false, canAddMoreTransactions: true }),
 }));
 vi.mock("../src/platform/haptics.js", () => ({ hapticSuccess: vi.fn(), hapticTap: vi.fn() }));
 

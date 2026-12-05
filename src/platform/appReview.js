@@ -27,8 +27,8 @@ const getPlugin = () => {
  * Records a completed transaction save and requests an in-app review once the
  * threshold is reached for the current version. Safe no-op outside iOS.
  */
-export const recordPositiveSaveAndMaybeRequestReview = async ({ isDemo = false } = {}) => {
-  if (isDemo || runtime() !== MOBILE) return false;
+export const recordPositiveSaveAndMaybeRequestReview = async () => {
+  if (runtime() !== MOBILE) return false;
 
   const previous = Number.parseInt(readLocalValue(REVIEW_SAVES_KEY, "0"), 10);
   const count = (Number.isFinite(previous) && previous > 0 ? previous : 0) + 1;

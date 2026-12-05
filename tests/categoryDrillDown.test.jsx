@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 
 
 const mocks = vi.hoisted(() => ({
   user: { uid: "owner", emailVerified: true },
-  isDemo: true,
   fetchAll: vi.fn(),
   deleteTransaction: vi.fn(),
   transactions: [
@@ -23,7 +22,19 @@ vi.mock("../src/context/AuthProvider.jsx", () => ({
 vi.mock("../src/context/UnifiedTransactionProvider.jsx", () => ({
   useUnifiedTransactions: () => ({
     transactions: mocks.transactions,
-    isDemo: mocks.isDemo,
+    ownerId: mocks.user.uid,
+    isLocal: false,
+    loading: false,
+    maxTransactions: 10,
+    fetchAllTransactions: mocks.fetchAll,
+    deleteTransaction: mocks.deleteTransaction,
+    fetchTransactionPage: async () => ({ items: mocks.transactions, nextCursor: null, hasMore: false }),
+    getTotalTransactionCount: async () => mocks.transactions.length,
+    recentRevision: 1,
+  }), useTransactionActions: () => ({
+    transactions: mocks.transactions,
+    ownerId: mocks.user.uid,
+    isLocal: false,
     loading: false,
     maxTransactions: 10,
     fetchAllTransactions: mocks.fetchAll,
@@ -57,9 +68,8 @@ import TransactionList from "../src/components/Transaction/TransactionList.jsx";
 beforeEach(() => {
   // The fixtures are dated November 2026: keep "this month" on them whatever the real date.
   vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 10, 20, 12) });
-  mocks.isDemo = true;
   resetSharedMonthForTests();
-  mocks.fetchAll.mockReset().mockResolvedValue(mocks.transactions);
+  mocks.fetchAll.mockReset().mockImplementation(async () => mocks.transactions);
   mocks.deleteTransaction.mockReset();
   localStorage.clear();
   document.documentElement.classList.remove("privacy-masked");
@@ -104,7 +114,6 @@ describe("Category drill-down & Dashboard privacy toggle", () => {
   });
 
   it("keeps the current month visible during a refresh and hides it when changing month", async () => {
-    mocks.isDemo = false;
     window.history.replaceState({}, "", "/dashboard");
     const view = render(<RouterProvider><PrivacyProvider><Dashboard /></PrivacyProvider></RouterProvider>);
     await screen.findByRole("button", { name: /Esselunga/ });
@@ -136,7 +145,7 @@ describe("Category drill-down & Dashboard privacy toggle", () => {
 
   it("confirms deletion from recent transactions and keeps the editor on failure", async () => {
     const originalTransactions = mocks.transactions;
-    // Like the demo provider: a deleted movement leaves the local list.
+    // A deleted movement leaves the recent list.
     mocks.deleteTransaction.mockResolvedValueOnce(false).mockImplementationOnce(async (id) => {
       mocks.transactions = mocks.transactions.filter((item) => item.id !== id);
       return true;

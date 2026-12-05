@@ -2,13 +2,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { FiRepeat, FiTrash2 } from "react-icons/fi";
-import { useUnifiedTransactions } from "../../context/UnifiedTransactionProvider.jsx";
+import { useTransactionActions } from "../../context/UnifiedTransactionProvider.jsx";
 import { Button } from "../ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "../ui/dialog";
 import TransactionForm from "./TransactionForm.jsx";
 import { isRecurringTransaction } from "../../utils/recurrence.js";
 import { isMobile } from "../../platform/index.js";
-import { useMediaQuery } from "react-responsive";
+import { useMediaQuery } from "../../hooks/useMediaQuery.js";
 
 /**
  * Full-screen sheet on phones, centred dialog from `sm` up, wider with the
@@ -26,7 +26,7 @@ const TransactionModal = ({ show, onClose, onSubmit, onDelete, onMakeRecurring, 
   const phoneWidth = useMediaQuery({ maxWidth: 767 });
   const nativeCreation = !isEdit && isMobile() && document.documentElement.dataset.host !== "macos";
   const quickEntry = nativeCreation && (phoneWidth || document.documentElement.dataset.iosPhone === "true");
-  const { addTransaction, updateTransaction } = useUnifiedTransactions();
+  const { addTransaction, updateTransaction } = useTransactionActions();
   const { t } = useTranslation();
   const contentRef = useRef(null);
   const keyboardVisibleRef = useRef(false);

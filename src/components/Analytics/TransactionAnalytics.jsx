@@ -6,14 +6,13 @@ import { useUnifiedTransactions } from "../../context/UnifiedTransactionProvider
 import { useAuth } from "../../context/AuthProvider.jsx";
 import formatCurrency, { formatCompactCurrency, formatSignedAmount } from "../../utils/formatCurrency.jsx";
 import { useCategories } from "../../utils/categories.jsx";
-import Skeleton, { SkeletonTheme } from "react-loading-skeleton";
-import "react-loading-skeleton/dist/skeleton.css";
+import Skeleton from "../ui/skeleton.jsx";
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { useMonthRange } from "../../hooks/useMonthRange.js";
 import { useTransactionRange } from "../../hooks/useTransactionRange.js";
-import { SeriesTooltip } from "./ChartTooltips.jsx";
+import TrendBarChart from "./TrendBarChart.jsx";
 import {
   CATEGORY_CHART_COLORS, PERIOD_PREFERENCE_KEY, buildAnnualSummary, buildExtendedStats, categoryDeltas, compareValues,
   describeComparisonRange, getAnalyticsQueryRange, getComparisonRange, getEffectiveEnd, readPeriodPreference, withChartColors,
@@ -24,9 +23,7 @@ import MonthSwitcher from "../ui/MonthSwitcher.jsx";
 import { exportAnalyticsCsv, exportAnalyticsPdf } from "../../utils/analyticsExport";
 import { calculateStats } from "../../utils/statsUtils.jsx";
 import { formatRowDate } from "../../utils/transactionGrouping.js";
-import { useTheme } from "../../utils/ThemeProvider.jsx";
 import { useNotification } from "../../utils/notificationUtils.jsx";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { writeLocalValue } from "../../utils/storage.js";
 import { cn } from "../../lib/utils.js";
 import { handleRadioKeyDown } from "../../utils/radioGroup.js";
@@ -43,11 +40,8 @@ import { FiChevronLeft, FiChevronRight, FiDownload, FiFileText, FiGrid } from "r
 // "Last month" is one tap back on the month switcher, so it needs no chip of its own.
 const PERIODS = ["month", "year", "custom"];
 
-// Concrete colours for SVG attributes (CSS variables do not resolve there).
-const CHART_THEME = {
-  light: { income: "#0b7a55", expense: "#c3c8d2", axis: "#5d6370", grid: "#e6e8ec", tooltip: { background: "#ffffff", border: "#e0e3e9", text: "#141924" } },
-  dark: { income: "#3dcd93", expense: "#5c6370", axis: "#9aa1ae", grid: "#232834", tooltip: { background: "#1a1e27", border: "#2a303c", text: "#eceff4" } },
-};
+// The chart colours are the `--trend-*` tokens in src/styles/tokens.css (light and dark).
+const CHART_SERIES_COLORS = { income: "var(--trend-income)", expense: "var(--trend-expense)" };
 
 const DELTA_TONE = {
   good: "text-income",
@@ -104,7 +98,7 @@ const TransactionAnalytics = () => {
   // A tab kept alive in the background is `hidden` and measures 0×0: the chart
   // is only drawn while the page is on screen.
   const routeActive = useRouteActive();
-  const { isDemo, transactions: recentTransactions, maxTransactions, loading: contextLoading } = useUnifiedTransactions();
+  const { loading: contextLoading } = useUnifiedTransactions();
   const { currentUser } = useAuth();
   const { expenseCategories, incomeCategories } = useCategories();
   const { t, i18n } = useTranslation();
@@ -112,7 +106,6 @@ const TransactionAnalytics = () => {
   const notification = useNotification();
   const navigate = useOptionalNavigate();
   const location = useOptionalLocation();
-  const { isDarkMode } = useTheme();
   const [categoryType, setCategoryType] = useState("expense");
   const currentYear = new Date().getFullYear();
   const [selectedYear, setSelectedYear] = useState(currentYear);
@@ -190,7 +183,6 @@ const TransactionAnalytics = () => {
   ), [categoryType, extendedStats.topExpenseCategories, extendedStats.topIncomeCategories]);
   const topList = categoryType === "expense" ? extendedStats.topExpenseTransactions : extendedStats.topIncomeTransactions;
 
-  const chart = isDarkMode ? CHART_THEME.dark : CHART_THEME.light;
   const locale = dateLocale(i18n.language);
 
   const hasPreviousData = previousStats.transactionCount > 0;
@@ -264,7 +256,6 @@ const TransactionAnalytics = () => {
   const showSkeleton = contextLoading || isLoadingAnalyticsData;
 
   const savingsRate = stats.totalIncome > 0 ? extendedStats.savingsRate ?? 0 : null;
-  const demoCount = recentTransactions.filter((item) => !item.isSample).length;
 
   return (
     <PullToRefresh onRefresh={handleRefresh} disabled={contextLoading || isLoadingAnalyticsData}>
@@ -394,22 +385,15 @@ const TransactionAnalytics = () => {
             </label>
           </div>
         )}
-        {isDemo && (
-          <p className="px-1 text-sm text-muted-foreground">
-            {t("analytics.demoDescription", { current: demoCount, max: maxTransactions })}
-          </p>
-        )}
       </div>
 
       {showSkeleton ? (
-        <SkeletonTheme baseColor={isDarkMode ? "#1a1e27" : "#e6e8ec"} highlightColor={isDarkMode ? "#232834" : "#f3f4f6"}>
-          <div className="space-y-5 md:space-y-6" data-testid="analytics-loading">
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-              {[...Array(4)].map((_, i) => <Skeleton key={i} height={104} borderRadius={18} />)}
-            </div>
-            <Skeleton height={280} borderRadius={18} />
+        <div className="space-y-5 md:space-y-6" data-testid="analytics-loading">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {[...Array(4)].map((_, i) => <Skeleton key={i} height={104} borderRadius={18} />)}
           </div>
-        </SkeletonTheme>
+          <Skeleton height={280} borderRadius={18} />
+        </div>
       ) : (<>
       <section className="analytics-summary grid grid-cols-2 gap-3 cols2:grid-cols-4 lg:grid-cols-4 lg:gap-4" aria-label={t("analytics.summary")}>
         <KpiTile
@@ -513,30 +497,27 @@ const TransactionAnalytics = () => {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id="trend-title" className="text-lg font-bold">{t("analytics.monthlyTrend")}</h2>
             <div className="flex gap-4 text-[13px] font-semibold text-muted-foreground">
-              <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-[4px]" style={{ background: chart.income }} />{t("dashboard.income")}</span>
-              <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-[4px]" style={{ background: chart.expense }} />{t("dashboard.expenses")}</span>
+              <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-[4px]" style={{ background: CHART_SERIES_COLORS.income }} />{t("dashboard.income")}</span>
+              <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-[4px]" style={{ background: CHART_SERIES_COLORS.expense }} />{t("dashboard.expenses")}</span>
             </div>
           </div>
           {hasTrend ? (
             <div className="h-72 w-full min-w-0 sm:h-80 lg:h-96 short:h-60" data-swipe-ignore="true">
-              {routeActive && <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={trend} margin={{ top: 8, right: 4, left: 0, bottom: 0 }} barGap={4} barCategoryGap="22%">
-                  <CartesianGrid vertical={false} stroke={chart.grid} />
-                  <XAxis dataKey="label" tick={{ fill: chart.axis, fontSize: 12, fontWeight: 600 }} axisLine={false} tickLine={false} />
-                  <YAxis
-                    // Privacy mode hides the scale too: WebKit does not blur SVG text
-                    // with a CSS filter, so the labels themselves are masked.
-                    tickFormatter={(value) => (hideAmounts ? "•••" : formatCompactCurrency(value, i18n.language))}
-                    tick={{ fill: chart.axis, fontSize: 11 }}
-                    axisLine={false}
-                    tickLine={false}
-                    width={72}
-                  />
-                  <Tooltip cursor={{ fill: chart.grid, opacity: 0.5 }} content={<SeriesTooltip colors={chart.tooltip} />} />
-                  <Bar dataKey="income" name={t("dashboard.income")} fill={chart.income} radius={[6, 6, 0, 0]} isAnimationActive={animateChart} />
-                  <Bar dataKey="expense" name={t("dashboard.expenses")} fill={chart.expense} radius={[6, 6, 0, 0]} isAnimationActive={animateChart} />
-                </BarChart>
-              </ResponsiveContainer>}
+              {routeActive && (
+                <TrendBarChart
+                  data={trend}
+                  label={t("analytics.monthlyTrend")}
+                  animate={animateChart}
+                  series={[
+                    { key: "income", name: t("dashboard.income"), color: CHART_SERIES_COLORS.income },
+                    { key: "expense", name: t("dashboard.expenses"), color: CHART_SERIES_COLORS.expense },
+                  ]}
+                  // Privacy mode hides the scale too: WebKit does not blur SVG text
+                  // with a CSS filter, so the labels themselves are masked.
+                  formatTick={(value) => (hideAmounts ? "•••" : formatCompactCurrency(value, i18n.language))}
+                  formatValue={(value) => formatCurrency(value)}
+                />
+              )}
             </div>
           ) : (
             <p className="py-10 text-center text-sm text-muted-foreground">{t("analytics.insufficientData")}</p>

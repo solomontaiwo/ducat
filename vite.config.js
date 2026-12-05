@@ -73,7 +73,7 @@ export default defineConfig(({ mode }) => {
     rollupOptions: {
       output: {
         // Only split stable, framework-level vendors. A catch-all "vendor"
-        // group would merge lazy libraries (recharts, jspdf, html2canvas) into
+        // group would merge lazy libraries (jspdf, html2canvas) into
         // one chunk and defeat route-level code splitting.
         manualChunks(id) {
           if (!id.includes('node_modules')) return undefined

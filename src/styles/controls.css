@@ -1,0 +1,183 @@
+/* Form controls on mobile, page widths and the sign-in card entrance. */
+
+@layer base {
+  /* Keep native date pickers aligned on mobile */
+  input[type="date"],
+  input[type="datetime-local"] {
+    position: relative;
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    input[type="date"],
+    input[type="datetime-local"] {
+      padding-right: 2.75rem;
+    }
+  }
+
+  /* iOS WebKit centers the value and keeps an intrinsic width; keep it contained */
+  input[type="date"]::-webkit-date-and-time-value,
+  input[type="datetime-local"]::-webkit-date-and-time-value {
+    min-width: 0;
+    text-align: left;
+  }
+
+  input[type="date"]::-webkit-calendar-picker-indicator,
+  input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    position: absolute;
+    right: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+}
+
+@keyframes page-in {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translate3d(0, -12px, 0) scale(0.96); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes toast-out {
+  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  to { opacity: 0; transform: translate3d(0, -8px, 0) scale(0.97); }
+}
+
+@keyframes toast-timer {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+@keyframes dialog-overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes dialog-overlay-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes dialog-pop-in {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.96); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes dialog-pop-out {
+  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  to { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.97); }
+}
+
+@keyframes dialog-sheet-in {
+  from { transform: translate3d(0, 100%, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes dialog-sheet-out {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, 100%, 0); }
+}
+
+@keyframes dialog-full-sheet-in {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes dialog-full-sheet-out {
+  from { opacity: 1; transform: translate3d(0, 0, 0); }
+  to { opacity: 0; transform: translate3d(0, 12px, 0); }
+}
+
+.animate-page-in { animation: page-in var(--motion-short) var(--ease-enter) backwards; }
+.animate-toast-in { animation: toast-in var(--motion-medium) var(--ease-enter) backwards; }
+.animate-toast-out { animation: toast-out var(--motion-exit) var(--ease-exit) both; }
+.toast-timer { animation: toast-timer linear forwards; will-change: transform; }
+
+.dialog-overlay[data-state="open"] {
+  animation: dialog-overlay-in var(--motion-medium) ease-out both;
+}
+
+.dialog-overlay[data-state="closed"] {
+  animation: dialog-overlay-out var(--motion-exit) ease-in both;
+}
+
+.dialog-motion-center[data-state="open"] {
+  animation: dialog-pop-in var(--motion-medium) var(--ease-enter) backwards;
+}
+
+.dialog-motion-center[data-state="closed"] {
+  animation: dialog-pop-out var(--motion-exit) var(--ease-exit) both;
+}
+
+.dialog-motion-sheet[data-state="open"] {
+  animation: dialog-sheet-in var(--motion-sheet) var(--ease-sheet) backwards;
+}
+
+.dialog-motion-sheet[data-state="closed"] {
+  animation: dialog-sheet-out var(--motion-medium) var(--ease-exit) both;
+}
+
+@media (max-width: 639.98px) {
+  /* Keep the page covered while the full-screen sheet is open or resizing
+     with the keyboard, while fading in quickly instead of flashing blank. */
+  :root .dialog-overlay.dialog-overlay-full-sheet {
+    background: hsl(var(--background));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .dialog-overlay-full-sheet[data-state="open"] {
+    animation: dialog-overlay-in 120ms ease-out both;
+  }
+  .dialog-overlay-full-sheet[data-state="closed"] {
+    animation: dialog-overlay-out 140ms ease-in 40ms both;
+  }
+  .dialog-place-sheet {
+    background: hsl(var(--background));
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    contain: layout style paint;
+  }
+  /* Bottom sheets sit over an already-blurred overlay: avoiding a second
+     stacked backdrop-filter keeps slide-in and drag-to-dismiss smooth on
+     low-end GPUs. */
+  .dialog-place-bottom {
+    background: hsl(var(--card));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    contain: layout style paint;
+  }
+  .dialog-place-sheet.dialog-motion-sheet[data-state="open"] {
+    animation: dialog-full-sheet-in var(--motion-short) var(--ease-enter) backwards;
+  }
+  .dialog-place-sheet.dialog-motion-sheet[data-state="closed"] {
+    animation: dialog-full-sheet-out var(--motion-exit) var(--ease-exit) both;
+  }
+}
+
+@media (min-width: 640px) {
+  .dialog-motion-sheet[data-state="open"] {
+    animation: dialog-pop-in var(--motion-medium) var(--ease-enter) backwards;
+  }
+
+  .dialog-motion-sheet[data-state="closed"] {
+    animation: dialog-pop-out var(--motion-exit) var(--ease-exit) both;
+  }
+}
+
+/* Sign-in and sign-up card: rises and fades in once. */
+.auth-card-in {
+  animation: auth-card-in var(--motion-long) var(--ease-enter) backwards;
+}
+@keyframes auth-card-in {
+  from { opacity: 0; transform: translate3d(0, 16px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-card-in { animation: none; }
+}

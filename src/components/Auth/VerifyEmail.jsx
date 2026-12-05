@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../../context/AuthProvider";
-import { useUnifiedTransactions } from "../../context/UnifiedTransactionProvider";
+import { useTransactionActions } from "../../context/UnifiedTransactionProvider";
 import { useNavigate } from "../../router/RouterProvider";
 import { useNotification } from "../../utils/notificationUtils";
 import { Button } from "../ui/button";
@@ -11,7 +11,7 @@ const RESEND_COOLDOWN_MS = 60_000;
 
 const VerifyEmail = () => {
   const { currentUser, refreshCurrentUser, logout } = useAuth();
-  const { isDemo, startDemo } = useUnifiedTransactions();
+  const { isLocal, startLocal } = useTransactionActions();
   const navigate = useNavigate();
   const notification = useNotification();
   const { t } = useTranslation();
@@ -75,11 +75,11 @@ const VerifyEmail = () => {
     navigate("/login", { replace: true });
   };
 
-  // Lets someone who just signed up try the app on this device while the
+  // Lets someone who just signed up use the app on this device while the
   // confirmation email arrives. Nothing is sent to the account until the user
-  // confirms, signs in and chooses to import what was entered here.
+  // confirms, signs in and chooses to move what was entered here.
   const exploreWhileWaiting = () => {
-    if (!isDemo) startDemo();
+    if (!isLocal) startLocal();
     navigate("/dashboard", { replace: true });
   };
 
@@ -114,7 +114,7 @@ const VerifyEmail = () => {
             <div className="space-y-2 border-t border-border pt-4">
               <p className="text-sm text-muted-foreground">{t("auth.verifyEmail.tryHint")}</p>
               <Button className="w-full" variant="secondary" onClick={exploreWhileWaiting}>
-                {isDemo ? t("auth.verifyEmail.continueTrial") : t("auth.verifyEmail.tryWhileWaiting")}
+                {isLocal ? t("auth.verifyEmail.continueTrial") : t("auth.verifyEmail.tryWhileWaiting")}
               </Button>
             </div>
           )}

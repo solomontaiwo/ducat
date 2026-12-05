@@ -157,11 +157,8 @@
     "analytics": "Analize",
     "logout": "Deconectare",
     "register": "Înregistrează-te",
-    "backToHome": "Înapoi la pagina principală",
-    "demoExitConfirm": "Ieși din modul demo și revii la pagina principală. Continui?",
     "add": "Tranzacție nouă",
     "mainNavigation": "Navigare principală",
-    "demoBadge": "Demo: {{count}} din {{max}} tranzacții",
     "profileAndSettings": "Profil și setări",
     "hideKeyboard": "Ascunde tastatura",
     "recurring": "Recurente",
@@ -175,9 +172,7 @@
     "lead": "Înregistrează o cheltuială în 3 secunde. Ducat îți arată cât a rămas, unde se duc banii și ce urmează.",
     "register": "Creează-ți contul",
     "start": "Începe într-un minut",
-    "tryDemo": "Încearcă demo-ul",
     "login": "Autentifică-te",
-    "demoNote": "Demo-ul nu cere adresa de e-mail: datele tale rămân pe dispozitiv.",
     "sections": "Secțiuni",
     "preview": {
       "desktop": "Prezentarea generală Ducat într-o fereastră de computer, cu date de exemplu",
@@ -191,13 +186,13 @@
       "privacy": "Citește politica de confidențialitate"
     },
     "faq": {
+      "local": {
+        "question": "Pot folosi Ducat fără să creez un cont?",
+        "answer": "Da, cu toate funcțiile. Fără cont, datele rămân doar pe dispozitivul pe care îl folosești și nu le vedem niciodată. Dacă mai târziu creezi un cont, le poți muta acolo și le ai pe toate dispozitivele."
+      },
       "title": "Întrebări frecvente",
       "intro": "Esențialul pentru a începe cu Ducat.",
       "support": "Mergi la asistență",
-      "demo": {
-        "question": "Pot încerca Ducat fără cont?",
-        "answer": "Da. Demo-ul nu are nevoie de o adresă de e-mail și își păstrează datele pe dispozitivul tău. Poți adăuga până la 10 tranzacții proprii."
-      },
       "security": {
         "question": "Cum sunt protejate datele mele?",
         "answer": "Când activezi arhiva criptată, Ducat îți criptează datele financiare pe dispozitiv înainte de a fi sincronizate. Pentru a le citi, trebuie să deblochezi arhiva."
@@ -240,9 +235,8 @@
       "everywhereDesc": "Telefon și computer, luminos și întunecat"
     },
     "compare": {
-      "title": "Demo sau cont?",
+      "title": "Cu sau fără cont?",
       "feature": "Funcție",
-      "demo": "Demo",
       "account": "Cont",
       "features": "Toate funcțiile",
       "movements": "Tranzacții",
@@ -251,11 +245,13 @@
       "unlimited": "nelimitate",
       "yes": "da",
       "no": "nu",
-      "note": "Poți trece de la demo la un cont oricând."
+      "note": "Creează un cont oricând: ce ai introdus fără cont vine cu tine.",
+      "local": "Fără cont",
+      "fileBackup": "Copie și export în fișier"
     },
     "final": {
       "title": "Prima ta tranzacție durează 3 secunde.",
-      "demo": "sau încearcă demo-ul →"
+      "local": "sau folosește-l fără cont →"
     },
     "download": {
       "nav": "Aplicații",
@@ -297,14 +293,15 @@
       "support": "Asistență",
       "privacy": "Confidențialitate",
       "terms": "Termeni de utilizare"
-    }
+    },
+    "useLocal": "Folosește fără cont",
+    "localNote": "Fără cont, datele rămân doar pe acest dispozitiv. Poți crea un cont oricând."
   },
   "analytics": {
     "title": "Analize",
     "custom": "Personalizat...",
     "from": "De la",
     "to": "până la",
-    "demoDescription": "Mod demo: {{current}} din {{max}} tranzacții. Înregistrează-te pentru a-ți păstra tot istoricul.",
     "export": "Exportă",
     "exportDescription": "În ce format vrei să exporți perioada selectată?",
     "exportCsv": "Exportă CSV",
@@ -481,28 +478,6 @@
     "investimenti": "Investiții",
     "tasse": "Taxe și comisioane"
   },
-  "demo": {
-    "limitReached": "Ai atins limita de {{limit}} tranzacții în modul demo. Înregistrează-te pentru toate funcțiile!",
-    "sampleSalary": "Salariu",
-    "sampleGroceries": "Cumpărături alimentare",
-    "sampleFuel": "Combustibil",
-    "deleteError": "Modificările nu au putut fi salvate. Verifică spațiul de stocare disponibil.",
-    "pendingTrialNotice": "Încerci Ducat în așteptarea confirmării adresei {{email}}: datele rămân doar pe acest dispozitiv. După ce confirmi și te autentifici, le poți importa în cont.",
-    "confirmEmail": "Confirmă adresa de e-mail",
-    "import": {
-      "title": "Importă tranzacțiile din perioada de probă",
-      "description": "Acest dispozitiv conține {{count}} tranzacții introduse în perioada de probă. Le adaugi în cont? Exemplele, regulile recurente și bugetele din perioada de probă nu se importă.",
-      "action": "Importă în contul meu",
-      "importing": "Se importă…",
-      "discard": "Șterge de pe acest dispozitiv",
-      "later": "Mai târziu",
-      "discardConfirm": "Tranzacțiile din perioada de probă vor fi șterse de pe acest dispozitiv și nu vor putea fi recuperate. Continui?",
-      "done": "Tranzacții importate în cont: {{count}}.",
-      "partial": "Tranzacții importate: {{imported}}; pe acest dispozitiv rămân {{remaining}}. Încearcă din nou mai târziu.",
-      "failed": "Importul nu a reușit. Tranzacțiile sunt încă pe acest dispozitiv: încearcă din nou.",
-      "offline": "Ești offline. Conectează-te la internet pentru a importa tranzacțiile."
-    }
-  },
   "notifications": {
     "addError": "Eroare la adăugarea tranzacției",
     "updateError": "Eroare la actualizarea tranzacției",
@@ -610,9 +585,9 @@
       "sendFailed": "Trimiterea nu a reușit. Încearcă din nou mai târziu.",
       "desktopHint": "După ce îți confirmi adresa de e-mail în browser, revino aici și autentifică-te cu adresa de e-mail și parola.",
       "desktopLogin": "Mergi la autentificare",
-      "tryHint": "Între timp poți încerca Ducat: datele rămân doar pe acest dispozitiv până când confirmi adresa de e-mail, te autentifici și le imporți în cont.",
+      "tryHint": "Între timp poți folosi Ducat: datele rămân doar pe acest dispozitiv până când confirmi e-mailul, te autentifici și le muți în contul tău.",
       "tryWhileWaiting": "Descoperă Ducat cât aștepți",
-      "continueTrial": "Continuă perioada de probă"
+      "continueTrial": "Continuă pe acest dispozitiv"
     },
     "resetPassword": {
       "title": "Parolă nouă",
@@ -1070,5 +1045,62 @@
     "title": "Luna aceasta până acum",
     "perDay": "Pe zi",
     "count": "Tranzacții"
+  },
+  "local": {
+    "badge": "Doar pe acest dispozitiv",
+    "sidebarHint": "Creează un cont ca să ai datele pe toate dispozitivele tale.",
+    "createAccount": "Creează un cont",
+    "confirmEmail": "Confirmă e-mailul",
+    "profileName": "Pe acest dispozitiv",
+    "pendingNotice": "Folosești Ducat în timp ce aștepți confirmarea pentru {{email}}: datele rămân doar pe acest dispozitiv. După confirmare și autentificare le poți muta în contul tău.",
+    "saveError": "Nu se poate salva pe acest dispozitiv. Verifică spațiul disponibil și încearcă din nou.",
+    "openError": "Datele salvate pe acest dispozitiv nu pot fi deschise.",
+    "deleteError": "Datele nu pot fi șterse de pe acest dispozitiv. Încearcă din nou.",
+    "samplesNotice_one": "Există o tranzacție exemplu, ca să vezi cum funcționează Ducat.",
+    "samplesNotice_few": "Există {{count}} tranzacții exemplu, ca să vezi cum funcționează Ducat.",
+    "samplesNotice_other": "Există {{count}} de tranzacții exemplu, ca să vezi cum funcționează Ducat.",
+    "removeSamples": "Elimină exemplele",
+    "samples": {
+      "salary": "Salariu",
+      "groceries": "Cumpărături",
+      "fuel": "Combustibil"
+    },
+    "import": {
+      "title": "Date salvate pe acest dispozitiv",
+      "description": "Ai folosit Ducat pe acest dispozitiv fără cont: {{summary}}. Vrei să muți aceste date în contul tău? Exemplele nu sunt copiate.",
+      "movements_one": "{{count}} tranzacție",
+      "movements_few": "{{count}} tranzacții",
+      "movements_other": "{{count}} de tranzacții",
+      "rules_one": "{{count}} tranzacție recurentă",
+      "rules_few": "{{count}} tranzacții recurente",
+      "rules_other": "{{count}} de tranzacții recurente",
+      "budgets_one": "{{count}} buget",
+      "budgets_few": "{{count}} bugete",
+      "budgets_other": "{{count}} de bugete",
+      "action": "Mută în contul meu",
+      "importing": "Se mută… {{progress}}%",
+      "discard": "Șterge de pe dispozitiv",
+      "later": "Mai târziu",
+      "discardConfirm": "Datele salvate pe acest dispozitiv vor fi șterse și nu vor putea fi recuperate. Continui?",
+      "done_one": "Mutată în contul tău: {{count}} tranzacție.",
+      "done_few": "Mutate în contul tău: {{count}} tranzacții.",
+      "done_other": "Mutate în contul tău: {{count}} de tranzacții.",
+      "partial": "Nu s-a putut muta totul ({{count}} elemente rămase). Datele rămân pe acest dispozitiv: încearcă din nou.",
+      "failed": "Mutarea nu a reușit. Datele rămân pe acest dispozitiv: încearcă din nou.",
+      "offline": "Ești offline. Conectează-te la internet ca să muți datele în contul tău."
+    },
+    "profile": {
+      "subtitle": "Folosești Ducat fără cont: datele sunt salvate doar aici. Nu uita să faci din când în când o copie de siguranță.",
+      "accountTitle": "Cont",
+      "confirmSummary": "Confirmă {{email}} și autentifică-te ca să muți aceste date în contul tău.",
+      "createSummary": "Sincronizează pe toate dispozitivele. Datele de pe acest dispozitiv se mută în cont.",
+      "signIn": "Autentifică-te",
+      "signInSummary": "Ai deja un cont? După autentificare poți muta aceste date acolo.",
+      "deleteTitle": "Șterge datele de pe dispozitiv",
+      "deleteSummary": "Tranzacții, tranzacții recurente, bugete și preferințe salvate aici",
+      "deleteHelp": "Toate datele salvate pe acest dispozitiv vor fi șterse. Nu există nicio copie în cloud: nu vor putea fi recuperate.",
+      "deleteButton": "Șterge definitiv",
+      "deleteBackupHint": "Dacă vrei să le păstrezi, exportă mai întâi o copie de siguranță din „Datele tale”."
+    }
   }
 }

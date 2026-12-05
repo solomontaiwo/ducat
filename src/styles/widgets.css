@@ -1,0 +1,85 @@
+/* Native controls in dark mode, the trend chart, loading placeholders and scrollbars. */
+
+/* Native controls (selects, date inputs, scrollbars) in dark mode */
+.dark {
+  color-scheme: dark;
+}
+/* Trend chart (components/Analytics/TrendBarChart.jsx) */
+.chart-grid line { stroke: var(--trend-grid); }
+.chart-y-axis text { fill: var(--trend-axis); font-size: 11px; }
+.chart-x-axis { fill: var(--trend-axis); font-size: 12px; font-weight: 600; }
+.chart-bar-income { fill: var(--trend-income); }
+.chart-bar-expense { fill: var(--trend-expense); }
+.chart-cursor { fill: var(--trend-grid); opacity: 0.5; }
+.chart-hit { fill: transparent; }
+.chart-tooltip {
+  background: var(--trend-tooltip-bg);
+  border-color: var(--trend-tooltip-border);
+  color: var(--trend-tooltip-text);
+}
+.chart-bar-grow {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: chart-bar-grow 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes chart-bar-grow {
+  from { transform: scaleY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chart-bar-grow { animation: none; }
+}
+
+/* Loading placeholders (components/ui/skeleton.jsx) */
+.skeleton {
+  --skeleton-base: #e6e8ec;
+  --skeleton-highlight: #f3f4f6;
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 1em;
+  overflow: hidden;
+  border-radius: 0.25rem;
+  background-color: var(--skeleton-base);
+}
+.dark .skeleton {
+  --skeleton-base: #1a1e27;
+  --skeleton-highlight: #232834;
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background-image: linear-gradient(90deg, var(--skeleton-base), var(--skeleton-highlight), var(--skeleton-base));
+  animation: skeleton-shimmer 1.5s ease-in-out infinite;
+}
+@keyframes skeleton-shimmer {
+  100% { transform: translateX(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after { animation: none; display: none; }
+}
+
+/* ── OS-aware scrollbar ───────────────────────────────────────────────────── */
+html,
+body {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--muted-foreground) / 0.35) transparent;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb {
+  background: hsl(var(--muted-foreground) / 0.35);
+  border-radius: 3px;
+}

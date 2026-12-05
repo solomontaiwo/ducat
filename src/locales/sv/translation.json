@@ -157,11 +157,8 @@
     "analytics": "Insikter",
     "logout": "Logga ut",
     "register": "Registrera dig",
-    "backToHome": "Tillbaka till startsidan",
-    "demoExitConfirm": "Du lämnar demoläget och återgår till startsidan. Vill du fortsätta?",
     "add": "Ny transaktion",
     "mainNavigation": "Huvudnavigering",
-    "demoBadge": "Demo: {{count}} av {{max}} transaktioner",
     "profileAndSettings": "Profil och inställningar",
     "hideKeyboard": "Dölj tangentbordet",
     "recurring": "Återkommande",
@@ -175,9 +172,7 @@
     "lead": "Bokför en utgift på 3 sekunder. Ducat visar hur mycket som är kvar, vart pengarna går och vad som är på väg.",
     "register": "Skapa ditt konto",
     "start": "Kom igång på en minut",
-    "tryDemo": "Testa demon",
     "login": "Logga in",
-    "demoNote": "Demon kräver ingen e-postadress: dina data stannar på din enhet.",
     "sections": "Avsnitt",
     "preview": {
       "desktop": "Ducat-översikten i ett datorfönster med exempeldata",
@@ -191,13 +186,13 @@
       "privacy": "Läs integritetspolicyn"
     },
     "faq": {
+      "local": {
+        "question": "Kan jag använda Ducat utan att skapa ett konto?",
+        "answer": "Ja, med alla funktioner. Utan konto stannar dina data bara på enheten du använder, och vi ser dem aldrig. Om du skapar ett konto senare kan du flytta dem dit och ha dem på alla dina enheter."
+      },
       "title": "Vanliga frågor",
       "intro": "Det viktigaste för att komma igång med Ducat.",
       "support": "Gå till hjälpen",
-      "demo": {
-        "question": "Kan jag testa Ducat utan konto?",
-        "answer": "Ja. Demon kräver ingen e-postadress och sparar sina data på din enhet. Du kan lägga till upp till 10 egna transaktioner."
-      },
       "security": {
         "question": "Hur skyddas mina data?",
         "answer": "När du aktiverar det krypterade arkivet krypterar Ducat dina ekonomiska data på enheten innan de synkas. För att läsa dem måste du låsa upp arkivet."
@@ -240,9 +235,8 @@
       "everywhereDesc": "Mobil och dator, ljust och mörkt"
     },
     "compare": {
-      "title": "Demo eller konto?",
+      "title": "Med eller utan konto?",
       "feature": "Funktion",
-      "demo": "Demo",
       "account": "Konto",
       "features": "Alla funktioner",
       "movements": "Transaktioner",
@@ -251,11 +245,13 @@
       "unlimited": "obegränsat",
       "yes": "ja",
       "no": "nej",
-      "note": "Du kan gå från demon till ett konto när du vill."
+      "note": "Skapa ett konto när du vill: det du har lagt in utan konto följer med.",
+      "local": "Utan konto",
+      "fileBackup": "Säkerhetskopia och export till fil"
     },
     "final": {
       "title": "Din första transaktion tar 3 sekunder.",
-      "demo": "eller testa demon →"
+      "local": "eller använd det utan konto →"
     },
     "download": {
       "nav": "Appar",
@@ -297,14 +293,15 @@
       "support": "Hjälp",
       "privacy": "Integritet",
       "terms": "Användarvillkor"
-    }
+    },
+    "useLocal": "Använd utan konto",
+    "localNote": "Utan konto stannar dina data bara på den här enheten. Du kan skapa ett konto när du vill."
   },
   "analytics": {
     "title": "Insikter",
     "custom": "Anpassad...",
     "from": "Från",
     "to": "till",
-    "demoDescription": "Demoläge: {{current}} av {{max}} transaktioner. Registrera dig för att behålla hela din historik.",
     "export": "Exportera",
     "exportDescription": "Vilket format vill du ha för den valda perioden?",
     "exportCsv": "Exportera CSV",
@@ -480,28 +477,6 @@
     "investimenti": "Investeringar",
     "tasse": "Skatter och avgifter"
   },
-  "demo": {
-    "limitReached": "Du har nått gränsen på {{limit}} transaktioner i demoläget. Registrera dig för alla funktioner!",
-    "sampleSalary": "Lön",
-    "sampleGroceries": "Matinköp",
-    "sampleFuel": "Bensin",
-    "deleteError": "Det gick inte att spara dina ändringar. Kontrollera tillgängligt lagringsutrymme.",
-    "pendingTrialNotice": "Du testar Ducat i väntan på bekräftelse av {{email}}: dina data stannar bara på den här enheten. När du har bekräftat och loggat in kan du importera dem till ditt konto.",
-    "confirmEmail": "Bekräfta e-postadress",
-    "import": {
-      "title": "Importera dina transaktioner från provperioden",
-      "description": "Den här enheten innehåller {{count}} transaktioner som du angav under provperioden. Vill du lägga till dem i ditt konto? Exempel, återkommande regler och budgetar från provperioden importeras inte.",
-      "action": "Importera till mitt konto",
-      "importing": "Importerar…",
-      "discard": "Ta bort från den här enheten",
-      "later": "Senare",
-      "discardConfirm": "Transaktionerna från provperioden tas bort från den här enheten och kan inte återställas. Vill du fortsätta?",
-      "done": "{{count}} transaktioner importerades till ditt konto.",
-      "partial": "{{imported}} transaktioner importerades; {{remaining}} finns kvar på den här enheten. Försök igen senare.",
-      "failed": "Importen misslyckades. Transaktionerna finns kvar på den här enheten: försök igen.",
-      "offline": "Du är offline. Anslut till internet för att importera transaktionerna."
-    }
-  },
   "notifications": {
     "addError": "Fel vid tillägg av transaktionen",
     "updateError": "Fel vid uppdatering av transaktionen",
@@ -609,9 +584,9 @@
       "sendFailed": "Det gick inte att skicka. Försök igen senare.",
       "desktopHint": "När du har bekräftat e-postadressen i webbläsaren går du tillbaka hit och loggar in med din e-postadress och ditt lösenord.",
       "desktopLogin": "Gå till inloggningen",
-      "tryHint": "Under tiden kan du testa Ducat: dina data stannar bara på den här enheten tills du bekräftar e-postadressen, loggar in och importerar dem till ditt konto.",
+      "tryHint": "Under tiden kan du använda Ducat: dina data stannar bara på den här enheten tills du bekräftar e-postadressen, loggar in och flyttar dem till ditt konto.",
       "tryWhileWaiting": "Utforska Ducat medan du väntar",
-      "continueTrial": "Fortsätt provperioden"
+      "continueTrial": "Fortsätt på den här enheten"
     },
     "resetPassword": {
       "title": "Nytt lösenord",
@@ -1058,5 +1033,57 @@
     "title": "Månaden hittills",
     "perDay": "Per dag",
     "count": "Transaktioner"
+  },
+  "local": {
+    "badge": "Bara på den här enheten",
+    "sidebarHint": "Skapa ett konto för att ha dina data på alla dina enheter.",
+    "createAccount": "Skapa ett konto",
+    "confirmEmail": "Bekräfta e-post",
+    "profileName": "På den här enheten",
+    "pendingNotice": "Du använder Ducat medan du väntar på bekräftelsen av {{email}}: dina data stannar bara på den här enheten. När du har bekräftat och loggat in kan du flytta dem till ditt konto.",
+    "saveError": "Det gick inte att spara på den här enheten. Kontrollera ledigt utrymme och försök igen.",
+    "openError": "Det gick inte att öppna de data som sparats på den här enheten.",
+    "deleteError": "Det gick inte att radera data från den här enheten. Försök igen.",
+    "samplesNotice_one": "Det finns en exempeltransaktion som visar hur Ducat fungerar.",
+    "samplesNotice_other": "Det finns {{count}} exempeltransaktioner som visar hur Ducat fungerar.",
+    "removeSamples": "Ta bort exemplen",
+    "samples": {
+      "salary": "Lön",
+      "groceries": "Matinköp",
+      "fuel": "Bensin"
+    },
+    "import": {
+      "title": "Data sparade på den här enheten",
+      "description": "Du har använt Ducat på den här enheten utan konto: {{summary}}. Vill du flytta dessa data till ditt konto? Exemplen kopieras inte.",
+      "movements_one": "{{count}} transaktion",
+      "movements_other": "{{count}} transaktioner",
+      "rules_one": "{{count}} återkommande post",
+      "rules_other": "{{count}} återkommande poster",
+      "budgets_one": "{{count}} budget",
+      "budgets_other": "{{count}} budgetar",
+      "action": "Flytta till mitt konto",
+      "importing": "Flyttar… {{progress}} %",
+      "discard": "Radera från enheten",
+      "later": "Senare",
+      "discardConfirm": "De data som sparats på den här enheten raderas och kan inte återställas. Fortsätta?",
+      "done_one": "Flyttat till ditt konto: {{count}} transaktion.",
+      "done_other": "Flyttat till ditt konto: {{count}} transaktioner.",
+      "partial": "Allt kunde inte flyttas ({{count}} poster kvar). Dina data stannar på den här enheten: försök igen.",
+      "failed": "Flytten misslyckades. Dina data stannar på den här enheten: försök igen.",
+      "offline": "Du är offline. Anslut till internet för att flytta dina data till ditt konto."
+    },
+    "profile": {
+      "subtitle": "Du använder Ducat utan konto: dina data sparas bara här. Kom ihåg att göra en säkerhetskopia då och då.",
+      "accountTitle": "Konto",
+      "confirmSummary": "Bekräfta {{email}} och logga in för att flytta dessa data till ditt konto.",
+      "createSummary": "Synka på alla dina enheter. Data från den här enheten flyttas till kontot.",
+      "signIn": "Logga in",
+      "signInSummary": "Har du redan ett konto? När du har loggat in kan du flytta dessa data dit.",
+      "deleteTitle": "Radera data från enheten",
+      "deleteSummary": "Transaktioner, återkommande poster, budgetar och inställningar som sparats här",
+      "deleteHelp": "Alla data som sparats på den här enheten raderas. Det finns ingen kopia i molnet: de kan inte återställas.",
+      "deleteButton": "Radera permanent",
+      "deleteBackupHint": "Vill du behålla dem? Exportera först en säkerhetskopia under ”Dina data”."
+    }
   }
 }

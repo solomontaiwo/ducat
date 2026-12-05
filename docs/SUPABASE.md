@@ -93,6 +93,8 @@ Il servizio email incluso consegna solo agli indirizzi del team del progetto e c
 
 I modelli sono in `supabase/templates/`, nelle 10 lingue dell'app (italiano, inglese, spagnolo, francese, tedesco, portoghese, olandese, polacco, svedese, rumeno): l'app salva la lingua dell'utente in `user_metadata.lang` e il modello sceglie il testo (italiano se manca o se la lingua non è supportata). Un solo corpo HTML per modello: ogni frase è una catena `{{ if eq $lang "en" }}…{{ else if … }}…{{ else }}italiano{{ end }}`, quindi per correggere un testo si cambia una riga per lingua. `$lang` è sempre uno dei codici ammessi, anche se `lang` manca o contiene altro.
 
+I link di **Confirm signup** e **Reset password** non usano `{{ .ConfirmationURL }}`: puntano all'app (`{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=…`) e l'app scambia il token con la sessione (`verifyOtp`, vedi `src/utils/authLink.js`). Così i token di accesso non passano mai in un URL e un antivirus che apre il link in anteprima non lo consuma. **Change email address** usa ancora `{{ .ConfirmationURL }}`. Dopo aver aggiornato i modelli nel progetto, i link già inviati nel vecchio formato continuano a funzionare.
+
 Sia il campo **Subject** sia **Message body (Source)** supportano le variabili Go di Supabase. Per ogni modello copia il corpo da `supabase/templates/<file>` e incolla in **Subject** il testo qui sotto (una sola riga):
 
 **Confirm signup** (`confirm-signup.html`)

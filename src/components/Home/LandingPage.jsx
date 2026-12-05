@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { FiAward, FiCalendar, FiCheck, FiChevronDown, FiDownload, FiExternalLink, FiFileText, FiMinus, FiMonitor, FiMoon, FiSearch, FiShield, FiSmartphone } from "react-icons/fi";
 import { Link, useNavigate } from "../../router/RouterProvider";
 import { useAuth } from "../../context/AuthProvider.jsx";
-import { useUnifiedTransactions } from "../../context/UnifiedTransactionProvider.jsx";
+import { useTransactionActions } from "../../context/UnifiedTransactionProvider.jsx";
 import { Button } from "../ui/button";
 import { useAppDownloads } from "../../utils/appDownloads.js";
 import { useInstallPrompt } from "../../utils/installPrompt.js";
@@ -24,13 +24,14 @@ const EXTRAS = [
   { icon: FiMoon, key: "everywhere" },
 ];
 
-const FAQ_ITEMS = ["demo", "security", "devices", "logout", "recovery", "export"];
+const FAQ_ITEMS = ["local", "security", "devices", "logout", "recovery", "export"];
 
 const COMPARISON = [
-  { key: "features", demo: true, account: true },
-  { key: "movements", demo: "10", account: "unlimited" },
-  { key: "devices", demo: false, account: true },
-  { key: "backup", demo: false, account: true },
+  { key: "features", local: true, account: true },
+  { key: "movements", local: "unlimited", account: "unlimited" },
+  { key: "fileBackup", local: true, account: true },
+  { key: "devices", local: false, account: true },
+  { key: "backup", local: false, account: true },
 ];
 
 const ProductPreview = () => {
@@ -81,18 +82,19 @@ Mark.propTypes = { value: PropTypes.oneOfType([PropTypes.bool, PropTypes.string]
 
 const LandingPage = () => {
   const { currentUser } = useAuth();
-  const { isDemo, startDemo } = useUnifiedTransactions();
+  const { isLocal, startLocal } = useTransactionActions();
   const navigate = useNavigate();
-  const [startingDemo, setStartingDemo] = useState(false);
+  const [startingLocal, setStartingLocal] = useState(false);
   const { t, i18n } = useTranslation();
   const downloads = useAppDownloads();
   const install = useInstallPrompt();
 
-  const handleStartDemo = () => {
-    setStartingDemo(true);
-    if (!isDemo && !currentUser) startDemo();
-    navigate("/transactions");
-    setStartingDemo(false);
+  // The whole app without an account; the data stays on this device.
+  const handleStartLocal = () => {
+    setStartingLocal(true);
+    if (!isLocal && !currentUser) startLocal();
+    navigate("/dashboard");
+    setStartingLocal(false);
   };
 
   const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -131,11 +133,11 @@ const LandingPage = () => {
               <Button size="lg" onClick={() => navigate("/welcome")} className="h-14 rounded-full px-7 text-base">
                 {t("landing.start")}
               </Button>
-              <Button size="lg" variant="outline" onClick={handleStartDemo} disabled={startingDemo} className="h-14 rounded-full bg-card/70 px-7 text-base">
-                {t("landing.tryDemo")}
+              <Button size="lg" variant="outline" onClick={handleStartLocal} disabled={startingLocal} className="h-14 rounded-full bg-card/70 px-7 text-base">
+                {t("landing.useLocal")}
               </Button>
             </div>
-            <p className="text-sm text-muted-foreground">{t("landing.demoNote")}</p>
+            <p className="text-sm text-muted-foreground">{t("landing.localNote")}</p>
             {downloads.available && (
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 text-sm" data-testid="landing-device-download">
                 {downloads.primary ? (
@@ -256,7 +258,7 @@ const LandingPage = () => {
               <thead>
                 <tr className="text-xs font-bold uppercase tracking-wide">
                   <th scope="col" className="pb-2 text-left"><span className="sr-only">{t("landing.compare.feature")}</span></th>
-                  <th scope="col" className="w-20 pb-2 text-muted-foreground">{t("landing.compare.demo")}</th>
+                  <th scope="col" className="w-24 pb-2 text-muted-foreground">{t("landing.compare.local")}</th>
                   <th scope="col" className="w-24 pb-2 text-primary">{t("landing.compare.account")}</th>
                 </tr>
               </thead>
@@ -264,7 +266,7 @@ const LandingPage = () => {
                 {COMPARISON.map((row) => (
                   <tr key={row.key}>
                     <th scope="row" className="py-2.5 text-left font-medium">{t(`landing.compare.${row.key}`)}</th>
-                    <td className="py-2.5 text-center"><Mark value={row.demo} /></td>
+                    <td className="py-2.5 text-center"><Mark value={row.local} /></td>
                     <td className="py-2.5 text-center text-primary"><Mark value={row.account} /></td>
                   </tr>
                 ))}
@@ -278,8 +280,8 @@ const LandingPage = () => {
               <Button size="lg" onClick={() => navigate("/welcome")} className="h-14 rounded-full bg-white px-7 text-base !text-[#1d4ed8] hover:bg-white/90">
                 {t("landing.start")}
               </Button>
-              <button type="button" onClick={handleStartDemo} disabled={startingDemo} className="px-2 py-2 text-left font-bold underline-offset-4 hover:underline">
-                {t("landing.final.demo")}
+              <button type="button" onClick={handleStartLocal} disabled={startingLocal} className="px-2 py-2 text-left font-bold underline-offset-4 hover:underline">
+                {t("landing.final.local")}
               </button>
             </div>
           </div>

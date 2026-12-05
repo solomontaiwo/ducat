@@ -8,7 +8,6 @@ import AnimatedNumber from "../ui/AnimatedNumber.jsx";
 import { cn } from "../../lib/utils.js";
 import { getCategoryIcon } from "../../utils/categoryIcons.jsx";
 import { hapticSuccess, hapticTap } from "../../platform/haptics.js";
-import { MAX_DEMO_TRANSACTIONS } from "../../context/DemoProvider.jsx";
 import {
   FIXED_PRESETS, MAX_CUSTOM_FIXED, incomeRange, occurrenceInCycle, suggestedAmountMinor, summarize,
 } from "../../utils/onboardingSetup.js";
@@ -559,7 +558,7 @@ export const ReadyStep = ({ ctx }) => {
         <>
           <StepHeading ctx={ctx}>{t("ready.title")}</StepHeading>
           <p>{t("ready.body")}</p>
-          <p className="ob-fine">{t("ready.demoNote", { limit: MAX_DEMO_TRANSACTIONS })}</p>
+          <p className="ob-fine">{t("ready.localNote")}</p>
         </>
       )}
     />

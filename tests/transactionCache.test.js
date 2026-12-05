@@ -22,8 +22,17 @@ const isCount = (call) => call.options?.head === true;
 describe("transaction cache freshness", () => {
   beforeEach(() => { vi.restoreAllMocks(); localStorage.clear(); supabase.reset(); service.invalidateCache(); });
 
-  it("counts matching categories beyond the first 1000 matches and isolates cached totals", async () => {
-    supabase.respond = ({ columns, filters }) => {
+  it("asks the database for the totals of one category", async () => {
+    supabase.respond = () => ({ data: [{ count: 4, income_minor: 0, expense_minor: 5200 }] });
+    expect(await service.getTotals("owner", { category: "casa", startDate: new Date(2026, 8, 1), endDate: new Date(2026, 8, 30) }))
+      .toEqual({ count: 4, incomeMinor: 0, expenseMinor: 5200 });
+    expect(supabase.calls).toHaveLength(1);
+    expect(supabase.calls[0].args).toEqual({ p_type: "all", p_start: "2026-09-01", p_end: "2026-09-30", p_category: "casa" });
+  });
+
+  it("falls back to summing rows when the database lacks the category argument, beyond the first 1000 matches", async () => {
+    supabase.respond = ({ rpc, columns, filters }) => {
+      if (rpc) return { data: null, error: { code: "PGRST202", message: "Could not find the function" } };
       expect(columns).toBe("type,amount_minor");
       const category = filters.find(([method, field]) => method === "eq" && field === "category")[2];
       const offset = filters.find(([method]) => method === "range")[1];
@@ -32,6 +41,17 @@ describe("transaction cache freshness", () => {
     };
     expect(await service.getTotals("owner", { category: "casa" })).toEqual({ count: 1001, incomeMinor: 99, expenseMinor: 150000 });
     expect(await service.getTotals("owner", { category: "altro" })).toEqual({ count: 1, incomeMinor: 99, expenseMinor: 0 });
+  });
+
+  it("counts imported rows by what the database wrote, reporting existing ones as duplicates", async () => {
+    supabase.respond = (call) => (call.action === "upsert"
+      ? { data: call.payload.slice(1).map((row) => ({ id: row.id })) }
+      : { data: [] });
+    const item = (id) => ({ type: "expense", amountMinor: 100, description: "Riga", category: "casa", dateKey: "2026-09-01", clientRequestId: id });
+    const outcome = await service.addBatch("owner", [item("a"), item("b"), item("c")]);
+    expect(outcome).toEqual({ imported: 2, duplicates: 1, failed: [] });
+    const upsert = supabase.calls.find((call) => call.action === "upsert");
+    expect(upsert.options).toEqual({ onConflict: "id", ignoreDuplicates: true });
   });
 
   it("orders transactions with the same civil date by a stable secondary key", () => {
@@ -133,12 +153,14 @@ describe("transaction cache freshness", () => {
     expect(update.mock.calls[1][0][0].id).toBe("local");
 
     supabase.respond = () => rows("remote");
-    supabase.channels[0].handlers[0]({ eventType: "INSERT" });
+    supabase.channels[0].handlers[0]({ payload: { table: "transactions" } });
     await vi.waitFor(() => expect(update).toHaveBeenCalledTimes(3));
     expect(update.mock.calls[2][0][0].id).toBe("remote");
 
     stop();
-    expect(supabase.removeChannel).toHaveBeenCalledWith(supabase.channels[0]);
+    expect(supabase.channels[0].name).toBe("user:owner");
+    // The shared private channel is left after a short grace period.
+    await vi.waitFor(() => expect(supabase.removeChannel).toHaveBeenCalledWith(supabase.channels[0]), { timeout: 2000 });
   });
 
   it("invalidates ranges and counts before notifying subscribers", async () => {

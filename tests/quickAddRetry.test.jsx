@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, expect, it, vi } from 'vitest';
 import QuickAddForm from '../src/components/Dashboard/QuickAddForm.jsx';
 const mocks=vi.hoisted(()=>({add:vi.fn(),t:k=>k,categories:[{value:'altro',label:'Altro'}],notification:{error:vi.fn()}}));
-vi.mock('../src/context/UnifiedTransactionProvider.jsx',()=>({useUnifiedTransactions:()=>({addTransaction:mocks.add,isDemo:false,canAddMoreTransactions:true,transactions:[]})}));
+vi.mock('../src/context/UnifiedTransactionProvider.jsx',()=>({useUnifiedTransactions:()=>({addTransaction:mocks.add,isLocal:false,canAddMoreTransactions:true,transactions:[]}), useTransactionActions: ()=>({addTransaction:mocks.add,isLocal:false,canAddMoreTransactions:true,transactions:[]})}));
 vi.mock('../src/utils/categories.jsx',()=>({useCategories:()=>({visibleExpenseCategories:mocks.categories,visibleIncomeCategories:mocks.categories})}));
 vi.mock('../src/utils/notificationUtils.jsx',()=>({useNotification:()=>mocks.notification}));
 vi.mock('react-i18next',()=>({useTranslation:()=>({t:mocks.t})}));

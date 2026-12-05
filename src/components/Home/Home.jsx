@@ -2,7 +2,7 @@ import { Suspense, useEffect } from "react";
 import PropTypes from "prop-types";
 import { useNavigate } from "../../router/RouterProvider";
 import { useAuth } from "../../context/AuthProvider.jsx";
-import { useUnifiedTransactions } from "../../context/UnifiedTransactionProvider.jsx";
+import { useTransactionActions } from "../../context/UnifiedTransactionProvider.jsx";
 import { isWeb } from "../../platform/index.js";
 import lazyWithRetry from "../../utils/lazyWithRetry.js";
 import LandingPage from "./LandingPage";
@@ -18,21 +18,20 @@ const Onboarding = lazyWithRetry(() => import("../Onboarding/Onboarding"));
 const Home = ({ onboarding = false }) => {
   const navigate = useNavigate();
   const { currentUser, loading: authLoading } = useAuth();
-  const { isDemo, loading: transactionsLoading } = useUnifiedTransactions();
+  const { isLocal, loading: transactionsLoading } = useTransactionActions();
 
-  // Se autenticato o demo, reindirizza
+  // Signed in, or using the app without an account: straight into the app.
   useEffect(() => {
-    if (currentUser || isDemo) {
+    if (currentUser || isLocal) {
       navigate("/dashboard", { replace: true });
     }
-  }, [currentUser, isDemo, navigate]);
+  }, [currentUser, isLocal, navigate]);
 
-  // Mostra solo il loader finché uno dei due loading è true OPPURE non è ancora chiaro se c'è utente o demo
-  if (authLoading || transactionsLoading || typeof currentUser === "undefined" || typeof isDemo === "undefined") {
+  if (authLoading || transactionsLoading || typeof currentUser === "undefined") {
     return <LoadingWrapper loading={true}>{null}</LoadingWrapper>;
   }
 
-  if (currentUser || isDemo) return null;
+  if (currentUser || isLocal) return null;
 
   if (onboarding || !isWeb()) {
     return (

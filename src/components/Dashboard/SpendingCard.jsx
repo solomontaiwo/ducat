@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import PropTypes from "prop-types";
 import { differenceInCalendarDays } from "date-fns";
 import { useTranslation } from "react-i18next";
-import Skeleton from "react-loading-skeleton";
+import Skeleton from "../ui/skeleton.jsx";
 import { FiChevronRight } from "react-icons/fi";
 import { Link } from "../../router/RouterProvider";
 import { usePlanning } from "../../context/PlanningProvider.jsx";

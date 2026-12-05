@@ -4,7 +4,35 @@ import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { createRecoveryVault, createVaultKeys, newRecoveryCode, unwrapVaultKey, vaultCrypto } from "../../src/utils/vaultCrypto.js";
 
-test("landing supports demo navigation without serious accessibility violations", async ({ page }) => {
+// The landing page's "use without an account": the whole app, data on this device.
+const USE_LOCAL = /^(usa senza account|use without an account)$/i;
+const startLocalMode = async (page, path) => {
+  await page.getByRole("button", { name: USE_LOCAL }).first().click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  if (path) {
+    await page.evaluate((target) => {
+      window.history.pushState({}, "", `/${target}`);
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    }, path);
+    await expect(page).toHaveURL(new RegExp(`/${path}$`));
+  }
+};
+// What the local mode keeps in IndexedDB (records by kind, then id).
+const readLocalData = (page) => page.evaluate(() => new Promise((resolve, reject) => {
+  const request = indexedDB.open("ducat-local", 1);
+  request.onupgradeneeded = () => request.result.createObjectStore("data");
+  request.onerror = () => reject(request.error);
+  request.onsuccess = () => {
+    const read = request.result.transaction("data").objectStore("data").get("snapshot");
+    read.onerror = () => reject(read.error);
+    read.onsuccess = () => {
+      request.result.close();
+      resolve(read.result?.records ?? null);
+    };
+  };
+}));
+
+test("landing starts the local mode without serious accessibility violations", async ({ page }) => {
   const pageErrors = [];
   const consoleErrors = [];
   const firstPartyFailures = [];
@@ -37,8 +65,8 @@ test("landing supports demo navigation without serious accessibility violations"
   await question.click();
   await expect(answer).toBeHidden();
   await expect(faq.getByRole("link", { name: /centro di supporto/i })).toHaveAttribute("href", /support\/#italiano$/);
-  const demo = page.getByRole("button", { name: /try (the )?demo|prova (la )?demo/i }).first();
-  await expect(demo).toBeVisible();
+  const useLocal = page.getByRole("button", { name: USE_LOCAL }).first();
+  await expect(useLocal).toBeVisible();
   await page.locator(".animate-page-in").evaluateAll((elements) =>
     Promise.all(elements.flatMap((element) => element.getAnimations().map((animation) => animation.finished)))
   );
@@ -46,15 +74,21 @@ test("landing supports demo navigation without serious accessibility violations"
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations.filter((violation) => ["critical", "serious"].includes(violation.impact))).toEqual([]);
 
-  await demo.click();
-  await expect(page).toHaveURL(/\/transactions$/);
+  await useLocal.click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  // The examples show how the app works, and leave with one tap.
+  const samples = page.getByTestId("local-samples-notice");
+  await expect(samples).toBeVisible();
+  await expect(page.getByRole("button", { name: /Stipendio/ }).first()).toBeVisible();
+  await samples.getByRole("button", { name: /rimuovi gli esempi/i }).click();
+  await expect(samples).toBeHidden();
+  await expect(page.getByRole("button", { name: /Stipendio/ })).toHaveCount(0);
   expect(pageErrors).toEqual([]);
   expect(consoleErrors).toEqual([]);
   expect(firstPartyFailures).toEqual([]);
-  await expect(page.getByRole("heading", { level: 1, name: /transactions|movimenti/i })).toBeVisible();
 });
 
-test("the onboarding from the landing page sets up the demo with the person's choices", async ({ page }) => {
+test("the onboarding from the landing page sets up the local mode with the person's choices", async ({ page }) => {
   const pageErrors = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
   await page.goto(".");
@@ -103,11 +137,14 @@ test("the onboarding from the landing page sets up the demo with the person's ch
   await page.goto("transactions");
   await expect(page.getByText("Esselunga").first()).toBeVisible();
   // The rent falls later in the cycle: it is a rule waiting for its date, not a movement yet.
-  const stored = await page.evaluate(() => ({
-    rules: JSON.parse(localStorage.getItem("ducat-demo-recurring")).map((rule) => rule.description),
-    startDay: JSON.parse(localStorage.getItem("ducat-demo-preferences")).monthStartDay,
-  }));
+  const records = await readLocalData(page);
+  const stored = {
+    rules: Object.values(records.recurring).map((rule) => rule.description),
+    startDay: records.preferences.settings.monthStartDay,
+  };
   expect(stored).toEqual({ rules: ["Stipendio", "Affitto"], startDay: 1 });
+  // The person's own numbers: no examples on top.
+  await expect(page.getByTestId("local-samples-notice")).toHaveCount(0);
   expect(pageErrors).toEqual([]);
 });
 
@@ -135,8 +172,8 @@ test("the landing page lets visitors log a first expense and carry it into the o
   await page.getByRole("button", { name: "Indietro" }).click();
   await expect(page.getByRole("button", { name: "Salvata" })).toBeDisabled();
   await expect(page.getByRole("textbox", { name: "Cosa hai pagato?" })).toHaveValue("Pizzeria");
-  // Nothing reaches the demo until the person chooses to continue without an account.
-  expect(await page.evaluate(() => localStorage.getItem("ducat-demo-transactions"))).toBeNull();
+  // Nothing is stored on the device until the person chooses to continue without an account.
+  expect(await page.evaluate(() => localStorage.getItem("ducat-local-mode"))).toBeNull();
   expect(pageErrors).toEqual([]);
 });
 
@@ -735,10 +772,12 @@ test("a sign-up waiting for the confirmation can try the app with local data", a
   await page.getByRole("button", { name: /esplora ducat mentre aspetti|explore ducat while you wait/i }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
   await expect(page.getByRole("status").filter({ hasText: "ada@example.com" })).toBeVisible();
-  // The account pages stay closed until the email is confirmed.
+  // The profile of the local mode leads to the confirmation.
   await page.goto("profile");
+  await expect(page).toHaveURL(/\/profile$/);
+  await page.getByTestId("row-local-confirm").click();
   await expect(page).toHaveURL(/\/verify-email$/);
-  await page.getByRole("button", { name: /continua la prova|continue the trial/i }).click();
+  await page.getByRole("button", { name: /continua su questo dispositivo|continue on this device/i }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
   await page.reload();
   await expect(page).toHaveURL(/\/dashboard$/);
@@ -750,7 +789,7 @@ test("a sign-up waiting for the confirmation can try the app with local data", a
 test("transaction fields remain readable on mobile before and after focus", async ({ page, isMobile }) => {
   test.skip(!isMobile, "Mobile form regression");
   await page.goto(".");
-  await page.getByRole("button", { name: /try (the )?demo|prova (la )?demo/i }).first().click();
+  await startLocalMode(page);
   await page.getByRole("button", { name: ADD_BUTTON }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
@@ -769,10 +808,9 @@ test("transaction fields remain readable on mobile before and after focus", asyn
   expect(viewport).not.toMatch(/user-scalable\s*=\s*no|maximum-scale\s*=\s*1/);
 });
 
-test("adds, edits and deletes a transaction in demo mode", async ({ page, isMobile }) => {
+test("adds, edits and deletes a transaction without an account", async ({ page, isMobile }) => {
   await page.goto(".");
-  await page.getByRole("button", { name: /try (the )?demo|prova (la )?demo/i }).first().click();
-  await expect(page).toHaveURL(/\/transactions$/);
+  await startLocalMode(page, "transactions");
   await page.getByRole("button", { name: ADD_BUTTON }).first().click();
   const dialog = page.getByRole("dialog");
   await dialog.locator("#transaction-amount").fill("12,50");
@@ -819,8 +857,7 @@ for (const colorScheme of ["light", "dark"]) {
   test(`app pages have no serious accessibility violations (${colorScheme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
     await page.goto(".");
-    await page.getByRole("button", { name: /try (the )?demo|prova (la )?demo/i }).first().click();
-    await expect(page).toHaveURL(/\/transactions$/);
+    await startLocalMode(page, "transactions");
     const closeToast = page.getByRole("button", { name: /chiudi notifica|close notification/i }).first();
     if (await closeToast.isVisible()) {
       await closeToast.click();
@@ -842,7 +879,7 @@ for (const colorScheme of ["light", "dark"]) {
 test("pages never scroll horizontally on mobile, even with long descriptions", async ({ page, isMobile }) => {
   test.skip(!isMobile, "Mobile layout regression");
   await page.goto(".");
-  await page.getByRole("button", { name: /try (the )?demo|prova (la )?demo/i }).first().click();
+  await startLocalMode(page);
   await page.getByRole("button", { name: ADD_BUTTON }).click();
   const dialog = page.getByRole("dialog");
   await dialog.locator("#transaction-amount").fill("1234,56");
@@ -865,7 +902,7 @@ test("pages never scroll horizontally on mobile, even with long descriptions", a
 test("desktop dashboard uses the window and keeps quick entry fields separate", async ({ page, isMobile }) => {
   test.skip(isMobile, "Desktop quick entry");
   await page.goto(".");
-  await page.getByRole("button", { name: /try (the )?demo|prova (la )?demo/i }).first().click();
+  await startLocalMode(page);
   await page.getByRole("link", { name: /^(panoramica|overview)$/i }).click();
   const form = page.getByRole("form", { name: /aggiunta rapida|quick add/i });
   for (const width of [1920, 1200, 1024]) {
@@ -892,8 +929,7 @@ test("desktop workspaces keep transaction details and budget controls usable whe
   test.skip(isMobile, "Desktop workspaces");
   await page.setViewportSize({ width: 1024, height: 720 });
   await page.goto(".");
-  await page.getByRole("button", { name: /prova (la )?demo/i }).first().click();
-  await expect(page).toHaveURL(/transactions$/);
+  await startLocalMode(page, "transactions");
   const sidebar = page.locator(".app-sidebar");
   expect((await sidebar.boundingBox()).width).toBeLessThan(90);
 
@@ -939,7 +975,7 @@ test("a wide Mac workspace fills the space beside the sidebar and scales with pr
   test.skip(isMobile, "Mac window layout");
   await page.setViewportSize({ width: 2560, height: 1200 });
   await page.goto(".");
-  await page.evaluate(() => localStorage.setItem("ducat-demo-enabled", "true"));
+  await page.evaluate(() => localStorage.setItem("ducat-local-mode", "true"));
   await page.goto("dashboard");
   const dashboard = page.locator(".dashboard-page");
   await expect(dashboard).toBeVisible();
@@ -1154,7 +1190,7 @@ test("iPhone Duo outer screen: transaction actions rise from the bottom and the 
   await context.close();
 });
 
-// Demo transactions dated today in local time (sv-SE gives YYYY-MM-DD): the app
+// Old-demo transactions (converted to local data on start) dated today in local time (sv-SE gives YYYY-MM-DD): the app
 // files transactions by local day, not UTC.
 const openDuoDemo = async (browser, viewport, transactions) => {
   const context = await browser.newContext({ viewport, isMobile: true, hasTouch: true, locale: "it-IT" });
@@ -1528,21 +1564,20 @@ test("main tabs stay as they were left and switch without skeletons", async ({ p
   // Same filter and same position, with no loading placeholders.
   await expect(page.getByRole("button", { name: /^(uscite|expenses)$/i })).toHaveAttribute("aria-pressed", "true");
   expect(Math.abs(await page.evaluate(() => window.scrollY) - scrolled)).toBeLessThan(4);
-  await expect(page.locator(".react-loading-skeleton:visible")).toHaveCount(0);
+  await expect(page.locator(".skeleton:visible")).toHaveCount(0);
 
   // Insights was warmed up in the background: it opens without a skeleton.
   await page.waitForFunction(() => document.querySelector('[data-tab-page="/analytics"]') !== null);
   await tabBar.getByRole("button", { name: /^(analisi|insights)/i }).click();
   await expect(page).toHaveURL(/\/analytics$/);
   await expect(page.getByRole("heading", { level: 1, name: /analisi|insights/i })).toBeVisible();
-  await expect(page.locator(".react-loading-skeleton:visible")).toHaveCount(0);
+  await expect(page.locator(".skeleton:visible")).toHaveCount(0);
 });
 
 test("a horizontal swipe does not change page on mobile", async ({ page, isMobile }) => {
   test.skip(!isMobile, "Touch gesture regression");
   await page.goto(".");
-  await page.getByRole("button", { name: /try (the )?demo|prova (la )?demo/i }).first().click();
-  await expect(page).toHaveURL(/\/transactions$/);
+  await startLocalMode(page, "transactions");
   await page.locator("main h1:visible").evaluate((element) => {
     const touch = (x) => new Touch({ identifier: 1, target: element, clientX: x, clientY: 200 });
     element.dispatchEvent(new TouchEvent("touchstart", { bubbles: true, touches: [touch(320)], changedTouches: [touch(320)] }));
@@ -1560,7 +1595,7 @@ const goTo = (page, path) => page.evaluate((target) => {
 
 test("suggests the category and turns a movement into a recurring one", async ({ page }) => {
   await page.goto(".");
-  await page.getByRole("button", { name: /prova (la )?demo/i }).first().click();
+  await startLocalMode(page);
   await page.getByRole("button", { name: ADD_BUTTON }).first().click();
   const dialog = page.getByRole("dialog");
   await dialog.locator("#transaction-amount").fill("13,99");
@@ -1600,8 +1635,7 @@ test("suggests the category and turns a movement into a recurring one", async ({
 
 test("budgets appear on the overview only once set", async ({ page, isMobile }) => {
   await page.goto(".");
-  await page.getByRole("button", { name: /prova (la )?demo/i }).first().click();
-  await expect(page).toHaveURL(/\/transactions$/);
+  await startLocalMode(page, "transactions");
   await goTo(page, "dashboard");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   const spending = page.getByRole("region", { name: /dove vanno i soldi/i });
@@ -1630,14 +1664,13 @@ test("budgets appear on the overview only once set", async ({ page, isMobile }) 
 test("mobile header keeps the profile shortcut clear of other controls", async ({ page, isMobile }) => {
   test.skip(!isMobile, "Mobile header");
   await page.goto(".");
-  await page.getByRole("button", { name: /prova (la )?demo/i }).first().click();
-  await expect(page).toHaveURL(/\/transactions$/);
+  await startLocalMode(page, "transactions");
   const nav = page.getByRole("navigation", { name: /navigazione principale/i });
   await expect(nav.getByRole("button")).toHaveCount(4);
   for (const path of ["dashboard", "transactions", "analytics"]) {
     await goTo(page, path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    const shortcut = page.getByRole("link", { name: /registrati/i });
+    const shortcut = page.locator('[data-testid="header-profile"]:visible');
     await expect(shortcut).toBeVisible();
     const box = await shortcut.boundingBox();
     const overlaps = await page.evaluate(({ x, y, width, height }) => [...document.querySelectorAll("main header *")]
@@ -1653,35 +1686,59 @@ test("mobile header keeps the profile shortcut clear of other controls", async (
 
 test("a payday month start moves the overview period", async ({ page }) => {
   await page.goto(".");
+  // Kept by the old demo: carried into the local data when it starts.
   await page.evaluate(() => localStorage.setItem("ducat-demo-preferences", JSON.stringify({ monthStartDay: 27 })));
-  await page.getByRole("button", { name: /prova (la )?demo/i }).first().click();
-  await expect(page).toHaveURL(/\/transactions$/);
-  await goTo(page, "dashboard");
+  await startLocalMode(page);
   await expect(page.getByTestId("cycle-range")).toHaveText(/27 \w+ – 26 \w+/);
 });
 
-test('starting demo again preserves saved user transactions', async ({ page }) => {
-  await page.goto('.');
-  await page.evaluate(() => {
-    localStorage.setItem('ducat-demo-transactions', JSON.stringify([{
-      id: 'saved-restart', type: 'expense', amountMinor: 1250, currency: 'EUR', description: 'Movimento conservato',
-      category: 'altro', dateKey: '2026-01-01', isSample: false,
-    }]));
-  });
-  await page.getByRole('button', { name: /try (the )?demo|prova (la )?demo/i }).first().click();
-  await page.getByRole('searchbox').fill('Movimento conservato');
-  await expect(page.getByRole('button', { name: /Movimento conservato/ })).toBeVisible();
-  const ids = await page.evaluate(() => JSON.parse(localStorage.getItem('ducat-demo-transactions')).map(item => item.id));
-  expect(ids).toEqual(['saved-restart']);
+test("local data stays after a reload and leaves the device from the profile", async ({ page }) => {
+  await page.goto(".");
+  await startLocalMode(page);
+  await page.getByRole("button", { name: ADD_BUTTON }).first().click();
+  const dialog = page.getByRole("dialog");
+  await dialog.locator("#transaction-amount").fill("8,40");
+  await dialog.locator("#transaction-description").fill("Colazione al bar");
+  await dialog.getByRole("button", { name: /8,40/ }).click();
+  await expect(dialog).toBeHidden();
   await page.reload();
-  await page.getByRole('searchbox').fill('Movimento conservato');
-  await expect(page.getByRole('button', { name: /Movimento conservato/ })).toBeVisible();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page.getByRole("button", { name: /Colazione al bar/ }).first()).toBeVisible();
+  expect(Object.values((await readLocalData(page)).transactions).map((item) => item.description)).toContain("Colazione al bar");
+
+  await goTo(page, "profile");
+  await expect(page.getByText("Su questo dispositivo", { exact: true }).first()).toBeVisible();
+  await page.getByTestId("row-delete-local").click();
+  await page.getByTestId("confirm-delete-local").click();
+  await expect(page).not.toHaveURL(/\/(dashboard|profile)$/);
+  expect(await readLocalData(page)).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem("ducat-local-mode"))).toBeNull();
+  await page.goto("dashboard");
+  await expect(page).toHaveURL(/\/login$/);
 });
 
-test("inline amount calculator, privacy mode toggle and category drill-down work in demo mode", async ({ page }) => {
+test("old demo data becomes local data and survives a reload", async ({ page }) => {
   await page.goto(".");
-  await page.getByRole("button", { name: /try (the )?demo|prova (la )?demo/i }).first().click();
-  await expect(page).toHaveURL(/\/transactions$/);
+  await page.evaluate(() => {
+    localStorage.setItem("ducat-demo-enabled", "true");
+    localStorage.setItem("ducat-demo-transactions", JSON.stringify([{
+      id: "saved-restart", type: "expense", amountMinor: 1250, currency: "EUR", description: "Movimento conservato",
+      category: "altro", dateKey: "2026-01-01", isSample: false,
+    }]));
+  });
+  await page.goto("transactions");
+  await page.getByRole("searchbox").fill("Movimento conservato");
+  await expect(page.getByRole("button", { name: /Movimento conservato/ })).toBeVisible();
+  expect(Object.keys((await readLocalData(page)).transactions)).toEqual(["local_saved-restart"]);
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith("ducat-demo-")))).toEqual([]);
+  await page.reload();
+  await page.getByRole("searchbox").fill("Movimento conservato");
+  await expect(page.getByRole("button", { name: /Movimento conservato/ })).toBeVisible();
+});
+
+test("inline amount calculator, privacy mode toggle and category drill-down work without an account", async ({ page }) => {
+  await page.goto(".");
+  await startLocalMode(page, "transactions");
 
   // 1. Inline calculator in TransactionForm
   await page.getByRole("button", { name: ADD_BUTTON }).first().click();
@@ -1711,8 +1768,7 @@ test("inline amount calculator, privacy mode toggle and category drill-down work
 
 test("quick-add deep link, sorting, bulk recategorization, annual recap and shortcuts work", async ({ page, isMobile }) => {
   await page.goto(".");
-  await page.getByRole("button", { name: /try (the )?demo|prova (la )?demo/i }).first().click();
-  await expect(page).toHaveURL(/\/transactions$/);
+  await startLocalMode(page, "transactions");
 
   // 1. Quick-add URL prefill (used by iOS Quick Actions & Shortcuts)
   await page.evaluate(() => {
@@ -1748,13 +1804,13 @@ test("quick-add deep link, sorting, bulk recategorization, annual recap and shor
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toBeHidden();
     await page.getByRole("radio", { name: /^(mese|month)$/i }).click();
-    const yTicks = page.locator(".analytics-trend .recharts-yAxis-tick-labels .recharts-cartesian-axis-tick-value");
+    const yTicks = page.locator(".analytics-trend .chart-y-axis text");
     await expect(yTicks.first()).toContainText("€");
     await page.keyboard.press("p");
     await expect(page.locator("html")).toHaveClass(/privacy-masked/);
     // The chart's scale is masked too, not only the amounts.
     await expect(yTicks.first()).toHaveText("•••");
-    await expect(page.locator(".analytics-trend .recharts-yAxis-tick-labels")).not.toContainText("€");
+    await expect(page.locator(".analytics-trend .chart-y-axis")).not.toContainText("€");
     await page.keyboard.press("p");
     await expect(page.locator("html")).not.toHaveClass(/privacy-masked/);
     await expect(yTicks.first()).toContainText("€");
@@ -1765,8 +1821,7 @@ test("the movement list has one view at every width, with the detail panel besid
   test.skip(testInfo.project.name !== "chromium", "Controls its own window size");
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto(".");
-  await page.getByRole("button", { name: /prova (la )?demo/i }).first().click();
-  await expect(page).toHaveURL(/\/transactions$/);
+  await startLocalMode(page, "transactions");
   // No view switch and no table: the grouped cards, with their amounts.
   await expect(page.getByRole("button", { name: /vista tabella/i })).toHaveCount(0);
   await expect(page.getByRole("table")).toHaveCount(0);
@@ -1783,8 +1838,7 @@ test("the movement list has one view at every width, with the detail panel besid
 test("transaction modal opens centered on desktop and animates open and close", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto(".");
-  await page.getByRole("button", { name: /try (the )?demo|prova (la )?demo/i }).first().click();
-  await expect(page).toHaveURL(/\/transactions$/);
+  await startLocalMode(page, "transactions");
   await page.getByRole("button", { name: ADD_BUTTON }).first().click();
 
   const viewport = page.viewportSize();
@@ -1841,8 +1895,7 @@ test("transaction modal opens centered on desktop and animates open and close", 
 
 test("advanced filters, future scheduled transactions and safe bulk delete with undo work", async ({ page }) => {
   await page.goto(".");
-  await page.getByRole("button", { name: /try (the )?demo|prova (la )?demo/i }).first().click();
-  await expect(page).toHaveURL(/\/transactions$/);
+  await startLocalMode(page, "transactions");
 
   // 1. Add a future/scheduled expense and verify its badge.
   await page.getByRole("button", { name: ADD_BUTTON }).first().click();
@@ -1887,8 +1940,7 @@ test("advanced filters, future scheduled transactions and safe bulk delete with 
 test("a future expense is included in the forecast but not the current balance", async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 10, 12, 12));
   await page.goto(".");
-  await page.getByRole("button", { name: /prova (la )?demo/i }).first().click();
-  await expect(page).toHaveURL(/\/transactions$/);
+  await startLocalMode(page, "transactions");
   await goTo(page, "dashboard");
   const summary = page.getByRole("region", { name: /riepilogo/i });
   await expect(summary).toContainText("2.425,00");

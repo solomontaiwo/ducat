@@ -4,12 +4,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FiChevronLeft } from "react-icons/fi";
 import { useNavigate } from "../../router/RouterProvider";
-import { useUnifiedTransactions } from "../../context/UnifiedTransactionProvider.jsx";
+import { useTransactionActions } from "../../context/UnifiedTransactionProvider.jsx";
 import { Button } from "../ui/button";
 import { MOBILE, DESKTOP, runtime } from "../../platform/index.js";
 import { hapticTap } from "../../platform/haptics.js";
 import {
-  DEFAULT_PAYDAY, applyPlanToDemo, buildPlan, clearOnboardingDraft, clearPendingSetup, incomeRange,
+  DEFAULT_PAYDAY, buildPlan, clearOnboardingDraft, clearPendingSetup, incomeRange,
   readOnboardingDraft, saveOnboardingDraft, savePendingSetup,
 } from "../../utils/onboardingSetup.js";
 import { ExpenseStep, FixedStep, MonthStep, PrivacyStep, ReadyStep, WelcomeStep } from "./OnboardingSteps.jsx";
@@ -68,12 +68,12 @@ const useUnlockMethod = () => {
 /**
  * First-run experience: six short steps where the visitor uses Ducat with
  * their own numbers instead of reading about it. The choices become the
- * demo's data or, after sign-up, the new account's.
+ * local mode's data or, after sign-up, the new account's.
  */
 const Onboarding = () => {
   const { t } = useTranslation("onboarding");
   const navigate = useNavigate();
-  const { startDemo } = useUnifiedTransactions();
+  const { startLocal } = useTransactionActions();
   const currency = useMemo(onboardingCurrency, []);
   const today = useMemo(() => new Date(), []);
   const [state, setState] = useState(() => restoreDraft(currency) || {
@@ -190,18 +190,24 @@ const Onboarding = () => {
     navigate("/register");
   };
 
-  const continueWithoutAccount = () => {
+  const continueWithoutAccount = async () => {
     if (busy) return;
     hapticTap("medium");
     setBusy(true);
     try {
-      const hasData = applyPlanToDemo(buildPlan(finalSetup(), new Date()));
+      const [{ getLocalStore }, { applyPlanToLocal, migrateLegacyDemo }] = await Promise.all([
+        import("../../services/localStore.js"),
+        import("../../services/localData.js"),
+      ]);
+      const store = await getLocalStore();
+      await migrateLegacyDemo(store);
+      const hasData = await applyPlanToLocal(store, buildPlan(finalSetup(), new Date()));
       clearPendingSetup();
       clearOnboardingDraft();
-      startDemo({ seed: !hasData });
+      startLocal({ seed: !hasData });
       navigate("/dashboard");
     } catch (failure) {
-      console.error("Unable to prepare the demo from the onboarding", failure);
+      console.error("Unable to prepare the local mode from the onboarding", failure);
       setError(t("ready.error"));
       setBusy(false);
     }
@@ -225,7 +231,7 @@ const Onboarding = () => {
 
   const footer = {
     0: { primary: t("welcome.start"), onPrimary: () => goTo(1), secondary: t("welcome.login"), onSecondary: () => { hapticTap(); navigate("/login"); } },
-    [LAST]: { primary: t("ready.create"), onPrimary: createAccount, secondary: t("ready.demo"), onSecondary: continueWithoutAccount },
+    [LAST]: { primary: t("ready.create"), onPrimary: createAccount, secondary: t("ready.local"), onSecondary: continueWithoutAccount },
   }[state.step] || { primary: t("continue"), onPrimary: () => goTo(state.step + 1) };
 
   return (

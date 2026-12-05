@@ -7,7 +7,6 @@ import Sheet from "../ui/sheet";
 import { Button } from "../ui/button";
 import { SegmentedField } from "./SegmentedField.jsx";
 import { cn } from "../../lib/utils.js";
-import { useAuth } from "../../context/AuthProvider.jsx";
 import { useUnifiedTransactions } from "../../context/UnifiedTransactionProvider.jsx";
 import { usePlanning } from "../../context/PlanningProvider.jsx";
 import { useCategories } from "../../utils/categories.jsx";
@@ -65,8 +64,7 @@ CategoryItem.propTypes = {
 
 export const CategoriesSheet = ({ open, onClose }) => {
   const { t } = useTranslation();
-  const { currentUser } = useAuth();
-  const { isDemo, transactions } = useUnifiedTransactions();
+  const { ownerId } = useUnifiedTransactions();
   const { preferences, ready, savePreferences } = usePlanning();
   const { expenseCategories, incomeCategories } = useCategories();
   const [type, setType] = useState("expense");
@@ -87,13 +85,9 @@ export const CategoriesSheet = ({ open, onClose }) => {
     const values = [...new Set([...expenseCategories, ...incomeCategories].map((item) => item.value))];
     const load = async () => {
       try {
-        if (isDemo) {
-          const result = {};
-          transactions.forEach((item) => { result[item.category] = (result[item.category] || 0) + 1; });
-          if (!cancelled) setCounts(Object.fromEntries(values.map((value) => [value, result[value] || 0])));
-        } else if (currentUser) {
+        if (ownerId) {
           const { TransactionService } = await import("../../services/transactionService.jsx");
-          const result = await TransactionService.countByCategory(currentUser.uid, values);
+          const result = await TransactionService.countByCategory(ownerId, values);
           if (!cancelled) setCounts(result);
         }
       } catch {

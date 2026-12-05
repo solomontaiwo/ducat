@@ -157,11 +157,8 @@
     "analytics": "Insights",
     "logout": "Logout",
     "register": "Register",
-    "backToHome": "Back to Home",
-    "demoExitConfirm": "You will exit demo mode and return to the landing page. Continue?",
     "add": "New transaction",
     "mainNavigation": "Main navigation",
-    "demoBadge": "Demo: {{count}} of {{max}} transactions",
     "profileAndSettings": "Profile and settings",
     "hideKeyboard": "Hide keyboard",
     "recurring": "Recurring",
@@ -175,9 +172,7 @@
     "lead": "Log an expense in 3 seconds. Ducat tells you what's left, where your money goes and what's coming up.",
     "register": "Create your account",
     "start": "Get started in a minute",
-    "tryDemo": "Try the demo",
     "login": "Log in",
-    "demoNote": "The demo asks for no email: your data stays on your device.",
     "sections": "Sections",
     "preview": {
       "desktop": "Ducat overview in a desktop window with sample data",
@@ -191,13 +186,13 @@
       "privacy": "Read the privacy policy"
     },
     "faq": {
+      "local": {
+        "question": "Can I use Ducat without creating an account?",
+        "answer": "Yes, with every feature. Without an account your data stays only on the device you use, and we never see it. If you create an account later, you can move it there and find it on all your devices."
+      },
       "title": "Frequently asked questions",
       "intro": "The essentials to get started with Ducat.",
       "support": "Visit the support centre",
-      "demo": {
-        "question": "Can I try Ducat without an account?",
-        "answer": "Yes. The demo needs no email and keeps its data on your device. You can add up to 10 personal transactions."
-      },
       "security": {
         "question": "How is my data protected?",
         "answer": "If you enable the encrypted archive, Ducat encrypts your financial data on your device before syncing it. You need to unlock the archive to read it."
@@ -240,9 +235,8 @@
       "everywhereDesc": "Phone and computer, light and dark"
     },
     "compare": {
-      "title": "Demo or account?",
+      "title": "With or without an account?",
       "feature": "Feature",
-      "demo": "Demo",
       "account": "Account",
       "features": "Every feature",
       "movements": "Movements",
@@ -251,11 +245,13 @@
       "unlimited": "unlimited",
       "yes": "yes",
       "no": "no",
-      "note": "You can move from the demo to an account whenever you like."
+      "note": "Create an account whenever you like: what you entered without one comes with you.",
+      "local": "No account",
+      "fileBackup": "File backup and export"
     },
     "final": {
       "title": "Your first movement takes 3 seconds.",
-      "demo": "or try the demo →"
+      "local": "or use it without an account →"
     },
     "download": {
       "nav": "Apps",
@@ -297,14 +293,15 @@
       "support": "Support",
       "privacy": "Privacy",
       "terms": "Terms of use"
-    }
+    },
+    "useLocal": "Use without an account",
+    "localNote": "Without an account your data stays on this device only. You can create an account whenever you like."
   },
   "analytics": {
     "title": "Insights",
     "custom": "Custom...",
     "from": "From",
     "to": "to",
-    "demoDescription": "Demo mode: {{current}} of {{max}} transactions. Sign up to keep your full history.",
     "export": "Export",
     "exportDescription": "Which format do you want for the selected period?",
     "exportCsv": "Export CSV",
@@ -480,28 +477,6 @@
     "investimenti": "Investments",
     "tasse": "Taxes and fees"
   },
-  "demo": {
-    "limitReached": "You have reached the limit of {{limit}} transactions in demo mode. Register for complete functionality!",
-    "sampleSalary": "Salary",
-    "sampleGroceries": "Groceries",
-    "sampleFuel": "Fuel",
-    "deleteError": "Unable to save your changes. Check the available storage.",
-    "pendingTrialNotice": "You are trying Ducat while you wait to confirm {{email}}: your data stays on this device only. Once you confirm and sign in, you can import it into your account.",
-    "confirmEmail": "Confirm email",
-    "import": {
-      "title": "Import your trial movements",
-      "description": "This device holds {{count}} movements you entered during the trial. Add them to your account? Samples, recurring rules and budgets from the trial are not imported.",
-      "action": "Import into my account",
-      "importing": "Importing…",
-      "discard": "Delete from this device",
-      "later": "Later",
-      "discardConfirm": "The trial movements will be deleted from this device and cannot be recovered. Continue?",
-      "done": "Movements imported into your account: {{count}}.",
-      "partial": "Imported {{imported}} movements; {{remaining}} remain on this device. Try again later.",
-      "failed": "Import failed. The movements are still on this device: try again.",
-      "offline": "You are offline. Connect to the Internet to import the movements."
-    }
-  },
   "notifications": {
     "addError": "Error adding transaction",
     "updateError": "Error updating transaction",
@@ -609,9 +584,9 @@
       "sendFailed": "Sending failed. Please try again later.",
       "desktopHint": "After confirming your email in the browser, return here and sign in with your email and password.",
       "desktopLogin": "Go to sign in",
-      "tryHint": "Meanwhile you can try Ducat: your data stays on this device only until you confirm the email, sign in and import it into your account.",
+      "tryHint": "Meanwhile you can use Ducat: your data stays on this device only until you confirm the email, sign in and move it into your account.",
       "tryWhileWaiting": "Explore Ducat while you wait",
-      "continueTrial": "Continue the trial"
+      "continueTrial": "Continue on this device"
     },
     "resetPassword": {
       "title": "New password",
@@ -1058,5 +1033,57 @@
     "title": "This month so far",
     "perDay": "Per day",
     "count": "Transactions"
+  },
+  "local": {
+    "badge": "On this device only",
+    "sidebarHint": "Create an account to find your data on all your devices.",
+    "createAccount": "Create an account",
+    "confirmEmail": "Confirm email",
+    "profileName": "On this device",
+    "pendingNotice": "You are using Ducat while you wait to confirm {{email}}: your data stays on this device only. Once you confirm and sign in, you can move it into your account.",
+    "saveError": "Unable to save on this device. Check the available storage and try again.",
+    "openError": "Unable to open the data saved on this device.",
+    "deleteError": "Unable to delete the data from this device. Please try again.",
+    "samplesNotice_one": "There is one sample transaction, to show you how Ducat works.",
+    "samplesNotice_other": "There are {{count}} sample transactions, to show you how Ducat works.",
+    "removeSamples": "Remove the samples",
+    "samples": {
+      "salary": "Salary",
+      "groceries": "Groceries",
+      "fuel": "Fuel"
+    },
+    "import": {
+      "title": "Data saved on this device",
+      "description": "You used Ducat on this device without an account: {{summary}}. Move this data into your account? Samples are not copied.",
+      "movements_one": "{{count}} transaction",
+      "movements_other": "{{count}} transactions",
+      "rules_one": "{{count}} recurring item",
+      "rules_other": "{{count}} recurring items",
+      "budgets_one": "{{count}} budget",
+      "budgets_other": "{{count}} budgets",
+      "action": "Move to my account",
+      "importing": "Moving… {{progress}}%",
+      "discard": "Delete from this device",
+      "later": "Later",
+      "discardConfirm": "The data saved on this device will be deleted and cannot be recovered. Continue?",
+      "done_one": "Moved to your account: {{count}} transaction.",
+      "done_other": "Moved to your account: {{count}} transactions.",
+      "partial": "Not everything could be moved ({{count}} items left). The data stays on this device: try again.",
+      "failed": "Moving failed. The data stays on this device: try again.",
+      "offline": "You are offline. Connect to the Internet to move the data into your account."
+    },
+    "profile": {
+      "subtitle": "You use Ducat without an account: your data is saved here only. Remember to make a backup now and then.",
+      "accountTitle": "Account",
+      "confirmSummary": "Confirm {{email}} and sign in to move this data into your account.",
+      "createSummary": "Sync across all your devices. The data on this device moves into the account.",
+      "signIn": "Sign in",
+      "signInSummary": "Already have an account? After signing in you can move this data there.",
+      "deleteTitle": "Delete data from this device",
+      "deleteSummary": "Transactions, recurring items, budgets and preferences saved here",
+      "deleteHelp": "All the data saved on this device will be deleted. There is no copy in the cloud: it cannot be recovered.",
+      "deleteButton": "Delete permanently",
+      "deleteBackupHint": "To keep it, first export a backup from “Your data”."
+    }
   }
 }

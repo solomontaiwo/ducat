@@ -1,0 +1,48 @@
+/* Project utilities. */
+
+@layer utilities {
+  .app-content-safe-mobile {
+    padding-bottom: calc(var(--mobile-nav-height, 76px) + env(safe-area-inset-bottom) + 1.5rem);
+  }
+  /*
+   * Full-width overlays stay clear of the side safe areas: the iPhone Duo
+   * vertical bar and the notch of a phone in landscape.
+   */
+  @media (max-width: 639.98px) {
+    .dialog-safe-x {
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+    .dialog-close-safe {
+      right: calc(0.75rem + env(safe-area-inset-right));
+    }
+  }
+  /*
+   * On the iPhone Duo outer screen, the native vertical bar hosts the Liquid
+   * Glass close button in the thumb zone, so the top-right close button inside
+   * portaled dialogs stays hidden while still callable via ref.
+   */
+  html[data-native-modal-close="true"] .dialog-close-btn {
+    display: none;
+  }
+  html[data-native-modal-close="true"] .sheet-header {
+    padding-right: 1.25rem;
+  }
+  html[data-native-modal-close="true"] .dialog-title-clear {
+    padding-right: 0;
+  }
+  .toast-region {
+    left: calc(50% + (env(safe-area-inset-left) - env(safe-area-inset-right)) / 2);
+    max-width: calc(90vw - env(safe-area-inset-left) - env(safe-area-inset-right));
+  }
+  /* Phone layout without the web tab bar (native tab bar in the vertical bar). */
+  .app-content-safe-bottom {
+    padding-bottom: calc(env(safe-area-inset-bottom) + 1.5rem);
+  }
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}

@@ -38,7 +38,10 @@ const budgets = [
   // Raised from 103 kB: about 102 kB in use after the onboarding, which leaves
   // the room for the next features without loosening the other caps.
   { label: "main", filename: entryMatch[1], maxGzipBytes: 108_000 },
-  { label: "analytics", pattern: /^TransactionAnalytics-[^.]+\.js$/, maxGzipBytes: 150_000 },
+  // About 10 kB since the trend chart is drawn as plain SVG instead of with
+  // Recharts (which alone weighed about 105 kB): a charting library is not
+  // allowed back in unnoticed.
+  { label: "analytics", pattern: /^TransactionAnalytics-[^.]+\.js$/, maxGzipBytes: 20_000 },
   // Every language except Italian (which ships in the main bundle) is a chunk
   // loaded on demand: one `translation-*.js` file per language, all checked
   // against the same cap. The longest languages (German, Polish, Romanian)

@@ -668,3 +668,67 @@ describe("encrypted archive", () => {
     expect((await db.query("select * from public.vault_accounts")).rows).toEqual([]);
   });
 });
+
+describe("private realtime", () => {
+  const messages = () => db.query("select topic, event, payload, private from realtime.messages order by id");
+  const asJoining = async (uid, topic) => {
+    await asUser(uid);
+    await db.query("select set_config('realtime.topic', $1, false)", [topic]);
+  };
+
+  beforeEach(async () => {
+    await asAdmin();
+    await db.exec("delete from realtime.messages; select set_config('realtime.topic', '', false);");
+  });
+
+  it("owned tables are not published through Postgres Changes", async () => {
+    const { rows } = await db.query("select tablename from pg_publication_tables where pubname = 'supabase_realtime' order by tablename");
+    const published = rows.map((row) => row.tablename);
+    for (const table of ["transactions", "recurring", "budgets", "preferences"]) {
+      expect(published).not.toContain(table);
+    }
+  });
+
+  it("tells only the owner's topic that a table changed, once per statement and without row data", async () => {
+    await asUser(ALICE);
+    await db.query(`insert into public.transactions (id, user_id, type, amount_minor, description, category, date_key) values
+      ('a1', $1, 'expense', 100, 'Uno', 'food', '2026-10-01'),
+      ('a2', $1, 'expense', 200, 'Due', 'food', '2026-10-02')`, [ALICE]);
+    await db.query("delete from public.transactions where id = 'a1'");
+    await asAdmin();
+
+    const { rows } = await messages();
+    expect(rows).toEqual([
+      { topic: `user:${ALICE}`, event: "change", payload: { table: "transactions" }, private: true },
+      { topic: `user:${ALICE}`, event: "change", payload: { table: "transactions" }, private: true },
+    ]);
+  });
+
+  // Realtime authorizes a join by reading `realtime.messages` with the topic
+  // being joined set: no rows means the join is refused.
+  it("lets a user join only their own topic", async () => {
+    await asUser(ALICE);
+    await insertTransaction(transaction({ id: "a1" }));
+    await asUser(BOB);
+    await insertTransaction(transaction({ id: "b1", user_id: BOB }));
+
+    await asJoining(BOB, `user:${ALICE}`);
+    expect((await messages()).rows).toEqual([]);
+    await asJoining(ALICE, `user:${ALICE}`);
+    expect((await messages()).rows.length).toBeGreaterThan(0);
+    await asJoining(ALICE, `user:${BOB}`);
+    expect((await messages()).rows).toEqual([]);
+  });
+
+  it("computes totals for a single category", async () => {
+    await asUser(ALICE);
+    await insertTransaction(transaction({ id: "a1", amount_minor: 1500, category: "food" }));
+    await insertTransaction(transaction({ id: "a2", amount_minor: 700, category: "transport" }));
+    await insertTransaction(transaction({ id: "a3", type: "income", amount_minor: 9000, category: "food" }));
+
+    const food = (await db.query("select * from public.transaction_totals(p_category => 'food')")).rows[0];
+    expect(food).toEqual({ count: 2, income_minor: 9000, expense_minor: 1500 });
+    const legacyCall = (await db.query("select * from public.transaction_totals('expense', null, null)")).rows[0];
+    expect(legacyCall).toEqual({ count: 2, income_minor: 0, expense_minor: 2200 });
+  });
+});

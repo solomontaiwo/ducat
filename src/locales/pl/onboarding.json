@@ -105,7 +105,6 @@
   "ready": {
     "title": "Twój Ducat jest gotowy",
     "body": "Załóż konto, a znajdziesz dokładnie to na wszystkich swoich urządzeniach.",
-    "demoNote": "Bez konta dane zostają na tym urządzeniu, maksymalnie {{limit}} transakcji.",
     "income": "Miesięczne wpływy",
     "incomeValue": "{{amount}} · {{day}}. dnia",
     "fixed": "Stałe koszty",
@@ -119,8 +118,9 @@
     "perDay": "Możesz wydać",
     "perDayValue": "{{amount}} dziennie",
     "create": "Załóż konto",
-    "demo": "Kontynuuj bez konta",
-    "error": "Nie udało się przygotować wersji demo na tym urządzeniu. Spróbuj ponownie."
+    "error": "Nie udało się przygotować Ducat na tym urządzeniu. Spróbuj ponownie.",
+    "localNote": "Bez konta Twoje dane pozostają tylko na tym urządzeniu: możesz je przenieść na konto w dowolnym momencie.",
+    "local": "Kontynuuj bez konta"
   },
   "applied": "Twój Ducat jest gotowy: wybory z początku są już na Twoim koncie.",
   "applyFailed": "Nie udało się dokończyć początkowej konfiguracji. Spróbujemy ponownie przy następnym uruchomieniu.",

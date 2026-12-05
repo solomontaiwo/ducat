@@ -16,7 +16,7 @@ vi.mock("../src/context/PlanningProvider.jsx", () => ({
 }));
 vi.mock("../src/context/AuthProvider.jsx", () => ({ useAuth: () => ({ currentUser: mocks.user }) }));
 vi.mock("../src/context/UnifiedTransactionProvider.jsx", () => ({
-  useUnifiedTransactions: () => ({ transactions: mocks.history }),
+  useUnifiedTransactions: () => ({ transactions: mocks.history }), useTransactionActions: () => ({ transactions: mocks.history }),
 }));
 vi.mock("../src/utils/categories.jsx", () => ({
   useCategories: () => ({

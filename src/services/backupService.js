@@ -30,7 +30,8 @@ export const BackupService = {
       preferences: normalizePreferences(snapshot.preferences),
     });
     parseAccountBackup(payload, user.uid);
-    return vault ? { format: "ducat-encrypted-backup", version: 1, ciphertext: await vault.seal(payload, "backup") } : payload;
+    // The local mode has no key to seal with: its backup is plain, like a standard account's.
+    return vault?.seal ? { format: "ducat-encrypted-backup", version: 1, ciphertext: await vault.seal(payload, "backup") } : payload;
   },
 
   restore: async (user, raw, { restoreSettings = false } = {}) => {

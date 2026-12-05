@@ -15,7 +15,7 @@ import { compareTransactions } from "../../utils/transactionOrder.js";
 import { usePlanning } from "../../context/PlanningProvider.jsx";
 import { FREQUENCIES, occurrenceDateKey, occurrenceRequestId } from "../../utils/recurrence.js";
 import { dateLocale, datePattern } from "../../utils/dateLocale.js";
-import { useMediaQuery } from "react-responsive";
+import { useMediaQuery } from "../../hooks/useMediaQuery.js";
 import { FiCamera, FiChevronDown, FiFileText, FiImage, FiLoader } from "react-icons/fi";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";

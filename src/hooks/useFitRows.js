@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { useMediaQuery } from "react-responsive";
+import { useMediaQuery } from "./useMediaQuery.js";
 import { useRouteActive } from "../router/RouterProvider.jsx";
 
 /**

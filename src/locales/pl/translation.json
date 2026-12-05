@@ -157,11 +157,8 @@
     "analytics": "Analizy",
     "logout": "Wyloguj się",
     "register": "Zarejestruj się",
-    "backToHome": "Wróć na stronę główną",
-    "demoExitConfirm": "Wychodzisz z trybu demo i wracasz na stronę główną. Kontynuować?",
     "add": "Nowa transakcja",
     "mainNavigation": "Główna nawigacja",
-    "demoBadge": "Demo: {{count}} z {{max}} transakcji",
     "profileAndSettings": "Profil i ustawienia",
     "hideKeyboard": "Ukryj klawiaturę",
     "recurring": "Cykliczne",
@@ -175,9 +172,7 @@
     "lead": "Zapisz wydatek w 3 sekundy. Ducat pokazuje, ile zostało, na co idą pieniądze i co nadchodzi.",
     "register": "Załóż konto",
     "start": "Zacznij w minutę",
-    "tryDemo": "Wypróbuj demo",
     "login": "Zaloguj się",
-    "demoNote": "Demo nie wymaga adresu e-mail: dane zostają na Twoim urządzeniu.",
     "sections": "Sekcje",
     "preview": {
       "desktop": "Podsumowanie Ducat w oknie komputera z przykładowymi danymi",
@@ -191,13 +186,13 @@
       "privacy": "Przeczytaj politykę prywatności"
     },
     "faq": {
+      "local": {
+        "question": "Czy mogę używać Ducat bez zakładania konta?",
+        "answer": "Tak, ze wszystkimi funkcjami. Bez konta Twoje dane pozostają tylko na urządzeniu, którego używasz, i nigdy ich nie widzimy. Jeśli później utworzysz konto, możesz je tam przenieść i mieć je na wszystkich urządzeniach."
+      },
       "title": "Najczęstsze pytania",
       "intro": "Najważniejsze informacje na start z Ducat.",
       "support": "Przejdź do pomocy",
-      "demo": {
-        "question": "Czy mogę wypróbować Ducat bez konta?",
-        "answer": "Tak. Demo nie wymaga adresu e-mail i zapisuje dane na Twoim urządzeniu. Możesz dodać do 10 własnych transakcji."
-      },
       "security": {
         "question": "Jak chronione są moje dane?",
         "answer": "Po włączeniu zaszyfrowanego archiwum Ducat szyfruje dane finansowe na urządzeniu, zanim zostaną zsynchronizowane. Aby je odczytać, trzeba odblokować archiwum."
@@ -240,9 +235,8 @@
       "everywhereDesc": "Telefon i komputer, jasny i ciemny motyw"
     },
     "compare": {
-      "title": "Demo czy konto?",
+      "title": "Z kontem czy bez?",
       "feature": "Funkcja",
-      "demo": "Demo",
       "account": "Konto",
       "features": "Wszystkie funkcje",
       "movements": "Transakcje",
@@ -251,11 +245,13 @@
       "unlimited": "bez limitu",
       "yes": "tak",
       "no": "nie",
-      "note": "Z demo możesz przejść na konto w dowolnym momencie."
+      "note": "Utwórz konto, kiedy chcesz: to, co wprowadzisz bez konta, przeniesiesz ze sobą.",
+      "local": "Bez konta",
+      "fileBackup": "Kopia i eksport do pliku"
     },
     "final": {
       "title": "Pierwsza transakcja zajmie 3 sekundy.",
-      "demo": "albo wypróbuj demo →"
+      "local": "lub używaj bez konta →"
     },
     "download": {
       "nav": "Aplikacje",
@@ -297,14 +293,15 @@
       "support": "Pomoc",
       "privacy": "Prywatność",
       "terms": "Warunki korzystania"
-    }
+    },
+    "useLocal": "Używaj bez konta",
+    "localNote": "Bez konta Twoje dane pozostają tylko na tym urządzeniu. Konto możesz utworzyć w dowolnym momencie."
   },
   "analytics": {
     "title": "Analizy",
     "custom": "Własny...",
     "from": "Od",
     "to": "do",
-    "demoDescription": "Tryb demo: {{current}} z {{max}} transakcji. Zarejestruj się, aby zachować pełną historię.",
     "export": "Eksportuj",
     "exportDescription": "W jakim formacie wyeksportować wybrany okres?",
     "exportCsv": "Eksportuj CSV",
@@ -482,28 +479,6 @@
     "investimenti": "Inwestycje",
     "tasse": "Podatki i opłaty"
   },
-  "demo": {
-    "limitReached": "Osiągnięto limit {{limit}} transakcji w trybie demo. Zarejestruj się, aby korzystać ze wszystkich funkcji!",
-    "sampleSalary": "Wynagrodzenie",
-    "sampleGroceries": "Zakupy spożywcze",
-    "sampleFuel": "Paliwo",
-    "deleteError": "Nie udało się zapisać zmian. Sprawdź dostępne miejsce w pamięci.",
-    "pendingTrialNotice": "Wypróbowujesz Ducat w oczekiwaniu na potwierdzenie adresu {{email}}: dane zostają tylko na tym urządzeniu. Po potwierdzeniu i zalogowaniu będziesz mógł(-a) zaimportować je na konto.",
-    "confirmEmail": "Potwierdź adres e-mail",
-    "import": {
-      "title": "Zaimportuj transakcje z wersji próbnej",
-      "description": "To urządzenie zawiera transakcje wprowadzone w wersji próbnej: {{count}}. Dodać je do konta? Przykłady, reguły cykliczne i budżety z wersji próbnej nie są importowane.",
-      "action": "Zaimportuj na moje konto",
-      "importing": "Importowanie…",
-      "discard": "Usuń z tego urządzenia",
-      "later": "Później",
-      "discardConfirm": "Transakcje z wersji próbnej zostaną usunięte z tego urządzenia i nie będzie można ich odzyskać. Kontynuować?",
-      "done": "Zaimportowano transakcje na konto: {{count}}.",
-      "partial": "Zaimportowano: {{imported}}; na tym urządzeniu pozostaje: {{remaining}}. Spróbuj ponownie później.",
-      "failed": "Import nie powiódł się. Transakcje nadal są na tym urządzeniu: spróbuj ponownie.",
-      "offline": "Jesteś offline. Połącz się z internetem, aby zaimportować transakcje."
-    }
-  },
   "notifications": {
     "addError": "Błąd podczas dodawania transakcji",
     "updateError": "Błąd podczas aktualizacji transakcji",
@@ -611,9 +586,9 @@
       "sendFailed": "Nie udało się wysłać. Spróbuj ponownie później.",
       "desktopHint": "Po potwierdzeniu adresu e-mail w przeglądarce wróć tutaj i zaloguj się, używając adresu e-mail i hasła.",
       "desktopLogin": "Przejdź do logowania",
-      "tryHint": "W międzyczasie możesz wypróbować Ducat: dane zostają tylko na tym urządzeniu, dopóki nie potwierdzisz adresu e-mail, nie zalogujesz się i nie zaimportujesz ich na konto.",
+      "tryHint": "W międzyczasie możesz korzystać z Ducat: Twoje dane pozostają tylko na tym urządzeniu, dopóki nie potwierdzisz adresu e-mail, nie zalogujesz się i nie przeniesiesz ich na konto.",
       "tryWhileWaiting": "Poznaj Ducat w trakcie oczekiwania",
-      "continueTrial": "Kontynuuj wersję próbną"
+      "continueTrial": "Kontynuuj na tym urządzeniu"
     },
     "resetPassword": {
       "title": "Nowe hasło",
@@ -1082,5 +1057,67 @@
     "title": "Ten miesiąc do tej pory",
     "perDay": "Dziennie",
     "count": "Transakcje"
+  },
+  "local": {
+    "badge": "Tylko na tym urządzeniu",
+    "sidebarHint": "Utwórz konto, aby mieć swoje dane na wszystkich urządzeniach.",
+    "createAccount": "Utwórz konto",
+    "confirmEmail": "Potwierdź e-mail",
+    "profileName": "Na tym urządzeniu",
+    "pendingNotice": "Korzystasz z Ducat, czekając na potwierdzenie adresu {{email}}: Twoje dane pozostają tylko na tym urządzeniu. Po potwierdzeniu i zalogowaniu możesz przenieść je na swoje konto.",
+    "saveError": "Nie można zapisać na tym urządzeniu. Sprawdź wolne miejsce i spróbuj ponownie.",
+    "openError": "Nie można otworzyć danych zapisanych na tym urządzeniu.",
+    "deleteError": "Nie można usunąć danych z tego urządzenia. Spróbuj ponownie.",
+    "samplesNotice_one": "Jest tu {{count}} przykładowa transakcja, która pokazuje, jak działa Ducat.",
+    "samplesNotice_few": "Są tu {{count}} przykładowe transakcje, które pokazują, jak działa Ducat.",
+    "samplesNotice_many": "Jest tu {{count}} przykładowych transakcji, które pokazują, jak działa Ducat.",
+    "samplesNotice_other": "Jest tu {{count}} przykładowej transakcji, które pokazują, jak działa Ducat.",
+    "removeSamples": "Usuń przykłady",
+    "samples": {
+      "salary": "Wynagrodzenie",
+      "groceries": "Zakupy spożywcze",
+      "fuel": "Paliwo"
+    },
+    "import": {
+      "title": "Dane zapisane na tym urządzeniu",
+      "description": "Korzystałeś z Ducat na tym urządzeniu bez konta: {{summary}}. Przenieść te dane na Twoje konto? Przykłady nie są kopiowane.",
+      "movements_one": "{{count}} transakcja",
+      "movements_few": "{{count}} transakcje",
+      "movements_many": "{{count}} transakcji",
+      "movements_other": "{{count}} transakcji",
+      "rules_one": "{{count}} płatność cykliczna",
+      "rules_few": "{{count}} płatności cykliczne",
+      "rules_many": "{{count}} płatności cyklicznych",
+      "rules_other": "{{count}} płatności cyklicznej",
+      "budgets_one": "{{count}} budżet",
+      "budgets_few": "{{count}} budżety",
+      "budgets_many": "{{count}} budżetów",
+      "budgets_other": "{{count}} budżetu",
+      "action": "Przenieś na moje konto",
+      "importing": "Przenoszenie… {{progress}}%",
+      "discard": "Usuń z urządzenia",
+      "later": "Później",
+      "discardConfirm": "Dane zapisane na tym urządzeniu zostaną usunięte i nie będzie można ich odzyskać. Kontynuować?",
+      "done_one": "Przeniesiono na Twoje konto: {{count}} transakcję.",
+      "done_few": "Przeniesiono na Twoje konto: {{count}} transakcje.",
+      "done_many": "Przeniesiono na Twoje konto: {{count}} transakcji.",
+      "done_other": "Przeniesiono na Twoje konto: {{count}} transakcji.",
+      "partial": "Nie udało się przenieść wszystkiego (pozostało elementów: {{count}}). Dane zostają na tym urządzeniu: spróbuj ponownie.",
+      "failed": "Przenoszenie nie powiodło się. Dane zostają na tym urządzeniu: spróbuj ponownie.",
+      "offline": "Jesteś offline. Połącz się z internetem, aby przenieść dane na swoje konto."
+    },
+    "profile": {
+      "subtitle": "Korzystasz z Ducat bez konta: Twoje dane są zapisane tylko tutaj. Pamiętaj, aby co jakiś czas zrobić kopię zapasową.",
+      "accountTitle": "Konto",
+      "confirmSummary": "Potwierdź {{email}} i zaloguj się, aby przenieść te dane na swoje konto.",
+      "createSummary": "Synchronizuj na wszystkich urządzeniach. Dane z tego urządzenia trafią na konto.",
+      "signIn": "Zaloguj się",
+      "signInSummary": "Masz już konto? Po zalogowaniu możesz przenieść tam te dane.",
+      "deleteTitle": "Usuń dane z urządzenia",
+      "deleteSummary": "Transakcje, płatności cykliczne, budżety i preferencje zapisane tutaj",
+      "deleteHelp": "Wszystkie dane zapisane na tym urządzeniu zostaną usunięte. Nie ma kopii w chmurze: nie będzie można ich odzyskać.",
+      "deleteButton": "Usuń na zawsze",
+      "deleteBackupHint": "Jeśli chcesz je zachować, najpierw wyeksportuj kopię zapasową w sekcji „Twoje dane”."
+    }
   }
 }

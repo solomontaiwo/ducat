@@ -169,26 +169,23 @@ describe("recurring reminders", () => {
 });
 
 describe("in-app review prompt", () => {
-  it("ignores web and demo saves, prompts once after MIN_SAVES_BEFORE_PROMPT real saves on mobile", async () => {
+  it("ignores web saves, prompts once after MIN_SAVES_BEFORE_PROMPT real saves on mobile", async () => {
     vi.stubEnv("MODE", "production");
-    expect(await recordPositiveSaveAndMaybeRequestReview({ isDemo: false })).toBe(false);
+    expect(await recordPositiveSaveAndMaybeRequestReview()).toBe(false);
     expect(nativeMock.requestAppReview).not.toHaveBeenCalled();
 
     vi.stubEnv("MODE", "mobile");
-    expect(await recordPositiveSaveAndMaybeRequestReview({ isDemo: true })).toBe(false);
-    expect(nativeMock.requestAppReview).not.toHaveBeenCalled();
-
     for (let index = 1; index < MIN_SAVES_BEFORE_PROMPT; index += 1) {
-      expect(await recordPositiveSaveAndMaybeRequestReview({ isDemo: false })).toBe(false);
+      expect(await recordPositiveSaveAndMaybeRequestReview()).toBe(false);
     }
     expect(nativeMock.requestAppReview).not.toHaveBeenCalled();
 
     // Threshold reached: prompt once
-    expect(await recordPositiveSaveAndMaybeRequestReview({ isDemo: false })).toBe(true);
+    expect(await recordPositiveSaveAndMaybeRequestReview()).toBe(true);
     expect(nativeMock.requestAppReview).toHaveBeenCalledTimes(1);
 
     // Subsequent saves on the same version do not re-prompt
-    expect(await recordPositiveSaveAndMaybeRequestReview({ isDemo: false })).toBe(false);
+    expect(await recordPositiveSaveAndMaybeRequestReview()).toBe(false);
     expect(nativeMock.requestAppReview).toHaveBeenCalledTimes(1);
   });
 });

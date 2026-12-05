@@ -157,11 +157,8 @@
     "analytics": "Analyses",
     "logout": "Se déconnecter",
     "register": "S’inscrire",
-    "backToHome": "Retour à l’accueil",
-    "demoExitConfirm": "Vous allez quitter le mode démo et revenir à la page d’accueil. Continuer ?",
     "add": "Nouvelle opération",
     "mainNavigation": "Navigation principale",
-    "demoBadge": "Démo : {{count}} opérations sur {{max}}",
     "profileAndSettings": "Profil et réglages",
     "hideKeyboard": "Masquer le clavier",
     "recurring": "Récurrentes",
@@ -175,9 +172,7 @@
     "lead": "Enregistrez une dépense en 3 secondes. Ducat vous dit ce qu’il vous reste, où part votre argent et ce qui arrive.",
     "register": "Créer votre compte",
     "start": "Commencer en une minute",
-    "tryDemo": "Essayer la démo",
     "login": "Se connecter",
-    "demoNote": "La démo ne demande aucun e-mail : vos données restent sur votre appareil.",
     "sections": "Sections",
     "preview": {
       "desktop": "Aperçu de Ducat dans une fenêtre de bureau avec des données d’exemple",
@@ -191,13 +186,13 @@
       "privacy": "Lire la politique de confidentialité"
     },
     "faq": {
+      "local": {
+        "question": "Puis-je utiliser Ducat sans créer de compte ?",
+        "answer": "Oui, avec toutes les fonctions. Sans compte, vos données restent uniquement sur l’appareil que vous utilisez, et nous ne les voyons jamais. Si vous créez un compte plus tard, vous pouvez les y transférer et les retrouver sur tous vos appareils."
+      },
       "title": "Questions fréquentes",
       "intro": "L’essentiel pour bien démarrer avec Ducat.",
       "support": "Consulter le centre d’aide",
-      "demo": {
-        "question": "Puis-je essayer Ducat sans compte ?",
-        "answer": "Oui. La démo n’a besoin d’aucun e-mail et garde ses données sur votre appareil. Vous pouvez ajouter jusqu’à 10 opérations personnelles."
-      },
       "security": {
         "question": "Comment mes données sont-elles protégées ?",
         "answer": "Si vous activez l’archive chiffrée, Ducat chiffre vos données financières sur votre appareil avant de les synchroniser. Vous devez déverrouiller l’archive pour les lire."
@@ -240,9 +235,8 @@
       "everywhereDesc": "Téléphone et ordinateur, clair et sombre"
     },
     "compare": {
-      "title": "Démo ou compte ?",
+      "title": "Avec ou sans compte ?",
       "feature": "Fonction",
-      "demo": "Démo",
       "account": "Compte",
       "features": "Toutes les fonctions",
       "movements": "Opérations",
@@ -251,11 +245,13 @@
       "unlimited": "illimitées",
       "yes": "oui",
       "no": "non",
-      "note": "Vous pouvez passer de la démo à un compte quand vous le souhaitez."
+      "note": "Créez un compte quand vous voulez : ce que vous avez saisi sans compte vous suit.",
+      "local": "Sans compte",
+      "fileBackup": "Sauvegarde et export en fichier"
     },
     "final": {
       "title": "Votre première opération prend 3 secondes.",
-      "demo": "ou essayez la démo →"
+      "local": "ou utilisez-le sans compte →"
     },
     "download": {
       "nav": "Apps",
@@ -297,14 +293,15 @@
       "support": "Aide",
       "privacy": "Confidentialité",
       "terms": "Conditions d’utilisation"
-    }
+    },
+    "useLocal": "Utiliser sans compte",
+    "localNote": "Sans compte, vos données restent uniquement sur cet appareil. Vous pouvez créer un compte quand vous voulez."
   },
   "analytics": {
     "title": "Analyses",
     "custom": "Personnalisé...",
     "from": "Du",
     "to": "au",
-    "demoDescription": "Mode démo : {{current}} opérations sur {{max}}. Inscrivez-vous pour conserver tout votre historique.",
     "export": "Exporter",
     "exportDescription": "Quel format souhaitez-vous pour la période sélectionnée ?",
     "exportCsv": "Exporter en CSV",
@@ -481,28 +478,6 @@
     "investimenti": "Investissements",
     "tasse": "Impôts et taxes"
   },
-  "demo": {
-    "limitReached": "Vous avez atteint la limite de {{limit}} opérations en mode démo. Inscrivez-vous pour profiter de toutes les fonctions !",
-    "sampleSalary": "Salaire",
-    "sampleGroceries": "Courses",
-    "sampleFuel": "Carburant",
-    "deleteError": "Impossible d’enregistrer vos modifications. Vérifiez l’espace disponible.",
-    "pendingTrialNotice": "Vous essayez Ducat en attendant de confirmer {{email}} : vos données restent uniquement sur cet appareil. Une fois l’adresse confirmée et votre connexion effectuée, vous pourrez les importer dans votre compte.",
-    "confirmEmail": "Confirmer l’e-mail",
-    "import": {
-      "title": "Importez vos opérations d’essai",
-      "description": "Cet appareil contient {{count}} opérations saisies pendant l’essai. Les ajouter à votre compte ? Les exemples, les règles récurrentes et les budgets de l’essai ne sont pas importés.",
-      "action": "Importer dans mon compte",
-      "importing": "Importation…",
-      "discard": "Supprimer de cet appareil",
-      "later": "Plus tard",
-      "discardConfirm": "Les opérations d’essai seront supprimées de cet appareil et ne pourront pas être récupérées. Continuer ?",
-      "done": "Opérations importées dans votre compte : {{count}}.",
-      "partial": "{{imported}} opérations importées ; {{remaining}} restent sur cet appareil. Réessayez plus tard.",
-      "failed": "L’importation a échoué. Les opérations sont toujours sur cet appareil : réessayez.",
-      "offline": "Vous êtes hors ligne. Connectez-vous à Internet pour importer les opérations."
-    }
-  },
   "notifications": {
     "addError": "Erreur lors de l’ajout de l’opération",
     "updateError": "Erreur lors de la mise à jour de l’opération",
@@ -610,9 +585,9 @@
       "sendFailed": "L’envoi a échoué. Veuillez réessayer plus tard.",
       "desktopHint": "Après avoir confirmé votre e-mail dans le navigateur, revenez ici et connectez-vous avec votre e-mail et votre mot de passe.",
       "desktopLogin": "Aller à la connexion",
-      "tryHint": "En attendant, vous pouvez essayer Ducat : vos données restent uniquement sur cet appareil jusqu’à ce que vous confirmiez l’e-mail, vous connectiez et les importiez dans votre compte.",
+      "tryHint": "En attendant, vous pouvez utiliser Ducat : vos données restent uniquement sur cet appareil jusqu’à ce que vous confirmiez l’e-mail, vous connectiez et les transfériez vers votre compte.",
       "tryWhileWaiting": "Découvrez Ducat en attendant",
-      "continueTrial": "Poursuivre l’essai"
+      "continueTrial": "Continuer sur cet appareil"
     },
     "resetPassword": {
       "title": "Nouveau mot de passe",
@@ -1069,5 +1044,57 @@
     "title": "Ce mois-ci jusqu’ici",
     "perDay": "Par jour",
     "count": "Transactions"
+  },
+  "local": {
+    "badge": "Uniquement sur cet appareil",
+    "sidebarHint": "Créez un compte pour retrouver vos données sur tous vos appareils.",
+    "createAccount": "Créer un compte",
+    "confirmEmail": "Confirmer l’e-mail",
+    "profileName": "Sur cet appareil",
+    "pendingNotice": "Vous utilisez Ducat en attendant la confirmation de {{email}} : vos données restent uniquement sur cet appareil. Après la confirmation et la connexion, vous pourrez les transférer vers votre compte.",
+    "saveError": "Impossible d’enregistrer sur cet appareil. Vérifiez l’espace disponible et réessayez.",
+    "openError": "Impossible d’ouvrir les données enregistrées sur cet appareil.",
+    "deleteError": "Impossible de supprimer les données de cet appareil. Réessayez.",
+    "samplesNotice_one": "Il y a une opération d’exemple, pour vous montrer comment fonctionne Ducat.",
+    "samplesNotice_other": "Il y a {{count}} opérations d’exemple, pour vous montrer comment fonctionne Ducat.",
+    "removeSamples": "Retirer les exemples",
+    "samples": {
+      "salary": "Salaire",
+      "groceries": "Courses",
+      "fuel": "Carburant"
+    },
+    "import": {
+      "title": "Données enregistrées sur cet appareil",
+      "description": "Vous avez utilisé Ducat sur cet appareil sans compte : {{summary}}. Transférer ces données vers votre compte ? Les exemples ne sont pas copiés.",
+      "movements_one": "{{count}} opération",
+      "movements_other": "{{count}} opérations",
+      "rules_one": "{{count}} opération récurrente",
+      "rules_other": "{{count}} opérations récurrentes",
+      "budgets_one": "{{count}} budget",
+      "budgets_other": "{{count}} budgets",
+      "action": "Transférer vers mon compte",
+      "importing": "Transfert… {{progress}} %",
+      "discard": "Supprimer de l’appareil",
+      "later": "Plus tard",
+      "discardConfirm": "Les données enregistrées sur cet appareil seront supprimées et ne pourront pas être récupérées. Continuer ?",
+      "done_one": "Transféré vers votre compte : {{count}} opération.",
+      "done_other": "Transférées vers votre compte : {{count}} opérations.",
+      "partial": "Tout n’a pas pu être transféré ({{count}} éléments en attente). Les données restent sur cet appareil : réessayez.",
+      "failed": "Le transfert a échoué. Les données restent sur cet appareil : réessayez.",
+      "offline": "Vous êtes hors ligne. Connectez-vous à Internet pour transférer les données vers votre compte."
+    },
+    "profile": {
+      "subtitle": "Vous utilisez Ducat sans compte : vos données sont enregistrées uniquement ici. Pensez à faire une sauvegarde de temps en temps.",
+      "accountTitle": "Compte",
+      "confirmSummary": "Confirmez {{email}} et connectez-vous pour transférer ces données vers votre compte.",
+      "createSummary": "Synchronisez sur tous vos appareils. Les données de cet appareil sont transférées vers le compte.",
+      "signIn": "Se connecter",
+      "signInSummary": "Vous avez déjà un compte ? Après la connexion, vous pourrez y transférer ces données.",
+      "deleteTitle": "Supprimer les données de l’appareil",
+      "deleteSummary": "Opérations, opérations récurrentes, budgets et préférences enregistrés ici",
+      "deleteHelp": "Toutes les données enregistrées sur cet appareil seront supprimées. Il n’existe aucune copie dans le cloud : elles ne pourront pas être récupérées.",
+      "deleteButton": "Supprimer définitivement",
+      "deleteBackupHint": "Pour les conserver, exportez d’abord une sauvegarde depuis « Vos données »."
+    }
   }
 }

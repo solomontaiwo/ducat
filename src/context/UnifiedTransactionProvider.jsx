@@ -2,6 +2,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -9,14 +10,15 @@ import {
 } from "react";
 import { useAuth } from "./AuthProvider.jsx";
 import { TransactionProvider, useTransactions } from "./TransactionProvider.jsx";
-import { DemoProvider, useDemo, MAX_DEMO_TRANSACTIONS } from "./DemoProvider.jsx";
 import { useNotification } from "../utils/notificationUtils.jsx";
 import PropTypes from "prop-types";
 import { useTranslation } from 'react-i18next';
 import { usePendingTransactions } from "../hooks/usePendingTransactions.js";
-import { readLocalValue, removeLocalValue, writeLocalValue } from "../utils/storage.js";
-import { DEMO_FLAG_KEY } from "../utils/demoStorage.js";
-import { currentVault } from "../services/vaultSession.js";
+import { readLocalValue } from "../utils/storage.js";
+import { wasLegacyDemoEnabled } from "../utils/legacyDemo.js";
+import { currentVault, setCurrentVault } from "../services/vaultSession.js";
+import { LOCAL_USER_ID, LOGOUT_EVENT, isLocalModeEnabled, setLocalModeEnabled } from "../utils/localMode.js";
+import { isNetworkFailure } from "../utils/networkFailure.js";
 
 const OFFLINE_QUEUE_PREFIX = "ducat-offline-queue:";
 const OFFLINE_MUTATIONS_PREFIX = "ducat-offline-mutations:";
@@ -31,18 +33,21 @@ const runQueue = async (uid, operation, archive = currentVault(uid)) => {
   return runVaultQueue(uid, operation, archive);
 };
 
+const OFFLINE_RETRY_INTERVAL_MS = 30_000;
+
 const EMPTY_PAGE = Object.freeze({ items: [], nextCursor: null, hasMore: false });
 
 // Shared base for every state in which no transaction source is available
 // (booting, unverified account, signed out). Each state overrides only what
 // differs, so the contract of the context lives in exactly one place.
+// `ownerId` is whose data the screens show: the verified account's id, or
+// LOCAL_USER_ID in the local mode (no account, data only on this device).
 const INERT_VALUE = Object.freeze({
   transactions: [],
   loading: false,
   addTransaction: async () => false,
   updateTransaction: async () => false,
   deleteTransaction: async () => false,
-  clearTransactions: () => {},
   fetchAllTransactions: async () => [],
   readCachedTransactions: async () => null,
   getTotalTransactionCount: async () => 0,
@@ -52,11 +57,16 @@ const INERT_VALUE = Object.freeze({
   recentRevision: 0,
   canAddMoreTransactions: false,
   maxTransactions: 0,
-  isDemo: false,
+  ownerId: null,
+  isLocal: false,
   isAuthenticated: false,
-  seedOnMount: false,
-  startDemo: () => false,
-  stopDemo: () => {},
+  localError: false,
+  sampleCount: 0,
+  startLocal: () => false,
+  stopLocal: () => {},
+  retryLocal: () => {},
+  removeSamples: async () => false,
+  clearLocalData: async () => false,
   pendingOfflineCount: 0,
   syncingOfflineQueue: false,
   syncOfflineQueue: async () => ({ synced: 0, failed: 0 }),
@@ -64,10 +74,54 @@ const INERT_VALUE = Object.freeze({
 
 const UnifiedTransactionContext = createContext({ ...INERT_VALUE, loading: true });
 
+// The writes and the few flags most screens need, without the transaction
+// list: components reading only these do not re-render when movements change,
+// and the functions keep the same identity for the life of the data source.
+const ACTION_KEYS = [
+  "addTransaction", "updateTransaction", "deleteTransaction", "startLocal", "stopLocal", "retryLocal",
+  "removeSamples", "clearLocalData", "syncOfflineQueue", "getTotalTransactionCount",
+];
+const STATUS_KEYS = [
+  "loading", "ownerId", "isLocal", "isAuthenticated", "localError", "sampleCount",
+  "canAddMoreTransactions", "maxTransactions", "pendingOfflineCount",
+];
+
+const pickStatus = (value) => Object.fromEntries(STATUS_KEYS.map((key) => [key, value[key]]));
+
+const TransactionActionsContext = createContext({ ...pickStatus({ ...INERT_VALUE, loading: true }),
+  ...Object.fromEntries(ACTION_KEYS.map((key) => [key, INERT_VALUE[key]])) });
+
 export const useUnifiedTransactions = () => useContext(UnifiedTransactionContext);
+export const useTransactionActions = () => useContext(TransactionActionsContext);
+
+/** Publishes `value` on both contexts; the actions call the latest functions. */
+const TransactionContexts = ({ value, children }) => {
+  const latest = useRef(value);
+  useLayoutEffect(() => { latest.current = value; });
+  const actions = useMemo(
+    () => Object.fromEntries(ACTION_KEYS.map((key) => [key, (...args) => latest.current[key](...args)])),
+    []
+  );
+  const statusKey = STATUS_KEYS.map((key) => String(value[key])).join("|");
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `statusKey` stands for the status fields.
+  const status = useMemo(() => pickStatus(value), [statusKey]);
+  const actionsValue = useMemo(() => ({ ...status, ...actions }), [status, actions]);
+  return (
+    <UnifiedTransactionContext.Provider value={value}>
+      <TransactionActionsContext.Provider value={actionsValue}>
+        {children}
+      </TransactionActionsContext.Provider>
+    </UnifiedTransactionContext.Provider>
+  );
+};
+
+TransactionContexts.propTypes = {
+  value: PropTypes.object.isRequired,
+  children: PropTypes.node,
+};
 
 // Wrapper for the signed-in (Supabase) provider
-const AccountTransactionWrapper = ({ children, stopDemo }) => {
+const AccountTransactionWrapper = ({ children, stopLocal }) => {
   const { currentUser } = useAuth();
   const {
     transactions: serverTransactions,
@@ -282,43 +336,72 @@ const AccountTransactionWrapper = ({ children, stopDemo }) => {
     return () => window.removeEventListener("online", handleOnline);
   }, [currentUser, syncOfflineQueue]);
 
-  // Adds a transaction (queues locally when the device is offline)
-  const addTransaction = useCallback(async (transactionData, { silent = false } = {}) => {
-    if (!currentUser) return false;
+  // Changes queued after a failed request while the device looked online get
+  // no "online" event: retry when the app comes back to the foreground and
+  // periodically while something is waiting.
+  const hasPendingChanges = pendingTransactions.length + pendingMutations.length > 0;
+  useEffect(() => {
+    if (!currentUser || !hasPendingChanges) return undefined;
+    const retry = () => {
+      if (isDeviceOffline() || document.visibilityState === "hidden") return;
+      syncOfflineQueue().catch((error) => console.error("Unable to sync offline queue", error));
+    };
+    const timer = setInterval(retry, OFFLINE_RETRY_INTERVAL_MS);
+    const onVisible = () => { if (document.visibilityState === "visible") retry(); };
+    window.addEventListener("focus", retry);
+    window.addEventListener("ducat:app-active", retry);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", retry);
+      window.removeEventListener("ducat:app-active", retry);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [currentUser, hasPendingChanges, syncOfflineQueue]);
 
-    if (typeof navigator !== "undefined" && navigator.onLine === false) {
-      try {
-        const { enqueueOfflineTransaction } = await loadOfflineQueue();
-        const { clientRequestId, ...payload } = transactionData;
-        const result = await runQueue(currentUser.uid, (storage) => enqueueOfflineTransaction(currentUser.uid, payload, { requestId: clientRequestId }, storage));
-        if (!result.ok) {
-          notification.error(t(result.reason === "queue-full" ? "offline.queueFull" : "notifications.addError"));
-          return false;
-        }
-        setPendingTransactions(result.pending);
-        setQueueRevision((value) => value + 1);
-        return true;
-      } catch (error) {
-        console.error("Error queuing offline transaction:", error);
-        notification.error(error.issues ? t("validation.invalidTransaction") : t("notifications.addError"));
+  // Queues a new transaction on the device; it is sent by syncOfflineQueue.
+  const queueAdd = useCallback(async (payload, requestId) => {
+    try {
+      const { enqueueOfflineTransaction } = await loadOfflineQueue();
+      const result = await runQueue(currentUser.uid, (storage) => enqueueOfflineTransaction(currentUser.uid, payload, { requestId }, storage));
+      if (!result.ok) {
+        notification.error(t(result.reason === "queue-full" ? "offline.queueFull" : "notifications.addError"));
         return false;
       }
+      setPendingTransactions(result.pending);
+      setQueueRevision((value) => value + 1);
+      return true;
+    } catch (error) {
+      console.error("Error queuing offline transaction:", error);
+      notification.error(error.issues ? t("validation.invalidTransaction") : t("notifications.addError"));
+      return false;
     }
+  }, [currentUser, notification, t]);
+
+  // Adds a transaction. Without a connection, or when the request cannot reach
+  // the server, it is queued on the device instead of being lost.
+  const addTransaction = useCallback(async (transactionData, { silent = false } = {}) => {
+    if (!currentUser) return false;
+    // The id is fixed before the first attempt: if that attempt did reach the
+    // server, the queued replay finds the row instead of duplicating it.
+    const { clientRequestId = crypto.randomUUID(), ...payload } = transactionData;
+
+    if (isDeviceOffline()) return queueAdd(payload, clientRequestId);
 
     beginProcessing();
     try {
       const { TransactionService } = await import("../services/transactionService.jsx");
-      const { clientRequestId, ...payload } = transactionData;
       await TransactionService.add(currentUser.uid, payload, { requestId: clientRequestId });
       if (!silent) {
         if (import.meta.env.MODE === "mobile") {
           import("../platform/appReview.js")
-            .then(({ recordPositiveSaveAndMaybeRequestReview }) => recordPositiveSaveAndMaybeRequestReview({ isDemo: false }))
+            .then(({ recordPositiveSaveAndMaybeRequestReview }) => recordPositiveSaveAndMaybeRequestReview())
             .catch(() => {});
         }
       }
       return true;
     } catch (error) {
+      if (isNetworkFailure(error)) return queueAdd(payload, clientRequestId);
       console.error("Error adding transaction:", error);
       // Zod validation errors carry English technical messages; show a localized one.
       if (error.issues) {
@@ -330,7 +413,7 @@ const AccountTransactionWrapper = ({ children, stopDemo }) => {
     } finally {
       endProcessing();
     }
-  }, [currentUser, notification, t, beginProcessing, endProcessing]);
+  }, [currentUser, notification, t, beginProcessing, endProcessing, queueAdd]);
 
   // Bulk insert for CSV imports (single chunked upsert on Supabase).
   const addTransactionsBatch = useCallback(async (items = [], { onProgress } = {}) => {
@@ -386,7 +469,7 @@ const AccountTransactionWrapper = ({ children, stopDemo }) => {
       }
     }
 
-    if (isDeviceOffline()) {
+    const queueUpdate = async () => {
       try {
         const { enqueueOfflineUpdate } = await loadOfflineQueue();
         const result = await runQueue(currentUser.uid, (storage) => enqueueOfflineUpdate(currentUser.uid, transactionId, updatedData, storage));
@@ -402,7 +485,9 @@ const AccountTransactionWrapper = ({ children, stopDemo }) => {
         if (!silent) notification.error(error.issues ? t("validation.invalidTransaction") : t("notifications.updateError"));
         return false;
       }
-    }
+    };
+
+    if (isDeviceOffline()) return queueUpdate();
 
     beginProcessing();
     try {
@@ -410,6 +495,7 @@ const AccountTransactionWrapper = ({ children, stopDemo }) => {
       await TransactionService.update(transactionId, updatedData);
       return true;
     } catch (error) {
+      if (isNetworkFailure(error)) return queueUpdate();
       console.error("Error updating transaction:", error);
       if (!silent) notification.error(t('notifications.updateError'));
       return false;
@@ -437,7 +523,7 @@ const AccountTransactionWrapper = ({ children, stopDemo }) => {
       }
     }
 
-    if (isDeviceOffline()) {
+    const queueDelete = async () => {
       try {
         const { enqueueOfflineDelete } = await loadOfflineQueue();
         const result = await runQueue(currentUser.uid, (storage) => enqueueOfflineDelete(currentUser.uid, transactionId, storage));
@@ -453,7 +539,9 @@ const AccountTransactionWrapper = ({ children, stopDemo }) => {
         notification.error(t("notifications.deleteError"));
         return false;
       }
-    }
+    };
+
+    if (isDeviceOffline()) return queueDelete();
 
     beginProcessing();
     try {
@@ -461,6 +549,7 @@ const AccountTransactionWrapper = ({ children, stopDemo }) => {
       await TransactionService.delete(transactionId);
       return true;
     } catch (error) {
+      if (isNetworkFailure(error)) return queueDelete();
       console.error("Error deleting transaction:", error);
       if (!silent) notification.error(t('notifications.deleteError'));
       return false;
@@ -488,9 +577,10 @@ const AccountTransactionWrapper = ({ children, stopDemo }) => {
     rangeCache,
     canAddMoreTransactions: true,
     maxTransactions: Infinity,
+    ownerId: currentUser.uid,
     isAuthenticated: true,
-    // Lets the demo import end the local trial once its data reached the account.
-    stopDemo,
+    // Lets the import end the local mode once its data reached the account.
+    stopLocal,
     pendingOfflineCount: pendingTransactions.length + pendingMutations.length,
     syncingOfflineQueue,
     offlineSyncFailed,
@@ -499,78 +589,187 @@ const AccountTransactionWrapper = ({ children, stopDemo }) => {
   }), [
     transactions, loading, isProcessing, addTransaction, addTransactionsBatch, updateTransaction, deleteTransaction,
     fetchAllTransactions, readCachedTransactions, fetchTransactionPage, getTotalTransactionCount, getTransactionTotals,
-    getFirstTransactionDate, recentRevision, rangeCache, stopDemo, pendingTransactions.length, pendingMutations.length, syncingOfflineQueue, offlineSyncFailed, lastOfflineSync, syncOfflineQueue,
+    getFirstTransactionDate, recentRevision, rangeCache, currentUser.uid, stopLocal, pendingTransactions.length, pendingMutations.length, syncingOfflineQueue, offlineSyncFailed, lastOfflineSync, syncOfflineQueue,
   ]);
 
-  return (
-    <UnifiedTransactionContext.Provider value={value}>
-      {children}
-    </UnifiedTransactionContext.Provider>
-  );
+  return <TransactionContexts value={value}>{children}</TransactionContexts>;
 };
 
-// Wrapper for Demo provider
-const DemoTransactionWrapper = ({ children, startDemo, seedDemo, stopDemo }) => {
+const loadTransactionService = () => import("../services/transactionService.jsx").then((module) => module.TransactionService);
+
+/**
+ * The local mode: the same readers as an account (TransactionProvider with the
+ * local owner id), with writes that go straight to the store on this device.
+ * Nothing waits for the network, so there is no offline queue.
+ */
+const LocalTransactionWrapper = ({ children, store, startLocal, stopLocal, clearLocalData }) => {
   const {
     transactions,
-    revision,
     loading,
-    addTransaction,
-    updateTransaction,
-    deleteTransaction,
-    canAddMoreTransactions,
-    clearTransactions,
-  } = useDemo();
+    recentRevision,
+    fetchAllTransactions,
+    readCachedTransactions,
+    fetchTransactionPage,
+    getTotalTransactionCount,
+    getTransactionTotals,
+    getFirstTransactionDate,
+  } = useTransactions();
+  const notification = useNotification();
+  const { t } = useTranslation();
+  const [rangeCache] = useState(() => new Map());
+  const [sampleCount, setSampleCount] = useState(0);
 
-  // Mock fetchAllTransactions for demo (just returns what we have)
-  const fetchAllTransactions = useCallback(async () => {
-    return transactions;
-  }, [transactions]);
+  useEffect(() => {
+    let active = true;
+    store.summary().then((summary) => { if (active) setSampleCount(summary.samples); }).catch(() => {});
+    return () => { active = false; };
+  }, [store, recentRevision]);
 
-  // Mock getTotalTransactionCount for demo
-  const getTotalTransactionCount = useCallback(async () => {
-    return transactions.length;
-  }, [transactions]);
+  const addTransaction = useCallback(async (transactionData, { silent = false } = {}) => {
+    const { clientRequestId = crypto.randomUUID(), ...payload } = transactionData;
+    try {
+      const TransactionService = await loadTransactionService();
+      await TransactionService.add(LOCAL_USER_ID, payload, { requestId: clientRequestId });
+      if (!silent && import.meta.env.MODE === "mobile") {
+        import("../platform/appReview.js")
+          .then(({ recordPositiveSaveAndMaybeRequestReview }) => recordPositiveSaveAndMaybeRequestReview())
+          .catch(() => {});
+      }
+      return true;
+    } catch (error) {
+      console.error("Error adding a local transaction:", error);
+      notification.error(error.issues ? t("validation.invalidTransaction") : t("local.saveError"));
+      return false;
+    }
+  }, [notification, t]);
 
-  const fetchTransactionPage = useCallback(async ({ pageSize = 40, cursor = 0 } = {}) => {
-    const start = typeof cursor === "number" ? cursor : 0;
-    const items = transactions.slice(start, start + pageSize);
-    return {
-      items,
-      nextCursor: start + items.length,
-      hasMore: start + items.length < transactions.length,
-    };
-  }, [transactions]);
+  const addTransactionsBatch = useCallback(async (items = [], { onProgress } = {}) => {
+    if (!items.length) return { imported: 0, duplicates: 0, failed: [] };
+    const TransactionService = await loadTransactionService();
+    return TransactionService.addBatch(LOCAL_USER_ID, items, { onProgress });
+  }, []);
+
+  const updateTransaction = useCallback(async (transactionId, updatedData, { silent = false } = {}) => {
+    try {
+      const TransactionService = await loadTransactionService();
+      await TransactionService.update(transactionId, updatedData);
+      return true;
+    } catch (error) {
+      console.error("Error updating a local transaction:", error);
+      if (!silent) notification.error(error.issues ? t("validation.invalidTransaction") : t("notifications.updateError"));
+      return false;
+    }
+  }, [notification, t]);
+
+  const deleteTransaction = useCallback(async (transactionId, { silent = false } = {}) => {
+    try {
+      const TransactionService = await loadTransactionService();
+      await TransactionService.delete(transactionId);
+      return true;
+    } catch (error) {
+      // Already gone (a double tap, or another tab): nothing left to do.
+      if (error?.code === "permission-denied") return true;
+      console.error("Error deleting a local transaction:", error);
+      if (!silent) notification.error(t("notifications.deleteError"));
+      return false;
+    }
+  }, [notification, t]);
+
+  const removeSamples = useCallback(async () => {
+    try {
+      const { removeSamples: remove } = await import("../services/localData.js");
+      await remove(store);
+      return true;
+    } catch (error) {
+      console.error("Unable to remove the examples", error);
+      notification.error(t("local.saveError"));
+      return false;
+    }
+  }, [store, notification, t]);
 
   const value = useMemo(() => ({
     ...INERT_VALUE,
     transactions,
     loading,
     addTransaction,
+    addTransactionsBatch,
     updateTransaction,
     deleteTransaction,
-    clearTransactions,
     fetchAllTransactions,
+    readCachedTransactions,
     fetchTransactionPage,
     getTotalTransactionCount,
-    recentRevision: revision,
-    canAddMoreTransactions,
-    maxTransactions: MAX_DEMO_TRANSACTIONS,
-    isDemo: true,
-    seedOnMount: seedDemo,
-    startDemo,
-    stopDemo,
+    getTransactionTotals,
+    getFirstTransactionDate,
+    recentRevision,
+    rangeCache,
+    canAddMoreTransactions: true,
+    maxTransactions: Infinity,
+    ownerId: LOCAL_USER_ID,
+    isLocal: true,
+    sampleCount,
+    startLocal,
+    stopLocal,
+    removeSamples,
+    clearLocalData,
   }), [
-    transactions, revision, loading, addTransaction, updateTransaction, deleteTransaction,
-    clearTransactions, fetchAllTransactions, fetchTransactionPage,
-    getTotalTransactionCount, canAddMoreTransactions, seedDemo, startDemo, stopDemo,
+    transactions, loading, addTransaction, addTransactionsBatch, updateTransaction, deleteTransaction,
+    fetchAllTransactions, readCachedTransactions, fetchTransactionPage, getTotalTransactionCount, getTransactionTotals,
+    getFirstTransactionDate, recentRevision, rangeCache, sampleCount, startLocal, stopLocal, removeSamples, clearLocalData,
   ]);
 
-  return (
-    <UnifiedTransactionContext.Provider value={value}>
-      {children}
-    </UnifiedTransactionContext.Provider>
-  );
+  return <TransactionContexts value={value}>{children}</TransactionContexts>;
+};
+
+/**
+ * Opens the local store while `active`, converts the data of the old demo,
+ * adds the examples when asked, and makes the store the current archive so
+ * the services read and write it.
+ */
+const useLocalStore = (active, seedRequested, onSeeded) => {
+  const [state, setState] = useState({ store: null, error: false });
+  const [attempt, setAttempt] = useState(0);
+  const seedRef = useRef(seedRequested);
+  seedRef.current = seedRequested;
+  const onSeededRef = useRef(onSeeded);
+  onSeededRef.current = onSeeded;
+  const { t } = useTranslation();
+  const tRef = useRef(t);
+  tRef.current = t;
+
+  useEffect(() => {
+    if (!active) {
+      setState((current) => (current.store || current.error ? { store: null, error: false } : current));
+      return undefined;
+    }
+    let cancelled = false;
+    let opened = null;
+    (async () => {
+      const { getLocalStore } = await import("../services/localStore.js");
+      const store = await getLocalStore();
+      const { migrateLegacyDemo, seedSamples } = await import("../services/localData.js");
+      await migrateLegacyDemo(store);
+      if (seedRef.current) {
+        await seedSamples(store, tRef.current);
+        onSeededRef.current?.();
+      }
+      store.requestPersistence().catch(() => {});
+      if (cancelled) return;
+      opened = store;
+      setCurrentVault(store);
+      setState({ store, error: false });
+    })().catch((error) => {
+      console.error("Unable to open the local data", error);
+      if (!cancelled) setState({ store: null, error: true });
+    });
+    return () => {
+      cancelled = true;
+      if (opened && currentVault(LOCAL_USER_ID) === opened) setCurrentVault(null);
+    };
+  }, [active, attempt]);
+
+  const retry = useCallback(() => setAttempt((value) => value + 1), []);
+  return { ...state, retry };
 };
 
 // Main unified provider
@@ -578,25 +777,45 @@ export const UnifiedTransactionProvider = ({ children }) => {
   const { currentUser, loading: authLoading } = useAuth();
   const [wasReady, setWasReady] = useState(() => !authLoading);
   const isReady = wasReady || !authLoading;
-  const [demoEnabled, setDemoEnabled] = useState(() => {
-    return readLocalValue(DEMO_FLAG_KEY) === "true";
-  });
-  const [seedDemo, setSeedDemo] = useState(false);
+  const [localEnabled, setLocalEnabled] = useState(() => isLocalModeEnabled() || wasLegacyDemoEnabled());
+  const [seedRequested, setSeedRequested] = useState(false);
 
-  // `seed: false` skips the sample movements, for a demo the onboarding has
+  // `seed: false` skips the example movements, for a store the onboarding has
   // already filled with the visitor's own numbers.
-  const startDemo = useCallback((options) => {
-    writeLocalValue(DEMO_FLAG_KEY, "true");
-    setDemoEnabled(true);
-    setSeedDemo(options?.seed !== false);
+  const startLocal = useCallback((options) => {
+    setLocalModeEnabled(true);
+    setLocalEnabled(true);
+    setSeedRequested(options?.seed !== false);
     return true;
   }, []);
 
-  const stopDemo = useCallback(() => {
-    removeLocalValue(DEMO_FLAG_KEY);
-    setDemoEnabled(false);
-    setSeedDemo(false);
+  const stopLocal = useCallback(() => {
+    setLocalModeEnabled(false);
+    setLocalEnabled(false);
+    setSeedRequested(false);
   }, []);
+
+  // Removes every local movement, rule and setting from this device.
+  const clearLocalData = useCallback(async () => {
+    stopLocal();
+    try {
+      const [{ localBackend }, { releaseLocalStore }] = await Promise.all([
+        import("../utils/localArchive.js"),
+        import("../services/localStore.js"),
+      ]);
+      await localBackend().clear();
+      await releaseLocalStore();
+      return true;
+    } catch (error) {
+      console.error("Unable to delete the local data", error);
+      return false;
+    }
+  }, [stopLocal]);
+
+  useEffect(() => {
+    window.addEventListener(LOGOUT_EVENT, stopLocal);
+    return () => window.removeEventListener(LOGOUT_EVENT, stopLocal);
+  }, [stopLocal]);
 
   useEffect(() => {
     // Remember once authentication has completed so later refreshes do not reset it.
@@ -605,55 +824,61 @@ export const UnifiedTransactionProvider = ({ children }) => {
     }
   }, [authLoading, wasReady]);
 
+  // The local mode is for whoever has no verified account on this device:
+  // signed out, or signed up and waiting for the confirmation email (there is
+  // no session yet, so nothing can reach the account until they sign in).
+  const localActive = isReady && localEnabled && (!currentUser || Boolean(currentUser.pending));
+  const local = useLocalStore(localActive, seedRequested, () => setSeedRequested(false));
+
   const hasUser = Boolean(currentUser);
   const inertValue = useMemo(() => {
-    if (!isReady) return { ...INERT_VALUE, loading: true, startDemo, stopDemo };
+    const base = { ...INERT_VALUE, startLocal, stopLocal, clearLocalData };
+    if (!isReady) return { ...base, loading: true };
+    if (localActive) {
+      return local.error
+        ? { ...base, isLocal: true, localError: true, retryLocal: local.retry }
+        : { ...base, isLocal: true, loading: true };
+    }
     // Signed in but unverified: row level security would deny every read, so no
     // listener is opened and the UI sees an empty, authenticated state.
-    if (hasUser) return { ...INERT_VALUE, isAuthenticated: true, startDemo, stopDemo };
-    return { ...INERT_VALUE, startDemo, stopDemo };
-  }, [isReady, hasUser, startDemo, stopDemo]);
+    if (hasUser) return { ...base, isAuthenticated: true };
+    return base;
+  }, [isReady, localActive, local.error, local.retry, hasUser, startLocal, stopLocal, clearLocalData]);
 
   if (isReady && currentUser?.emailVerified) {
     return (
       <TransactionProvider>
-        <AccountTransactionWrapper stopDemo={stopDemo}>
+        <AccountTransactionWrapper stopLocal={stopLocal}>
           {children}
         </AccountTransactionWrapper>
       </TransactionProvider>
     );
   }
 
-  // Demo for signed-out visitors, and the local trial for someone who signed
-  // up and is waiting for the confirmation email (there is no session yet, so
-  // nothing can reach the account until the user confirms and signs in).
-  if (isReady && (!currentUser || currentUser.pending) && demoEnabled) {
+  if (localActive && local.store) {
     return (
-      <DemoProvider seedOnMount={seedDemo}>
-        <DemoTransactionWrapper startDemo={startDemo} seedDemo={seedDemo} stopDemo={stopDemo}>
+      <TransactionProvider userId={LOCAL_USER_ID}>
+        <LocalTransactionWrapper store={local.store} startLocal={startLocal} stopLocal={stopLocal} clearLocalData={clearLocalData}>
           {children}
-        </DemoTransactionWrapper>
-      </DemoProvider>
+        </LocalTransactionWrapper>
+      </TransactionProvider>
     );
   }
 
-  return (
-    <UnifiedTransactionContext.Provider value={inertValue}>
-      {children}
-    </UnifiedTransactionContext.Provider>
-  );
+  return <TransactionContexts value={inertValue}>{children}</TransactionContexts>;
 };
 
 AccountTransactionWrapper.propTypes = {
   children: PropTypes.node.isRequired,
-  stopDemo: PropTypes.func.isRequired,
+  stopLocal: PropTypes.func.isRequired,
 };
 
-DemoTransactionWrapper.propTypes = {
+LocalTransactionWrapper.propTypes = {
   children: PropTypes.node.isRequired,
-  startDemo: PropTypes.func.isRequired,
-  seedDemo: PropTypes.bool,
-  stopDemo: PropTypes.func.isRequired,
+  store: PropTypes.object.isRequired,
+  startLocal: PropTypes.func.isRequired,
+  stopLocal: PropTypes.func.isRequired,
+  clearLocalData: PropTypes.func.isRequired,
 };
 
 UnifiedTransactionProvider.propTypes = {

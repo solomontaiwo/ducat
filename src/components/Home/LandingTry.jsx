@@ -28,7 +28,7 @@ const sameCurrencyDraft = (currency) => {
  * The first step of the onboarding, on the website's landing page: visitors
  * log an expense where they are, see the month react, then carry on in the
  * onboarding with that expense already saved. It goes into the onboarding
- * draft, never into the demo.
+ * draft, never into the local data.
  */
 const LandingTry = () => {
   const { t } = useTranslation("onboarding");

@@ -96,7 +96,7 @@ const routeDefinitions = [
   { path: "/dashboard", page: "dashboard", access: "app" },
   { path: "/transactions", page: "transactions", access: "app" },
   { path: "/analytics", page: "analytics", access: "app" },
-  { path: "/profile", page: "profile", access: "authenticated" },
+  { path: "/profile", page: "profile", access: "app" },
   { path: "/updates", page: "updates", access: "app" },
   { path: "/plan", page: "plan", access: "app" },
   { path: "/recurring", page: "recurring", access: "app" },
@@ -105,21 +105,21 @@ const routeDefinitions = [
 
 const AppRouter = () => {
   const { currentUser, loading: authLoading, authStalled } = useAuth();
-  const { isDemo, loading: transactionLoading } = useUnifiedTransactions();
+  const { isLocal, ownerId, loading: transactionLoading } = useUnifiedTransactions();
   const location = useLocation();
 
-  // App sections kept mounted once opened, per signed-in account (or the demo).
-  const session = currentUser?.emailVerified ? currentUser.uid : isDemo ? "demo" : null;
+  // App sections kept mounted once opened, per data owner (an account or the local mode).
+  const session = ownerId || null;
   const [kept, setKept] = useState({ session: null, paths: [] });
   const keptPaths = useMemo(() => (kept.session === session ? kept.paths : []), [kept, session]);
-  const [wave1Paths, wave2Paths] = useMemo(() => warmSectionWaves({ isDemo }), [isDemo]);
+  const [wave1Paths, wave2Paths] = useMemo(() => warmSectionWaves(), []);
 
   useEffect(() => {
     if (isSlowConnection()) return undefined;
 
     const preload = () => {
       if (session) {
-        preloadAppSections({ includeProfile: Boolean(currentUser?.emailVerified) });
+        preloadAppSections({ includeProfile: true });
       } else if (currentUser) {
         routeLoaders.verifyEmail().catch(() => {});
       } else {
@@ -140,11 +140,11 @@ const AppRouter = () => {
   const redirect = route ? resolveRouteAccess({
     access: route.access,
     currentUser,
-    isDemo,
+    isLocal,
     pathname: location.pathname,
   }) : null;
   const ready = !authLoading && !transactionLoading && !(authStalled && !currentUser);
-  const activeTab = ready && route && !redirect && session && isSectionPath(route.path) && (!isDemo || route.path !== "/profile")
+  const activeTab = ready && route && !redirect && session && isSectionPath(route.path)
     ? route.path
     : null;
   // Pages inside the app shell keep the opened sections alive; leaving the app
