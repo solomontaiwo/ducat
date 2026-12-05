@@ -9,12 +9,15 @@ import { Button } from "../components/ui/button";
 import { Navigate, RouteLocationScope, useLocation, useRememberedScroll } from "./RouterProvider";
 import { resolveRouteAccess } from "./accessPolicy";
 import { isSectionPath, isTabPath, warmSectionWaves } from "./tabs.js";
-import { isSlowConnection, preloadAppSections, routeLoaders } from "./routeLoaders.js";
+import { isSlowConnection, loadLocalUnlock, preloadAppSections, routeLoaders } from "./routeLoaders.js";
 import { isWeb } from "../platform/index.js";
 
 const pages = Object.fromEntries(
   Object.entries(routeLoaders).map(([key, loader]) => [key, lazyWithRetry(loader)])
 );
+
+// Asks for the code of the protected local data: its own chunk.
+const LocalUnlockScreen = lazyWithRetry(loadLocalUnlock);
 
 const PageLoader = () => {
   const { t } = useTranslation();
@@ -105,7 +108,7 @@ const routeDefinitions = [
 
 const AppRouter = () => {
   const { currentUser, loading: authLoading, authStalled } = useAuth();
-  const { isLocal, ownerId, loading: transactionLoading } = useUnifiedTransactions();
+  const { isLocal, localLocked, ownerId, loading: transactionLoading } = useUnifiedTransactions();
   const location = useLocation();
 
   // App sections kept mounted once opened, per data owner (an account or the local mode).
@@ -137,12 +140,16 @@ const AppRouter = () => {
   }, [currentUser, session]);
 
   const route = routeDefinitions.find((candidate) => candidate.path === location.pathname);
-  const redirect = route ? resolveRouteAccess({
-    access: route.access,
-    currentUser,
-    isLocal,
-    pathname: location.pathname,
-  }) : null;
+  // `/` only sends a signed-in or local user on to the app: going straight
+  // there skips loading the landing page's chunk on every cold start.
+  const redirect = !route ? null
+    : route.path === "/" && (currentUser || isLocal) ? "/dashboard"
+      : resolveRouteAccess({
+        access: route.access,
+        currentUser,
+        isLocal,
+        pathname: location.pathname,
+      });
   const ready = !authLoading && !transactionLoading && !(authStalled && !currentUser);
   const activeTab = ready && route && !redirect && session && isSectionPath(route.path)
     ? route.path
@@ -197,6 +204,14 @@ const AppRouter = () => {
 
   if (authStalled && !currentUser) return <AuthUnavailable />;
   if (authLoading || transactionLoading) return <PageLoader />;
+  if (localLocked) {
+    return (
+      <Suspense fallback={<PageLoader />}>
+        <LocalUnlockScreen />
+        <ReadySignal />
+      </Suspense>
+    );
+  }
 
   if (!route) return <Navigate to="/" replace />;
   if (redirect) {

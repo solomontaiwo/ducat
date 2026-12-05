@@ -71,11 +71,12 @@ const ApproveDeviceSheet = lazyWithRetry(() => import("./ApproveDeviceSheet.jsx"
 const VaultRecoverySheet = lazyWithRetry(() => import("./VaultRecoverySheets.jsx"));
 const RestoreBackupSheet = lazyWithRetry(() => import("./RestoreBackupSheet.jsx"));
 const ImportCsvSheet = lazyWithRetry(() => import("./ImportCsvSheet.jsx"));
+const LocalPasscodeSheet = lazyWithRetry(() => import("./LocalPasscodeSheet.jsx"));
 const BACKUP_REMINDER_DAYS = 30;
 
 const Profile = () => {
   const { currentUser, loading: userLoading, logout, profileName, profileNameLoading, refreshProfileName } = useAuth();
-  const { loading: transactionsLoading, isLocal, clearLocalData } = useUnifiedTransactions();
+  const { loading: transactionsLoading, isLocal, clearLocalData, localProtected } = useUnifiedTransactions();
   // Without an account (local mode) the data owner is this device.
   const owner = isLocal ? LOCAL_USER : currentUser;
   const { recurring, budgets, preferences, savePreferences } = usePlanning();
@@ -652,6 +653,17 @@ const Profile = () => {
                 )}
               />
             )}
+            {isLocal && (
+              <SettingsRow
+                icon={FiLock}
+                tone="amber"
+                title={t("local.passcode.title")}
+                subtitle={localProtected ? t("local.passcode.onSummary") : t("local.passcode.offSummary")}
+                subtitleWrap
+                onClick={() => setSheet("localPasscode")}
+                testId="row-local-passcode"
+              />
+            )}
             {!isLocal && (
               <>
                 <SettingsRow icon={FiKey} title={t("profilePage.password.title")} subtitle={t("profilePage.password.summary")} subtitleWrap onClick={() => setSheet("password")} />
@@ -770,6 +782,7 @@ const Profile = () => {
       )}
       {sheet === "restore" && <Suspense fallback={null}><RestoreBackupSheet onClose={close} /></Suspense>}
       {sheet === "importCsv" && <Suspense fallback={null}><ImportCsvSheet onClose={close} /></Suspense>}
+      {isLocal && sheet === "localPasscode" && <Suspense fallback={null}><LocalPasscodeSheet open onClose={close} /></Suspense>}
       {isLocal && (
         <Sheet
           open={sheet === "deleteLocal"}

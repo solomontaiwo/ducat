@@ -6,17 +6,27 @@ import { useTransactionActions } from "../../context/UnifiedTransactionProvider"
 import { useNotification } from "../../utils/notificationUtils";
 import { readLegacyDemo } from "../../utils/legacyDemo.js";
 import { Button } from "../ui/button";
+import { Input } from "../ui/input";
 
 // "Later" hides the offer until the app is opened again.
 const postponedFor = new Set();
 
 const hasContent = (summary) => Boolean(summary && (summary.transactions || summary.recurring || summary.budgets));
 
-/** What the device holds, without the examples; null when there is nothing. */
-const readLocalSummary = async () => {
+/**
+ * What the device holds, without the examples; null when there is nothing.
+ * Data protected by a code reads as `{ locked: true }` until the code is given.
+ */
+const readLocalSummary = async (passcode) => {
   const { getLocalStore, hasStoredLocalData } = await import("../../services/localStore.js");
   if (!readLegacyDemo() && !(await hasStoredLocalData())) return null;
-  const store = await getLocalStore();
+  let store;
+  try {
+    store = await getLocalStore({ passcode });
+  } catch (error) {
+    if (error?.code === "local-locked") return { locked: true };
+    throw error;
+  }
   const { migrateLegacyDemo } = await import("../../services/localData.js");
   await migrateLegacyDemo(store);
   const summary = await store.summary();
@@ -39,6 +49,8 @@ const LocalImportPrompt = () => {
   const [hidden, setHidden] = useState(() => postponedFor.has(uid));
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [passcode, setPasscode] = useState("");
+  const [unlockError, setUnlockError] = useState("");
 
   const refresh = useCallback(() => readLocalSummary()
     .then(setLocal)
@@ -59,8 +71,24 @@ const LocalImportPrompt = () => {
     setLocal(null);
   }, [stopLocal]);
 
+  const unlock = async (event) => {
+    event.preventDefault();
+    if (busy || !passcode) return;
+    setBusy(true);
+    setUnlockError("");
+    try {
+      setLocal(await readLocalSummary(passcode));
+    } catch (error) {
+      if (error?.code !== "local-wrong-passcode") console.error("Unable to open the protected local data", error);
+      setUnlockError(error?.code === "local-wrong-passcode" ? t("local.lock.wrong") : t("local.openError"));
+    } finally {
+      setPasscode("");
+      setBusy(false);
+    }
+  };
+
   const importAll = async () => {
-    if (!uid || busy || !local) return;
+    if (!uid || busy || !local?.store) return;
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
       notification.error(t("local.import.offline"));
       return;
@@ -100,6 +128,43 @@ const LocalImportPrompt = () => {
   };
 
   if (!uid || hidden || !local) return null;
+
+  if (local.locked) {
+    return (
+      <section
+        aria-labelledby="local-import-title"
+        data-testid="local-import-prompt"
+        className="workspace-width flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 text-sm shadow-sm"
+      >
+        <div className="flex items-start gap-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
+            <FiUploadCloud className="h-[18px] w-[18px]" aria-hidden="true" />
+          </span>
+          <div className="space-y-1">
+            <h2 id="local-import-title" className="font-semibold">{t("local.import.title")}</h2>
+            <p className="text-muted-foreground">{t("local.import.lockedDescription")}</p>
+          </div>
+        </div>
+        <form onSubmit={unlock} className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
+          <Input
+            type="password"
+            value={passcode}
+            onChange={(event) => setPasscode(event.target.value)}
+            autoComplete="current-password"
+            aria-label={t("local.lock.field")}
+            placeholder={t("local.lock.field")}
+            className="sm:max-w-56"
+            disabled={busy}
+          />
+          <Button variant="ghost" onClick={postpone} disabled={busy}>{t("local.import.later")}</Button>
+          <Button variant="outline" onClick={discard} disabled={busy}>{t("local.import.discard")}</Button>
+          <Button type="submit" disabled={busy || !passcode}>{busy ? t("local.lock.unlocking") : t("local.lock.unlock")}</Button>
+        </form>
+        {unlockError && <p role="alert" className="text-sm font-medium text-destructive">{unlockError}</p>}
+      </section>
+    );
+  }
+
   const { summary } = local;
   const parts = [
     summary.transactions && t("local.import.movements", { count: summary.transactions }),

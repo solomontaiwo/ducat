@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => {
     release,
     auth: { currentUser: { uid: "u1", emailVerified: true }, loading: false, authStalled: false },
     transactions: { isLocal: false, loading: false },
+    homeLoaded: false,
   };
 });
 
@@ -25,7 +26,13 @@ vi.mock("../src/components/Dashboard/Dashboard", async () => {
   return { default: () => <p>Dashboard page</p> };
 });
 
+vi.mock("../src/components/Home/Home", () => {
+  mocks.homeLoaded = true;
+  return { default: () => <p>Home page</p> };
+});
+
 import AppRouter from "../src/router/AppRouter.jsx";
+import { routeLoaders } from "../src/router/routeLoaders.js";
 import { RouterProvider } from "../src/router/RouterProvider.jsx";
 
 const announcements = vi.fn();
@@ -91,5 +98,27 @@ describe("splash screen release", () => {
     expect(await screen.findByRole("alert")).toBeInTheDocument();
     await frame();
     expect(announcements).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows a page whose code was prefetched at once, without the spinner", async () => {
+    mocks.release();
+    await routeLoaders.dashboard();
+    mount();
+    // No Suspense fallback: React would otherwise hold it on screen for up to 300 ms.
+    expect(screen.getByText("Dashboard page")).toBeInTheDocument();
+    expect(screen.queryByRole("status")).toBeNull();
+    await frame();
+    expect(announcements).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends a local user from / straight to the dashboard, without loading the landing page", async () => {
+    mocks.release();
+    mocks.auth = { currentUser: null, loading: false, authStalled: false };
+    mocks.transactions = { isLocal: true, loading: false };
+    window.history.replaceState({}, "", "/");
+    mount();
+    expect(await screen.findByText("Dashboard page")).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/dashboard");
+    expect(mocks.homeLoaded).toBe(false);
   });
 });

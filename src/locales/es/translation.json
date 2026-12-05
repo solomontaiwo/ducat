@@ -145,7 +145,10 @@
     "noTransactionsInMonth": "No hay movimientos en {{month}}.",
     "quickAdd": "Añadir rápido",
     "quickAddSubmit": "Añadir",
-    "projectionLabel": "Previsión a fin de mes"
+    "projectionLabel": "Previsión a fin de mes",
+    "greetingMorningPlain": "Buenos días",
+    "greetingAfternoonPlain": "Buenas tardes",
+    "greetingEveningPlain": "Buenas noches"
   },
   "transaction": {
     "amount": "Importe ({{symbol}})",
@@ -295,7 +298,34 @@
       "terms": "Condiciones de uso"
     },
     "useLocal": "Usar sin cuenta",
-    "localNote": "Sin cuenta, tus datos se quedan solo en este dispositivo. Puedes crear una cuenta cuando quieras."
+    "localNote": "Sin cuenta, tus datos se quedan solo en este dispositivo. Puedes crear una cuenta cuando quieras.",
+    "localMode": {
+      "nav": "Sin cuenta",
+      "eyebrow": "Modo local",
+      "title": "Empieza sin cuenta. Pásate a la nube cuando quieras.",
+      "body": "Abre Ducat y úsalo al instante, sin email ni contraseña. Movimientos, recurrentes, presupuestos, análisis y exportaciones funcionan igual que con una cuenta, pero todo se queda en este dispositivo, en el navegador o en la app, y nunca llega a nuestros servidores.",
+      "points": {
+        "deviceTitle": "Solo en tu dispositivo",
+        "deviceDesc": "Sin registro y sin servidor: los datos se quedan donde los introduces.",
+        "fullTitle": "Todo, sin límites",
+        "fullDesc": "Las mismas funciones que con cuenta, con movimientos ilimitados.",
+        "backupTitle": "Copia en archivo",
+        "backupDesc": "Guarda una copia cuando quieras; Ducat te lo recuerda de vez en cuando.",
+        "lockTitle": "Protegidos con Face ID y código",
+        "lockDesc": "Bloquea la app con Face ID y, si quieres, cifra los datos con un código propio."
+      },
+      "switchTitle": "Del dispositivo a la nube, sin perder nada",
+      "switchBody": "Cuando quieras tener tus datos también en el móvil, el ordenador y el navegador, solo tienes que crear una cuenta: todo lo que has introducido viene contigo.",
+      "steps": {
+        "createTitle": "Crea la cuenta",
+        "createDesc": "Desde el perfil o desde aquí, cuando quieras. Mientras tanto sigues usando Ducat como siempre.",
+        "moveTitle": "Ducat traslada tus datos",
+        "moveDesc": "Tras iniciar sesión, te propone llevar a la cuenta movimientos, recurrentes, presupuestos y preferencias. Sin duplicados, aunque lo intentes de nuevo.",
+        "everywhereTitle": "Tenlos en todas partes",
+        "everywhereDesc": "Los datos se sincronizan en todos tus dispositivos, en el archivo cifrado si lo activas."
+      },
+      "safe": "La copia del dispositivo se elimina solo cuando todo ha llegado a la cuenta."
+    }
   },
   "analytics": {
     "title": "Análisis",
@@ -1070,7 +1100,8 @@
       "done_other": "Trasladados a tu cuenta: {{count}} movimientos.",
       "partial": "No se ha podido trasladar todo ({{count}} elementos pendientes). Los datos se quedan en este dispositivo: inténtalo de nuevo.",
       "failed": "No se ha podido trasladar. Los datos se quedan en este dispositivo: inténtalo de nuevo.",
-      "offline": "No tienes conexión. Conéctate a Internet para trasladar los datos a tu cuenta."
+      "offline": "No tienes conexión. Conéctate a Internet para trasladar los datos a tu cuenta.",
+      "lockedDescription": "Has usado Ducat en este dispositivo sin cuenta y los datos están protegidos con un código. Introdúcelo para trasladarlos a tu cuenta."
     },
     "profile": {
       "subtitle": "Usas Ducat sin cuenta: tus datos se guardan solo aquí. Recuerda hacer una copia de seguridad de vez en cuando.",
@@ -1084,6 +1115,51 @@
       "deleteHelp": "Se eliminarán todos los datos guardados en este dispositivo. No hay ninguna copia en la nube: no se podrán recuperar.",
       "deleteButton": "Eliminar definitivamente",
       "deleteBackupHint": "Si quieres conservarlos, exporta antes una copia de seguridad desde «Tus datos»."
+    },
+    "backup": {
+      "title": "Guarda una copia de tus datos",
+      "staleTitle": "Tu última copia tiene más de un mes",
+      "body": "Sin cuenta, los datos solo existen en este dispositivo: un archivo de copia los protege si lo pierdes o lo restableces.",
+      "save": "Guardar copia",
+      "later": "Más tarde",
+      "saved": "Copia guardada."
+    },
+    "lock": {
+      "title": "Desbloquea {{app}}",
+      "subtitle": "Los datos de este dispositivo están protegidos con un código.",
+      "field": "Código",
+      "unlock": "Desbloquear",
+      "unlocking": "Desbloqueando…",
+      "wrong": "Código incorrecto.",
+      "wait": "Demasiados intentos. Vuelve a intentarlo en {{seconds}} s.",
+      "forgot": "¿Has olvidado el código?",
+      "forgotTitle": "Código olvidado",
+      "forgotBody": "Sin el código nadie puede abrir estos datos, ni siquiera nosotros. Solo puedes eliminarlos de este dispositivo y empezar de nuevo; si tienes una copia, podrás restaurarla después.",
+      "deleteButton": "Eliminar los datos y empezar de nuevo"
+    },
+    "passcode": {
+      "title": "Código de protección",
+      "onSummary": "Activo: los datos de este dispositivo están cifrados",
+      "offSummary": "Cifra los datos de este dispositivo con un código",
+      "help": "El código cifra los datos guardados en este dispositivo y se pide cada vez que se abre Ducat.",
+      "removeHelp": "Los datos seguirán en este dispositivo sin cifrar. El bloqueo con Face ID, si está activo, se mantiene.",
+      "changeTitle": "Cambiar código",
+      "removeTitle": "Quitar código",
+      "current": "Código actual",
+      "new": "Código nuevo",
+      "confirm": "Repite el código",
+      "rule": "Al menos {{min}} caracteres.",
+      "tooShort": "El código debe tener al menos {{min}} caracteres.",
+      "mismatch": "Los dos códigos no coinciden.",
+      "currentRequired": "Introduce el código actual.",
+      "warning": "Si olvidas el código nadie podrá recuperar los datos, ni siquiera nosotros. Guarda una copia en archivo por seguridad.",
+      "enableAction": "Activar el código",
+      "changeAction": "Cambiar código",
+      "removeAction": "Quitar código",
+      "saving": "Guardando…",
+      "enabled": "Código activo: los datos están cifrados.",
+      "changed": "Código cambiado.",
+      "removed": "Código eliminado."
     }
   }
 }

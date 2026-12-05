@@ -207,6 +207,15 @@ const Onboarding = () => {
       startLocal({ seed: !hasData });
       navigate("/dashboard");
     } catch (failure) {
+      // Data protected by a code is already here: it opens behind its own
+      // screen, and the plan is left for the person to apply afterwards.
+      if (failure?.code === "local-locked") {
+        clearPendingSetup();
+        clearOnboardingDraft();
+        startLocal({ seed: false });
+        navigate("/dashboard");
+        return;
+      }
       console.error("Unable to prepare the local mode from the onboarding", failure);
       setError(t("ready.error"));
       setBusy(false);

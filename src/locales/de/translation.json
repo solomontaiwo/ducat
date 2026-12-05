@@ -145,7 +145,10 @@
     "noTransactionsInMonth": "Keine Buchungen im {{month}}.",
     "quickAdd": "Schnell hinzufügen",
     "quickAddSubmit": "Hinzufügen",
-    "projectionLabel": "Prognose zum Monatsende"
+    "projectionLabel": "Prognose zum Monatsende",
+    "greetingMorningPlain": "Guten Morgen",
+    "greetingAfternoonPlain": "Guten Tag",
+    "greetingEveningPlain": "Guten Abend"
   },
   "transaction": {
     "amount": "Betrag ({{symbol}})",
@@ -295,7 +298,34 @@
       "terms": "Nutzungsbedingungen"
     },
     "useLocal": "Ohne Konto nutzen",
-    "localNote": "Ohne Konto bleiben deine Daten nur auf diesem Gerät. Du kannst jederzeit ein Konto erstellen."
+    "localNote": "Ohne Konto bleiben deine Daten nur auf diesem Gerät. Du kannst jederzeit ein Konto erstellen.",
+    "localMode": {
+      "nav": "Ohne Konto",
+      "eyebrow": "Lokaler Modus",
+      "title": "Starte ohne Konto. Wechsle in die Cloud, wann du willst.",
+      "body": "Öffne Ducat und leg sofort los, ohne E-Mail oder Passwort. Buchungen, Daueraufträge, Budgets, Auswertungen und Exporte funktionieren wie mit einem Konto, aber alles bleibt auf diesem Gerät, im Browser oder in der App, und erreicht nie unsere Server.",
+      "points": {
+        "deviceTitle": "Nur auf deinem Gerät",
+        "deviceDesc": "Keine Registrierung, kein Server: deine Daten bleiben, wo du sie eingibst.",
+        "fullTitle": "Alles, ohne Grenzen",
+        "fullDesc": "Dieselben Funktionen wie mit Konto, mit unbegrenzten Buchungen.",
+        "backupTitle": "Backup als Datei",
+        "backupDesc": "Speichere jederzeit eine Kopie – Ducat erinnert dich ab und zu daran.",
+        "lockTitle": "Geschützt mit Face ID und Code",
+        "lockDesc": "Sperre die App mit Face ID und verschlüssle die Daten auf Wunsch mit einem eigenen Code."
+      },
+      "switchTitle": "Vom Gerät in die Cloud, ohne etwas zu verlieren",
+      "switchBody": "Wenn du deine Daten auch auf Handy, Computer und im Browser haben willst, erstelle einfach ein Konto: Alles, was du eingegeben hast, kommt mit.",
+      "steps": {
+        "createTitle": "Konto erstellen",
+        "createDesc": "Im Profil oder hier, wann du willst. Bis dahin nutzt du Ducat ganz normal weiter.",
+        "moveTitle": "Ducat überträgt deine Daten",
+        "moveDesc": "Nach der Anmeldung bietet Ducat an, Buchungen, Daueraufträge, Budgets und Einstellungen ins Konto zu übernehmen. Keine Duplikate, auch wenn du es erneut versuchst.",
+        "everywhereTitle": "Überall verfügbar",
+        "everywhereDesc": "Deine Daten werden auf allen Geräten synchronisiert, im verschlüsselten Archiv, wenn du es aktivierst."
+      },
+      "safe": "Die Kopie auf dem Gerät wird erst gelöscht, wenn alles im Konto angekommen ist."
+    }
   },
   "analytics": {
     "title": "Auswertungen",
@@ -1070,7 +1100,8 @@
       "done_other": "In dein Konto übertragen: {{count}} Buchungen.",
       "partial": "Nicht alles konnte übertragen werden ({{count}} Elemente offen). Die Daten bleiben auf diesem Gerät: Versuche es erneut.",
       "failed": "Übertragung fehlgeschlagen. Die Daten bleiben auf diesem Gerät: Versuche es erneut.",
-      "offline": "Du bist offline. Verbinde dich mit dem Internet, um die Daten in dein Konto zu übertragen."
+      "offline": "Du bist offline. Verbinde dich mit dem Internet, um die Daten in dein Konto zu übertragen.",
+      "lockedDescription": "Du hast Ducat auf diesem Gerät ohne Konto genutzt und die Daten sind mit einem Code geschützt. Gib ihn ein, um sie in dein Konto zu übertragen."
     },
     "profile": {
       "subtitle": "Du nutzt Ducat ohne Konto: Deine Daten sind nur hier gespeichert. Denk daran, ab und zu ein Backup zu machen.",
@@ -1084,6 +1115,51 @@
       "deleteHelp": "Alle auf diesem Gerät gespeicherten Daten werden gelöscht. Es gibt keine Kopie in der Cloud: Sie können nicht wiederhergestellt werden.",
       "deleteButton": "Endgültig löschen",
       "deleteBackupHint": "Wenn du sie behalten möchtest, exportiere zuerst ein Backup unter „Deine Daten“."
+    },
+    "backup": {
+      "title": "Sichere deine Daten",
+      "staleTitle": "Dein letztes Backup ist über einen Monat alt",
+      "body": "Ohne Konto gibt es deine Daten nur auf diesem Gerät: Eine Backup-Datei schützt sie, falls du es verlierst oder zurücksetzt.",
+      "save": "Backup speichern",
+      "later": "Später",
+      "saved": "Backup gespeichert."
+    },
+    "lock": {
+      "title": "{{app}} entsperren",
+      "subtitle": "Die Daten auf diesem Gerät sind mit einem Code geschützt.",
+      "field": "Code",
+      "unlock": "Entsperren",
+      "unlocking": "Wird entsperrt…",
+      "wrong": "Falscher Code.",
+      "wait": "Zu viele Versuche. Versuche es in {{seconds}} s erneut.",
+      "forgot": "Code vergessen?",
+      "forgotTitle": "Code vergessen",
+      "forgotBody": "Ohne den Code kann niemand diese Daten öffnen, auch wir nicht. Du kannst sie nur von diesem Gerät löschen und neu beginnen; ein Backup kannst du danach wiederherstellen.",
+      "deleteButton": "Daten löschen und neu beginnen"
+    },
+    "passcode": {
+      "title": "Schutzcode",
+      "onSummary": "Aktiv: Die Daten auf diesem Gerät sind verschlüsselt",
+      "offSummary": "Verschlüssle die Daten auf diesem Gerät mit einem Code",
+      "help": "Der Code verschlüsselt die auf diesem Gerät gespeicherten Daten und wird bei jedem Start von Ducat abgefragt.",
+      "removeHelp": "Die Daten bleiben unverschlüsselt auf diesem Gerät. Die Face-ID-Sperre bleibt, falls aktiv.",
+      "changeTitle": "Code ändern",
+      "removeTitle": "Code entfernen",
+      "current": "Aktueller Code",
+      "new": "Neuer Code",
+      "confirm": "Code wiederholen",
+      "rule": "Mindestens {{min}} Zeichen.",
+      "tooShort": "Der Code muss mindestens {{min}} Zeichen haben.",
+      "mismatch": "Die beiden Codes stimmen nicht überein.",
+      "currentRequired": "Gib den aktuellen Code ein.",
+      "warning": "Wenn du den Code vergisst, kann niemand die Daten wiederherstellen, auch wir nicht. Speichere zur Sicherheit ein Backup.",
+      "enableAction": "Code aktivieren",
+      "changeAction": "Code ändern",
+      "removeAction": "Code entfernen",
+      "saving": "Wird gespeichert…",
+      "enabled": "Code aktiv: Die Daten sind verschlüsselt.",
+      "changed": "Code geändert.",
+      "removed": "Code entfernt."
     }
   }
 }

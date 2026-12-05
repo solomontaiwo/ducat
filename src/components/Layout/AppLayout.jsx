@@ -384,7 +384,7 @@ const AppLayout = ({ children }) => {
           <Suspense fallback={null}>
             <NativeNavigationBridge
               onAvailabilityChange={handleNativeAvailability}
-              visible={Boolean(showNavigation && !(hasAccount && locked) && (isMobile || nativeNavigation))}
+              visible={Boolean(showNavigation && !(hasProfile && locked) && (isMobile || nativeNavigation))}
               layout={showWebSidebar ? "sidebar" : "phone"}
               path={location.pathname}
               addEnabled={!addDisabled}
@@ -405,7 +405,7 @@ const AppLayout = ({ children }) => {
             <ShortcutsDialog open={showShortcuts} onClose={() => setShowShortcuts(false)} />
           </Suspense>
         )}
-        {showNavigation && hasAccount && (locked || lockOpened) && (
+        {showNavigation && hasProfile && (locked || lockOpened) && (
           <Suspense fallback={null}>
             <AppLockOverlay held={lockOpened} leaving={lockLeaving} onExited={finishLockExit} />
           </Suspense>

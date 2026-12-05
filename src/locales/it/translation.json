@@ -145,7 +145,10 @@
     "noTransactionsInMonth": "Nessun movimento a {{month}}.",
     "quickAdd": "Aggiunta rapida",
     "quickAddSubmit": "Aggiungi",
-    "projectionLabel": "Proiezione fine mese"
+    "projectionLabel": "Proiezione fine mese",
+    "greetingMorningPlain": "Buongiorno",
+    "greetingAfternoonPlain": "Buon pomeriggio",
+    "greetingEveningPlain": "Buonasera"
   },
   "transaction": {
     "amount": "Importo ({{symbol}})",
@@ -295,7 +298,34 @@
       "terms": "Termini d’uso"
     },
     "useLocal": "Usa senza account",
-    "localNote": "Senza account i dati restano solo su questo dispositivo. Puoi creare un account quando vuoi."
+    "localNote": "Senza account i dati restano solo su questo dispositivo. Puoi creare un account quando vuoi.",
+    "localMode": {
+      "nav": "Senza account",
+      "eyebrow": "Modalità locale",
+      "title": "Inizia senza account. Passa al cloud quando vuoi.",
+      "body": "Apri Ducat e usalo subito, senza email né password. Movimenti, ricorrenze, budget, analisi ed export funzionano come con un account, ma tutto resta salvato su questo dispositivo, nel browser o nell’app, e non arriva mai ai nostri server.",
+      "points": {
+        "deviceTitle": "Solo sul tuo dispositivo",
+        "deviceDesc": "Nessuna registrazione e nessun server: i dati restano dove li inserisci.",
+        "fullTitle": "Tutto, senza limiti",
+        "fullDesc": "Le stesse funzioni dell’account, con movimenti illimitati.",
+        "backupTitle": "Backup su file",
+        "backupDesc": "Salvi una copia quando vuoi, e Ducat ti ricorda di farlo ogni tanto.",
+        "lockTitle": "Protetti da Face ID e codice",
+        "lockDesc": "Blocca l’app con Face ID e, se vuoi, cifra i dati con un codice tutto tuo."
+      },
+      "switchTitle": "Dal dispositivo al cloud, senza perdere nulla",
+      "switchBody": "Quando vuoi ritrovare i dati anche su telefono, computer e browser, ti basta creare un account: quello che hai inserito viene con te.",
+      "steps": {
+        "createTitle": "Crea l’account",
+        "createDesc": "Dal profilo o da qui, quando vuoi. Nel frattempo continui a usare Ducat come sempre.",
+        "moveTitle": "Ducat sposta i tuoi dati",
+        "moveDesc": "Dopo l’accesso ti propone di portare nell’account movimenti, ricorrenze, budget e preferenze. Niente doppioni, anche se riprovi.",
+        "everywhereTitle": "Ritrovali ovunque",
+        "everywhereDesc": "I dati si sincronizzano su tutti i tuoi dispositivi, nell’archivio cifrato se lo attivi."
+      },
+      "safe": "La copia sul dispositivo viene eliminata solo quando tutto è arrivato nell’account."
+    }
   },
   "analytics": {
     "title": "Analisi",
@@ -1070,7 +1100,8 @@
       "done_other": "Dati spostati nel tuo account: {{count}} movimenti.",
       "partial": "Non è stato possibile spostare tutto ({{count}} elementi in sospeso). I dati restano su questo dispositivo: riprova.",
       "failed": "Spostamento non riuscito. I dati restano su questo dispositivo: riprova.",
-      "offline": "Sei offline. Collegati a Internet per spostare i dati nel tuo account."
+      "offline": "Sei offline. Collegati a Internet per spostare i dati nel tuo account.",
+      "lockedDescription": "Hai usato Ducat su questo dispositivo senza account e i dati sono protetti da un codice. Inseriscilo per spostarli nel tuo account."
     },
     "profile": {
       "subtitle": "Usi Ducat senza account: i dati sono salvati solo qui. Ricordati di fare un backup ogni tanto.",
@@ -1084,6 +1115,51 @@
       "deleteHelp": "Tutti i dati salvati su questo dispositivo verranno eliminati. Non esiste una copia nel cloud: non potranno essere recuperati.",
       "deleteButton": "Elimina definitivamente",
       "deleteBackupHint": "Se vuoi conservarli, esporta prima un backup dalla sezione «I tuoi dati»."
+    },
+    "backup": {
+      "title": "Salva un backup dei tuoi dati",
+      "staleTitle": "Il tuo ultimo backup ha più di un mese",
+      "body": "Senza account i dati esistono solo su questo dispositivo: un file di backup li protegge se lo perdi o lo reimposti.",
+      "save": "Salva backup",
+      "later": "Più tardi",
+      "saved": "Backup salvato."
+    },
+    "lock": {
+      "title": "Sblocca {{app}}",
+      "subtitle": "I dati su questo dispositivo sono protetti da un codice.",
+      "field": "Codice",
+      "unlock": "Sblocca",
+      "unlocking": "Sblocco…",
+      "wrong": "Codice errato.",
+      "wait": "Troppi tentativi. Riprova tra {{seconds}} s.",
+      "forgot": "Hai dimenticato il codice?",
+      "forgotTitle": "Codice dimenticato",
+      "forgotBody": "Senza il codice nessuno può aprire questi dati, nemmeno noi. Puoi solo eliminarli da questo dispositivo e ricominciare; se hai un file di backup, potrai ripristinarlo dopo.",
+      "deleteButton": "Elimina i dati e ricomincia"
+    },
+    "passcode": {
+      "title": "Codice di protezione",
+      "onSummary": "Attivo: i dati su questo dispositivo sono cifrati",
+      "offSummary": "Cifra i dati su questo dispositivo con un codice",
+      "help": "Il codice cifra i dati salvati su questo dispositivo e viene chiesto a ogni avvio di Ducat.",
+      "removeHelp": "I dati resteranno su questo dispositivo senza cifratura. Il blocco con Face ID, se attivo, resta.",
+      "changeTitle": "Cambia codice",
+      "removeTitle": "Rimuovi codice",
+      "current": "Codice attuale",
+      "new": "Nuovo codice",
+      "confirm": "Ripeti il codice",
+      "rule": "Almeno {{min}} caratteri.",
+      "tooShort": "Il codice deve avere almeno {{min}} caratteri.",
+      "mismatch": "I due codici non coincidono.",
+      "currentRequired": "Inserisci il codice attuale.",
+      "warning": "Se dimentichi il codice nessuno potrà recuperare i dati, nemmeno noi. Salva un backup su file per sicurezza.",
+      "enableAction": "Attiva il codice",
+      "changeAction": "Cambia codice",
+      "removeAction": "Rimuovi codice",
+      "saving": "Salvataggio…",
+      "enabled": "Codice attivato: i dati sono cifrati.",
+      "changed": "Codice cambiato.",
+      "removed": "Codice rimosso."
     }
   }
 }

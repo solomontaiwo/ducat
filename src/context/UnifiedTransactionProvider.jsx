@@ -62,6 +62,12 @@ const INERT_VALUE = Object.freeze({
   isAuthenticated: false,
   localError: false,
   sampleCount: 0,
+  localItemCount: 0,
+  localLocked: false,
+  localProtected: false,
+  unlockLocal: async () => false,
+  protectLocal: async () => false,
+  unprotectLocal: async () => false,
   startLocal: () => false,
   stopLocal: () => {},
   retryLocal: () => {},
@@ -80,9 +86,11 @@ const UnifiedTransactionContext = createContext({ ...INERT_VALUE, loading: true 
 const ACTION_KEYS = [
   "addTransaction", "updateTransaction", "deleteTransaction", "startLocal", "stopLocal", "retryLocal",
   "removeSamples", "clearLocalData", "syncOfflineQueue", "getTotalTransactionCount",
+  "unlockLocal", "protectLocal", "unprotectLocal",
 ];
 const STATUS_KEYS = [
-  "loading", "ownerId", "isLocal", "isAuthenticated", "localError", "sampleCount",
+  "loading", "ownerId", "isLocal", "isAuthenticated", "localError", "sampleCount", "localItemCount",
+  "localLocked", "localProtected",
   "canAddMoreTransactions", "maxTransactions", "pendingOfflineCount",
 ];
 
@@ -618,10 +626,18 @@ const LocalTransactionWrapper = ({ children, store, startLocal, stopLocal, clear
   const { t } = useTranslation();
   const [rangeCache] = useState(() => new Map());
   const [sampleCount, setSampleCount] = useState(0);
+  // Movements and recurring items the person entered: the backup reminder
+  // waits for something worth saving.
+  const [localItemCount, setLocalItemCount] = useState(0);
+  const [localProtected, setLocalProtected] = useState(() => store.isProtected());
 
   useEffect(() => {
     let active = true;
-    store.summary().then((summary) => { if (active) setSampleCount(summary.samples); }).catch(() => {});
+    store.summary().then((summary) => {
+      if (!active) return;
+      setSampleCount(summary.samples);
+      setLocalItemCount(summary.transactions + summary.recurring);
+    }).catch(() => {});
     return () => { active = false; };
   }, [store, recentRevision]);
 
@@ -687,6 +703,25 @@ const LocalTransactionWrapper = ({ children, store, startLocal, stopLocal, clear
     }
   }, [store, notification, t]);
 
+  // The code that encrypts the data on this device. Changing or removing it
+  // asks for the current one first.
+  const protectLocal = useCallback(async (passcode, currentPasscode) => {
+    if (store.isProtected()) await store.verifyPasscode(currentPasscode);
+    await store.protect(passcode);
+    setLocalProtected(store.isProtected());
+    return true;
+  }, [store]);
+
+  const unprotectLocal = useCallback(async (currentPasscode) => {
+    await store.verifyPasscode(currentPasscode);
+    await store.unprotect();
+    setLocalProtected(store.isProtected());
+    return true;
+  }, [store]);
+
+  // Another tab may have added or removed the code.
+  useEffect(() => { setLocalProtected(store.isProtected()); }, [store, recentRevision]);
+
   const value = useMemo(() => ({
     ...INERT_VALUE,
     transactions,
@@ -708,6 +743,10 @@ const LocalTransactionWrapper = ({ children, store, startLocal, stopLocal, clear
     ownerId: LOCAL_USER_ID,
     isLocal: true,
     sampleCount,
+    localItemCount,
+    localProtected,
+    protectLocal,
+    unprotectLocal,
     startLocal,
     stopLocal,
     removeSamples,
@@ -715,7 +754,7 @@ const LocalTransactionWrapper = ({ children, store, startLocal, stopLocal, clear
   }), [
     transactions, loading, addTransaction, addTransactionsBatch, updateTransaction, deleteTransaction,
     fetchAllTransactions, readCachedTransactions, fetchTransactionPage, getTotalTransactionCount, getTransactionTotals,
-    getFirstTransactionDate, recentRevision, rangeCache, sampleCount, startLocal, stopLocal, removeSamples, clearLocalData,
+    getFirstTransactionDate, recentRevision, rangeCache, sampleCount, localItemCount, localProtected, protectLocal, unprotectLocal, startLocal, stopLocal, removeSamples, clearLocalData,
   ]);
 
   return <TransactionContexts value={value}>{children}</TransactionContexts>;
@@ -727,7 +766,7 @@ const LocalTransactionWrapper = ({ children, store, startLocal, stopLocal, clear
  * the services read and write it.
  */
 const useLocalStore = (active, seedRequested, onSeeded) => {
-  const [state, setState] = useState({ store: null, error: false });
+  const [state, setState] = useState({ store: null, error: false, locked: false });
   const [attempt, setAttempt] = useState(0);
   const seedRef = useRef(seedRequested);
   seedRef.current = seedRequested;
@@ -739,7 +778,7 @@ const useLocalStore = (active, seedRequested, onSeeded) => {
 
   useEffect(() => {
     if (!active) {
-      setState((current) => (current.store || current.error ? { store: null, error: false } : current));
+      setState((current) => (current.store || current.error || current.locked ? { store: null, error: false, locked: false } : current));
       return undefined;
     }
     let cancelled = false;
@@ -757,10 +796,16 @@ const useLocalStore = (active, seedRequested, onSeeded) => {
       if (cancelled) return;
       opened = store;
       setCurrentVault(store);
-      setState({ store, error: false });
+      setState({ store, error: false, locked: false });
     })().catch((error) => {
+      if (cancelled) return;
+      // Protected by a code: the unlock screen asks for it.
+      if (error?.code === "local-locked") {
+        setState({ store: null, error: false, locked: true });
+        return;
+      }
       console.error("Unable to open the local data", error);
-      if (!cancelled) setState({ store: null, error: true });
+      setState({ store: null, error: true, locked: false });
     });
     return () => {
       cancelled = true;
@@ -769,7 +814,15 @@ const useLocalStore = (active, seedRequested, onSeeded) => {
   }, [active, attempt]);
 
   const retry = useCallback(() => setAttempt((value) => value + 1), []);
-  return { ...state, retry };
+  // Opens the protected data with its code; a wrong code throws
+  // `local-wrong-passcode`. The shared store then opens for everyone.
+  const unlock = useCallback(async (passcode) => {
+    const { getLocalStore } = await import("../services/localStore.js");
+    await getLocalStore({ passcode });
+    setAttempt((value) => value + 1);
+    return true;
+  }, []);
+  return { ...state, retry, unlock };
 };
 
 // Main unified provider
@@ -848,6 +901,7 @@ export const UnifiedTransactionProvider = ({ children }) => {
     const base = { ...INERT_VALUE, startLocal, stopLocal, clearLocalData };
     if (!isReady) return { ...base, loading: true };
     if (localActive) {
+      if (local.locked) return { ...base, isLocal: true, localLocked: true, localProtected: true, unlockLocal: local.unlock };
       return local.error
         ? { ...base, isLocal: true, localError: true, retryLocal: local.retry }
         : { ...base, isLocal: true, loading: true };
@@ -856,7 +910,7 @@ export const UnifiedTransactionProvider = ({ children }) => {
     // listener is opened and the UI sees an empty, authenticated state.
     if (hasUser) return { ...base, isAuthenticated: true };
     return base;
-  }, [isReady, localActive, local.error, local.retry, hasUser, startLocal, stopLocal, clearLocalData]);
+  }, [isReady, localActive, local.locked, local.unlock, local.error, local.retry, hasUser, startLocal, stopLocal, clearLocalData]);
 
   if (isReady && currentUser?.emailVerified) {
     return (

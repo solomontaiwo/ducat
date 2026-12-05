@@ -35,10 +35,13 @@ import { upcomingOccurrences } from "../../utils/recurrence.js";
 import { computeMonthProjection } from "../../utils/projection.js";
 import { formatGroupDate } from "../../utils/transactionGrouping.js";
 
-const getGreetingKey = (hour) => {
-  if (hour < 12) return "greetingMorning";
-  if (hour < 18) return "greetingAfternoon";
-  return "greetingEvening";
+const getGreetingKey = (hour, named = true) => {
+  const key = hour >= 5 && hour < 12
+    ? "greetingMorning"
+    : hour >= 12 && hour < 18 ? "greetingAfternoon" : "greetingEvening";
+  // Without a name (the local mode, an account that never set one) the
+  // greeting stands on its own instead of addressing a generic "User".
+  return named ? key : `${key}Plain`;
 };
 
 // Height of a recent-transaction row, divider included, and of the month's
@@ -265,7 +268,7 @@ const Dashboard = () => {
           <p className="dashboard-greeting pl-1 text-sm font-semibold text-muted-foreground md:pl-0">
             {profileNameLoading
               ? <Skeleton width={140} height={14} />
-              : t(`dashboard.${getGreetingKey(localHour)}`, { name: profileName || t("profile.user") })}
+              : t(`dashboard.${getGreetingKey(localHour, Boolean(profileName))}`, { name: profileName })}
           </p>
           <MonthSwitcher
             as="h1"

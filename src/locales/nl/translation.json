@@ -145,7 +145,10 @@
     "noTransactionsInMonth": "Geen transacties in {{month}}.",
     "quickAdd": "Snel toevoegen",
     "quickAddSubmit": "Toevoegen",
-    "projectionLabel": "Verwachting voor het einde van de maand"
+    "projectionLabel": "Verwachting voor het einde van de maand",
+    "greetingMorningPlain": "Goedemorgen",
+    "greetingAfternoonPlain": "Goedemiddag",
+    "greetingEveningPlain": "Goedenavond"
   },
   "transaction": {
     "amount": "Bedrag ({{symbol}})",
@@ -295,7 +298,34 @@
       "terms": "Gebruiksvoorwaarden"
     },
     "useLocal": "Gebruiken zonder account",
-    "localNote": "Zonder account blijven je gegevens alleen op dit apparaat. Je kunt altijd later een account aanmaken."
+    "localNote": "Zonder account blijven je gegevens alleen op dit apparaat. Je kunt altijd later een account aanmaken.",
+    "localMode": {
+      "nav": "Zonder account",
+      "eyebrow": "Lokale modus",
+      "title": "Begin zonder account. Stap over naar de cloud wanneer je wilt.",
+      "body": "Open Ducat en gebruik het meteen, zonder e-mail of wachtwoord. Transacties, terugkerende posten, budgetten, inzichten en exports werken net als met een account, maar alles blijft op dit apparaat, in de browser of de app, en komt nooit op onze servers.",
+      "points": {
+        "deviceTitle": "Alleen op je apparaat",
+        "deviceDesc": "Geen registratie en geen server: je gegevens blijven waar je ze invoert.",
+        "fullTitle": "Alles, zonder limieten",
+        "fullDesc": "Dezelfde functies als met een account, met onbeperkte transacties.",
+        "backupTitle": "Back-up als bestand",
+        "backupDesc": "Bewaar een kopie wanneer je wilt; Ducat herinnert je er af en toe aan.",
+        "lockTitle": "Beschermd met Face ID en code",
+        "lockDesc": "Vergrendel de app met Face ID en versleutel de gegevens desgewenst met je eigen code."
+      },
+      "switchTitle": "Van je apparaat naar de cloud, zonder iets te verliezen",
+      "switchBody": "Wil je je gegevens ook op telefoon, computer en browser? Maak dan gewoon een account aan: alles wat je hebt ingevoerd gaat mee.",
+      "steps": {
+        "createTitle": "Maak het account aan",
+        "createDesc": "Vanuit je profiel of hier, wanneer je wilt. Ondertussen gebruik je Ducat gewoon verder.",
+        "moveTitle": "Ducat verplaatst je gegevens",
+        "moveDesc": "Na het inloggen biedt Ducat aan om transacties, terugkerende posten, budgetten en voorkeuren naar het account te brengen. Geen dubbele items, ook niet als je het opnieuw probeert.",
+        "everywhereTitle": "Overal beschikbaar",
+        "everywhereDesc": "Je gegevens worden op al je apparaten gesynchroniseerd, in het versleutelde archief als je het inschakelt."
+      },
+      "safe": "De kopie op het apparaat wordt pas verwijderd als alles in het account staat."
+    }
   },
   "analytics": {
     "title": "Inzichten",
@@ -1070,7 +1100,8 @@
       "done_other": "Overgezet naar je account: {{count}} transacties.",
       "partial": "Niet alles kon worden overgezet ({{count}} items over). De gegevens blijven op dit apparaat: probeer het opnieuw.",
       "failed": "Overzetten mislukt. De gegevens blijven op dit apparaat: probeer het opnieuw.",
-      "offline": "Je bent offline. Maak verbinding met internet om de gegevens naar je account over te zetten."
+      "offline": "Je bent offline. Maak verbinding met internet om de gegevens naar je account over te zetten.",
+      "lockedDescription": "Je hebt Ducat op dit apparaat zonder account gebruikt en de gegevens zijn beschermd met een code. Voer die in om ze naar je account te verplaatsen."
     },
     "profile": {
       "subtitle": "Je gebruikt Ducat zonder account: je gegevens staan alleen hier. Maak af en toe een back-up.",
@@ -1084,6 +1115,51 @@
       "deleteHelp": "Alle gegevens op dit apparaat worden verwijderd. Er is geen kopie in de cloud: ze kunnen niet worden hersteld.",
       "deleteButton": "Definitief verwijderen",
       "deleteBackupHint": "Wil je ze bewaren? Exporteer dan eerst een back-up via ‘Je gegevens’."
+    },
+    "backup": {
+      "title": "Maak een back-up van je gegevens",
+      "staleTitle": "Je laatste back-up is meer dan een maand oud",
+      "body": "Zonder account bestaan je gegevens alleen op dit apparaat: een back-upbestand beschermt ze als je het kwijtraakt of opnieuw instelt.",
+      "save": "Back-up opslaan",
+      "later": "Later",
+      "saved": "Back-up opgeslagen."
+    },
+    "lock": {
+      "title": "{{app}} ontgrendelen",
+      "subtitle": "De gegevens op dit apparaat zijn beschermd met een code.",
+      "field": "Code",
+      "unlock": "Ontgrendelen",
+      "unlocking": "Ontgrendelen…",
+      "wrong": "Onjuiste code.",
+      "wait": "Te veel pogingen. Probeer het over {{seconds}} s opnieuw.",
+      "forgot": "Code vergeten?",
+      "forgotTitle": "Code vergeten",
+      "forgotBody": "Zonder de code kan niemand deze gegevens openen, ook wij niet. Je kunt ze alleen van dit apparaat verwijderen en opnieuw beginnen; een back-up kun je daarna terugzetten.",
+      "deleteButton": "Gegevens verwijderen en opnieuw beginnen"
+    },
+    "passcode": {
+      "title": "Beveiligingscode",
+      "onSummary": "Aan: de gegevens op dit apparaat zijn versleuteld",
+      "offSummary": "Versleutel de gegevens op dit apparaat met een code",
+      "help": "De code versleutelt de gegevens op dit apparaat en wordt bij elke start van Ducat gevraagd.",
+      "removeHelp": "De gegevens blijven onversleuteld op dit apparaat. De Face ID-vergrendeling blijft, als die aanstaat.",
+      "changeTitle": "Code wijzigen",
+      "removeTitle": "Code verwijderen",
+      "current": "Huidige code",
+      "new": "Nieuwe code",
+      "confirm": "Herhaal de code",
+      "rule": "Minstens {{min}} tekens.",
+      "tooShort": "De code moet minstens {{min}} tekens hebben.",
+      "mismatch": "De twee codes komen niet overeen.",
+      "currentRequired": "Voer de huidige code in.",
+      "warning": "Als je de code vergeet, kan niemand de gegevens herstellen, ook wij niet. Bewaar voor de zekerheid een back-up.",
+      "enableAction": "Code inschakelen",
+      "changeAction": "Code wijzigen",
+      "removeAction": "Code verwijderen",
+      "saving": "Opslaan…",
+      "enabled": "Code aan: de gegevens zijn versleuteld.",
+      "changed": "Code gewijzigd.",
+      "removed": "Code verwijderd."
     }
   }
 }

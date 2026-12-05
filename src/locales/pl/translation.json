@@ -145,7 +145,10 @@
     "noTransactionsInMonth": "Brak transakcji: {{month}}.",
     "quickAdd": "Szybkie dodawanie",
     "quickAddSubmit": "Dodaj",
-    "projectionLabel": "Prognoza na koniec miesiąca"
+    "projectionLabel": "Prognoza na koniec miesiąca",
+    "greetingMorningPlain": "Dzień dobry",
+    "greetingAfternoonPlain": "Dzień dobry",
+    "greetingEveningPlain": "Dobry wieczór"
   },
   "transaction": {
     "amount": "Kwota ({{symbol}})",
@@ -295,7 +298,34 @@
       "terms": "Warunki korzystania"
     },
     "useLocal": "Używaj bez konta",
-    "localNote": "Bez konta Twoje dane pozostają tylko na tym urządzeniu. Konto możesz utworzyć w dowolnym momencie."
+    "localNote": "Bez konta Twoje dane pozostają tylko na tym urządzeniu. Konto możesz utworzyć w dowolnym momencie.",
+    "localMode": {
+      "nav": "Bez konta",
+      "eyebrow": "Tryb lokalny",
+      "title": "Zacznij bez konta. Przejdź do chmury, kiedy zechcesz.",
+      "body": "Otwórz Ducat i korzystaj od razu, bez e-maila i hasła. Transakcje, płatności cykliczne, budżety, analizy i eksporty działają tak samo jak z kontem, ale wszystko zostaje na tym urządzeniu, w przeglądarce lub aplikacji, i nigdy nie trafia na nasze serwery.",
+      "points": {
+        "deviceTitle": "Tylko na twoim urządzeniu",
+        "deviceDesc": "Bez rejestracji i bez serwera: dane zostają tam, gdzie je wpisujesz.",
+        "fullTitle": "Wszystko, bez limitów",
+        "fullDesc": "Te same funkcje co z kontem, z nieograniczoną liczbą transakcji.",
+        "backupTitle": "Kopia zapasowa w pliku",
+        "backupDesc": "Zapisz kopię, kiedy chcesz; Ducat co jakiś czas ci o tym przypomni.",
+        "lockTitle": "Chronione Face ID i kodem",
+        "lockDesc": "Zablokuj aplikację Face ID i, jeśli chcesz, zaszyfruj dane własnym kodem."
+      },
+      "switchTitle": "Z urządzenia do chmury, bez utraty danych",
+      "switchBody": "Gdy zechcesz mieć dane także na telefonie, komputerze i w przeglądarce, wystarczy założyć konto: wszystko, co wpisałeś, pójdzie z tobą.",
+      "steps": {
+        "createTitle": "Załóż konto",
+        "createDesc": "Z profilu albo stąd, kiedy zechcesz. W międzyczasie korzystasz z Ducat jak zwykle.",
+        "moveTitle": "Ducat przenosi twoje dane",
+        "moveDesc": "Po zalogowaniu Ducat zaproponuje przeniesienie do konta transakcji, płatności cyklicznych, budżetów i preferencji. Bez duplikatów, nawet jeśli spróbujesz ponownie.",
+        "everywhereTitle": "Masz je wszędzie",
+        "everywhereDesc": "Dane synchronizują się na wszystkich twoich urządzeniach, w zaszyfrowanym archiwum, jeśli je włączysz."
+      },
+      "safe": "Kopia na urządzeniu jest usuwana dopiero wtedy, gdy wszystko trafi do konta."
+    }
   },
   "analytics": {
     "title": "Analizy",
@@ -1104,7 +1134,8 @@
       "done_other": "Przeniesiono na Twoje konto: {{count}} transakcji.",
       "partial": "Nie udało się przenieść wszystkiego (pozostało elementów: {{count}}). Dane zostają na tym urządzeniu: spróbuj ponownie.",
       "failed": "Przenoszenie nie powiodło się. Dane zostają na tym urządzeniu: spróbuj ponownie.",
-      "offline": "Jesteś offline. Połącz się z internetem, aby przenieść dane na swoje konto."
+      "offline": "Jesteś offline. Połącz się z internetem, aby przenieść dane na swoje konto.",
+      "lockedDescription": "Korzystałeś z Ducat na tym urządzeniu bez konta, a dane są chronione kodem. Wpisz go, aby przenieść dane do konta."
     },
     "profile": {
       "subtitle": "Korzystasz z Ducat bez konta: Twoje dane są zapisane tylko tutaj. Pamiętaj, aby co jakiś czas zrobić kopię zapasową.",
@@ -1118,6 +1149,51 @@
       "deleteHelp": "Wszystkie dane zapisane na tym urządzeniu zostaną usunięte. Nie ma kopii w chmurze: nie będzie można ich odzyskać.",
       "deleteButton": "Usuń na zawsze",
       "deleteBackupHint": "Jeśli chcesz je zachować, najpierw wyeksportuj kopię zapasową w sekcji „Twoje dane”."
+    },
+    "backup": {
+      "title": "Zapisz kopię zapasową danych",
+      "staleTitle": "Twoja ostatnia kopia ma ponad miesiąc",
+      "body": "Bez konta dane istnieją tylko na tym urządzeniu: plik kopii zapasowej chroni je, jeśli je zgubisz lub zresetujesz.",
+      "save": "Zapisz kopię",
+      "later": "Później",
+      "saved": "Kopia zapisana."
+    },
+    "lock": {
+      "title": "Odblokuj {{app}}",
+      "subtitle": "Dane na tym urządzeniu są chronione kodem.",
+      "field": "Kod",
+      "unlock": "Odblokuj",
+      "unlocking": "Odblokowywanie…",
+      "wrong": "Nieprawidłowy kod.",
+      "wait": "Zbyt wiele prób. Spróbuj ponownie za {{seconds}} s.",
+      "forgot": "Nie pamiętasz kodu?",
+      "forgotTitle": "Zapomniany kod",
+      "forgotBody": "Bez kodu nikt nie otworzy tych danych, nawet my. Możesz je tylko usunąć z tego urządzenia i zacząć od nowa; jeśli masz kopię zapasową, przywrócisz ją później.",
+      "deleteButton": "Usuń dane i zacznij od nowa"
+    },
+    "passcode": {
+      "title": "Kod ochrony",
+      "onSummary": "Włączony: dane na tym urządzeniu są zaszyfrowane",
+      "offSummary": "Zaszyfruj dane na tym urządzeniu kodem",
+      "help": "Kod szyfruje dane zapisane na tym urządzeniu i jest wymagany przy każdym uruchomieniu Ducat.",
+      "removeHelp": "Dane zostaną na tym urządzeniu bez szyfrowania. Blokada Face ID, jeśli jest włączona, pozostaje.",
+      "changeTitle": "Zmień kod",
+      "removeTitle": "Usuń kod",
+      "current": "Obecny kod",
+      "new": "Nowy kod",
+      "confirm": "Powtórz kod",
+      "rule": "Co najmniej {{min}} znaków.",
+      "tooShort": "Kod musi mieć co najmniej {{min}} znaków.",
+      "mismatch": "Kody nie są takie same.",
+      "currentRequired": "Wpisz obecny kod.",
+      "warning": "Jeśli zapomnisz kodu, nikt nie odzyska danych, nawet my. Na wszelki wypadek zapisz kopię zapasową.",
+      "enableAction": "Włącz kod",
+      "changeAction": "Zmień kod",
+      "removeAction": "Usuń kod",
+      "saving": "Zapisywanie…",
+      "enabled": "Kod włączony: dane są zaszyfrowane.",
+      "changed": "Kod zmieniony.",
+      "removed": "Kod usunięty."
     }
   }
 }

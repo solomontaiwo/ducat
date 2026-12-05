@@ -44,9 +44,10 @@ const budgets = [
   { label: "analytics", pattern: /^TransactionAnalytics-[^.]+\.js$/, maxGzipBytes: 20_000 },
   // Every language except Italian (which ships in the main bundle) is a chunk
   // loaded on demand: one `translation-*.js` file per language, all checked
-  // against the same cap. The longest languages (German, Polish, Romanian)
-  // use roughly 14.6 kB.
-  { label: "language chunk", pattern: /^translation-[^.]+\.js$/, maxGzipBytes: 16_000, all: true },
+  // against the same cap. Raised from 16 kB with the local mode's landing
+  // section, its protection code and backup reminder: the longest languages
+  // (German, Polish, Romanian) now use roughly 16.4 kB.
+  { label: "language chunk", pattern: /^translation-[^.]+\.js$/, maxGzipBytes: 17_000, all: true },
 ];
 
 // The language chunks must all be there: one per supported language but Italian.

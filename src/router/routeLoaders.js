@@ -3,12 +3,13 @@ import { LEGACY_DEMO_FLAG_KEY } from "../utils/legacyDemo.js";
 import { LOCAL_MODE_KEY } from "../utils/localMode.js";
 import { readLocalValue } from "../utils/storage.js";
 import { isDesktop, isStoreBuild, isWeb } from "../platform/index.js";
+import { trackModule } from "../utils/lazyWithRetry.js";
 
 /**
  * Dynamic loaders for every route page, shared by the router and navigation
  * prefetching so each chunk is fetched at most once.
  */
-export const routeLoaders = {
+export const routeLoaders = Object.fromEntries(Object.entries({
   dashboard: () => import("../components/Dashboard/Dashboard"),
   transactions: () => import("../components/Transaction/TransactionList"),
   analytics: () => import("../components/Analytics/TransactionAnalytics"),
@@ -26,7 +27,14 @@ export const routeLoaders = {
   forgotPassword: () => import("../components/Auth/ForgotPassword"),
   resetPassword: () => import("../components/Auth/ResetPassword"),
   legal: () => import("../components/Legal/LegalPage"),
-};
+}).map(([key, loader]) => [key, trackModule(loader)]));
+
+/** The archive unlock screen, prefetched at boot for a signed-in device. */
+export const loadVaultGate = trackModule(() => import("../components/Auth/VaultGate.jsx"));
+/** The onboarding the apps open on for a visitor. */
+export const loadOnboarding = trackModule(() => import("../components/Onboarding/Onboarding"));
+/** The screen asking for the code of protected local data. */
+export const loadLocalUnlock = trackModule(() => import("../components/Auth/LocalUnlockScreen.jsx"));
 
 const PATH_TO_PAGE = {
   "/": "home",
@@ -99,10 +107,21 @@ export const preloadBootChunks = () => {
   safePreload("svc:auth", () => import("../services/authService.js"));
 
   if (hasStoredAuth || hasLocal) {
-    if (hasStoredAuth) safePreload("ui:vaultGate", () => import("../components/Auth/VaultGate.jsx"));
+    if (hasStoredAuth) safePreload("ui:vaultGate", loadVaultGate);
     safePreload("svc:transactions", () => import("../services/transactionService.jsx"));
     safePreload("svc:planning", () => import("../services/planningService.js"));
-    if (hasLocal) safePreload("svc:localData", () => import("../services/localData.js"));
+    if (hasLocal) {
+      safePreload("svc:localData", () => import("../services/localData.js"));
+      // Starts reading the data on the device while React mounts: the store is
+      // shared, so the provider picks up this same read.
+      safePreload("data:localStore", () => import("../services/localStore.js")
+        .then(({ getLocalStore }) => getLocalStore())
+        .catch((error) => {
+          // Protected by a code: the unlock screen comes first.
+          if (error?.code === "local-locked") safePreload("ui:localUnlock", loadLocalUnlock);
+          throw error;
+        }));
+    }
     // `/` redirects straight into `/dashboard` when signed in or in the local mode.
     const initialPath = pathname === "/" || pathname === "/login" || pathname === "/landing" ? "/dashboard" : pathname;
     preloadRoute(initialPath);
@@ -115,7 +134,7 @@ export const preloadBootChunks = () => {
   // Signed-out visitor: preload the entry route directly.
   if (pathname === "/") {
     preloadRoute("/");
-    if (!isWeb()) safePreload("ui:onboarding", () => import("../components/Onboarding/Onboarding"));
+    if (!isWeb()) safePreload("ui:onboarding", loadOnboarding);
   } else {
     preloadRoute(pathname);
   }

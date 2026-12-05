@@ -1,11 +1,12 @@
 import { Suspense } from "react";
 import lazyWithRetry from "../utils/lazyWithRetry.js";
+import { loadVaultGate } from "../router/routeLoaders.js";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "../router/RouterProvider.jsx";
 import { useAuth } from "./AuthProvider.jsx";
 
-const VaultGate = lazyWithRetry(() => import("../components/Auth/VaultGate.jsx"));
+const VaultGate = lazyWithRetry(loadVaultGate);
 
 export default function AccountAccess({ children }) {
   const { currentUser } = useAuth();

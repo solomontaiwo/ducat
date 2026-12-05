@@ -177,4 +177,27 @@ describe("Dashboard on launch", () => {
     await waitFor(() => expect(euros(income())).toBe("3000,00"));
     expect(skeleton()).toBeNull();
   });
+
+  it("greets by name, or without one, for the time of day", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(new Date(2026, 11, 5, 9, 0));
+      await launch(answer([]));
+      expect(await screen.findByText("dashboard.greetingMorning Ada")).toBeInTheDocument();
+      cleanup();
+
+      auth.value = { ...auth.value, profileName: "" };
+      vi.setSystemTime(new Date(2026, 11, 5, 15, 0));
+      await launch(answer([]));
+      expect(await screen.findByText("dashboard.greetingAfternoonPlain")).toBeInTheDocument();
+      cleanup();
+
+      vi.setSystemTime(new Date(2026, 11, 5, 2, 0));
+      await launch(answer([]));
+      expect(await screen.findByText("dashboard.greetingEveningPlain")).toBeInTheDocument();
+    } finally {
+      auth.value = { ...auth.value, profileName: "Ada" };
+      vi.useRealTimers();
+    }
+  });
 });

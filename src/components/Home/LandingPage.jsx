@@ -1,7 +1,7 @@
 import { Suspense, useState } from "react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
-import { FiAward, FiCalendar, FiCheck, FiChevronDown, FiDownload, FiExternalLink, FiFileText, FiMinus, FiMonitor, FiMoon, FiSearch, FiShield, FiSmartphone } from "react-icons/fi";
+import { FiAward, FiCalendar, FiCheck, FiChevronDown, FiCloud, FiDownload, FiExternalLink, FiFileText, FiLayers, FiLock, FiMinus, FiMonitor, FiMoon, FiSearch, FiShield, FiSmartphone, FiUploadCloud, FiUserPlus } from "react-icons/fi";
 import { Link, useNavigate } from "../../router/RouterProvider";
 import { useAuth } from "../../context/AuthProvider.jsx";
 import { useTransactionActions } from "../../context/UnifiedTransactionProvider.jsx";
@@ -22,6 +22,19 @@ const EXTRAS = [
   { icon: FiSearch, key: "search" },
   { icon: FiFileText, key: "export" },
   { icon: FiMoon, key: "everywhere" },
+];
+
+// What the local mode gives, and the way from it to an account.
+const LOCAL_POINTS = [
+  { icon: FiSmartphone, key: "device" },
+  { icon: FiLayers, key: "full" },
+  { icon: FiDownload, key: "backup" },
+  { icon: FiLock, key: "lock" },
+];
+const LOCAL_SWITCH = [
+  { icon: FiUserPlus, key: "create" },
+  { icon: FiUploadCloud, key: "move" },
+  { icon: FiCloud, key: "everywhere" },
 ];
 
 const FAQ_ITEMS = ["local", "security", "devices", "logout", "recovery", "export"];
@@ -108,6 +121,7 @@ const LandingPage = () => {
         </span>
         <nav className="hidden items-center gap-6 text-[15px] font-semibold text-foreground/75 md:flex" aria-label={t("landing.sections")}>
           <button type="button" onClick={() => scrollTo("how")} className="hover:text-foreground">{t("landing.how.title")}</button>
+          <button type="button" onClick={() => scrollTo("local")} className="hover:text-foreground">{t("landing.localMode.nav")}</button>
           <button type="button" onClick={() => scrollTo("security")} className="hover:text-foreground">{t("landing.security.nav")}</button>
           <button type="button" onClick={() => scrollTo("compare")} className="hover:text-foreground">{t("landing.compare.title")}</button>
           {downloads.available && (
@@ -196,6 +210,59 @@ const LandingPage = () => {
               </li>
             ))}
           </ol>
+        </section>
+
+        <section id="local" className="grid scroll-mt-24 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]" aria-labelledby="local-title" data-testid="landing-local">
+          <div className="surface space-y-5 p-6 sm:p-8">
+            <div className="space-y-3">
+              <p className="text-xs font-bold uppercase tracking-wide text-primary">{t("landing.localMode.eyebrow")}</p>
+              <h2 id="local-title" className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t("landing.localMode.title")}</h2>
+              <p className="leading-relaxed text-muted-foreground">{t("landing.localMode.body")}</p>
+            </div>
+            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {LOCAL_POINTS.map(({ icon: Icon, key }) => (
+                <li key={key} className="flex gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground" aria-hidden="true">
+                    <Icon className="h-[18px] w-[18px]" />
+                  </span>
+                  <span className="space-y-0.5">
+                    <span className="block font-bold">{t(`landing.localMode.points.${key}Title`)}</span>
+                    <span className="block text-sm leading-relaxed text-muted-foreground">{t(`landing.localMode.points.${key}Desc`)}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <Button size="lg" variant="outline" onClick={handleStartLocal} disabled={startingLocal} className="h-12 rounded-full px-6">
+              {t("landing.useLocal")}
+            </Button>
+          </div>
+          <div className="surface relative isolate space-y-5 overflow-hidden p-6 sm:p-8">
+            <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,hsl(var(--primary)/0.14),transparent_65%)]" aria-hidden="true" />
+            <div className="space-y-2">
+              <h3 className="text-xl font-extrabold tracking-tight sm:text-2xl">{t("landing.localMode.switchTitle")}</h3>
+              <p className="leading-relaxed text-muted-foreground">{t("landing.localMode.switchBody")}</p>
+            </div>
+            <ol className="space-y-4">
+              {LOCAL_SWITCH.map(({ icon: Icon, key }, index) => (
+                <li key={key} className="flex gap-3">
+                  <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground" aria-hidden="true">
+                    <Icon className="h-[18px] w-[18px]" />
+                  </span>
+                  <span className="space-y-0.5">
+                    <span className="block font-bold">
+                      <span className="sr-only">{index + 1}. </span>
+                      {t(`landing.localMode.steps.${key}Title`)}
+                    </span>
+                    <span className="block text-sm leading-relaxed text-muted-foreground">{t(`landing.localMode.steps.${key}Desc`)}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <p className="rounded-2xl bg-accent/60 p-3 text-sm leading-relaxed text-accent-foreground">{t("landing.localMode.safe")}</p>
+            <Button size="lg" onClick={() => navigate("/register")} className="h-12 rounded-full px-6">
+              {t("landing.register")}
+            </Button>
+          </div>
         </section>
 
         <section className="space-y-6" aria-labelledby="extras-title">

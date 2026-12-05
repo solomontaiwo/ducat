@@ -1526,7 +1526,8 @@ test("iPhone Duo portrait uses flat single-row headers and unified Plan tab", as
   await budgetsTab.click();
   await expect(budgetsTab).toHaveAttribute("aria-selected", "true");
   await expect(page.getByTestId("budget-actions")).toHaveCount(0);
-  await page.getByLabel(/budget mensile per spesa$/i).fill("40");
+  // The Budgets section stays mounted (hidden) for instant switching: fill the field on screen.
+  await page.getByLabel(/budget mensile per spesa$/i).locator("visible=true").fill("40");
   await expect(page.getByTestId("budget-actions")).toBeVisible();
   await page.getByRole("button", { name: "Annulla" }).click();
   await expect(page.getByTestId("budget-actions")).toHaveCount(0);
@@ -1715,6 +1716,44 @@ test("local data stays after a reload and leaves the device from the profile", a
   expect(await page.evaluate(() => localStorage.getItem("ducat-local-mode"))).toBeNull();
   await page.goto("dashboard");
   await expect(page).toHaveURL(/\/login$/);
+});
+
+test("a code encrypts the local data and is asked for after a reload", async ({ page }) => {
+  await page.goto(".");
+  // The landing explains the local mode and the way to an account.
+  const localSection = page.getByTestId("landing-local");
+  await expect(localSection.getByRole("heading", { name: /senza account/i }).first()).toBeVisible();
+  await expect(localSection.getByText(/movimenti, ricorrenze, budget e preferenze/i)).toBeVisible();
+  await startLocalMode(page, "profile");
+
+  await page.getByTestId("row-local-passcode").click();
+  await page.getByLabel("Nuovo codice").fill("barca-arancione");
+  await page.getByLabel("Ripeti il codice").fill("barca-arancione");
+  await page.getByTestId("local-passcode-submit").click();
+  await expect(page.getByTestId("row-local-passcode")).toContainText(/attivo/i, { timeout: 15_000 });
+  const stored = await page.evaluate(() => new Promise((resolve, reject) => {
+    const request = indexedDB.open("ducat-local", 1);
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const read = request.result.transaction("data").objectStore("data").get("snapshot");
+      read.onsuccess = () => { request.result.close(); resolve(JSON.stringify(read.result)); };
+      read.onerror = () => reject(read.error);
+    };
+  }));
+  expect(stored).toContain("ducat-local-sealed");
+  expect(stored).not.toContain("Stipendio");
+
+  await page.reload();
+  const unlock = page.getByTestId("local-unlock");
+  await expect(unlock).toBeVisible();
+  await page.getByTestId("local-unlock-input").fill("codice-sbagliato");
+  await page.getByRole("button", { name: "Sblocca" }).click();
+  await expect(unlock.getByRole("alert")).toHaveText("Codice errato.", { timeout: 15_000 });
+  await page.getByTestId("local-unlock-input").fill("barca-arancione");
+  await page.getByRole("button", { name: "Sblocca" }).click();
+  await expect(unlock).toBeHidden({ timeout: 15_000 });
+  await expect(page).toHaveURL(/\/profile$/);
+  await expect(page.getByTestId("row-local-passcode")).toContainText(/attivo/i);
 });
 
 test("old demo data becomes local data and survives a reload", async ({ page }) => {

@@ -5,10 +5,11 @@ import { useAuth } from "../../context/AuthProvider.jsx";
 import { useTransactionActions } from "../../context/UnifiedTransactionProvider.jsx";
 import { isWeb } from "../../platform/index.js";
 import lazyWithRetry from "../../utils/lazyWithRetry.js";
+import { loadOnboarding } from "../../router/routeLoaders.js";
 import LandingPage from "./LandingPage";
 import LoadingWrapper from "../../utils/loadingWrapper";
 
-const Onboarding = lazyWithRetry(() => import("../Onboarding/Onboarding"));
+const Onboarding = lazyWithRetry(loadOnboarding);
 
 /**
  * Entry page for visitors. The apps (iOS, desktop) open on the interactive

@@ -145,7 +145,10 @@
     "noTransactionsInMonth": "Inga transaktioner i {{month}}.",
     "quickAdd": "Snabbtillägg",
     "quickAddSubmit": "Lägg till",
-    "projectionLabel": "Prognos för slutet av månaden"
+    "projectionLabel": "Prognos för slutet av månaden",
+    "greetingMorningPlain": "God morgon",
+    "greetingAfternoonPlain": "God eftermiddag",
+    "greetingEveningPlain": "God kväll"
   },
   "transaction": {
     "amount": "Belopp ({{symbol}})",
@@ -295,7 +298,34 @@
       "terms": "Användarvillkor"
     },
     "useLocal": "Använd utan konto",
-    "localNote": "Utan konto stannar dina data bara på den här enheten. Du kan skapa ett konto när du vill."
+    "localNote": "Utan konto stannar dina data bara på den här enheten. Du kan skapa ett konto när du vill.",
+    "localMode": {
+      "nav": "Utan konto",
+      "eyebrow": "Lokalt läge",
+      "title": "Börja utan konto. Gå över till molnet när du vill.",
+      "body": "Öppna Ducat och använd det direkt, utan e-post eller lösenord. Transaktioner, återkommande poster, budgetar, analyser och exporter fungerar som med ett konto, men allt stannar på den här enheten, i webbläsaren eller appen, och når aldrig våra servrar.",
+      "points": {
+        "deviceTitle": "Bara på din enhet",
+        "deviceDesc": "Ingen registrering och ingen server: dina data stannar där du matar in dem.",
+        "fullTitle": "Allt, utan gränser",
+        "fullDesc": "Samma funktioner som med konto, med obegränsat antal transaktioner.",
+        "backupTitle": "Säkerhetskopia som fil",
+        "backupDesc": "Spara en kopia när du vill; Ducat påminner dig då och då.",
+        "lockTitle": "Skyddade med Face ID och kod",
+        "lockDesc": "Lås appen med Face ID och kryptera, om du vill, data med en egen kod."
+      },
+      "switchTitle": "Från enheten till molnet, utan att förlora något",
+      "switchBody": "När du vill ha dina data även på mobil, dator och i webbläsaren skapar du bara ett konto: allt du har matat in följer med.",
+      "steps": {
+        "createTitle": "Skapa kontot",
+        "createDesc": "Från profilen eller härifrån, när du vill. Under tiden använder du Ducat som vanligt.",
+        "moveTitle": "Ducat flyttar dina data",
+        "moveDesc": "Efter inloggningen erbjuder Ducat att flytta transaktioner, återkommande poster, budgetar och inställningar till kontot. Inga dubbletter, även om du försöker igen.",
+        "everywhereTitle": "Hitta dem överallt",
+        "everywhereDesc": "Dina data synkas på alla dina enheter, i det krypterade arkivet om du slår på det."
+      },
+      "safe": "Kopian på enheten raderas först när allt har kommit fram till kontot."
+    }
   },
   "analytics": {
     "title": "Insikter",
@@ -1070,7 +1100,8 @@
       "done_other": "Flyttat till ditt konto: {{count}} transaktioner.",
       "partial": "Allt kunde inte flyttas ({{count}} poster kvar). Dina data stannar på den här enheten: försök igen.",
       "failed": "Flytten misslyckades. Dina data stannar på den här enheten: försök igen.",
-      "offline": "Du är offline. Anslut till internet för att flytta dina data till ditt konto."
+      "offline": "Du är offline. Anslut till internet för att flytta dina data till ditt konto.",
+      "lockedDescription": "Du har använt Ducat på den här enheten utan konto och data är skyddade med en kod. Ange den för att flytta dem till ditt konto."
     },
     "profile": {
       "subtitle": "Du använder Ducat utan konto: dina data sparas bara här. Kom ihåg att göra en säkerhetskopia då och då.",
@@ -1084,6 +1115,51 @@
       "deleteHelp": "Alla data som sparats på den här enheten raderas. Det finns ingen kopia i molnet: de kan inte återställas.",
       "deleteButton": "Radera permanent",
       "deleteBackupHint": "Vill du behålla dem? Exportera först en säkerhetskopia under ”Dina data”."
+    },
+    "backup": {
+      "title": "Spara en säkerhetskopia av dina data",
+      "staleTitle": "Din senaste säkerhetskopia är över en månad gammal",
+      "body": "Utan konto finns dina data bara på den här enheten: en säkerhetskopia skyddar dem om du tappar bort eller återställer den.",
+      "save": "Spara kopia",
+      "later": "Senare",
+      "saved": "Säkerhetskopia sparad."
+    },
+    "lock": {
+      "title": "Lås upp {{app}}",
+      "subtitle": "Data på den här enheten är skyddade med en kod.",
+      "field": "Kod",
+      "unlock": "Lås upp",
+      "unlocking": "Låser upp…",
+      "wrong": "Fel kod.",
+      "wait": "För många försök. Försök igen om {{seconds}} s.",
+      "forgot": "Glömt koden?",
+      "forgotTitle": "Glömd kod",
+      "forgotBody": "Utan koden kan ingen öppna dessa data, inte ens vi. Du kan bara radera dem från den här enheten och börja om; har du en säkerhetskopia kan du återställa den efteråt.",
+      "deleteButton": "Radera data och börja om"
+    },
+    "passcode": {
+      "title": "Skyddskod",
+      "onSummary": "På: data på den här enheten är krypterade",
+      "offSummary": "Kryptera data på den här enheten med en kod",
+      "help": "Koden krypterar data som sparas på den här enheten och efterfrågas varje gång Ducat startar.",
+      "removeHelp": "Data stannar på den här enheten utan kryptering. Face ID-låset, om det är på, finns kvar.",
+      "changeTitle": "Byt kod",
+      "removeTitle": "Ta bort kod",
+      "current": "Nuvarande kod",
+      "new": "Ny kod",
+      "confirm": "Upprepa koden",
+      "rule": "Minst {{min}} tecken.",
+      "tooShort": "Koden måste ha minst {{min}} tecken.",
+      "mismatch": "Koderna stämmer inte överens.",
+      "currentRequired": "Ange nuvarande kod.",
+      "warning": "Om du glömmer koden kan ingen återställa dina data, inte ens vi. Spara en säkerhetskopia för säkerhets skull.",
+      "enableAction": "Slå på koden",
+      "changeAction": "Byt kod",
+      "removeAction": "Ta bort kod",
+      "saving": "Sparar…",
+      "enabled": "Kod på: data är krypterade.",
+      "changed": "Koden har bytts.",
+      "removed": "Koden har tagits bort."
     }
   }
 }

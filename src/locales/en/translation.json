@@ -145,7 +145,10 @@
     "noTransactionsInMonth": "No transactions in {{month}}.",
     "quickAdd": "Quick add",
     "quickAddSubmit": "Add",
-    "projectionLabel": "End-of-month forecast"
+    "projectionLabel": "End-of-month forecast",
+    "greetingMorningPlain": "Good morning",
+    "greetingAfternoonPlain": "Good afternoon",
+    "greetingEveningPlain": "Good evening"
   },
   "transaction": {
     "amount": "Amount ({{symbol}})",
@@ -295,7 +298,34 @@
       "terms": "Terms of use"
     },
     "useLocal": "Use without an account",
-    "localNote": "Without an account your data stays on this device only. You can create an account whenever you like."
+    "localNote": "Without an account your data stays on this device only. You can create an account whenever you like.",
+    "localMode": {
+      "nav": "No account",
+      "eyebrow": "Local mode",
+      "title": "Start without an account. Move to the cloud whenever you like.",
+      "body": "Open Ducat and use it right away, with no email or password. Transactions, recurring items, budgets, insights and exports work just as they do with an account, but everything stays on this device, in the browser or the app, and never reaches our servers.",
+      "points": {
+        "deviceTitle": "Only on your device",
+        "deviceDesc": "No sign-up and no server: your data stays where you enter it.",
+        "fullTitle": "Everything, no limits",
+        "fullDesc": "The same features as an account, with unlimited transactions.",
+        "backupTitle": "Backup to a file",
+        "backupDesc": "Save a copy whenever you like, and Ducat reminds you to now and then.",
+        "lockTitle": "Protected by Face ID and a code",
+        "lockDesc": "Lock the app with Face ID and, if you like, encrypt the data with a code of your own."
+      },
+      "switchTitle": "From your device to the cloud, without losing anything",
+      "switchBody": "When you want your data on your phone, computer and browser too, just create an account: everything you entered comes with you.",
+      "steps": {
+        "createTitle": "Create the account",
+        "createDesc": "From your profile or from here, whenever you like. Meanwhile you keep using Ducat as usual.",
+        "moveTitle": "Ducat moves your data",
+        "moveDesc": "After you sign in, it offers to bring your transactions, recurring items, budgets and preferences into the account. No duplicates, even if you try again.",
+        "everywhereTitle": "Find it everywhere",
+        "everywhereDesc": "Your data syncs across all your devices, in the encrypted archive if you turn it on."
+      },
+      "safe": "The copy on the device is deleted only once everything has reached the account."
+    }
   },
   "analytics": {
     "title": "Insights",
@@ -1070,7 +1100,8 @@
       "done_other": "Moved to your account: {{count}} transactions.",
       "partial": "Not everything could be moved ({{count}} items left). The data stays on this device: try again.",
       "failed": "Moving failed. The data stays on this device: try again.",
-      "offline": "You are offline. Connect to the Internet to move the data into your account."
+      "offline": "You are offline. Connect to the Internet to move the data into your account.",
+      "lockedDescription": "You used Ducat on this device without an account and the data is protected by a code. Enter it to move the data into your account."
     },
     "profile": {
       "subtitle": "You use Ducat without an account: your data is saved here only. Remember to make a backup now and then.",
@@ -1084,6 +1115,51 @@
       "deleteHelp": "All the data saved on this device will be deleted. There is no copy in the cloud: it cannot be recovered.",
       "deleteButton": "Delete permanently",
       "deleteBackupHint": "To keep it, first export a backup from “Your data”."
+    },
+    "backup": {
+      "title": "Save a backup of your data",
+      "staleTitle": "Your last backup is more than a month old",
+      "body": "Without an account your data exists only on this device: a backup file keeps it safe if you lose or reset the device.",
+      "save": "Save backup",
+      "later": "Later",
+      "saved": "Backup saved."
+    },
+    "lock": {
+      "title": "Unlock {{app}}",
+      "subtitle": "The data on this device is protected by a code.",
+      "field": "Code",
+      "unlock": "Unlock",
+      "unlocking": "Unlocking…",
+      "wrong": "Wrong code.",
+      "wait": "Too many attempts. Try again in {{seconds}} s.",
+      "forgot": "Forgot the code?",
+      "forgotTitle": "Forgotten code",
+      "forgotBody": "Without the code nobody can open this data, not even us. You can only delete it from this device and start again; if you have a backup file, you can restore it afterwards.",
+      "deleteButton": "Delete the data and start again"
+    },
+    "passcode": {
+      "title": "Protection code",
+      "onSummary": "On: the data on this device is encrypted",
+      "offSummary": "Encrypt the data on this device with a code",
+      "help": "The code encrypts the data saved on this device and is asked for every time Ducat starts.",
+      "removeHelp": "The data will stay on this device without encryption. The Face ID lock, if on, stays.",
+      "changeTitle": "Change code",
+      "removeTitle": "Remove code",
+      "current": "Current code",
+      "new": "New code",
+      "confirm": "Repeat the code",
+      "rule": "At least {{min}} characters.",
+      "tooShort": "The code must have at least {{min}} characters.",
+      "mismatch": "The two codes don’t match.",
+      "currentRequired": "Enter the current code.",
+      "warning": "If you forget the code nobody can recover the data, not even us. Save a backup file to be safe.",
+      "enableAction": "Turn on the code",
+      "changeAction": "Change code",
+      "removeAction": "Remove code",
+      "saving": "Saving…",
+      "enabled": "Code on: the data is encrypted.",
+      "changed": "Code changed.",
+      "removed": "Code removed."
     }
   }
 }

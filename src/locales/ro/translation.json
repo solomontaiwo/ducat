@@ -145,7 +145,10 @@
     "noTransactionsInMonth": "Nicio tranzacție în {{month}}.",
     "quickAdd": "Adăugare rapidă",
     "quickAddSubmit": "Adaugă",
-    "projectionLabel": "Estimare pentru sfârșitul lunii"
+    "projectionLabel": "Estimare pentru sfârșitul lunii",
+    "greetingMorningPlain": "Bună dimineața",
+    "greetingAfternoonPlain": "Bună ziua",
+    "greetingEveningPlain": "Bună seara"
   },
   "transaction": {
     "amount": "Sumă ({{symbol}})",
@@ -295,7 +298,34 @@
       "terms": "Termeni de utilizare"
     },
     "useLocal": "Folosește fără cont",
-    "localNote": "Fără cont, datele rămân doar pe acest dispozitiv. Poți crea un cont oricând."
+    "localNote": "Fără cont, datele rămân doar pe acest dispozitiv. Poți crea un cont oricând.",
+    "localMode": {
+      "nav": "Fără cont",
+      "eyebrow": "Modul local",
+      "title": "Începe fără cont. Treci în cloud când vrei.",
+      "body": "Deschide Ducat și folosește-l imediat, fără email sau parolă. Tranzacțiile, plățile recurente, bugetele, analizele și exporturile funcționează ca și cu un cont, dar totul rămâne pe acest dispozitiv, în browser sau în aplicație, și nu ajunge niciodată pe serverele noastre.",
+      "points": {
+        "deviceTitle": "Doar pe dispozitivul tău",
+        "deviceDesc": "Fără înregistrare și fără server: datele rămân acolo unde le introduci.",
+        "fullTitle": "Totul, fără limite",
+        "fullDesc": "Aceleași funcții ca și cu un cont, cu tranzacții nelimitate.",
+        "backupTitle": "Backup într-un fișier",
+        "backupDesc": "Salvează o copie când vrei; Ducat îți amintește din când în când.",
+        "lockTitle": "Protejate cu Face ID și cod",
+        "lockDesc": "Blochează aplicația cu Face ID și, dacă vrei, criptează datele cu un cod propriu."
+      },
+      "switchTitle": "De pe dispozitiv în cloud, fără să pierzi nimic",
+      "switchBody": "Când vrei datele și pe telefon, calculator și în browser, creează un cont: tot ce ai introdus vine cu tine.",
+      "steps": {
+        "createTitle": "Creează contul",
+        "createDesc": "Din profil sau de aici, când vrei. Între timp folosești Ducat ca de obicei.",
+        "moveTitle": "Ducat îți mută datele",
+        "moveDesc": "După autentificare, îți propune să aduci în cont tranzacțiile, plățile recurente, bugetele și preferințele. Fără duplicate, chiar dacă încerci din nou.",
+        "everywhereTitle": "Le găsești peste tot",
+        "everywhereDesc": "Datele se sincronizează pe toate dispozitivele tale, în arhiva criptată dacă o activezi."
+      },
+      "safe": "Copia de pe dispozitiv este ștearsă doar după ce totul a ajuns în cont."
+    }
   },
   "analytics": {
     "title": "Analize",
@@ -1087,7 +1117,8 @@
       "done_other": "Mutate în contul tău: {{count}} de tranzacții.",
       "partial": "Nu s-a putut muta totul ({{count}} elemente rămase). Datele rămân pe acest dispozitiv: încearcă din nou.",
       "failed": "Mutarea nu a reușit. Datele rămân pe acest dispozitiv: încearcă din nou.",
-      "offline": "Ești offline. Conectează-te la internet ca să muți datele în contul tău."
+      "offline": "Ești offline. Conectează-te la internet ca să muți datele în contul tău.",
+      "lockedDescription": "Ai folosit Ducat pe acest dispozitiv fără cont, iar datele sunt protejate cu un cod. Introdu-l pentru a le muta în contul tău."
     },
     "profile": {
       "subtitle": "Folosești Ducat fără cont: datele sunt salvate doar aici. Nu uita să faci din când în când o copie de siguranță.",
@@ -1101,6 +1132,51 @@
       "deleteHelp": "Toate datele salvate pe acest dispozitiv vor fi șterse. Nu există nicio copie în cloud: nu vor putea fi recuperate.",
       "deleteButton": "Șterge definitiv",
       "deleteBackupHint": "Dacă vrei să le păstrezi, exportă mai întâi o copie de siguranță din „Datele tale”."
+    },
+    "backup": {
+      "title": "Salvează un backup al datelor",
+      "staleTitle": "Ultimul tău backup are peste o lună",
+      "body": "Fără cont, datele există doar pe acest dispozitiv: un fișier de backup le protejează dacă îl pierzi sau îl resetezi.",
+      "save": "Salvează backup",
+      "later": "Mai târziu",
+      "saved": "Backup salvat."
+    },
+    "lock": {
+      "title": "Deblochează {{app}}",
+      "subtitle": "Datele de pe acest dispozitiv sunt protejate cu un cod.",
+      "field": "Cod",
+      "unlock": "Deblochează",
+      "unlocking": "Se deblochează…",
+      "wrong": "Cod greșit.",
+      "wait": "Prea multe încercări. Încearcă din nou peste {{seconds}} s.",
+      "forgot": "Ai uitat codul?",
+      "forgotTitle": "Cod uitat",
+      "forgotBody": "Fără cod nimeni nu poate deschide aceste date, nici măcar noi. Le poți doar șterge de pe acest dispozitiv și o poți lua de la capăt; dacă ai un backup, îl poți restaura apoi.",
+      "deleteButton": "Șterge datele și ia-o de la capăt"
+    },
+    "passcode": {
+      "title": "Cod de protecție",
+      "onSummary": "Activ: datele de pe acest dispozitiv sunt criptate",
+      "offSummary": "Criptează datele de pe acest dispozitiv cu un cod",
+      "help": "Codul criptează datele salvate pe acest dispozitiv și este cerut la fiecare pornire a Ducat.",
+      "removeHelp": "Datele vor rămâne pe acest dispozitiv necriptate. Blocarea cu Face ID, dacă e activă, rămâne.",
+      "changeTitle": "Schimbă codul",
+      "removeTitle": "Elimină codul",
+      "current": "Codul actual",
+      "new": "Cod nou",
+      "confirm": "Repetă codul",
+      "rule": "Cel puțin {{min}} caractere.",
+      "tooShort": "Codul trebuie să aibă cel puțin {{min}} caractere.",
+      "mismatch": "Cele două coduri nu coincid.",
+      "currentRequired": "Introdu codul actual.",
+      "warning": "Dacă uiți codul, nimeni nu poate recupera datele, nici măcar noi. Salvează un backup pentru siguranță.",
+      "enableAction": "Activează codul",
+      "changeAction": "Schimbă codul",
+      "removeAction": "Elimină codul",
+      "saving": "Se salvează…",
+      "enabled": "Cod activ: datele sunt criptate.",
+      "changed": "Cod schimbat.",
+      "removed": "Cod eliminat."
     }
   }
 }

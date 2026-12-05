@@ -1,4 +1,7 @@
 import { localBackend } from "../utils/localArchive.js";
+import {
+  createSeal, isSealed, lockedError, openSeal, rewrapSeal, sealSnapshot, unsealSnapshot,
+} from "../utils/localSeal.js";
 import { LOCAL_USER_ID, isSampleId, setLocalModeEnabled } from "../utils/localMode.js";
 
 export { LOCAL_USER, LOCAL_USER_ID, LOCAL_MODE_KEY, SAMPLE_PREFIX, isLocalModeEnabled, isSampleId, setLocalModeEnabled } from "../utils/localMode.js";
@@ -33,10 +36,26 @@ const withLock = (operation) => {
 
 /**
  * Opens the local data. A damaged copy is an error, never an empty store:
- * writing over it would lose what is left.
+ * writing over it would lose what is left. Data protected by a code (see
+ * utils/localSeal.js) needs `passcode`: without it the error has the code
+ * `local-locked`, with a wrong one `local-wrong-passcode`.
  */
-export const createLocalStore = async ({ backend = localBackend() } = {}) => {
-  const stored = await backend.load();
+export const createLocalStore = async ({ backend = localBackend(), passcode } = {}) => {
+  let seal = null;
+  const unseal = async (sealed) => {
+    try {
+      return await unsealSnapshot(seal, sealed);
+    } catch {
+      throw new Error("The local data is damaged");
+    }
+  };
+
+  let stored = await backend.load();
+  if (isSealed(stored)) {
+    if (!passcode) throw lockedError();
+    seal = await openSeal(stored, passcode);
+    stored = await unseal(stored);
+  }
   if (stored !== null && !isSnapshot(stored)) throw new Error("The local data is damaged");
   let byKind = toMaps(stored?.records || {});
   let revision = stored?.revision ?? 0;
@@ -75,7 +94,23 @@ export const createLocalStore = async ({ backend = localBackend() } = {}) => {
     const latest = await backend.readRevision();
     if (latest === null && revision > 0) throw new Error("The local data was deleted");
     if (latest === null || latest === revision) return false;
-    const snapshot = await backend.load();
+    let snapshot = await backend.load();
+    if (isSealed(snapshot)) {
+      // Protected in another tab with a key this one does not hold.
+      if (!seal) throw lockedError();
+      let opened;
+      try {
+        opened = await unsealSnapshot(seal, snapshot);
+      } catch {
+        throw lockedError();
+      }
+      // The code may have changed there: keep its wrapping for the next write.
+      seal = { ...seal, header: { salt: snapshot.salt, wrapped: snapshot.wrapped } };
+      snapshot = opened;
+    } else if (snapshot !== null) {
+      // The protection was removed in another tab.
+      seal = null;
+    }
     if (snapshot !== null && !isSnapshot(snapshot)) throw new Error("The local data is damaged");
     adopt(snapshot);
     return true;
@@ -90,6 +125,24 @@ export const createLocalStore = async ({ backend = localBackend() } = {}) => {
       }).catch((error) => console.warn("Unable to read the local data changed in another tab", error));
     };
   }
+
+  const persist = async (records, nextRevision, nextSeal) => {
+    const snapshot = { format: FORMAT, version: VERSION, revision: nextRevision, records };
+    await backend.save(nextSeal ? await sealSnapshot(nextSeal, snapshot) : snapshot);
+  };
+
+  // Writes the same records again under a new seal (or none).
+  const reseal = (makeSeal) => run(() => withLock(async () => {
+    await catchUp();
+    requireOpen();
+    const nextSeal = await makeSeal();
+    const nextRevision = revision + 1;
+    await persist(toRecords(byKind), nextRevision, nextSeal);
+    requireOpen();
+    seal = nextSeal;
+    revision = nextRevision;
+    channel?.postMessage({ revision });
+  }));
 
   const commit = async (build) => {
     await catchUp();
@@ -107,7 +160,7 @@ export const createLocalStore = async ({ backend = localBackend() } = {}) => {
       else next.get(kind).set(id, value);
     }
     const nextRevision = revision + 1;
-    await backend.save({ format: FORMAT, version: VERSION, revision: nextRevision, records: toRecords(next) });
+    await persist(toRecords(next), nextRevision, seal);
     requireOpen();
     byKind = next;
     revision = nextRevision;
@@ -154,21 +207,44 @@ export const createLocalStore = async ({ backend = localBackend() } = {}) => {
       changes: [...byKind].flatMap(([kind, entries]) => [...entries.keys()].map((id) => ({ kind, id, value: null }))),
     })))),
     requestPersistence: () => backend.requestPersistence?.() ?? Promise.resolve(false),
+    /** Whether the data on the device is encrypted with a code. */
+    isProtected: () => Boolean(seal),
+    /** Encrypts the data with `passcode`, or switches to a new code. */
+    protect: (nextPasscode) => reseal(() => (seal ? rewrapSeal(seal, nextPasscode) : createSeal(nextPasscode))),
+    /** Stores the data without encryption again. */
+    unprotect: () => reseal(async () => null),
+    /** Checks a code against the stored data (throws `local-wrong-passcode`). */
+    verifyPasscode: (candidate) => run(async () => {
+      const stored = await backend.load();
+      if (!isSealed(stored)) return true;
+      await openSeal(stored, candidate);
+      return true;
+    }),
   };
 };
 
 let shared = null;
 
-/** The store of this device, opened once and shared by every caller. */
-export const getLocalStore = async () => {
+/**
+ * The store of this device, opened once and shared by every caller. Data
+ * protected by a code opens only with `passcode`; afterwards every caller
+ * gets the open store without it.
+ */
+export const getLocalStore = async ({ passcode } = {}) => {
   const current = shared;
   if (current) {
-    const store = await current;
-    if (store.isOpen()) return store;
+    let store = null;
+    try {
+      store = await current;
+    } catch (error) {
+      // A locked attempt in flight: a caller with the code tries again.
+      if (!passcode) throw error;
+    }
+    if (store?.isOpen()) return store;
     if (shared === current) shared = null;
   }
   if (!shared) {
-    const opening = createLocalStore();
+    const opening = createLocalStore({ passcode });
     shared = opening;
     opening.catch(() => { if (shared === opening) shared = null; });
   }
