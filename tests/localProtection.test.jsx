@@ -40,6 +40,8 @@ import {
 } from "../src/utils/localUnlockThrottle.js";
 
 const CODE = "orange-boat";
+// Opening the data derives a key on purpose slowly; a busy CI runner needs more than the default second.
+const SLOW = { timeout: 10_000 };
 const row = (id, extra = {}) => ({
   id, user_id: "local", type: "expense", amount_minor: 1250, currency: "EUR", description: `Movement ${id}`,
   category: "altro", date_key: "2026-11-20", schema_version: 2, created_at: "2026-11-20T10:00:00.000Z", ...extra,
@@ -155,7 +157,7 @@ describe("local data protected by a code", () => {
     localStorage.setItem("ducat-local-mode", "true");
 
     const { result } = renderHook(() => useUnifiedTransactions(), { wrapper: UnifiedTransactionProvider });
-    await waitFor(() => expect(result.current.localLocked).toBe(true));
+    await waitFor(() => expect(result.current.localLocked).toBe(true), SLOW);
     expect(result.current.isLocal).toBe(true);
     expect(result.current.loading).toBe(false);
     expect(result.current.ownerId).toBeNull();
@@ -166,7 +168,7 @@ describe("local data protected by a code", () => {
     expect(result.current.localLocked).toBe(true);
 
     await act(async () => { await result.current.unlockLocal(CODE); });
-    await waitFor(() => expect(result.current.ownerId).toBe("local"));
+    await waitFor(() => expect(result.current.ownerId).toBe("local"), SLOW);
     expect(result.current.localLocked).toBe(false);
     expect(result.current.localProtected).toBe(true);
 
@@ -178,7 +180,7 @@ describe("local data protected by a code", () => {
   it("sets the code from the app only after checking the current one", async () => {
     localStorage.setItem("ducat-local-mode", "true");
     const { result } = renderHook(() => useUnifiedTransactions(), { wrapper: UnifiedTransactionProvider });
-    await waitFor(() => expect(result.current.ownerId).toBe("local"));
+    await waitFor(() => expect(result.current.ownerId).toBe("local"), SLOW);
     await act(async () => { await result.current.protectLocal(CODE); });
     expect(result.current.localProtected).toBe(true);
     expect(isSealed(backend.peek())).toBe(true);
