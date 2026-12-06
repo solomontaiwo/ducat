@@ -556,8 +556,7 @@
     "confirmPassword": "Potwierdź hasło",
     "registerButton": "Utwórz konto",
     "haveAccount": "Masz już konto?",
-    "loginNow": "Zaloguj się teraz",
-    "setupNote": "Wybory z początku zostaną zapisane na Twoim nowym koncie."
+    "loginNow": "Zaloguj się teraz"
   },
   "errors": {
     "loginError": "Błąd logowania",
@@ -1113,11 +1112,6 @@
     "samplesNotice_many": "Jest tu {{count}} przykładowych transakcji, które pokazują, jak działa Ducat.",
     "samplesNotice_other": "Jest tu {{count}} przykładowej transakcji, które pokazują, jak działa Ducat.",
     "removeSamples": "Usuń przykłady",
-    "samples": {
-      "salary": "Wynagrodzenie",
-      "groceries": "Zakupy spożywcze",
-      "fuel": "Paliwo"
-    },
     "import": {
       "title": "Dane zapisane na tym urządzeniu",
       "description": "Korzystałeś z Ducat na tym urządzeniu bez konta: {{summary}}. Przenieść te dane na Twoje konto? Przykłady nie są kopiowane.",

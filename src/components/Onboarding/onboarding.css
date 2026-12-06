@@ -1,7 +1,7 @@
 /*
  * First-run onboarding. Phones get one column (picture, words, controls, a
  * sticky footer); from 900px the window splits: story and controls on the
- * left, the live product on the right.
+ * left, the visual on the right.
  */
 .ob {
   /* Each side keeps its own safe area: the iPhone Duo's outer screen puts the
@@ -196,24 +196,14 @@
   color: hsl(var(--primary));
 }
 .ob-badge[data-tone="income"] { background: hsl(var(--income) / 0.14); color: hsl(var(--income)); }
-.ob-chip {
-  height: 2.5rem;
-  border: 1px solid hsl(var(--border));
-  border-radius: 9999px;
-  background: hsl(var(--card));
-  padding: 0 0.875rem;
-  font-size: 0.875rem;
-  font-weight: 700;
-  white-space: nowrap;
-  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
-}
-.ob-chip:hover { border-color: hsl(var(--primary)); }
-.ob-chip[aria-checked="true"], .ob-chip[aria-pressed="true"] {
-  border-color: hsl(var(--primary));
-  background: hsl(var(--primary));
-  color: hsl(var(--primary-foreground));
-}
+.ob-badge[data-tone="primary"] { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
 @keyframes ob-pop { from { transform: scale(0.4); } }
+
+.ob-row { display: flex; align-items: center; gap: 0.75rem; padding: 0.375rem 0; }
+.ob-row-text { min-width: 0; flex: 1; line-height: 1.2; }
+.ob-row-text b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.9375rem; }
+.ob-row-text small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8125rem; color: hsl(var(--muted-foreground)); }
+.ob-row-amount { max-width: 45%; overflow: hidden; text-overflow: ellipsis; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* ---------- welcome ---------- */
 .ob-float {
@@ -239,157 +229,6 @@
 @keyframes ob-float { 50% { transform: translate3d(0, -0.5rem, 0); } }
 .ob-welcome-vis { min-height: clamp(16rem, 44dvh, 22rem); }
 .ob-brand { display: flex; align-items: center; gap: 0.625rem; font-family: "Bricolage Grotesque Variable", sans-serif; font-size: 1.375rem; font-weight: 800; }
-
-/* ---------- first expense ---------- */
-.ob-amount {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 0.25rem;
-  padding: 0.5rem 0 0.75rem;
-  font-size: 2.5rem;
-  font-weight: 800;
-  line-height: 1;
-}
-.ob-amount > span { color: hsl(var(--muted-foreground)); }
-.ob-amount input {
-  width: 5.5ch;
-  border: 0;
-  background: transparent;
-  padding: 0;
-  font: inherit;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-  outline: none;
-}
-.ob-amount input::placeholder { color: hsl(var(--border)); }
-.ob-field {
-  height: 2.875rem;
-  width: 100%;
-  border: 1px solid hsl(var(--border));
-  border-radius: 0.875rem;
-  background: hsl(var(--background));
-  padding: 0 0.875rem;
-  font-size: 1rem;
-  outline: none;
-}
-.ob-field:focus { border-color: hsl(var(--primary)); }
-.ob-category {
-  position: relative;
-  display: flex;
-  height: 2.75rem;
-  align-items: center;
-  gap: 0.625rem;
-  margin: 0.625rem 0 0.75rem;
-  border: 1.5px dashed hsl(var(--border));
-  border-radius: 0.875rem;
-  padding: 0 0.375rem;
-  font-size: 0.9375rem;
-  font-weight: 700;
-  color: hsl(var(--muted-foreground));
-  transition: background-color 0.35s, border-color 0.35s, color 0.35s;
-}
-.ob-category .ob-badge { height: 2rem; width: 2rem; background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); }
-.ob-category[data-state="on"] { border-style: solid; border-color: hsl(var(--primary) / 0.4); background: hsl(var(--accent)); color: hsl(var(--foreground)); }
-.ob-category[data-state="on"] .ob-badge { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); animation: ob-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
-.ob-category select { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-.ob-category em { margin-left: auto; margin-right: 0.375rem; display: flex; align-items: center; gap: 0.25rem; font-size: 0.75rem; font-style: normal; color: hsl(var(--primary)); }
-.ob-save { height: 3rem; width: 100%; border-radius: 0.875rem; font-size: 1rem; font-weight: 800; }
-.ob-save[data-saved="true"] { background: hsl(var(--income)); color: hsl(var(--primary-foreground)); opacity: 1; }
-.ob-row { display: flex; align-items: center; gap: 0.75rem; padding: 0.375rem 0; }
-.ob-row-text { min-width: 0; flex: 1; line-height: 1.2; }
-.ob-row-text b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.9375rem; }
-.ob-row-text small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8125rem; color: hsl(var(--muted-foreground)); }
-.ob-row-amount { max-width: 45%; overflow: hidden; text-overflow: ellipsis; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ob-row-new { animation: ob-drop 0.6s cubic-bezier(0.2, 1.3, 0.4, 1); }
-@keyframes ob-drop { from { opacity: 0; transform: translate3d(0, -1.5rem, 0) scale(0.96); } }
-.ob-ghost {
-  display: grid;
-  height: 2.875rem;
-  place-items: center;
-  border: 1.5px dashed hsl(var(--border));
-  border-radius: 0.75rem;
-  font-size: 0.875rem;
-  color: hsl(var(--muted-foreground));
-}
-
-/* ---------- month and fixed costs ---------- */
-.ob-ribbon { margin-top: 1rem; }
-.ob-ribbon[data-markers="true"] { margin-top: 2.75rem; }
-.ob-ribbon-track { position: relative; height: 0.625rem; border-radius: 9999px; background: rgb(255 255 255 / 0.18); }
-.ob-ribbon-fill { position: absolute; inset: 0; border-radius: inherit; background: #62e7fb; transform-origin: left; transition: transform 0.6s; }
-.ob-ribbon-today { position: absolute; top: -0.375rem; height: 1.375rem; width: 0.25rem; border-radius: 2px; background: #fff; transform: translateX(-50%); transition: left 0.6s; }
-.ob-marker {
-  position: absolute;
-  top: -1.875rem;
-  display: grid;
-  height: 1.5rem;
-  width: 1.5rem;
-  place-items: center;
-  border-radius: 0.5rem;
-  background: #fff;
-  color: hsl(var(--hero));
-  font-size: 0.8125rem;
-  transform: translateX(-50%);
-  transition: left 0.6s;
-  animation: ob-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
-}
-.ob-marker[data-low="true"] { top: 1rem; }
-.ob-marker[data-past="true"] { opacity: 0.5; }
-.ob-ribbon-labels { display: flex; justify-content: space-between; gap: 0.5rem; margin-top: 0.5rem; font-size: 0.75rem; font-weight: 600; color: hsl(var(--hero-muted)); }
-.ob-ribbon[data-markers="true"] .ob-ribbon-labels { margin-top: 2.125rem; }
-/* Room below the bar only when a marker sits there. */
-.ob-ribbon[data-low="false"] .ob-ribbon-labels { margin-top: 0.75rem; }
-.ob-control { border: 1px solid hsl(var(--border)); border-radius: 1.125rem; background: hsl(var(--card)); padding: 0.75rem 0.875rem; }
-.ob-control-head { display: flex; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.375rem; font-size: 0.875rem; font-weight: 600; color: hsl(var(--muted-foreground)); }
-.ob-control-head b { font-size: 1rem; color: hsl(var(--foreground)); font-variant-numeric: tabular-nums; }
-.ob-range { width: 100%; height: 1.75rem; appearance: none; background: transparent; margin: 0; }
-.ob-range::-webkit-slider-runnable-track { height: 0.5rem; border-radius: 9999px; background: linear-gradient(90deg, hsl(var(--primary)) var(--ob-fill), hsl(var(--muted)) var(--ob-fill)); }
-.ob-range::-moz-range-track { height: 0.5rem; border-radius: 9999px; background: linear-gradient(90deg, hsl(var(--primary)) var(--ob-fill), hsl(var(--muted)) var(--ob-fill)); }
-.ob-range::-webkit-slider-thumb { appearance: none; height: 1.75rem; width: 1.75rem; margin-top: -0.625rem; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgb(0 0 0 / 0.3); }
-.ob-range::-moz-range-thumb { height: 1.75rem; width: 1.75rem; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgb(0 0 0 / 0.3); }
-.ob-days {
-  display: flex;
-  gap: 0.375rem;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;
-  margin: 0 -0.375rem;
-  padding: 0.125rem 0.375rem;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 0.75rem, #000 calc(100% - 0.75rem), transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 0.75rem, #000 calc(100% - 0.75rem), transparent);
-}
-.ob-days::-webkit-scrollbar { display: none; }
-.ob-days .ob-chip { min-width: 2.75rem; padding: 0; scroll-snap-align: center; }
-.ob-big { font-size: 2.625rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ob-big[data-negative="true"] { color: #fecaca; }
-.ob-per-day { font-size: 0.9375rem; color: hsl(var(--hero-muted)); }
-.ob-per-day b { font-size: 1.125rem; color: hsl(var(--hero-foreground)); }
-.ob-next { display: flex; justify-content: space-between; gap: 0.5rem; margin-top: 0.75rem; border-top: 1px solid rgb(255 255 255 / 0.16); padding-top: 0.75rem; font-size: 0.875rem; color: hsl(var(--hero-muted)); }
-.ob-next b { color: hsl(var(--hero-foreground)); white-space: nowrap; }
-.ob-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
-.ob-tile {
-  position: relative;
-  display: flex;
-  min-height: 4.25rem;
-  flex-direction: column;
-  gap: 0.125rem;
-  border: 1px solid hsl(var(--border));
-  border-radius: 1rem;
-  background: hsl(var(--card));
-  padding: 0.5625rem 0.625rem;
-  text-align: left;
-  transition: background-color 0.2s, border-color 0.2s, transform 0.15s;
-}
-.ob-tile:active { transform: scale(0.96); }
-.ob-tile svg { color: hsl(var(--muted-foreground)); }
-.ob-tile b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.875rem; line-height: 1.2; }
-.ob-tile small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.75rem; color: hsl(var(--muted-foreground)); font-variant-numeric: tabular-nums; }
-.ob-tile[aria-pressed="true"] { border-color: hsl(var(--primary)); background: hsl(var(--accent)); }
-.ob-tile[aria-pressed="true"] svg { color: hsl(var(--primary)); }
-.ob-tile-check { position: absolute; top: 0.5rem; right: 0.5rem; display: grid; height: 1rem; width: 1rem; place-items: center; border-radius: 50%; background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
-.ob-tile[aria-pressed="true"] .ob-tile-check svg { color: hsl(var(--primary-foreground)); }
-.ob-hint { font-size: 0.8125rem; color: hsl(var(--muted-foreground)); }
 
 /* ---------- privacy ---------- */
 .ob-vault { position: relative; overflow: hidden; padding: 1rem 1rem 0.5rem; transition: border-color 0.35s; }
@@ -476,37 +315,21 @@
 .ob-hold[data-pressing="true"] .ob-ring circle:last-child { stroke-dashoffset: 0; transition: stroke-dashoffset 0.9s linear; }
 .ob-perks { display: flex; flex-wrap: wrap; gap: 0.375rem 0.875rem; font-size: 0.875rem; font-weight: 600; color: hsl(var(--muted-foreground)); }
 .ob-perks span { display: flex; align-items: center; gap: 0.375rem; }
-.ob-perks svg { color: hsl(var(--income)); }
+.ob-perks svg { color: hsl(var(--income)); flex: none; }
 
-/* ---------- ready ---------- */
-.ob-coin-wrap { position: relative; display: grid; height: 6rem; place-items: center; perspective: 600px; }
-.ob-coin { height: 5.75rem; width: 5.75rem; animation: ob-flip 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-@keyframes ob-flip { from { opacity: 0; transform: rotateY(0) translateY(-2.5rem) scale(0.5); } 30% { opacity: 1; } to { transform: rotateY(720deg); } }
-.ob-burst { position: absolute; left: 50%; top: 50%; }
-.ob-bit {
-  position: absolute;
-  height: 0.75rem;
-  width: 0.75rem;
-  margin: -0.375rem;
-  border-radius: 50%;
-  background: #e8b230;
-  box-shadow: inset -2px -2px 0 #a86d0c;
-  opacity: 0;
-  animation: ob-bit 1.2s cubic-bezier(0.15, 0.7, 0.3, 1) forwards;
+/* ---------- ready (cloud vs local) ---------- */
+.ob-modes { display: flex; flex-direction: column; gap: 0.75rem; }
+.ob-mode-card { padding: 1rem 1.125rem; }
+.ob-mode-card[data-featured="true"] {
+  border-color: hsl(var(--primary) / 0.45);
+  background: radial-gradient(120% 90% at 100% 0%, hsl(var(--primary) / 0.08), transparent 60%), hsl(var(--card));
 }
-.ob-bit[data-tone="cyan"] { border-radius: 3px; background: #62e7fb; box-shadow: none; }
-.ob-bit[data-tone="blue"] { border-radius: 3px; background: hsl(var(--primary)); box-shadow: none; }
-@keyframes ob-bit {
-  0% { opacity: 1; transform: translate3d(0, 0, 0) scale(0.3); }
-  80% { opacity: 1; }
-  100% { opacity: 0; transform: translate3d(var(--x), var(--y), 0) rotate(var(--r)); }
-}
-.ob-recap { padding: 0.375rem 1.125rem; }
-.ob-recap > div { display: flex; justify-content: space-between; gap: 0.75rem; border-top: 1px solid hsl(var(--border)); padding: 0.625rem 0; font-size: 0.9375rem; }
-.ob-recap > div:first-child { border-top: 0; }
-.ob-recap span { color: hsl(var(--muted-foreground)); }
-.ob-recap b { min-width: 0; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.ob-recap .ob-recap-key b { font-size: 1.375rem; color: hsl(var(--primary)); }
+.ob-mode-head { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.625rem; }
+.ob-mode-head b { display: block; font-size: 1rem; line-height: 1.2; }
+.ob-mode-head small { display: block; font-size: 0.8125rem; color: hsl(var(--muted-foreground)); }
+.ob-mode-list { display: flex; flex-direction: column; gap: 0.375rem; font-size: 0.875rem; color: hsl(var(--muted-foreground)); }
+.ob-mode-list li { display: flex; align-items: flex-start; gap: 0.5rem; line-height: 1.35; }
+.ob-mode-list svg { margin-top: 0.125rem; flex: none; color: hsl(var(--income)); }
 .ob-fine { font-size: 0.8125rem; }
 
 /* ---------- wide windows (Mac, web) ---------- */
@@ -532,7 +355,7 @@
 
 /*
  * Wide but not roomy (the iPhone Duo's inner screen, small windows): two equal
- * columns, so the live card is not squeezed beside a fixed column of words.
+ * columns, so the visual card is not squeezed beside a fixed column of words.
  */
 @media (min-width: 900px) and (max-width: 1099.98px) {
   .ob {
@@ -562,7 +385,7 @@
 
 /*
  * Roomy windows (web, Mac): one composition centred in the window, the words
- * and controls beside the live card, instead of two halves pinned to the
+ * and controls beside the visual card, instead of two halves pinned to the
  * window's edges with the button far below. The middle row and the footer
  * (with or without its second button) keep a minimum height, so the bar and
  * the button stay put from one step to the next.
@@ -585,20 +408,13 @@
 
 /*
  * Short screens (iPhone SE, the iPhone Duo's outer screen): every step fits
- * without scrolling. Tighter type and controls; a form puts its words first,
- * and the balance card sets income and expenses beside the figure.
+ * without scrolling. Tighter type and cards keep all three steps compact.
  */
 @media (max-width: 899px) and (max-height: 760px) {
-  .ob-stage { gap: 0.875rem; padding-top: 0.75rem; }
-  .ob-copy { gap: 0.625rem; }
-  .ob-copy h1 { font-size: 1.625rem; }
-  .ob-copy p { font-size: 0.9375rem; line-height: 1.4; }
-  .ob-vis-form { order: 1; flex: none; }
-  .ob-vis-form > form { padding: 0.75rem; }
-  .ob-amount { padding: 0.25rem 0 0.5rem; font-size: 2rem; }
-  .ob-field { height: 2.625rem; }
-  .ob-category { height: 2.5rem; margin: 0.5rem 0; }
-  .ob-save { height: 2.75rem; }
+  .ob-stage { gap: 0.75rem; padding-top: 0.625rem; }
+  .ob-copy { gap: 0.5rem; }
+  .ob-copy h1 { font-size: 1.5rem; }
+  .ob-copy p { font-size: 0.9375rem; line-height: 1.38; }
   .ob-hero { padding: 1rem 1.125rem; }
   .ob-hero-value { font-size: 2.125rem; }
   /* The welcome picture has less height than the balance card plus its notes:
@@ -606,58 +422,24 @@
      the budget note, with no room left beside it, steps aside. */
   .ob-float:nth-child(3) { bottom: 0; }
   .ob-float:nth-child(4) { display: none; }
-  .ob-hero-split { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; align-items: end; }
-  .ob-hero-split .ob-hero-value { margin-bottom: 0; font-size: 1.875rem; }
-  .ob-hero-split .ob-hero-row { grid-column: 2; grid-row: 1 / 3; flex-direction: column; gap: 0.125rem; text-align: right; font-size: 0.875rem; }
-  .ob-hero-split .ob-hero-row small { display: inline; margin-right: 0.3rem; font-size: 0.8125rem; }
-  .ob-hero-split .ob-ribbon { grid-column: 1 / -1; margin-top: 0.875rem; }
-  .ob-hero-split .ob-ribbon[data-markers="true"] { margin-top: 2.5rem; }
-  .ob-hero-split .ob-ribbon[data-markers="true"] .ob-ribbon-labels { margin-top: 1.875rem; }
-  .ob-hero-split .ob-ribbon[data-low="false"] .ob-ribbon-labels { margin-top: 0.75rem; }
-  .ob-hero-split .ob-big { font-size: 1.875rem; }
-  .ob-hero-split .ob-per-day { grid-column: 2; grid-row: 1 / 3; text-align: right; }
-  .ob-hero-split .ob-per-day b { display: block; }
-  .ob-hero-split .ob-next { grid-column: 1 / -1; margin-top: 0.5rem; padding-top: 0.5rem; }
-  .ob-tile { min-height: 3.75rem; padding-block: 0.5rem; }
-  .ob-hint { font-size: 0.75rem; }
-  .ob-control { padding: 0.625rem 0.75rem; }
-  .ob-range { height: 1.5rem; }
-  .ob-days .ob-chip { height: 2.25rem; min-width: 2.375rem; }
+  .ob-perks { gap: 0.25rem 0.75rem; font-size: 0.8125rem; }
+  .ob-modes { gap: 0.5rem; }
+  .ob-mode-card { padding: 0.75rem 0.875rem; }
+  .ob-mode-head { gap: 0.625rem; margin-bottom: 0.375rem; }
+  .ob-mode-list { gap: 0.25rem; font-size: 0.8125rem; }
   .ob-primary { height: 3.125rem; }
   .ob-foot { padding-top: 0.5rem; }
-  /* The last step: a smaller coin and a tighter recap leave room for its note. */
-  .ob-coin-wrap { height: 4.5rem; }
-  .ob-coin { height: 4.25rem; width: 4.25rem; }
-  .ob-recap > div { padding: 0.5rem 0; }
-  .ob-recap .ob-recap-key b { font-size: 1.25rem; }
-  /* Today's list waits on one line until the first movement drops in. */
-  .ob-today[data-empty="true"] { display: flex; align-items: center; gap: 0.625rem; padding-block: 0.625rem; }
-  .ob-today[data-empty="true"] > div:first-child { display: contents; }
-  .ob-today[data-empty="true"] > div:first-child > span { order: 2; margin-left: auto; }
-  .ob-today[data-empty="true"] .ob-ghost {
-    order: 1;
-    display: block;
-    height: auto;
-    min-width: 0;
-    overflow: hidden;
-    border: 0;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
 }
 
 /* Narrow and short (the iPhone Duo's outer screen, iPhone SE): a little tighter still. */
 @media (max-width: 499px) and (max-height: 760px) {
   .ob-stage { gap: 0.5rem; padding-top: 0.5rem; }
-  .ob-copy { gap: 0.5rem; }
+  .ob-copy { gap: 0.375rem; }
+  .ob-brand { font-size: 1.125rem; }
+  .ob-brand img { height: 1.75rem; width: 1.75rem; }
   .ob-hero { padding: 0.875rem 1rem; }
-  .ob-tile { min-height: 3.5rem; }
-  .ob-hint { font-size: 0.75rem; line-height: 1.35; }
-  /* Once a cost is chosen, the hint below the tiles stands in for the intro. */
-  .ob-fixed-body[data-replaced="true"] { display: none; }
-  .ob-copy h1 { font-size: 1.5rem; }
-  .ob-hero-split .ob-ribbon[data-markers="true"] { margin-top: 2.125rem; }
-  .ob-hero-split .ob-next { margin-top: 0.375rem; padding-top: 0.375rem; }
+  .ob-copy h1 { font-size: 1.375rem; }
+  .ob-copy p { font-size: 0.875rem; }
   .ob-foot { padding-top: 0.375rem; }
 }
 
@@ -670,28 +452,6 @@
   }
 }
 
-/* ---------- landing page ---------- */
-/* The first-expense step on the website: words and examples beside the live cards. */
-.ob-embed { display: grid; align-items: center; gap: 1.75rem; }
-@media (min-width: 1024px) {
-  .ob-embed { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 3rem; }
-}
-.ob-embed-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
-.ob-embed-copy h2 {
-  font-family: "Bricolage Grotesque Variable", "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
-  font-size: clamp(1.875rem, 4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-}
-.ob-embed-copy > p { max-width: 34rem; font-size: 1.0625rem; line-height: 1.5; color: hsl(var(--muted-foreground)); }
-.ob-embed-copy > p.ob-eyebrow { font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: hsl(var(--primary)); }
-.ob-embed-next { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; padding-top: 0.25rem; animation: ob-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.ob-embed-next small { font-size: 0.875rem; color: hsl(var(--muted-foreground)); }
-.ob-embed-vis { display: grid; width: 100%; max-width: 30rem; gap: 0.75rem; justify-self: center; }
-.ob-embed-sample { display: block; margin-top: 0.75rem; font-size: 0.75rem; color: hsl(var(--hero-muted)); }
-
 @media (prefers-reduced-motion: reduce) {
-  .ob *, .ob *::before, .ob *::after,
-  .ob-embed *, .ob-embed *::before, .ob-embed *::after { animation: none !important; transition-duration: 0.01ms !important; }
+  .ob *, .ob *::before, .ob *::after { animation: none !important; transition-duration: 0.01ms !important; }
 }

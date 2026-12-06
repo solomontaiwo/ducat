@@ -1,5 +1,6 @@
 import { format, startOfMonth } from "date-fns";
 import { dateLocale } from "./dateLocale.js";
+import { DEFAULT_LANGUAGE } from "./language.js";
 import { compareTransactions } from "./transactionOrder.js";
 
 const fold = (text = "") => String(text)
@@ -41,7 +42,7 @@ export const mergeTransactions = (base = [], fresh = [], removedIds = new Set())
 };
 
 /** Groups by calendar month, newest first, with the net amount of each month. */
-export const groupTransactionsByMonth = (transactions, language = "it") => {
+export const groupTransactionsByMonth = (transactions, language = DEFAULT_LANGUAGE) => {
   const locale = dateLocale(language);
   const groups = new Map();
   transactions.forEach((transaction) => {

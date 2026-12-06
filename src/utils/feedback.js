@@ -1,6 +1,7 @@
 import { LEGAL_ENTITY } from "../content/legal.js";
 import { APP_NAME } from "./brand.js";
 import { APP_VERSION } from "./appVersion.js";
+import { DEFAULT_LANGUAGE } from "./language.js";
 import { runtime } from "../platform/index.js";
 
 const PLATFORM_LABELS = {
@@ -14,7 +15,7 @@ const PLATFORM_LABELS = {
  * Carries only technical diagnostics (version, shell, language): never account
  * or financial data.
  */
-export const buildFeedbackMailto = ({ language = "it", subjectPrefix, promptLine } = {}) => {
+export const buildFeedbackMailto = ({ language = DEFAULT_LANGUAGE, subjectPrefix, promptLine } = {}) => {
   const shell = PLATFORM_LABELS[runtime()] || "Web";
   const subject = `[${APP_NAME} v${APP_VERSION} · ${shell}] ${subjectPrefix || "Feedback"}`;
   const lines = [

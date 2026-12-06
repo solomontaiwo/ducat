@@ -1,5 +1,5 @@
 import { currencyFractionDigits, getAccountCurrency } from "./currency.js";
-import { intlLocale } from "./language.js";
+import { DEFAULT_LANGUAGE, intlLocale } from "./language.js";
 
 /**
  * Formats an amount in the active account currency. Extra arguments that are
@@ -11,11 +11,11 @@ import { intlLocale } from "./language.js";
  * preferences. Callers that format in a specific language (PDF reports) can
  * pass a locale explicitly.
  */
-let currentLanguage = "it";
+let currentLanguage = DEFAULT_LANGUAGE;
 
 /** Called by the i18n setup whenever the interface language changes. */
 export const setMoneyLanguage = (language) => {
-  currentLanguage = language || "it";
+  currentLanguage = language || DEFAULT_LANGUAGE;
 };
 
 /** "it" → it-IT, "en" → en-GB, "de" → de-DE… the locale numbers and currencies are written in. */

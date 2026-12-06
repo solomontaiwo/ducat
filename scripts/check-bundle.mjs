@@ -42,7 +42,7 @@ const budgets = [
   // Recharts (which alone weighed about 105 kB): a charting library is not
   // allowed back in unnoticed.
   { label: "analytics", pattern: /^TransactionAnalytics-[^.]+\.js$/, maxGzipBytes: 20_000 },
-  // Every language except Italian (which ships in the main bundle) is a chunk
+  // Every language except English (which ships in the main bundle) is a chunk
   // loaded on demand: one `translation-*.js` file per language, all checked
   // against the same cap. Raised from 16 kB with the local mode's landing
   // section, its protection code and backup reminder: the longest languages
@@ -50,7 +50,7 @@ const budgets = [
   { label: "language chunk", pattern: /^translation-[^.]+\.js$/, maxGzipBytes: 17_000, all: true },
 ];
 
-// The language chunks must all be there: one per supported language but Italian.
+// The language chunks must all be there: one per supported language but English.
 const LANGUAGE_CHUNKS = 9;
 
 let failed = initialBytes > INITIAL_BUDGET;

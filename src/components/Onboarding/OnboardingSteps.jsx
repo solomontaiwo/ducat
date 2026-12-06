@@ -1,25 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import PropTypes from "prop-types";
-import { startOfDay } from "date-fns";
 import {
-  FiBriefcase, FiCheck, FiCoffee, FiLock, FiPlus, FiRepeat, FiShoppingCart, FiUnlock,
+  FiBriefcase, FiCheck, FiCloud, FiCoffee, FiLock, FiRepeat, FiShoppingCart, FiSmartphone, FiUnlock,
 } from "react-icons/fi";
 import AnimatedNumber from "../ui/AnimatedNumber.jsx";
 import { cn } from "../../lib/utils.js";
-import { getCategoryIcon } from "../../utils/categoryIcons.jsx";
 import { hapticSuccess, hapticTap } from "../../platform/haptics.js";
-import {
-  FIXED_PRESETS, MAX_CUSTOM_FIXED, incomeRange, occurrenceInCycle, suggestedAmountMinor, summarize,
-} from "../../utils/onboardingSetup.js";
-import FixedCostSheet from "./FixedCostSheet.jsx";
-import { Burst, Coin, FaceGlyph, Ribbon, Scramble, StepHeading } from "./OnboardingParts.jsx";
-import { ExampleChips, ExpenseForm, TodayCard } from "./FirstExpense.jsx";
-import useFirstExpense from "./useFirstExpense.js";
-import { PRESET_ICONS, categoryLabel, contextShape, fixedIcon, fixedName } from "./onboardingModel.js";
+import { FaceGlyph, Scramble, StepHeading } from "./OnboardingParts.jsx";
+import { categoryLabel, contextShape, suggestedAmountMinor } from "./onboardingModel.js";
 
 const logo = `${import.meta.env.BASE_URL}icon-192.png`;
 
-/** The two halves of a step: the live picture and the words with their controls. */
+/** The two halves of a step: the illustrative visual and the words with their controls. */
 const Step = ({ ctx, vis, copy, visLabel, visClassName }) => (
   <>
     <div className={cn("ob-vis", ctx.enterClass, visClassName)} role={visLabel ? "group" : undefined} aria-label={visLabel}>{vis}</div>
@@ -92,6 +84,11 @@ export const WelcomeStep = ({ ctx }) => {
           </div>
           <StepHeading ctx={ctx}>{t("welcome.title")}</StepHeading>
           <p>{t("welcome.body")}</p>
+          <div className="ob-perks">
+            {["quickEntry", "paydayCycle", "recurring", "forecast"].map((key) => (
+              <span key={key}><FiCheck className="h-4 w-4" aria-hidden="true" />{t(`welcome.highlights.${key}`)}</span>
+            ))}
+          </div>
         </>
       )}
     />
@@ -100,236 +97,12 @@ export const WelcomeStep = ({ ctx }) => {
 
 WelcomeStep.propTypes = { ctx: contextShape.isRequired };
 
-/* ---------------------------------------------------------- first expense */
-
-export const ExpenseStep = ({ ctx }) => {
-  const { t, state, update, money, signed, currency, formatInput, reduceMotion } = ctx;
-  const entry = useFirstExpense({
-    t, currency, formatInput, reduceMotion,
-    saved: state.transaction,
-    onSave: (transaction) => update({ transaction }),
-  });
-
-  return (
-    <Step
-      ctx={ctx}
-      visClassName="ob-vis-form"
-      vis={(
-        <>
-          <ExpenseForm entry={entry} t={t} currency={currency} formatInput={formatInput} />
-          <TodayCard saved={state.transaction} t={t} money={money} signed={signed} />
-        </>
-      )}
-      copy={(
-        <>
-          <StepHeading ctx={ctx}>{t("expense.title")}</StepHeading>
-          <p>{t("expense.body")}</p>
-          <ExampleChips entry={entry} t={t} />
-        </>
-      )}
-    />
-  );
-};
-
-ExpenseStep.propTypes = { ctx: contextShape.isRequired };
-
-/* ------------------------------------------------------------------ month */
-
-const DAYS = Array.from({ length: 31 }, (_, index) => index + 1);
-
-export const MonthStep = ({ ctx }) => {
-  const { t, state, update, money, signed, shortDate, currency, today, reduceMotion } = ctx;
-  const range = useMemo(() => incomeRange(currency), [currency]);
-  const summary = summarize(state, today);
-  const daysRef = useRef(null);
-  const placedRef = useRef(false);
-  const paydayLabel = state.payday === 1 ? t("month.calendarMonth") : t("month.paydayValue", { day: state.payday });
-
-  // Bring the chosen day to the middle of the scroller, without moving the
-  // page: at once when the step opens, then gliding there after each tap.
-  useEffect(() => {
-    const list = daysRef.current;
-    const chosen = list?.querySelector('[aria-checked="true"]');
-    if (!list || !chosen) return;
-    const left = chosen.offsetLeft - list.clientWidth / 2 + chosen.clientWidth / 2;
-    const smooth = placedRef.current && !reduceMotion;
-    placedRef.current = true;
-    if (typeof list.scrollTo === "function") list.scrollTo({ left, behavior: smooth ? "smooth" : "auto" });
-    else list.scrollLeft = left;
-  }, [state.payday, reduceMotion]);
-
-  const fill = `${Math.max(0, Math.min(100, ((state.incomeMinor - range.min) / (range.max - range.min)) * 100))}%`;
-
-  return (
-    <Step
-      ctx={ctx}
-      vis={(
-        <div className="ob-hero ob-hero-split">
-          <div className="ob-hero-label">{t("welcome.left")}</div>
-          <div className="ob-hero-value"><AnimatedNumber value={summary.leftMinor} format={(value) => money(Math.round(value))} /></div>
-          <div className="ob-hero-row">
-            <div><small>{t("welcome.income")}</small><b>{state.incomeMinor > 0 ? signed(state.incomeMinor) : money(0)}</b></div>
-            <div><small>{t("welcome.expenses")}</small><b>{summary.spentMinor > 0 ? signed(-summary.spentMinor) : money(0)}</b></div>
-          </div>
-          <Ribbon cycle={summary.cycle} shortDate={shortDate} todayLabel={t("month.today", { date: shortDate(today) })} />
-        </div>
-      )}
-      copy={(
-        <>
-          <StepHeading ctx={ctx}>{t("month.title")}</StepHeading>
-          <p>{t("month.body")}</p>
-          <div className="ob-control">
-            <div className="ob-control-head">
-              <label htmlFor="ob-income">{t("month.income")}</label>
-              <b>{state.incomeMinor > 0 ? money(state.incomeMinor) : t("month.incomeNone")}</b>
-            </div>
-            <input
-              id="ob-income"
-              type="range"
-              className="ob-range"
-              min={range.min}
-              max={range.max}
-              step={range.step}
-              value={Math.min(range.max, state.incomeMinor)}
-              style={{ "--ob-fill": fill }}
-              aria-valuetext={state.incomeMinor > 0 ? money(state.incomeMinor) : t("month.incomeNone")}
-              onChange={(event) => update({ incomeMinor: Number(event.target.value) })}
-            />
-          </div>
-          <div className="ob-control">
-            <div className="ob-control-head"><span id="ob-payday-label">{t("month.payday")}</span><b>{paydayLabel}</b></div>
-            <div ref={daysRef} className="ob-days" role="radiogroup" aria-labelledby="ob-payday-label">
-              {DAYS.map((day) => (
-                <button
-                  key={day}
-                  type="button"
-                  role="radio"
-                  aria-checked={state.payday === day}
-                  aria-label={day === 1 ? t("month.calendarMonth") : t("month.paydayValue", { day })}
-                  className="ob-chip"
-                  onClick={() => { hapticTap(); update({ payday: day }); }}
-                >
-                  {day}
-                </button>
-              ))}
-            </div>
-          </div>
-        </>
-      )}
-    />
-  );
-};
-
-MonthStep.propTypes = { ctx: contextShape.isRequired };
-
-/* ------------------------------------------------------------ fixed costs */
-
-export const FixedStep = ({ ctx }) => {
-  const { t, state, update, money, signed, shortDate, currency, today } = ctx;
-  const [editing, setEditing] = useState(null);
-  const summary = summarize(state, today);
-  const day = startOfDay(today);
-  const dated = state.fixed
-    .map((item) => ({ item, date: occurrenceInCycle(item.day, summary.cycle) }))
-    .sort((first, second) => first.date - second.date);
-  const markers = dated.map(({ item, date }) => ({ key: item.key, date, icon: fixedIcon(item), past: date < day }));
-  const next = dated.find(({ date }) => date >= day);
-  const customs = state.fixed.filter((item) => !item.preset);
-
-  const togglePreset = (preset) => {
-    const chosen = state.fixed.find((item) => item.preset === preset.key);
-    if (chosen) {
-      setEditing(chosen);
-      return;
-    }
-    hapticTap();
-    update({
-      fixed: [...state.fixed, {
-        key: preset.key,
-        preset: preset.key,
-        category: preset.category,
-        amountMinor: suggestedAmountMinor(preset.amount, currency),
-        day: preset.day,
-      }],
-    });
-  };
-
-  const saveItem = (item) => {
-    const exists = state.fixed.some((stored) => stored.key === item.key);
-    update({ fixed: exists ? state.fixed.map((stored) => (stored.key === item.key ? item : stored)) : [...state.fixed, item] });
-    setEditing(null);
-  };
-  const removeItem = (key) => {
-    update({ fixed: state.fixed.filter((item) => item.key !== key) });
-    setEditing(null);
-  };
-
-  const tile = (item, { key, label, onClick, icon: Icon }) => (
-    <button key={key} type="button" className="ob-tile" aria-pressed={Boolean(item)} onClick={onClick}>
-      <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
-      <b>{label}</b>
-      {item && <small>{money(item.amountMinor)} · {t("fixed.dayShort", { day: item.day })}</small>}
-      {item && <span className="ob-tile-check" aria-hidden="true"><FiCheck className="h-2.5 w-2.5" strokeWidth={4} /></span>}
-    </button>
-  );
-
-  return (
-    <Step
-      ctx={ctx}
-      vis={(
-        <div className="ob-hero ob-hero-split">
-          <div className="ob-hero-label">{t("fixed.free")}</div>
-          <div className="ob-big" data-negative={summary.freeMinor < 0}>
-            <AnimatedNumber value={summary.freeMinor} format={(value) => money(Math.round(value))} />
-          </div>
-          <div className="ob-per-day">
-            <b>{t("fixed.perDay", { amount: money(summary.perDayMinor) })}</b>{" "}
-            {t("fixed.daysLeft", { count: summary.cycle.daysLeft })}
-          </div>
-          <Ribbon cycle={summary.cycle} markers={markers} shortDate={shortDate} todayLabel={t("month.today", { date: shortDate(today) })} />
-          <div className="ob-next">
-            {next
-              ? <><span>{t("fixed.next", { name: fixedName(next.item, t), date: shortDate(next.date) })}</span><b>{signed(-next.item.amountMinor)}</b></>
-              : <span>{t("fixed.none")}</span>}
-          </div>
-        </div>
-      )}
-      copy={(
-        <>
-          <StepHeading ctx={ctx}>{t("fixed.title")}</StepHeading>
-          <p className="ob-fixed-body" data-replaced={state.fixed.length > 0 && summary.freeMinor >= 0}>{summary.freeMinor < 0 ? t("fixed.overBudget") : t("fixed.body")}</p>
-          <div className="ob-tiles">
-            {FIXED_PRESETS.map((preset) => tile(state.fixed.find((item) => item.preset === preset.key), {
-              key: preset.key,
-              label: t(`fixed.presets.${preset.key}`),
-              icon: PRESET_ICONS[preset.key],
-              onClick: () => togglePreset(preset),
-            }))}
-            {customs.map((item) => tile(item, { key: item.key, label: item.name, icon: fixedIcon(item), onClick: () => setEditing(item) }))}
-            {customs.length < MAX_CUSTOM_FIXED && tile(null, { key: "add", label: t("fixed.add"), icon: FiPlus, onClick: () => setEditing({ new: true }) })}
-          </div>
-          {state.fixed.length > 0 && <p className="ob-hint">{t("fixed.hint")}</p>}
-          <FixedCostSheet
-            ctx={ctx}
-            item={editing}
-            onClose={() => setEditing(null)}
-            onSave={saveItem}
-            onRemove={removeItem}
-          />
-        </>
-      )}
-    />
-  );
-};
-
-FixedStep.propTypes = { ctx: contextShape.isRequired };
-
 /* ---------------------------------------------------------------- privacy */
 
 const HOLD_MS = 900;
 
 export const PrivacyStep = ({ ctx, unlockMethod }) => {
-  const { t, state, signed, shortDate, today, reduceMotion, currency } = ctx;
+  const { t, signed, reduceMotion, currency } = ctx;
   const [locked, setLocked] = useState(false);
   const [pressing, setPressing] = useState(false);
   const [face, setFace] = useState(null);
@@ -342,48 +115,31 @@ export const PrivacyStep = ({ ctx, unlockMethod }) => {
     faceTimers.current.forEach(clearTimeout);
   }, []);
 
-  const rows = useMemo(() => {
-    const list = [];
-    const summary = summarize(state, today);
-    if (state.transaction) {
-      list.push({
-        key: "tx",
-        title: state.transaction.description,
-        detail: categoryLabel(t, state.transaction.category),
-        amount: signed(-state.transaction.amountMinor),
-        icon: getCategoryIcon(state.transaction.category, "expense"),
-      });
-    }
-    for (const item of state.fixed.slice(0, 2)) {
-      list.push({
-        key: item.key,
-        title: fixedName(item, t),
-        detail: t("privacy.recurring", { date: shortDate(occurrenceInCycle(item.day, summary.cycle)) }),
-        amount: signed(-item.amountMinor),
-        icon: fixedIcon(item),
-      });
-    }
-    if (state.incomeMinor > 0) {
-      list.push({
-        key: "salary",
-        title: t("categories.stipendio", { ns: "translation" }),
-        detail: t("privacy.income", { day: state.payday }),
-        amount: signed(state.incomeMinor),
-        icon: FiBriefcase,
-        income: true,
-      });
-    }
-    if (list.length < 2) {
-      list.push({
-        key: "sample",
-        title: t("welcome.groceries"),
-        detail: categoryLabel(t, "supermercato"),
-        amount: signed(-suggestedAmountMinor(42.3, currency)),
-        icon: FiShoppingCart,
-      });
-    }
-    return list.slice(0, 4);
-  }, [state, today, t, signed, shortDate, currency]);
+  // Fixed, purely illustrative rows so nothing is collected during onboarding.
+  const rows = useMemo(() => [
+    {
+      key: "groceries",
+      title: t("welcome.groceries"),
+      detail: categoryLabel(t, "supermercato"),
+      amount: signed(-suggestedAmountMinor(42.3, currency)),
+      icon: FiShoppingCart,
+    },
+    {
+      key: "streaming",
+      title: t("privacy.streaming"),
+      detail: t("privacy.recurring"),
+      amount: signed(-suggestedAmountMinor(13.99, currency)),
+      icon: FiRepeat,
+    },
+    {
+      key: "salary",
+      title: t("welcome.salary"),
+      detail: t("privacy.income"),
+      amount: signed(suggestedAmountMinor(2500, currency)),
+      icon: FiBriefcase,
+      income: true,
+    },
+  ], [t, signed, currency]);
 
   const lock = () => {
     clearTimeout(holdTimer.current);
@@ -525,34 +281,53 @@ PrivacyStep.propTypes = {
 /* ------------------------------------------------------------------ ready */
 
 export const ReadyStep = ({ ctx }) => {
-  const { t, state, money, signed, today } = ctx;
-  const summary = summarize(state, today);
-  const count = state.fixed.length;
+  const { t } = ctx;
+  const modes = [
+    {
+      key: "cloud",
+      featured: true,
+      icon: FiCloud,
+      title: t("ready.cloudTitle"),
+      subtitle: t("ready.cloudSubtitle"),
+      points: [t("ready.cloudSync"), t("ready.cloudBackup")],
+    },
+    {
+      key: "local",
+      featured: false,
+      icon: FiSmartphone,
+      title: t("ready.localTitle"),
+      subtitle: t("ready.localSubtitle"),
+      points: [t("ready.localOnly"), t("ready.localSwitch")],
+    },
+  ];
+
   return (
     <Step
       ctx={ctx}
       vis={(
-        <>
-          <div className="ob-coin-wrap"><Burst /><Coin /></div>
-          <div className="ob-card ob-recap">
-            <div>
-              <span>{t("ready.income")}</span>
-              <b>{state.incomeMinor > 0 ? t("ready.incomeValue", { amount: money(state.incomeMinor), day: state.payday }) : t("ready.none")}</b>
+        <div className="ob-modes">
+          {modes.map(({ key, featured, icon: Icon, title, subtitle, points }) => (
+            <div key={key} className="ob-card ob-mode-card" data-featured={featured || undefined}>
+              <div className="ob-mode-head">
+                <span className="ob-badge" data-tone={featured ? "primary" : undefined}>
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div>
+                  <b>{title}</b>
+                  <small>{subtitle}</small>
+                </div>
+              </div>
+              <ul className="ob-mode-list">
+                {points.map((point) => (
+                  <li key={point}>
+                    <FiCheck className="h-4 w-4" aria-hidden="true" />
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <div>
-              <span>{t("ready.fixed")}</span>
-              <b>{count ? t("ready.fixedValue", { count, amount: signed(-summary.fixedMinor) }) : t("ready.none")}</b>
-            </div>
-            <div>
-              <span>{t("ready.first")}</span>
-              <b>{state.transaction ? `${state.transaction.description} · ${signed(-state.transaction.amountMinor)}` : t("ready.firstNone")}</b>
-            </div>
-            <div className="ob-recap-key">
-              <span>{t("ready.perDay")}</span>
-              <b>{t("ready.perDayValue", { amount: money(summary.perDayMinor) })}</b>
-            </div>
-          </div>
-        </>
+          ))}
+        </div>
       )}
       copy={(
         <>

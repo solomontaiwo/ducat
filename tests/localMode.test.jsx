@@ -42,12 +42,10 @@ import {
   releaseLocalStore,
 } from "../src/services/localStore.js";
 import {
-  applyPlanToLocal,
   importLocalData,
   migrateLegacyDemo,
   readLocalSnapshot,
   removeSamples,
-  seedSamples,
 } from "../src/services/localData.js";
 import { setCurrentVault, vaultRecord } from "../src/services/vaultSession.js";
 import { TransactionService } from "../src/services/transactionService.jsx";
@@ -144,41 +142,20 @@ describe("local store", () => {
 });
 
 describe("local data", () => {
-  it("adds the three examples only to an empty store, and removes only them", async () => {
+  it("removes legacy example rows while keeping movements the person entered", async () => {
     const store = await createLocalStore({ backend });
-    expect(await seedSamples(store, (key) => key)).toBe(true);
-    expect(await seedSamples(store, (key) => key)).toBe(false);
-    await store.change(() => ({ changes: [vaultRecord("transactions", "local_mine", row("local_mine"))] }));
-    expect(await store.summary()).toMatchObject({ transactions: 1, samples: 3 });
-    const labels = await store.read(({ list }) => list("transactions").map((item) => item.description).sort());
-    expect(labels).toEqual(["Movement local_mine", "local.samples.fuel", "local.samples.groceries", "local.samples.salary"]);
+    await store.change(() => ({
+      changes: [
+        vaultRecord("transactions", "local_mine", row("local_mine")),
+        vaultRecord("transactions", "local_sample-salary", row("local_sample-salary", { type: "income" })),
+        vaultRecord("transactions", "local_sample-groceries", row("local_sample-groceries")),
+      ],
+    }));
+    expect(await store.summary()).toMatchObject({ transactions: 1, samples: 2 });
 
     await removeSamples(store);
     expect(await store.summary()).toMatchObject({ transactions: 1, samples: 0 });
-  });
-
-  it("uses the chosen currency for the examples", async () => {
-    const store = await createLocalStore({ backend });
-    await store.change(() => ({ changes: [vaultRecord("preferences", "settings", { currency: "USD" })] }));
-    await seedSamples(store, (key) => key);
-    const currencies = await store.read(({ list }) => [...new Set(list("transactions").map((item) => item.currency))]);
-    expect(currencies).toEqual(["USD"]);
-  });
-
-  it("writes the onboarding plan and tells whether it holds the visitor's own data", async () => {
-    const store = await createLocalStore({ backend });
-    const empty = await applyPlanToLocal(store, { preferences: { monthStartDay: 27 }, rules: [], transaction: null });
-    expect(empty).toBe(false);
-    const filled = await applyPlanToLocal(store, {
-      preferences: { currency: "EUR" },
-      rules: [{ input: { type: "income", amountMinor: 200000, currency: "EUR", description: "Salary", category: "stipendio", anchorDateKey: "2026-11-27", frequency: "monthly", nextIndex: 0, mode: "auto", paused: false } }],
-      transaction: { id: "first", type: "expense", amountMinor: 900, currency: "EUR", description: "Coffee", category: "altro", dateKey: "2026-11-20" },
-    });
-    expect(filled).toBe(true);
-    const snapshot = await readLocalSnapshot(store);
-    expect(snapshot.preferences).toMatchObject({ monthStartDay: 27, currency: "EUR" });
-    expect(snapshot.recurring).toHaveLength(1);
-    expect(snapshot.transactions.map((item) => item.id)).toEqual(["local_onboarding-first"]);
+    expect(await store.read(({ list }) => list("transactions").map((item) => item.id))).toEqual(["local_mine"]);
   });
 
   it("converts the old demo once, keeping samples recognisable, and forgets its keys", async () => {
@@ -250,7 +227,7 @@ describe("local data", () => {
 });
 
 describe("local mode in the app", () => {
-  it("starts with the examples for a visitor, and saves on the device", async () => {
+  it("starts completely clean without sample movements, and saves on the device", async () => {
     const { result } = renderHook(() => useUnifiedTransactions(), { wrapper: UnifiedTransactionProvider });
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.isLocal).toBe(false);
@@ -258,8 +235,9 @@ describe("local mode in the app", () => {
 
     act(() => { result.current.startLocal(); });
     await waitFor(() => expect(result.current.ownerId).toBe("local"));
-    await waitFor(() => expect(result.current.sampleCount).toBe(3));
     expect(result.current.isLocal).toBe(true);
+    expect(result.current.sampleCount).toBe(0);
+    expect(backend.peek()).toBeNull();
     expect(localStorage.getItem(LOCAL_MODE_KEY)).toBe("true");
 
     await act(async () => {
@@ -268,19 +246,21 @@ describe("local mode in the app", () => {
       })).toBe(true);
     });
     expect(backend.peek().records.transactions.local_lunch).toMatchObject({ amount_minor: 700, description: "Lunch" });
+  });
 
+  it("can still remove legacy sample rows that were already stored on the device", async () => {
+    setLocalBackend(backend = createMemoryBackend(snapshotWith({
+      transactions: {
+        local_lunch: row("local_lunch"),
+        "local_sample-salary": row("local_sample-salary", { type: "income" }),
+      },
+    })));
+    localStorage.setItem(LOCAL_MODE_KEY, "true");
+    const { result } = renderHook(() => useUnifiedTransactions(), { wrapper: UnifiedTransactionProvider });
+    await waitFor(() => expect(result.current.sampleCount).toBe(1));
     await act(async () => { expect(await result.current.removeSamples()).toBe(true); });
     await waitFor(() => expect(result.current.sampleCount).toBe(0));
     expect(Object.keys(backend.peek().records.transactions)).toEqual(["local_lunch"]);
-  });
-
-  it("opens without examples when the onboarding filled the store", async () => {
-    const { result } = renderHook(() => useUnifiedTransactions(), { wrapper: UnifiedTransactionProvider });
-    await waitFor(() => expect(result.current.loading).toBe(false));
-    act(() => { result.current.startLocal({ seed: false }); });
-    await waitFor(() => expect(result.current.ownerId).toBe("local"));
-    expect(result.current.sampleCount).toBe(0);
-    expect(backend.peek()).toBeNull();
   });
 
   it("lets a sign-up waiting for the confirmation use it", async () => {
@@ -341,7 +321,13 @@ describe("local mode in the app", () => {
     const { result } = renderHook(() => useUnifiedTransactions(), { wrapper: UnifiedTransactionProvider });
     await waitFor(() => expect(result.current.loading).toBe(false));
     act(() => { result.current.startLocal(); });
-    await waitFor(() => expect(result.current.sampleCount).toBe(3));
+    await waitFor(() => expect(result.current.ownerId).toBe("local"));
+    await act(async () => {
+      await result.current.addTransaction({
+        type: "expense", amountMinor: 700, currency: "EUR", description: "Lunch", category: "altro", dateKey: "2026-11-20", clientRequestId: "lunch",
+      });
+    });
+    expect(backend.peek()).not.toBeNull();
     await act(async () => { expect(await result.current.clearLocalData()).toBe(true); });
     expect(result.current.isLocal).toBe(false);
     expect(backend.peek()).toBeNull();
@@ -352,7 +338,7 @@ describe("local mode in the app", () => {
     const { result } = renderHook(() => useUnifiedTransactions(), { wrapper: UnifiedTransactionProvider });
     await waitFor(() => expect(result.current.loading).toBe(false));
     act(() => { result.current.startLocal(); });
-    await waitFor(() => expect(result.current.sampleCount).toBe(3));
+    await waitFor(() => expect(result.current.ownerId).toBe("local"));
     backend.clear = async () => { throw new Error("disk"); };
     await act(async () => { expect(await result.current.clearLocalData()).toBe(false); });
     expect(result.current.isLocal).toBe(true);
@@ -404,9 +390,11 @@ describe("moving the local data into the account", () => {
     expect(screen.queryByTestId("local-import-prompt")).toBeNull();
   });
 
-  it("stays hidden when the device only holds the examples", async () => {
+  it("stays hidden when the device only holds legacy examples", async () => {
     const store = await getLocalStore();
-    await seedSamples(store, (key) => key);
+    await store.change(() => ({
+      changes: [vaultRecord("transactions", "local_sample-salary", row("local_sample-salary", { type: "income" }))],
+    }));
     renderPrompt();
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
     expect(screen.queryByTestId("local-import-prompt")).toBeNull();

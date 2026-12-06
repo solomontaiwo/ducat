@@ -2,7 +2,7 @@ import { enUS, it } from "date-fns/locale";
 import { normalizeLanguage } from "./language.js";
 
 /**
- * date-fns locales by app language. Italian and English ship with the app;
+ * date-fns locales by app language. English and Italian ship with the app;
  * every other locale is registered by `loadLanguage` together with that
  * language's translations, so it stays out of the initial bundle.
  */

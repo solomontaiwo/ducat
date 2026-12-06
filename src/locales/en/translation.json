@@ -554,8 +554,7 @@
     "confirmPassword": "Confirm Password",
     "registerButton": "Create Account",
     "haveAccount": "Already have an account?",
-    "loginNow": "Login now",
-    "setupNote": "The choices you made at the start will be saved to your new account."
+    "loginNow": "Login now"
   },
   "errors": {
     "loginError": "Error during login",
@@ -1085,11 +1084,6 @@
     "samplesNotice_one": "There is one sample transaction, to show you how Ducat works.",
     "samplesNotice_other": "There are {{count}} sample transactions, to show you how Ducat works.",
     "removeSamples": "Remove the samples",
-    "samples": {
-      "salary": "Salary",
-      "groceries": "Groceries",
-      "fuel": "Fuel"
-    },
     "import": {
       "title": "Data saved on this device",
       "description": "You used Ducat on this device without an account: {{summary}}. Move this data into your account? Samples are not copied.",

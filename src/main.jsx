@@ -22,6 +22,10 @@ import { preloadBootChunks } from "./router/routeLoaders.js";
 
 installGlobalErrorReporting();
 
+// Start i18n initialization before preloading boot chunks so concurrent
+// namespace loaders (such as onboarding) know the detected target language.
+const languageReady = ensureLanguage();
+
 // Start loading boot chunks in parallel with i18n initialization so auth, data
 // services and the first route are already in flight when React mounts.
 preloadBootChunks();
@@ -54,7 +58,7 @@ if (import.meta.env.PROD && isWeb() && "serviceWorker" in navigator) {
   });
 }
 
-ensureLanguage().finally(() => {
+languageReady.finally(() => {
   ReactDOM.createRoot(document.getElementById("root")).render(
     <ErrorBoundary>
       <ThemeProvider>

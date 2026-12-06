@@ -554,8 +554,7 @@
     "confirmPassword": "Bekräfta lösenord",
     "registerButton": "Skapa konto",
     "haveAccount": "Har du redan ett konto?",
-    "loginNow": "Logga in nu",
-    "setupNote": "Valen du gjorde i början sparas i ditt nya konto."
+    "loginNow": "Logga in nu"
   },
   "errors": {
     "loginError": "Fel vid inloggning",
@@ -1085,11 +1084,6 @@
     "samplesNotice_one": "Det finns en exempeltransaktion som visar hur Ducat fungerar.",
     "samplesNotice_other": "Det finns {{count}} exempeltransaktioner som visar hur Ducat fungerar.",
     "removeSamples": "Ta bort exemplen",
-    "samples": {
-      "salary": "Lön",
-      "groceries": "Matinköp",
-      "fuel": "Bensin"
-    },
     "import": {
       "title": "Data sparade på den här enheten",
       "description": "Du har använt Ducat på den här enheten utan konto: {{summary}}. Vill du flytta dessa data till ditt konto? Exemplen kopieras inte.",
