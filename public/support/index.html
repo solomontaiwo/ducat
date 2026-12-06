@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -826,10 +826,10 @@
         } catch {
           // Language detection still works when browser storage is unavailable.
         }
-        // Same order as the app: saved choice, then the first supported browser language, then Italian.
+        // Same order as the app: saved choice, then the first supported browser language, then English.
         const browser = navigator.languages?.length ? navigator.languages : [navigator.language];
         const fromBrowser = browser.map(code).find((value) => languages.includes(value));
-        const detected = languages.includes(code(preferred)) ? code(preferred) : fromBrowser || "it";
+        const detected = languages.includes(code(preferred)) ? code(preferred) : fromBrowser || "en";
         const renderLanguage = () => {
           const language = anchors[location.hash.slice(1)] || detected;
           document.documentElement.lang = language;

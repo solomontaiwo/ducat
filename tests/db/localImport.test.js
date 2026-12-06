@@ -5,11 +5,11 @@ import { PGlite } from "@electric-sql/pglite";
 
 import { createVaultKeys, newRecoveryCode, unwrapVaultKey } from "../../src/utils/vaultCrypto.js";
 import { loadVaultAccount, openVault, startVault } from "../../src/services/vaultService.js";
-import { currentVault, setCurrentVault } from "../../src/services/vaultSession.js";
+import { currentVault, setCurrentVault, vaultRecord } from "../../src/services/vaultSession.js";
 import { TransactionService } from "../../src/services/transactionService.jsx";
 import { PlanningService } from "../../src/services/planningService.js";
 import { createLocalStore } from "../../src/services/localStore.js";
-import { copyAccountToLocal, importLocalData, readLocalSnapshot, seedSamples } from "../../src/services/localData.js";
+import { copyAccountToLocal, importLocalData, readLocalSnapshot } from "../../src/services/localData.js";
 import { BackupService } from "../../src/services/backupService.js";
 import { createMemoryBackend } from "../../src/utils/localArchive.js";
 import { LOCAL_USER, LOCAL_USER_ID } from "../../src/utils/localMode.js";
@@ -138,9 +138,17 @@ afterEach(() => {
   store?.close();
 });
 
-/** What someone enters without an account: movements, a rule, budgets, preferences, and the examples. */
+/** What someone enters without an account: movements, a rule, budgets, preferences, plus a legacy sample row. */
 const fillLocalData = async (local) => {
-  await seedSamples(local, (key) => key);
+  await local.change(() => ({
+    changes: [
+      vaultRecord("transactions", "local_sample-salary", {
+        id: "local_sample-salary", user_id: LOCAL_USER_ID, type: "income", amount_minor: 250000, currency: "EUR",
+        description: "Sample salary", category: "stipendio", date_key: "2026-11-20", schema_version: 2,
+        created_at: "2026-11-20T10:00:00.000Z", updated_at: "2026-11-20T10:00:00.000Z",
+      }),
+    ],
+  }));
   setCurrentVault(local);
   try {
     await TransactionService.add(LOCAL_USER_ID, {
@@ -155,7 +163,7 @@ const fillLocalData = async (local) => {
     });
     await PlanningService.saveBudgets(LOCAL_USER_ID, { food: 30000, transport: 8000 });
     await PlanningService.savePreferences(LOCAL_USER_ID, { monthStartDay: 27, quickAmounts: [5, 10, 20] });
-    expect(await local.summary()).toMatchObject({ transactions: 3, samples: 3, recurring: 1, budgets: 2 });
+    expect(await local.summary()).toMatchObject({ transactions: 3, samples: 1, recurring: 1, budgets: 2 });
   } finally {
     setCurrentVault(null);
   }

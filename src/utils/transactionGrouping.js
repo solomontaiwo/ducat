@@ -1,10 +1,11 @@
 import { format, isToday, isYesterday } from "date-fns";
 import { dateLocale, datePattern } from "./dateLocale.js";
+import { DEFAULT_LANGUAGE } from "./language.js";
 import { compareTransactions } from "./transactionOrder.js";
 
 /** "Today", "Yesterday" or a long date in the active language. */
 export const formatGroupDate = (date, language, t) => {
-  const lang = language || "it";
+  const lang = language || DEFAULT_LANGUAGE;
   if (isToday(date)) return t("transactions.today");
   if (isYesterday(date)) return t("transactions.yesterday");
   return format(date, datePattern(lang, "fullDate"), { locale: dateLocale(lang) });

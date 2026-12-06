@@ -5,16 +5,15 @@ import { PlanningService, fromRecurringRow, toRecurringRow } from "./planningSer
 import { transactionV2InputSchema } from "../schemas/transaction.jsx";
 import { budgetLimitsSchema, preferencesSchema, recurringInputSchema } from "../schemas/planning.js";
 import { getTransactionAmountMinor } from "../utils/money.js";
-import { coerceDateKey, todayDateKey } from "../utils/dateUtils.js";
+import { coerceDateKey } from "../utils/dateUtils.js";
 import { getAccountCurrency } from "../utils/currency.js";
-import { deviceCurrency } from "../utils/currencyRegions.js";
 import { LEGACY_DEMO_KEYS, readLegacyDemo } from "../utils/legacyDemo.js";
 import { removeLocalValue } from "../utils/storage.js";
 
 /**
- * What can happen to the local data besides the everyday writes: the first
- * examples, the onboarding plan, the conversion of the old demo and the move
- * into an account.
+ * What can happen to the local data besides the everyday writes: removing
+ * legacy examples, converting the old demo and moving into or out of an
+ * account.
  */
 
 const RECURRING = "recurring";
@@ -30,46 +29,10 @@ const recurringRecord = (id, input, timestamp = new Date().toISOString()) => vau
   ...toRecurringRow(input), id, user_id: LOCAL_USER_ID, created_at: timestamp, updated_at: timestamp,
 });
 
-const SAMPLES = [
-  { key: "salary", type: "income", amountMinor: 250000, label: "local.samples.salary", category: "stipendio" },
-  { key: "groceries", type: "expense", amountMinor: 5000, label: "local.samples.groceries", category: "supermercato" },
-  { key: "fuel", type: "expense", amountMinor: 2500, label: "local.samples.fuel", category: "trasporti" },
-];
-
-/** Adds three example movements dated today, unless the store already holds movements. */
-export const seedSamples = (store, t) => store.change(({ list, get }) => {
-  if (list(TRANSACTIONS).length) return { changes: [], result: false };
-  const dateKey = todayDateKey();
-  // The currency the person will see: the one chosen, or the one of the device region.
-  const currency = get(PREFERENCES, "settings")?.currency || deviceCurrency();
-  const changes = SAMPLES.map((sample) => transactionRecord(`${SAMPLE_PREFIX}${sample.key}`, LOCAL_USER_ID, toTransactionRow(
-    transactionV2InputSchema.parse({
-      type: sample.type, amountMinor: sample.amountMinor, currency, description: t(sample.label), category: sample.category, dateKey,
-    }),
-  )));
-  return { changes, result: true };
-});
-
-/** Removes the example movements, leaving everything the person entered. */
+/** Removes any legacy example movements, leaving everything the person entered. */
 export const removeSamples = (store) => store.change(({ list }) => ({
   changes: list(TRANSACTIONS).filter((row) => isSampleId(row.id)).map((row) => vaultRecord(TRANSACTIONS, row.id, null)),
 }));
-
-/**
- * Writes the onboarding choices (payday, currency, income and fixed costs,
- * first expense). Returns whether the store now holds anything of the person's.
- */
-export const applyPlanToLocal = (store, plan) => store.change(({ get }) => {
-  const timestamp = new Date().toISOString();
-  const changes = [vaultRecord(PREFERENCES, "settings", { ...(get(PREFERENCES, "settings") || {}), ...plan.preferences })];
-  for (const { input } of plan.rules) changes.push(recurringRecord(crypto.randomUUID(), input, timestamp));
-  if (plan.transaction) {
-    const { id, ...input } = plan.transaction;
-    const transactionId = localId(`onboarding-${id}`);
-    if (!get(TRANSACTIONS, transactionId)) changes.push(transactionRecord(transactionId, LOCAL_USER_ID, toTransactionRow(input)));
-  }
-  return { changes, result: plan.rules.length > 0 || Boolean(plan.transaction) };
-});
 
 const parseOr = (schema, value) => {
   const parsed = schema.safeParse(value);

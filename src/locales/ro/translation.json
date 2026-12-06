@@ -555,8 +555,7 @@
     "confirmPassword": "Confirmă parola",
     "registerButton": "Creează contul",
     "haveAccount": "Ai deja un cont?",
-    "loginNow": "Autentifică-te acum",
-    "setupNote": "Alegerile făcute la început vor fi salvate în contul tău nou."
+    "loginNow": "Autentifică-te acum"
   },
   "errors": {
     "loginError": "Eroare la autentificare",
@@ -1099,11 +1098,6 @@
     "samplesNotice_few": "Există {{count}} tranzacții exemplu, ca să vezi cum funcționează Ducat.",
     "samplesNotice_other": "Există {{count}} de tranzacții exemplu, ca să vezi cum funcționează Ducat.",
     "removeSamples": "Elimină exemplele",
-    "samples": {
-      "salary": "Salariu",
-      "groceries": "Cumpărături",
-      "fuel": "Combustibil"
-    },
     "import": {
       "title": "Date salvate pe acest dispozitiv",
       "description": "Ai folosit Ducat pe acest dispozitiv fără cont: {{summary}}. Vrei să muți aceste date în contul tău? Exemplele nu sunt copiate.",

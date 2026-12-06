@@ -5,43 +5,43 @@ import formatCurrency, {
 } from "../src/utils/formatCurrency.jsx";
 import { setAccountCurrency } from "../src/utils/currency.js";
 
-afterEach(() => setMoneyLanguage("it"));
+afterEach(() => setMoneyLanguage("en"));
 
 describe("formatCurrency", () => {
-  it("formats euro amounts in Italian by default", () => {
-    expect(formatCurrency(1234.5)).toMatch(/1\.234,50\s€/);
+  it("formats euro amounts in English by default", () => {
+    expect(formatCurrency(1234.5)).toBe("€1,234.50");
   });
 
   it("can be passed directly to Array.map (regression: PDF export crashed)", () => {
     const formatted = [10, 20.5].map(formatCurrency);
     expect(formatted).toHaveLength(2);
-    expect(formatted[1]).toMatch(/20,50\s€/);
+    expect(formatted[1]).toBe("€20.50");
   });
 
   it("signs income and expenses", () => {
-    expect(formatSignedAmount(5, "income")).toMatch(/^\+5,00\s€$/);
-    expect(formatSignedAmount(5, "expense")).toMatch(/^−5,00\s€$/);
+    expect(formatSignedAmount(5, "income")).toBe("+€5.00");
+    expect(formatSignedAmount(5, "expense")).toBe("−€5.00");
   });
 
   it("follows the requested language", () => {
     expect(moneyLocale("en")).toBe("en-GB");
     expect(moneyLocale("it-IT")).toBe("it-IT");
-    expect(formatCurrency(1234.5, "en-GB")).toMatch(/€1,234\.50/);
-    expect(formatSignedAmount(5, "income", "en")).toMatch(/^\+€5\.00$/);
+    expect(formatCurrency(1234.5, "it-IT")).toMatch(/1\.234,50\s€/);
+    expect(formatSignedAmount(5, "income", "it")).toMatch(/^\+5,00\s€$/);
   });
 
   it("follows the language set by the i18n layer", () => {
-    setMoneyLanguage("en");
-    expect(formatCurrency(1234.5)).toMatch(/€1,234\.50/);
     setMoneyLanguage("it");
     expect(formatCurrency(1234.5)).toMatch(/1\.234,50\s€/);
+    setMoneyLanguage("en");
+    expect(formatCurrency(1234.5)).toBe("€1,234.50");
   });
 
   it("drops the cents only for whole amounts", () => {
-    expect(formatCompactCurrency(10)).toMatch(/^10\s€$/);
-    expect(formatCompactCurrency(10.5)).toMatch(/10,50\s€/);
-    expect(formatCompactCurrency(10, "en")).toMatch(/^€10$/);
-    expect(formatSignedCompact(10, "expense")).toMatch(/^−10\s€$/);
+    expect(formatCompactCurrency(10)).toBe("€10");
+    expect(formatCompactCurrency(10.5)).toBe("€10.50");
+    expect(formatCompactCurrency(10, "it")).toMatch(/^10\s€$/);
+    expect(formatSignedCompact(10, "expense")).toBe("−€10");
   });
 });
 
@@ -49,7 +49,7 @@ describe("account currency", () => {
   it("formats in the account currency with the short symbol", () => {
     setAccountCurrency("USD");
     expect(formatCurrency(1234.5, "en-GB")).toBe("$1,234.50");
-    expect(formatCurrency(1234.5)).toMatch(/^1\.234,50\s\$$/);
+    expect(formatCurrency(1234.5, "it-IT")).toMatch(/^1\.234,50\s\$$/);
     expect(formatSignedAmount(5, "expense", "en")).toBe("−$5.00");
     expect(formatSignedCompact(10, "income", "en")).toBe("+$10");
   });
@@ -69,6 +69,6 @@ describe("account currency", () => {
 
   it("ignores a non-string third argument from Array.map", () => {
     setAccountCurrency("GBP");
-    expect([10].map(formatCurrency)[0]).toMatch(/10,00\s£/);
+    expect([10].map(formatCurrency)[0]).toBe("£10.00");
   });
 });

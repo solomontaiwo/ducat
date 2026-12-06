@@ -554,8 +554,7 @@
     "confirmPassword": "Passwort bestätigen",
     "registerButton": "Konto erstellen",
     "haveAccount": "Du hast schon ein Konto?",
-    "loginNow": "Jetzt anmelden",
-    "setupNote": "Deine Auswahl vom Start wird in deinem neuen Konto gespeichert."
+    "loginNow": "Jetzt anmelden"
   },
   "errors": {
     "loginError": "Fehler bei der Anmeldung",
@@ -1085,11 +1084,6 @@
     "samplesNotice_one": "Es gibt eine Beispielbuchung, damit du siehst, wie Ducat funktioniert.",
     "samplesNotice_other": "Es gibt {{count}} Beispielbuchungen, damit du siehst, wie Ducat funktioniert.",
     "removeSamples": "Beispiele entfernen",
-    "samples": {
-      "salary": "Gehalt",
-      "groceries": "Lebensmittel",
-      "fuel": "Benzin"
-    },
     "import": {
       "title": "Auf diesem Gerät gespeicherte Daten",
       "description": "Du hast Ducat auf diesem Gerät ohne Konto genutzt: {{summary}}. Möchtest du diese Daten in dein Konto übertragen? Beispiele werden nicht kopiert.",

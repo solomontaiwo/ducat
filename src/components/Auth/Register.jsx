@@ -9,7 +9,6 @@ import { Button } from "../ui/button";
 import AuthShell from "./AuthShell.jsx";
 import PasswordField from "./PasswordField.jsx";
 import { registrationSchema } from "../../schemas/profile";
-import { hasStoredSetup } from "../../utils/onboardingKeys.js";
 
 const Register = () => {
   const [username, setUsername] = useState("");
@@ -21,8 +20,6 @@ const Register = () => {
   const navigate = useNavigate();
   const { markPendingVerification } = useAuth();
   const { t, i18n } = useTranslation();
-  // Someone coming from the onboarding: say their setup will follow them.
-  const [setupPending] = useState(hasStoredSetup);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -82,7 +79,7 @@ const Register = () => {
   return (
     <AuthShell
       title={t("register.title")}
-      subtitle={setupPending ? t("register.setupNote") : t("register.subtitle")}
+      subtitle={t("register.subtitle")}
       error={error}
       onSubmit={handleSubmit}
       submit={(

@@ -9,8 +9,9 @@ import formatCurrency, { formatCurrencyCode, moneyLocale } from "./formatCurrenc
 import { generateExportFileName, getCurrentProfileName } from "./downloadUtils.jsx";
 import { buildReportModel } from "./reportModel.js";
 import { APP_NAME } from "./brand.js";
+import { DEFAULT_LANGUAGE } from "./language.js";
 
-const rawPdfStrings = (lang = "it") => ({
+const rawPdfStrings = (lang = DEFAULT_LANGUAGE) => ({
   reportTitle: i18n.t("pdf.reportTitle", { lng: lang }),
   generatedOn: i18n.t("pdf.generatedOn", { lng: lang }),
   periodLabel: i18n.t("pdf.period", { lng: lang }),
@@ -36,7 +37,7 @@ const rawPdfStrings = (lang = "it") => ({
 });
 
 // Table headings and titles go straight to the PDF font: keep them encodable.
-const getPdfStrings = (lang = "it") => Object.fromEntries(
+const getPdfStrings = (lang = DEFAULT_LANGUAGE) => Object.fromEntries(
   Object.entries(rawPdfStrings(lang)).map(([key, value]) => [key, pdfSafeText(value)]),
 );
 
@@ -81,7 +82,7 @@ const addFooter = (doc) => {
   }
 };
 
-export const createPDFReport = ({ transactions, startDate, endDate, periodLabel, lang = "it" }) => {
+export const createPDFReport = ({ transactions, startDate, endDate, periodLabel, lang = DEFAULT_LANGUAGE }) => {
   const strings = getPdfStrings(lang);
   const locale = dateLocale(lang);
   const numericDate = datePattern(lang, "numeric");
@@ -175,7 +176,7 @@ export const generatePeriodPDFReport = async (
   startDate,
   endDate,
   periodLabel = "custom",
-  lang = "it",
+  lang = DEFAULT_LANGUAGE,
   user = "user"
 ) => {
   const profileName = await getCurrentProfileName(user);

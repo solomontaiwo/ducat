@@ -2,7 +2,7 @@
 export const LANGUAGE_STORAGE_KEY = "appLanguage";
 const LEGACY_KEY = "i18nextLng";
 
-export const DEFAULT_LANGUAGE = "it";
+export const DEFAULT_LANGUAGE = "en";
 
 /**
  * Every interface language, in the order of the language picker.
@@ -11,8 +11,8 @@ export const DEFAULT_LANGUAGE = "it";
  * support page. Portuguese is European (pt-PT).
  */
 export const LANGUAGES = [
-  { code: "it", name: "Italiano", locale: "it-IT", anchor: "italiano" },
   { code: "en", name: "English", locale: "en-GB", anchor: "english" },
+  { code: "it", name: "Italiano", locale: "it-IT", anchor: "italiano" },
   { code: "es", name: "Español", locale: "es-ES", anchor: "espanol" },
   { code: "fr", name: "Français", locale: "fr-FR", anchor: "francais" },
   { code: "de", name: "Deutsch", locale: "de-DE", anchor: "deutsch" },
@@ -25,7 +25,7 @@ export const LANGUAGES = [
 
 export const SUPPORTED_LANGUAGES = LANGUAGES.map(({ code }) => code);
 
-/** "de-AT", "DE_de", "pt-BR" → the supported language code; anything else → Italian. */
+/** "de-AT", "DE_de", "pt-BR" → the supported language code; anything else → English. */
 export const normalizeLanguage = (value) => {
   const code = String(value || "").toLowerCase().split(/[-_]/)[0];
   return SUPPORTED_LANGUAGES.includes(code) ? code : DEFAULT_LANGUAGE;
@@ -39,17 +39,17 @@ export const isSupportedLanguage = (value) => {
 
 /** Fragment of the support page that holds the language ("#english"). */
 export const supportAnchor = (language) => (
-  LANGUAGES.find(({ code }) => code === normalizeLanguage(language))?.anchor ?? "italiano"
+  LANGUAGES.find(({ code }) => code === normalizeLanguage(language))?.anchor ?? "english"
 );
 
 /** BCP 47 locale for numbers, currencies and dates ("sv" → "sv-SE"). */
 export const intlLocale = (language) => (
-  LANGUAGES.find(({ code }) => code === normalizeLanguage(language))?.locale ?? "it-IT"
+  LANGUAGES.find(({ code }) => code === normalizeLanguage(language))?.locale ?? "en-GB"
 );
 
 /**
  * Stored choice first, then the first browser language the app supports;
- * Italian is the default.
+ * English is the default.
  */
 export const detectLanguage = () => {
   if (typeof window === "undefined") return DEFAULT_LANGUAGE;

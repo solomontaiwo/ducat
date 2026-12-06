@@ -1,4 +1,4 @@
-{{ $lang := "it" }}{{ if .Data.lang }}{{ if or (eq .Data.lang "en") (eq .Data.lang "es") (eq .Data.lang "fr") (eq .Data.lang "de") (eq .Data.lang "pt") (eq .Data.lang "nl") (eq .Data.lang "pl") (eq .Data.lang "sv") (eq .Data.lang "ro") }}{{ $lang = .Data.lang }}{{ end }}{{ end }}{{ $link := printf "%s?token_hash=%s&type=email" .RedirectTo .TokenHash }}
+{{ $lang := "en" }}{{ if .Data.lang }}{{ if or (eq .Data.lang "it") (eq .Data.lang "es") (eq .Data.lang "fr") (eq .Data.lang "de") (eq .Data.lang "pt") (eq .Data.lang "nl") (eq .Data.lang "pl") (eq .Data.lang "sv") (eq .Data.lang "ro") }}{{ $lang = .Data.lang }}{{ end }}{{ end }}{{ $link := printf "%s?token_hash=%s&type=email" .RedirectTo .TokenHash }}
 <!doctype html>
 <html lang="{{ $lang }}">
 <body style="margin:0;padding:0;background-color:#f4f6fa;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#141924;-webkit-font-smoothing:antialiased">

@@ -555,8 +555,7 @@
     "confirmPassword": "Confirmer le mot de passe",
     "registerButton": "Créer un compte",
     "haveAccount": "Vous avez déjà un compte ?",
-    "loginNow": "Connectez-vous maintenant",
-    "setupNote": "Les choix faits au départ seront enregistrés dans votre nouveau compte."
+    "loginNow": "Connectez-vous maintenant"
   },
   "errors": {
     "loginError": "Erreur lors de la connexion",
@@ -1096,11 +1095,6 @@
     "samplesNotice_one": "Il y a une opération d’exemple, pour vous montrer comment fonctionne Ducat.",
     "samplesNotice_other": "Il y a {{count}} opérations d’exemple, pour vous montrer comment fonctionne Ducat.",
     "removeSamples": "Retirer les exemples",
-    "samples": {
-      "salary": "Salaire",
-      "groceries": "Courses",
-      "fuel": "Carburant"
-    },
     "import": {
       "title": "Données enregistrées sur cet appareil",
       "description": "Vous avez utilisé Ducat sur cet appareil sans compte : {{summary}}. Transférer ces données vers votre compte ? Les exemples ne sont pas copiés.",

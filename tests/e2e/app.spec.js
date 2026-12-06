@@ -74,21 +74,18 @@ test("landing starts the local mode without serious accessibility violations", a
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations.filter((violation) => ["critical", "serious"].includes(violation.impact))).toEqual([]);
 
+  await expect(page.locator("#try")).toHaveCount(0);
   await useLocal.click();
   await expect(page).toHaveURL(/\/dashboard$/);
-  // The examples show how the app works, and leave with one tap.
-  const samples = page.getByTestId("local-samples-notice");
-  await expect(samples).toBeVisible();
-  await expect(page.getByRole("button", { name: /Stipendio/ }).first()).toBeVisible();
-  await samples.getByRole("button", { name: /rimuovi gli esempi/i }).click();
-  await expect(samples).toBeHidden();
+  // Starting without an account opens completely clean, with no sample movements.
+  await expect(page.getByTestId("local-samples-notice")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /Stipendio/ })).toHaveCount(0);
   expect(pageErrors).toEqual([]);
   expect(consoleErrors).toEqual([]);
   expect(firstPartyFailures).toEqual([]);
 });
 
-test("the onboarding from the landing page sets up the local mode with the person's choices", async ({ page }) => {
+test("the 3-step onboarding from the landing page starts local mode completely clean", async ({ page }) => {
   const pageErrors = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
   await page.goto(".");
@@ -107,73 +104,24 @@ test("the onboarding from the landing page sets up the local mode with the perso
 
   expect(await serious()).toEqual([]);
   await page.getByRole("button", { name: "Iniziamo" }).click();
-  await page.getByRole("textbox", { name: "Cosa hai pagato?" }).fill("Esselunga");
-  await page.getByRole("textbox", { name: "Importo" }).fill("42,30");
-  await expect(page.getByRole("combobox", { name: "Categoria" })).toHaveValue("supermercato");
-  await page.getByRole("button", { name: "Salva" }).click();
-  await expect(page.getByRole("status")).toContainText("Salvata in");
-  await page.getByRole("button", { name: "Continua" }).click();
 
-  await expect(page.getByRole("heading", { level: 1, name: "Il mese parte dallo stipendio" })).toBeVisible();
-  await page.getByRole("radio", { name: "il 1° (mese solare)" }).click();
-  expect(await serious()).toEqual([]);
-  await page.getByRole("button", { name: "Continua" }).click();
-
-  await page.getByRole("button", { name: "Affitto" }).click();
-  await expect(page.getByRole("button", { name: /Affitto/ })).toHaveAttribute("aria-pressed", "true");
-  expect(await serious()).toEqual([]);
-  await page.getByRole("button", { name: "Continua" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Leggibili solo da te" })).toBeVisible();
   await page.getByRole("button", { name: "Tieni premuto per cifrare" }).press("Enter");
   await expect(page.getByText("Archivio cifrato", { exact: true })).toBeVisible();
   expect(await serious()).toEqual([]);
   await page.getByRole("button", { name: "Continua" }).click();
 
-  await expect(page.getByRole("heading", { level: 1, name: "Il tuo Ducat è pronto" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Scegli come iniziare" })).toBeVisible();
+  await expect(page.getByText("Account cloud", { exact: true })).toBeVisible();
+  await expect(page.getByText("Senza account", { exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   expect(await serious()).toEqual([]);
   await page.getByRole("button", { name: "Continua senza account" }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
-  await page.goto("transactions");
-  await expect(page.getByText("Esselunga").first()).toBeVisible();
-  // The rent falls later in the cycle: it is a rule waiting for its date, not a movement yet.
   const records = await readLocalData(page);
-  const stored = {
-    rules: Object.values(records.recurring).map((rule) => rule.description),
-    startDay: records.preferences.settings.monthStartDay,
-  };
-  expect(stored).toEqual({ rules: ["Stipendio", "Affitto"], startDay: 1 });
-  // The person's own numbers: no examples on top.
+  expect(Object.keys(records?.transactions || {})).toEqual([]);
+  expect(Object.keys(records?.recurring || {})).toEqual([]);
   await expect(page.getByTestId("local-samples-notice")).toHaveCount(0);
-  expect(pageErrors).toEqual([]);
-});
-
-test("the landing page lets visitors log a first expense and carry it into the onboarding", async ({ page }) => {
-  const pageErrors = [];
-  page.on("pageerror", (error) => pageErrors.push(error.message));
-  await page.goto(".");
-  const section = page.getByRole("region", { name: "Registra la tua prima spesa" });
-  await section.scrollIntoViewIfNeeded();
-  await expect(section.getByText("Il tuo primo movimento apparirà qui")).toBeVisible();
-  await section.getByRole("button", { name: "Pizzeria" }).click();
-  await expect(section.getByRole("textbox", { name: "Cosa hai pagato?" })).toHaveValue("Pizzeria");
-  await expect(section.getByRole("textbox", { name: "Importo" })).toHaveValue("12,50");
-  await expect(section.getByRole("combobox", { name: "Categoria" })).toHaveValue("alimentazione");
-  await section.getByRole("button", { name: "Salva" }).click();
-  await expect(section.getByRole("button", { name: "Salvata" })).toBeDisabled();
-  await expect(section.getByText("2.487,50 €")).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
-  const results = await new AxeBuilder({ page }).include("#try").analyze();
-  expect(results.violations.filter((violation) => ["critical", "serious"].includes(violation.impact))).toEqual([]);
-
-  await section.getByRole("button", { name: "Continua da qui" }).click();
-  await expect(page).toHaveURL(/\/welcome$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Il mese parte dallo stipendio" })).toBeVisible();
-  await page.getByRole("button", { name: "Indietro" }).click();
-  await expect(page.getByRole("button", { name: "Salvata" })).toBeDisabled();
-  await expect(page.getByRole("textbox", { name: "Cosa hai pagato?" })).toHaveValue("Pizzeria");
-  // Nothing is stored on the device until the person chooses to continue without an account.
-  expect(await page.evaluate(() => localStorage.getItem("ducat-local-mode"))).toBeNull();
   expect(pageErrors).toEqual([]);
 });
 
@@ -1080,7 +1028,7 @@ for (const [name, viewport] of [
     const context = await browser.newContext({ viewport, isMobile: true, hasTouch: true, locale: "it-IT" });
     const page = await context.newPage();
     await page.goto("welcome");
-    for (let step = 0; step < 6; step += 1) {
+    for (let step = 0; step < 3; step += 1) {
       const primary = page.locator(".ob-primary");
       await expect(primary).toBeVisible();
       const overflow = await page.evaluate(() => {
@@ -1094,7 +1042,7 @@ for (const [name, viewport] of [
       expect(overflow.stage, `step ${step}`).toBeLessThanOrEqual(1);
       const box = await primary.boundingBox();
       expect(box.y + box.height, `step ${step}`).toBeLessThanOrEqual(viewport.height);
-      if (step < 5) await primary.click();
+      if (step < 2) await primary.click();
     }
     await context.close();
   });
@@ -1345,68 +1293,35 @@ test("iPhone Duo outer screen: every onboarding step fits without scrolling", as
   await page.goto("welcome");
   await page.addStyleTag({ content: DUO_OUTER_STATUS_BAR });
   const progress = page.getByRole("progressbar");
-  for (let step = 1; step <= 6; step += 1) {
+  for (let step = 1; step <= 3; step += 1) {
     await expect(progress).toHaveAttribute("aria-valuenow", String(step));
     expect(await pageOverflow(page), `step ${step}`).toEqual({ x: 0, y: 0 });
-    if (step === 2) {
-      // The words come first, and the form takes the column the status bar leaves.
-      const [title, form] = await Promise.all([page.getByRole("heading", { level: 1 }).boundingBox(), page.locator(".ob-vis-form form").boundingBox()]);
-      expect(title.y + title.height).toBeLessThan(form.y);
-      expect(form.width).toBeGreaterThanOrEqual(466 - 20 - 85 - 1);
-      await page.getByRole("textbox", { name: "Cosa hai pagato?" }).fill("Esselunga");
-      await page.getByRole("textbox", { name: "Importo" }).fill("42,30");
-      await page.getByRole("button", { name: "Salva" }).click();
-      await expect(page.locator(".ob-row-new")).toContainText("Esselunga");
-      expect(await pageOverflow(page), "saved expense").toEqual({ x: 0, y: 0 });
-    }
-    if (step === 4) {
-      // A chosen cost adds its marker and its detail line: still on one screen.
-      await page.getByRole("button", { name: "Affitto" }).click();
-      await expect(page.getByRole("button", { name: /Affitto/ })).toHaveAttribute("aria-pressed", "true");
-      expect(await pageOverflow(page), "fixed cost chosen").toEqual({ x: 0, y: 0 });
-    }
-    if (step < 6) await page.getByRole("button", { name: step === 1 ? "Iniziamo" : "Continua" }).click();
+    if (step < 3) await page.getByRole("button", { name: step === 1 ? "Iniziamo" : "Continua" }).click();
   }
   await context.close();
 });
 
-test("iPhone Duo inner screen: the onboarding splits in even columns, its slider drags and the archive unlocks on a tap", async ({ browser }, testInfo) => {
+test("iPhone Duo inner screen: the onboarding splits in even columns and the archive unlocks on a tap", async ({ browser }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium", "Sets its own viewport: one project is enough");
   const context = await browser.newContext({ viewport: { width: 951, height: 669 }, isMobile: true, hasTouch: true, locale: "it-IT", reducedMotion: "reduce" });
   const page = await context.newPage();
   await page.goto("welcome");
-  for (let step = 1; step <= 6; step += 1) {
+  for (let step = 1; step <= 3; step += 1) {
     await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", String(step));
     expect(await pageOverflow(page), `step ${step}`).toEqual({ x: 0, y: 0 });
-    if (step === 3) {
+    if (step === 1) {
       const [copy, hero] = await Promise.all([page.locator(".ob-copy").boundingBox(), page.locator(".ob-vis .ob-hero").boundingBox()]);
       expect(Math.abs(copy.width - hero.width)).toBeLessThan(2);
       expect(hero.x - copy.x - copy.width).toBeGreaterThanOrEqual(40);
-
-      // Everything fits, so the bounce guard is on: a finger still moves the slider.
-      const slider = page.getByRole("slider", { name: "Entrate al mese" });
-      const before = Number(await slider.inputValue());
-      const { min, max } = await slider.evaluate((input) => ({ min: Number(input.min), max: Number(input.max) }));
-      const box = await slider.boundingBox();
-      const y = box.y + box.height / 2;
-      let x = box.x + 14 + ((before - min) / (max - min)) * (box.width - 28);
-      const cdp = await context.newCDPSession(page);
-      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
-      for (let move = 0; move < 8; move += 1) {
-        x += 20;
-        await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y }] });
-      }
-      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-      expect(Number(await slider.inputValue())).toBeGreaterThan(before);
     }
-    if (step === 5) {
+    if (step === 2) {
       await page.getByRole("button", { name: "Tieni premuto per cifrare" }).press("Enter");
       await expect(page.getByText("Archivio cifrato", { exact: true })).toBeVisible();
       await expect(page.getByText("Tocca per decifrare")).toBeVisible();
       await page.locator(".ob-vault").click();
       await expect(page.getByText("I tuoi movimenti", { exact: true })).toBeVisible();
     }
-    if (step < 6) await page.getByRole("button", { name: step === 1 ? "Iniziamo" : "Continua" }).click();
+    if (step < 3) await page.getByRole("button", { name: step === 1 ? "Iniziamo" : "Continua" }).click();
   }
   await context.close();
 });
@@ -1418,7 +1333,7 @@ for (const viewport of [{ width: 2000, height: 1000 }, { width: 1440, height: 90
     const page = await context.newPage();
     await page.goto("welcome");
     const tops = [];
-    for (let step = 1; step <= 6; step += 1) {
+    for (let step = 1; step <= 3; step += 1) {
       await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", String(step));
       await page.evaluate(() => document.fonts.ready);
       const [bar, copy, vis, primary] = await Promise.all([".ob-top", ".ob-copy", ".ob-vis", ".ob-primary"]
@@ -1429,7 +1344,7 @@ for (const viewport of [{ width: 2000, height: 1000 }, { width: 1440, height: 90
       expect(Math.abs(copy.x - (viewport.width - vis.x - vis.width))).toBeLessThanOrEqual(2);
       // The button follows the words instead of sinking to the window's bottom edge.
       expect(viewport.height - primary.y - primary.height).toBeGreaterThan(80);
-      if (step < 6) await page.getByRole("button", { name: step === 1 ? "Iniziamo" : "Continua" }).click();
+      if (step < 3) await page.getByRole("button", { name: step === 1 ? "Iniziamo" : "Continua" }).click();
     }
     expect(new Set(tops).size, `bar positions ${tops.join(", ")}`).toBe(1);
     await context.close();
@@ -1637,6 +1552,13 @@ test("suggests the category and turns a movement into a recurring one", async ({
 test("budgets appear on the overview only once set", async ({ page, isMobile }) => {
   await page.goto(".");
   await startLocalMode(page, "transactions");
+  await page.getByRole("button", { name: ADD_BUTTON }).first().click();
+  const dialog = page.getByRole("dialog");
+  await dialog.locator("#transaction-amount").fill("50,00");
+  await dialog.locator("#transaction-description").fill("Spesa settimanale");
+  await (await transactionCategory(page, dialog, /spesa/i)).click();
+  await dialog.getByRole("button", { name: /50,00/ }).click();
+  await expect(dialog).toBeHidden();
   await goTo(page, "dashboard");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   const spending = page.getByRole("region", { name: /dove vanno i soldi/i });
@@ -1861,6 +1783,12 @@ test("the movement list has one view at every width, with the detail panel besid
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto(".");
   await startLocalMode(page, "transactions");
+  await page.getByRole("button", { name: ADD_BUTTON }).first().click();
+  const dialog = page.getByRole("dialog");
+  await dialog.locator("#transaction-amount").fill("25,00");
+  await dialog.locator("#transaction-description").fill("Pranzo");
+  await dialog.getByRole("button", { name: /25,00/ }).click();
+  await expect(dialog).toBeHidden();
   // No view switch and no table: the grouped cards, with their amounts.
   await expect(page.getByRole("button", { name: /vista tabella/i })).toHaveCount(0);
   await expect(page.getByRole("table")).toHaveCount(0);
@@ -1939,6 +1867,7 @@ test("advanced filters, future scheduled transactions and safe bulk delete with 
   // 1. Add a future/scheduled expense and verify its badge.
   await page.getByRole("button", { name: ADD_BUTTON }).first().click();
   const dialog = page.getByRole("dialog");
+  await dialog.getByRole("radio", { name: /^uscita$/i }).click();
   await dialog.locator("#transaction-amount").fill("89,00");
   await dialog.locator("#transaction-description").fill("Bolletta futura");
   await dialog.getByRole("radio", { name: /altra data|other date/i }).click();
@@ -1980,11 +1909,19 @@ test("a future expense is included in the forecast but not the current balance",
   await page.clock.setFixedTime(new Date(2026, 10, 12, 12));
   await page.goto(".");
   await startLocalMode(page, "transactions");
+  await page.getByRole("button", { name: ADD_BUTTON }).first().click();
+  const incomeDialog = page.getByRole("dialog");
+  await incomeDialog.getByRole("radio", { name: /^entrata$/i }).click();
+  await incomeDialog.locator("#transaction-amount").fill("2500,00");
+  await incomeDialog.locator("#transaction-description").fill("Stipendio");
+  await incomeDialog.getByRole("button", { name: /2\.500,00/ }).click();
+  await expect(incomeDialog).toBeHidden();
   await goTo(page, "dashboard");
   const summary = page.getByRole("region", { name: /riepilogo/i });
-  await expect(summary).toContainText("2.425,00");
+  await expect(summary).toContainText("2.500,00");
   await page.getByRole("button", { name: ADD_BUTTON }).first().click();
   const dialog = page.getByRole("dialog");
+  await dialog.getByRole("radio", { name: /^uscita$/i }).click();
   await dialog.locator("#transaction-amount").fill("89,00");
   await dialog.locator("#transaction-description").fill("Bolletta futura");
   await dialog.getByRole("radio", { name: /altra data/i }).click();
@@ -1992,7 +1929,7 @@ test("a future expense is included in the forecast but not the current balance",
   await dialog.getByRole("button", { name: /89,00/ }).click();
   await expect(dialog).toBeHidden();
   await goTo(page, "dashboard");
-  await expect(summary).toContainText("2.425,00");
+  await expect(summary).toContainText("2.500,00");
   // The overview shows the forecast total; its detail opens in Analytics, on this month.
   await summary.getByRole("link", { name: /proiezione fine mese/i }).click();
   await expect(page).toHaveURL(/\/analytics\?period=month$/);

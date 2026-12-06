@@ -196,8 +196,8 @@ describe("analytics periods", () => {
       const forecast = await screen.findByTestId("month-projection-detail");
       expect(within(forecast).getByText("dashboard.projectionLabel")).toBeInTheDocument();
       expect(within(forecast).getByText("dashboard.forecast.current")).toBeInTheDocument();
-      // 140 € over 15 days: 140 € more for the 15 days left.
-      expect(within(forecast).getByText("dashboard.forecast.variable").nextSibling).toHaveTextContent(/140,00/);
+      // €140 over 15 days: €140 more for the 15 days left.
+      expect(within(forecast).getByText("dashboard.forecast.variable").nextSibling).toHaveTextContent(/140\.00/);
       fireEvent.click(screen.getByRole("radio", { name: "analytics.periods.year" }));
       expect(screen.queryByTestId("month-projection-detail")).toBeNull();
     } finally {

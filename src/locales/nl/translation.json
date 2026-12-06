@@ -554,8 +554,7 @@
     "confirmPassword": "Wachtwoord bevestigen",
     "registerButton": "Account aanmaken",
     "haveAccount": "Heb je al een account?",
-    "loginNow": "Log nu in",
-    "setupNote": "Je keuzes van het begin worden in je nieuwe account opgeslagen."
+    "loginNow": "Log nu in"
   },
   "errors": {
     "loginError": "Fout bij het inloggen",
@@ -1085,11 +1084,6 @@
     "samplesNotice_one": "Er is één voorbeeldtransactie, om je te laten zien hoe Ducat werkt.",
     "samplesNotice_other": "Er zijn {{count}} voorbeeldtransacties, om je te laten zien hoe Ducat werkt.",
     "removeSamples": "Voorbeelden verwijderen",
-    "samples": {
-      "salary": "Salaris",
-      "groceries": "Boodschappen",
-      "fuel": "Brandstof"
-    },
     "import": {
       "title": "Gegevens op dit apparaat",
       "description": "Je hebt Ducat op dit apparaat zonder account gebruikt: {{summary}}. Wil je deze gegevens naar je account overzetten? Voorbeelden worden niet gekopieerd.",

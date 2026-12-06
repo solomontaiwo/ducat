@@ -58,7 +58,7 @@ const isMonthCall = (call) => call.table === "transactions" && call.options?.hea
   && call.filters.some(([method, field]) => method === "gte" && field === "date_key");
 
 const answer = (rows) => (call) => (call.table === "transactions" ? { data: rows, error: null } : { data: [], error: null });
-const euros = (text) => text?.replace(/[^\d,]/g, "");
+const euros = (text) => text?.replace(/[^\d.]/g, "");
 
 beforeEach(() => {
   localStorage.clear();
@@ -80,20 +80,20 @@ describe("Dashboard on launch", () => {
 
     network.resolve({ data: [row("a", 250000, "income")], error: null });
     await waitFor(() => expect(skeleton()).toBeNull());
-    expect(euros(income())).toBe("2500,00");
+    expect(euros(income())).toBe("2500.00");
   });
 
   it("next launch: the month saved last time is on screen before the network answers", async () => {
     // Launch 1 saves the month.
     await launch(answer([row("a", 250000, "income")]));
-    await waitFor(() => expect(euros(income())).toBe("2500,00"));
+    await waitFor(() => expect(euros(income())).toBe("2500.00"));
     cleanup();
 
     // Launch 2: the connection is slow.
     const network = deferred();
     const { supabase } = await launch((call) => (call.table === "transactions" ? network.promise : { data: [], error: null }));
 
-    await waitFor(() => expect(euros(income())).toBe("2500,00"));
+    await waitFor(() => expect(euros(income())).toBe("2500.00"));
     expect(skeleton()).toBeNull();
     expect(supabase.calls.some(isMonthCall)).toBe(true); // the refresh is under way
 
@@ -102,26 +102,26 @@ describe("Dashboard on launch", () => {
     const watcher = new MutationObserver(() => seen.push(skeleton() ? "placeholder" : "figures"));
     watcher.observe(summary(), { childList: true, subtree: true });
     network.resolve({ data: [row("a", 250000, "income"), row("b", 100000, "income")], error: null });
-    await waitFor(() => expect(euros(income())).toBe("3500,00"));
+    await waitFor(() => expect(euros(income())).toBe("3500.00"));
     watcher.disconnect();
     expect(seen).not.toContain("placeholder");
   });
 
   it("the real answer is never overwritten by the saved month arriving late", async () => {
     await launch(answer([row("a", 100000, "income")]));
-    await waitFor(() => expect(euros(income())).toBe("1000,00"));
+    await waitFor(() => expect(euros(income())).toBe("1000.00"));
     cleanup();
 
     // Launch 2: the network is fast, so the answer is there almost at once.
     await launch(answer([row("a", 100000, "income"), row("b", 50000, "income")]));
-    await waitFor(() => expect(euros(income())).toBe("1500,00"));
+    await waitFor(() => expect(euros(income())).toBe("1500.00"));
     await new Promise((resolve) => setTimeout(resolve, 100));
-    expect(euros(income())).toBe("1500,00");
+    expect(euros(income())).toBe("1500.00");
   });
 
   it("a month saved for a different period is not shown", async () => {
     await launch(answer([row("a", 250000, "income")]));
-    await waitFor(() => expect(euros(income())).toBe("2500,00"));
+    await waitFor(() => expect(euros(income())).toBe("2500.00"));
     cleanup();
 
     // Same device, one month later: the saved range no longer matches.
@@ -138,7 +138,7 @@ describe("Dashboard on launch", () => {
 
   it("keeps the saved month, with the error, when the refresh fails", async () => {
     await launch(answer([row("a", 250000, "income")]));
-    await waitFor(() => expect(euros(income())).toBe("2500,00"));
+    await waitFor(() => expect(euros(income())).toBe("2500.00"));
     cleanup();
 
     await launch((call) => (call.table === "transactions"
@@ -146,7 +146,7 @@ describe("Dashboard on launch", () => {
       : { data: [], error: null }));
     await waitFor(() => expect(screen.getByRole("alert")).toBeInTheDocument());
     expect(skeleton()).toBeNull();
-    expect(euros(income())).toBe("2500,00");
+    expect(euros(income())).toBe("2500.00");
   });
 
   it("offline: the saved month stays, and is not replaced by the shorter recent list", async () => {
@@ -155,26 +155,26 @@ describe("Dashboard on launch", () => {
     await launch((call) => (call.table === "transactions"
       ? { data: call.filters.some(([method]) => method === "limit") ? month.slice(0, 1) : month, error: null }
       : { data: [], error: null }));
-    await waitFor(() => expect(euros(income())).toBe("3500,00"));
+    await waitFor(() => expect(euros(income())).toBe("3500.00"));
     cleanup();
 
     vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
     await launch(() => { throw new TypeError("Failed to fetch"); });
-    await waitFor(() => expect(euros(income())).toBe("3500,00"));
+    await waitFor(() => expect(euros(income())).toBe("3500.00"));
     await new Promise((resolve) => setTimeout(resolve, 150)); // the failed refresh has been handled by now
-    expect(euros(income())).toBe("3500,00");
+    expect(euros(income())).toBe("3500.00");
     expect(skeleton()).toBeNull();
   });
 
   it("an entry queued offline still shows on top of the saved month", async () => {
     await launch(answer([row("a", 250000, "income")]));
-    await waitFor(() => expect(euros(income())).toBe("2500,00"));
+    await waitFor(() => expect(euros(income())).toBe("2500.00"));
     cleanup();
 
     enqueueOfflineTransaction("owner", { type: "income", amountMinor: 50000, description: "in coda", category: "altro", dateKey: today });
     vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
     await launch(() => { throw new TypeError("Failed to fetch"); });
-    await waitFor(() => expect(euros(income())).toBe("3000,00"));
+    await waitFor(() => expect(euros(income())).toBe("3000.00"));
     expect(skeleton()).toBeNull();
   });
 

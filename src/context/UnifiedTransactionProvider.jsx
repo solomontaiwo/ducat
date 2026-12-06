@@ -791,20 +791,12 @@ const LocalTransactionWrapper = ({ children, store, persistent, startLocal, stop
 
 /**
  * Opens the local store while `active`, converts the data of the old demo,
- * adds the examples when asked, and makes the store the current archive so
- * the services read and write it.
+ * and makes the store the current archive so the services read and write it.
  */
-const useLocalStore = (active, seedRequested, onSeeded) => {
+const useLocalStore = (active) => {
   const [state, setState] = useState({ store: null, error: false, locked: false });
   const [persistent, setPersistent] = useState(null);
   const [attempt, setAttempt] = useState(0);
-  const seedRef = useRef(seedRequested);
-  seedRef.current = seedRequested;
-  const onSeededRef = useRef(onSeeded);
-  onSeededRef.current = onSeeded;
-  const { t } = useTranslation();
-  const tRef = useRef(t);
-  tRef.current = t;
 
   useEffect(() => {
     if (!active) {
@@ -816,12 +808,8 @@ const useLocalStore = (active, seedRequested, onSeeded) => {
     (async () => {
       const { getLocalStore } = await import("../services/localStore.js");
       const store = await getLocalStore();
-      const { migrateLegacyDemo, seedSamples } = await import("../services/localData.js");
+      const { migrateLegacyDemo } = await import("../services/localData.js");
       await migrateLegacyDemo(store);
-      if (seedRef.current) {
-        await seedSamples(store, tRef.current);
-        onSeededRef.current?.();
-      }
       // Without the browser's promise the data can be evicted: the backup
       // reminder then asks more often (see LocalModeNotices).
       store.requestPersistence()
@@ -873,21 +861,16 @@ export const UnifiedTransactionProvider = ({ children }) => {
   const [wasReady, setWasReady] = useState(() => !authLoading);
   const isReady = wasReady || !authLoading;
   const [localEnabled, setLocalEnabled] = useState(() => isLocalModeEnabled() || wasLegacyDemoEnabled());
-  const [seedRequested, setSeedRequested] = useState(false);
 
-  // `seed: false` skips the example movements, for a store the onboarding has
-  // already filled with the visitor's own numbers.
-  const startLocal = useCallback((options) => {
+  const startLocal = useCallback(() => {
     setLocalModeEnabled(true);
     setLocalEnabled(true);
-    setSeedRequested(options?.seed !== false);
     return true;
   }, []);
 
   const stopLocal = useCallback(() => {
     setLocalModeEnabled(false);
     setLocalEnabled(false);
-    setSeedRequested(false);
   }, []);
 
   // Removes every local movement, rule and setting from this device. The
@@ -914,7 +897,6 @@ export const UnifiedTransactionProvider = ({ children }) => {
       if (event.key !== LOCAL_MODE_KEY && event.key !== null) return;
       if (isLocalModeEnabled()) return;
       setLocalEnabled(false);
-      setSeedRequested(false);
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
@@ -931,7 +913,7 @@ export const UnifiedTransactionProvider = ({ children }) => {
   // signed out, or signed up and waiting for the confirmation email (there is
   // no session yet, so nothing can reach the account until they sign in).
   const localActive = isReady && localEnabled && (!currentUser || Boolean(currentUser.pending));
-  const local = useLocalStore(localActive, seedRequested, () => setSeedRequested(false));
+  const local = useLocalStore(localActive);
 
   // The data entered here belongs to whoever is confirming a sign-up from the
   // local mode, or signs in from it: the offer to move it is addressed to them.

@@ -19,8 +19,6 @@ import { whenAppActive } from "../../platform/appActivity.js";
 import { useMediaQuery } from "../../hooks/useMediaQuery.js";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
-import { ONBOARDING_DRAFT_KEY, hasStoredSetup } from "../../utils/onboardingKeys.js";
-import { removeLocalValue } from "../../utils/storage.js";
 
 const PendingDeviceApproval = lazyWithRetry(() => import("../Profile/ApproveDeviceSheet.jsx")
   .then(({ PendingDeviceApproval }) => ({ default: PendingDeviceApproval })));
@@ -36,7 +34,6 @@ const AppLockOverlay = lazyWithRetry(() => import("./AppLockOverlay"));
 const ShortcutsDialog = lazyWithRetry(() => import("./ShortcutsDialog"));
 const LocalImportPrompt = lazyWithRetry(() => import("./LocalImportPrompt"));
 const LocalModeNotices = lazyWithRetry(() => import("./LocalModeNotices"));
-const OnboardingSetupApplier = lazyWithRetry(() => import("./OnboardingSetupApplier"));
 const NativeNavigationBridge = lazyWithRetry(() => import("./NativeNavigationBridge"));
 const QuickLoginOfferHost = lazyWithRetry(() => import("./QuickLoginOfferHost"));
 
@@ -173,14 +170,6 @@ const AppLayout = ({ children }) => {
   const verifiedAccount = hasAccount && Boolean(currentUser?.emailVerified);
   // Without an account the profile holds the settings and the local data.
   const hasProfile = hasAccount || isLocal;
-  // Read once per account: the setup the onboarding kept for a new account.
-  const [onboardingSetup, setOnboardingSetup] = useState(false);
-  useEffect(() => {
-    if (!verifiedAccount) return;
-    setOnboardingSetup(hasStoredSetup());
-    // Signed in: an unfinished onboarding on this device is no longer needed.
-    removeLocalValue(ONBOARDING_DRAFT_KEY);
-  }, [verifiedAccount, currentUser?.uid]);
 
   const openAddTransaction = useCallback((draft = null) => {
     if (addDisabled) return;
@@ -355,11 +344,6 @@ const AppLayout = ({ children }) => {
             {showNavigation && hasAccount && currentUser.emailVerified && !locked && (
               <Suspense fallback={null}>
                 <LocalImportPrompt />
-              </Suspense>
-            )}
-            {verifiedAccount && onboardingSetup && (
-              <Suspense fallback={null}>
-                <OnboardingSetupApplier />
               </Suspense>
             )}
             {showNavigation && hasAccount && !currentUser.emailVerified && (

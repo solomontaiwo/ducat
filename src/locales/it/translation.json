@@ -554,8 +554,7 @@
     "confirmPassword": "Conferma Password",
     "registerButton": "Crea Account",
     "haveAccount": "Hai già un account?",
-    "loginNow": "Accedi ora",
-    "setupNote": "Le scelte fatte all’inizio verranno salvate nel tuo nuovo account."
+    "loginNow": "Accedi ora"
   },
   "errors": {
     "loginError": "Errore durante l'accesso",
@@ -1085,11 +1084,6 @@
     "samplesNotice_one": "C’è un movimento di esempio, per mostrarti come funziona Ducat.",
     "samplesNotice_other": "Ci sono {{count}} movimenti di esempio, per mostrarti come funziona Ducat.",
     "removeSamples": "Rimuovi gli esempi",
-    "samples": {
-      "salary": "Stipendio",
-      "groceries": "Spesa alimentare",
-      "fuel": "Benzina"
-    },
     "import": {
       "title": "Dati salvati su questo dispositivo",
       "description": "Hai usato Ducat su questo dispositivo senza account: {{summary}}. Vuoi spostare questi dati nel tuo account? Gli esempi non vengono copiati.",

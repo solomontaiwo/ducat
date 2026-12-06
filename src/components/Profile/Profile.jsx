@@ -36,7 +36,7 @@ import { useLogout } from "../../hooks/useLogout.js";
 import { isLocalBiometricEnabled } from "../../platform/localKeychain.js";
 import "../../utils/recoveryTranslations.js";
 import { LOCAL_USER } from "../../utils/localMode.js";
-import { loadLanguage } from "../../utils/loadLanguage.js";
+import { switchLanguage } from "../../utils/loadLanguage.js";
 import { LANGUAGES, normalizeLanguage } from "../../utils/language.js";
 import { LanguageSheet } from "./LanguageSheet.jsx";
 import { useAppDownloads } from "../../utils/appDownloads.js";
@@ -199,9 +199,8 @@ const Profile = () => {
   };
 
   const changeLanguage = async (language) => {
-    // Every language but Italian is a separate chunk: load it before switching (i18n persists it).
-    await loadLanguage(i18n, language);
-    await i18n.changeLanguage(language);
+    // Every language but English is a separate chunk: load it before switching (i18n persists it).
+    await switchLanguage(i18n, language);
   };
 
   const handleLogout = async () => {
