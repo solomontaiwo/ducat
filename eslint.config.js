@@ -5,7 +5,7 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 
 export default [
-  { ignores: ['dist', 'coverage', 'test-results', 'playwright-report', 'functions/node_modules', 'src-tauri/target', 'src-tauri/gen', 'ios/App/App/public', 'ios/App/build', 'ios/App/DerivedData', 'build'] },
+  { ignores: ['dist', 'coverage', 'test-results', 'playwright-report', 'functions/node_modules', 'src-tauri/target', 'src-tauri/gen', 'ios/App/App/public', 'ios/App/build', 'ios/App/DerivedData', 'build', 'packages/*/dist', 'apps/*/dist', 'apps/*/release', 'apps/mobile/.expo', 'apps/mobile/android', 'apps/mobile/ios', 'apps/mobile/metro.config.js', 'apps/mobile/babel.config.js'] },
   {
     files: ['**/*.{js,jsx}'],
     languageOptions: {

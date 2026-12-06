@@ -6,8 +6,8 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["./tests/setup.js"],
-    include: ["tests/**/*.{test,spec}.{js,jsx,mjs}"],
-    exclude: ["tests/db/**", "tests/e2e/**", "node_modules/**", "dist/**"],
+    include: ["tests/**/*.{test,spec}.{js,jsx,mjs,ts,tsx}"],
+    exclude: ["tests/db/**", "tests/e2e/**", "node_modules/**", "dist/**", "apps/**/node_modules/**"],
     env: {
       VITE_SUPABASE_URL: "https://test-project.supabase.co",
       VITE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",

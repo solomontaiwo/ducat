@@ -41,6 +41,9 @@ const downloadInBrowser = (blob, filename) => {
 };
 
 const saveOnDesktop = async (blob, filename) => {
+  if (typeof window !== "undefined" && window.ducatDesktop?.saveFile) {
+    return window.ducatDesktop.saveFile(filename, new Uint8Array(await blob.arrayBuffer()));
+  }
   const [{ save }, { writeFile }] = await Promise.all([
     import("@tauri-apps/plugin-dialog"),
     import("@tauri-apps/plugin-fs"),

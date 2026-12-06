@@ -99,6 +99,9 @@ const invokeArchive = async (command, args) => {
 
 const removeLegacyArchiveKey = (plugin, uid) => plugin.removeSecret({ key: `ducat-archive-key:${uid}` });
 
+const electronArchiveKey = () =>
+  runtime() === DESKTOP && typeof window !== "undefined" ? window.ducatDesktop?.archiveKey ?? null : null;
+
 export const archiveKeychain = {
   async status(uid) {
     const plugin = getKeychain();
@@ -108,18 +111,26 @@ export const archiveKeychain = {
       await removeLegacyArchiveKey(plugin, uid);
       return plugin.archiveKeyStatus({ uid });
     }
+    const electron = electronArchiveKey();
+    if (electron) return electron.status(uid);
     if (isNativeMac()) return invokeArchive("archive_key_status", { uid });
     return { available: false, configured: false };
   },
   async get(uid, reason) {
     const plugin = getKeychain();
-    const entry = plugin ? await plugin.unlockArchiveKey({ uid, reason })
-      : isNativeMac() ? await invokeArchive("unlock_archive_key", { uid }) : null;
+    if (plugin) {
+      const entry = await plugin.unlockArchiveKey({ uid, reason });
+      return entry?.value ?? null;
+    }
+    const electron = electronArchiveKey();
+    if (electron) return electron.get(uid);
+    const entry = isNativeMac() ? await invokeArchive("unlock_archive_key", { uid }) : null;
     return entry?.value ?? null;
   },
   async set(uid, value) {
     const plugin = getKeychain();
     if (plugin) await plugin.saveArchiveKey({ uid, value });
+    else if (electronArchiveKey()) return electronArchiveKey().set(uid, value);
     else if (isNativeMac()) await invokeArchive("save_archive_key", { uid, value });
     else return false;
     return true;
@@ -127,6 +138,7 @@ export const archiveKeychain = {
   async remove(uid) {
     const plugin = getKeychain();
     if (plugin) await Promise.all([removeLegacyArchiveKey(plugin, uid), plugin.removeArchiveKey({ uid })]);
+    else if (electronArchiveKey()) await electronArchiveKey().remove(uid);
     else if (isNativeMac()) await invokeArchive("remove_archive_key", { uid });
   },
 };

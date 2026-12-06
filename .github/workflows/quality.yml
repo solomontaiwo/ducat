@@ -31,6 +31,9 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Typecheck monorepo
+        run: npm run typecheck
+
       - name: Unit and component tests (with coverage floor)
         run: npm run test:coverage
 
