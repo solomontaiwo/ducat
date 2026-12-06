@@ -260,14 +260,16 @@
  * Touch screens the overview fits (iPhone Duo inner screen, tablets in
  * landscape): two independent columns, the balance above the movements and
  * the spending above the rest of the cycle, each running to the bottom edge.
- * The cycle card takes what its column leaves instead of setting its height.
+ * The cycle card fills what its column leaves, growing to fit its content
+ * instead of clipping when the spending card above it leaves little room.
  */
 /* `:root` outranks the wide-screen workspace rules, which are scoped to `html`. */
 :root .dashboard-summary.dashboard-fit { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); align-items: stretch; }
 /* The movements make better use of the height than the balance sparkline. */
 :root .dashboard-fit .dashboard-balance-line { display: none; }
 .dashboard-col { display: flex; min-width: 0; flex-direction: column; gap: 1rem; }
-.dashboard-col > .dashboard-plan { flex: 1 1 0; min-height: 11rem; overflow: hidden; }
+.dashboard-col > .recent-card { flex: 1 0 auto; }
+.dashboard-col > .dashboard-plan { flex: 1 0 auto; min-height: 11rem; }
 .plan-margin-roomy { flex: 1; justify-content: center; }
 .plan-margin-roomy .amount { font-size: 1.625rem; }
 .plan-chart {
