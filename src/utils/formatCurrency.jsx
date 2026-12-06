@@ -29,9 +29,12 @@ const toNumber = (value) => {
 const currencyOf = (currency) => (typeof currency === "string" ? currency : getAccountCurrency());
 
 const formatterCache = new Map();
+let lastFormatterKey = "";
+let lastFormatter = null;
 
 const getFormatter = (locale, currency, fractionDigits, currencyDisplay) => {
   const key = `${locale}|${currency}|${fractionDigits}|${currencyDisplay}`;
+  if (key === lastFormatterKey && lastFormatter) return lastFormatter;
   let formatter = formatterCache.get(key);
   if (!formatter) {
     formatter = new Intl.NumberFormat(locale, {
@@ -48,6 +51,8 @@ const getFormatter = (locale, currency, fractionDigits, currencyDisplay) => {
     if (formatterCache.size > 64) formatterCache.clear();
     formatterCache.set(key, formatter);
   }
+  lastFormatterKey = key;
+  lastFormatter = formatter;
   return formatter;
 };
 

@@ -1,8 +1,15 @@
 import { z } from "zod";
 import { MAX_AMOUNT_MINOR } from "../utils/money";
-import { DEFAULT_CURRENCY } from "../utils/currency";
 import { currencyCodeSchema } from "./transaction.jsx";
 import { isDateKey } from "../utils/dateUtils";
+import {
+  DEFAULT_PREFERENCES,
+  DEFAULT_QUICK_AMOUNTS,
+  MAX_QUICK_AMOUNT,
+  normalizePreferences,
+} from "../utils/planningDefaults.js";
+
+export { DEFAULT_PREFERENCES, DEFAULT_QUICK_AMOUNTS, MAX_QUICK_AMOUNT, normalizePreferences };
 
 export const recurringDraftSchema = z.object({
   id: z.uuid(),
@@ -42,11 +49,6 @@ export const budgetLimitsSchema = z.record(
   z.number().int().positive().max(MAX_AMOUNT_MINOR)
 ).refine((limits) => Object.keys(limits).length <= 40, "Too many budgets");
 
-export const DEFAULT_QUICK_AMOUNTS = Object.freeze([5, 10, 20, 50, 100]);
-
-/** Largest quick amount, in whole units: room for currencies with a small unit. */
-export const MAX_QUICK_AMOUNT = 1_000_000_000;
-
 /** Per-user settings synced across devices. */
 export const preferencesSchema = z.object({
   monthStartDay: z.number().int().min(1).max(31),
@@ -62,29 +64,3 @@ export const preferencesSchema = z.object({
   /** Account currency: every amount is in this unit, never converted. */
   currency: currencyCodeSchema,
 });
-
-export const DEFAULT_PREFERENCES = Object.freeze({
-  monthStartDay: 1,
-  defaultType: "last",
-  defaultCategory: null,
-  quickAmounts: [...DEFAULT_QUICK_AMOUNTS],
-  hiddenCategories: [],
-  categoryOrder: { expense: [], income: [] },
-  lastBackupAt: null,
-  // Accounts created before the currency setting keep their data in euro.
-  currency: DEFAULT_CURRENCY,
-});
-
-/** Stored data merged over the defaults; anything invalid falls back. */
-export const normalizePreferences = (raw = {}) => {
-  const merged = { ...DEFAULT_PREFERENCES, ...(raw || {}) };
-  merged.categoryOrder = { ...DEFAULT_PREFERENCES.categoryOrder, ...(raw?.categoryOrder || {}) };
-  const parsed = preferencesSchema.safeParse(merged);
-  if (parsed.success) return parsed.data;
-  const result = { ...DEFAULT_PREFERENCES };
-  for (const key of Object.keys(DEFAULT_PREFERENCES)) {
-    const single = preferencesSchema.shape[key].safeParse(merged[key]);
-    if (single.success) result[key] = single.data;
-  }
-  return result;
-};

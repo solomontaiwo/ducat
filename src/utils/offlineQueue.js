@@ -390,12 +390,14 @@ export const mergePendingTransactions = (remote, pending, { type = "all", catego
   return extras.length ? [...extras, ...remote].sort(transactionComparator(sortBy)) : remote;
 };
 
-const matchesOfflineFilters = (item, { type = "all", category, startKey, endKey }) => {
+const matchesOfflineFilters = (item, type, category, startKey, endKey) => {
   if (!item || (category !== "all" && item.category !== category)) return false;
   if (type !== "all" && item.type !== type) return false;
-  const key = item.dateKey || coerceDateKey(item.date);
-  if (startKey && key < startKey) return false;
-  if (endKey && key > endKey) return false;
+  if (startKey || endKey) {
+    const key = item.dateKey || coerceDateKey(item.date);
+    if (startKey && key < startKey) return false;
+    if (endKey && key > endKey) return false;
+  }
   return true;
 };
 
@@ -403,15 +405,18 @@ const matchesOfflineFilters = (item, { type = "all", category, startKey, endKey 
 export const filterOfflineTransactions = (remote = [], pending = [], { type = "all", category = "all", startDate, endDate, sortBy } = {}) => {
   const startKey = startDate ? coerceDateKey(startDate) : null;
   const endKey = endDate ? coerceDateKey(endDate) : null;
-  const filters = { type, category, startKey, endKey };
   const merged = new Map();
-  for (const item of remote) {
-    if (matchesOfflineFilters(item, filters)) merged.set(item.id, item);
+  for (let i = 0; i < remote.length; i += 1) {
+    const item = remote[i];
+    if (matchesOfflineFilters(item, type, category, startKey, endKey)) merged.set(item.id, item);
   }
-  for (const item of pending) {
-    if (!merged.has(item.id) && matchesOfflineFilters(item, filters)) merged.set(item.id, item);
+  for (let i = 0; i < pending.length; i += 1) {
+    const item = pending[i];
+    if (!merged.has(item.id) && matchesOfflineFilters(item, type, category, startKey, endKey)) merged.set(item.id, item);
   }
-  return Array.from(merged.values()).sort(transactionComparator(sortBy));
+  const result = Array.from(merged.values());
+  if (result.length > 1) result.sort(transactionComparator(sortBy));
+  return result;
 };
 
 /** Builds a paginated slice from local + pending transactions when the device is offline. */
@@ -429,16 +434,53 @@ export const buildOfflinePage = (remote = [], pending = [], { pageSize = 40, cur
 };
 
 /** Computes count and income/expense minor totals locally when offline (or for pending deltas). */
-export const computeOfflineTotals = (remote = [], pending = [], { type = "all", category = "all", startDate, endDate, sortBy } = {}) => {
-  const rows = filterOfflineTransactions(remote, pending, { type, category, sortBy, startDate, endDate });
+export const computeOfflineTotals = (remote = [], pending = [], { type = "all", category = "all", startDate, endDate } = {}) => {
+  const startKey = startDate ? coerceDateKey(startDate) : null;
+  const endKey = endDate ? coerceDateKey(endDate) : null;
+  let count = 0;
   let incomeMinor = 0;
   let expenseMinor = 0;
-  for (const item of rows) {
+
+  if (!pending.length) {
+    // Fast path: no pending overlay, deduplicate only if needed via a lightweight Set
+    // while avoiding both Map and O(N log N) sorting.
+    const seen = new Set();
+    for (let i = 0; i < remote.length; i += 1) {
+      const item = remote[i];
+      if (!matchesOfflineFilters(item, type, category, startKey, endKey)) continue;
+      if (item.id !== undefined) {
+        if (seen.has(item.id)) continue;
+        seen.add(item.id);
+      }
+      count += 1;
+      const minor = getTransactionAmountMinor(item);
+      if (item.type === "income") incomeMinor += minor;
+      else if (item.type === "expense") expenseMinor += minor;
+    }
+    return { count, incomeMinor, expenseMinor };
+  }
+
+  const seen = new Set();
+  for (let i = 0; i < remote.length; i += 1) {
+    const item = remote[i];
+    if (!matchesOfflineFilters(item, type, category, startKey, endKey)) continue;
+    if (seen.has(item.id)) continue;
+    seen.add(item.id);
+    count += 1;
     const minor = getTransactionAmountMinor(item);
     if (item.type === "income") incomeMinor += minor;
     else if (item.type === "expense") expenseMinor += minor;
   }
-  return { count: rows.length, incomeMinor, expenseMinor };
+  for (let i = 0; i < pending.length; i += 1) {
+    const item = pending[i];
+    if (seen.has(item.id) || !matchesOfflineFilters(item, type, category, startKey, endKey)) continue;
+    seen.add(item.id);
+    count += 1;
+    const minor = getTransactionAmountMinor(item);
+    if (item.type === "income") incomeMinor += minor;
+    else if (item.type === "expense") expenseMinor += minor;
+  }
+  return { count, incomeMinor, expenseMinor };
 };
 
 /** Adds unsynced pending offline items onto server totals. */

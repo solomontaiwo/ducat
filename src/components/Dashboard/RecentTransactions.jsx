@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import Skeleton from "../ui/skeleton.jsx";
@@ -8,15 +8,32 @@ import TransactionRow from "../Transaction/TransactionRow.jsx";
 import { Button } from "../ui/button";
 import { useEnteringIds } from "../../hooks/useEnteringIds.js";
 
+const timeValue = (value) => (value instanceof Date ? value.getTime() : value ? new Date(value).getTime() || 0 : 0);
+
+const compareRecent = (first, second) => {
+  const dateDifference = timeValue(second.date) - timeValue(first.date);
+  if (dateDifference) return dateDifference;
+  const creationDifference = timeValue(second.createdAt) - timeValue(first.createdAt);
+  if (creationDifference) return creationDifference;
+  return compareTransactions(first, second);
+};
+
 const RecentTransactions = ({ transactions = [], loading = false, onSelect, onAddFirst, emptyLabel, limit = 5, resetKey = "" }) => {
   const { t, i18n } = useTranslation();
-  const recent = useMemo(() => [...transactions].sort((first, second) => {
-    const dateDifference = (second.date?.getTime?.() || new Date(second.date).getTime() || 0)
-      - (first.date?.getTime?.() || new Date(first.date).getTime() || 0);
-    const creationDifference = (second.createdAt?.getTime?.() || new Date(second.createdAt).getTime() || 0)
-      - (first.createdAt?.getTime?.() || new Date(first.createdAt).getTime() || 0);
-    return dateDifference || creationDifference || compareTransactions(first, second);
-  }).slice(0, limit), [transactions, limit]);
+  const recent = useMemo(() => {
+    if (!transactions.length || limit <= 0) return [];
+    if (transactions.length <= limit) return transactions.slice().sort(compareRecent);
+    const top = [];
+    for (let i = 0; i < transactions.length; i += 1) {
+      const item = transactions[i];
+      if (top.length === limit && compareRecent(item, top[limit - 1]) >= 0) continue;
+      let pos = top.length;
+      while (pos > 0 && compareRecent(item, top[pos - 1]) < 0) pos -= 1;
+      top.splice(pos, 0, item);
+      if (top.length > limit) top.length = limit;
+    }
+    return top;
+  }, [transactions, limit]);
 
   const entering = useEnteringIds(loading ? [] : recent.map((item) => item.id), resetKey);
 
@@ -81,4 +98,4 @@ RecentTransactions.propTypes = {
   resetKey: PropTypes.string,
 };
 
-export default RecentTransactions;
+export default memo(RecentTransactions);

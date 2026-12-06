@@ -1,3 +1,4 @@
+import { memo } from "react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import SwipeableTransactionCard from "./SwipeableTransactionCard.jsx";
@@ -32,7 +33,7 @@ const TransactionGroups = ({
       groupedTransactions.map((group) => {
         const net = groupNetAmount(group.transactions);
         return (
-          <section key={group.date.toISOString()} aria-label={group.displayDate} className="space-y-2">
+          <section key={group.date.toISOString()} aria-label={group.displayDate} className="tx-group space-y-2">
             <div className="flex items-baseline justify-between px-1 text-sm font-bold text-muted-foreground">
               <h2 className="font-sans text-sm font-bold uppercase tracking-wide">{group.displayDate}</h2>
               <span data-amount="true" className={cn("tabular-nums", net > 0 && "text-income")}>{formatSignedAmount(net, net >= 0 ? "income" : "expense")}</span>
@@ -81,4 +82,4 @@ TransactionGroups.propTypes = {
   isSelected: PropTypes.func.isRequired,
 };
 
-export default TransactionGroups;
+export default memo(TransactionGroups);

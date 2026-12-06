@@ -1,4 +1,4 @@
-import { addMilliseconds, differenceInCalendarDays, endOfDay, endOfMonth, format, isSameDay, isWithinInterval, startOfDay, subDays, subMonths } from "date-fns";
+import { addMilliseconds, differenceInCalendarDays, endOfDay, endOfMonth, format, isSameDay, startOfDay, subDays, subMonths } from "date-fns";
 import { getTransactionAmountMinor, minorToMajor } from "./money";
 import { readLocalValue, removeLocalValue } from "./storage.js";
 import { cycleMonthFor, cycleRange } from "./monthCycle.js";
@@ -139,39 +139,48 @@ export const compareValues = (current, previous) => {
   return { direction: pct > 0 ? "up" : "down", pct: Math.round(Math.abs(pct)), diff: current - previous };
 };
 
+const dateMs = (value) => (value instanceof Date ? value.getTime() : new Date(value).getTime());
+
 /** Per-category change in euro between two ranges, biggest movers first. */
 export const categoryDeltas = (transactions, type, current, previous) => {
-  const totals = (range) => {
-    const map = {};
-    transactions.forEach((item) => {
-      if (item.type !== type || !item.date || !isWithinInterval(item.date, { start: range.startDate, end: range.endDate })) return;
-      map[item.category] = (map[item.category] || 0) + getTransactionAmountMinor(item);
-    });
-    return map;
-  };
-  const now = totals(current);
-  const before = totals(previous);
+  const curStart = current.startDate.getTime();
+  const curEnd = current.endDate.getTime();
+  const prevStart = previous.startDate.getTime();
+  const prevEnd = previous.endDate.getTime();
+  const now = {};
+  const before = {};
+  for (let i = 0; i < transactions.length; i += 1) {
+    const item = transactions[i];
+    if (item.type !== type || !item.date) continue;
+    const ms = dateMs(item.date);
+    if (ms >= curStart && ms <= curEnd) {
+      now[item.category] = (now[item.category] || 0) + getTransactionAmountMinor(item);
+    }
+    if (ms >= prevStart && ms <= prevEnd) {
+      before[item.category] = (before[item.category] || 0) + getTransactionAmountMinor(item);
+    }
+  }
   const result = {};
-  new Set([...Object.keys(now), ...Object.keys(before)]).forEach((category) => {
-    result[category] = minorToMajor((now[category] || 0) - (before[category] || 0));
-  });
+  for (const category of Object.keys(now)) {
+    result[category] = minorToMajor(now[category] - (before[category] || 0));
+  }
+  for (const category of Object.keys(before)) {
+    if (!(category in result)) result[category] = minorToMajor(-before[category]);
+  }
   return result;
 };
 
-const sumMinor = (transactions) => transactions.reduce((sum, item) => sum + getTransactionAmountMinor(item), 0);
-
-const topCategories = (transactions, type, totalAmount, categoryList, t) => {
-  const totals = {};
-  transactions.filter((item) => item.type === type).forEach((item) => {
-    totals[item.category] = (totals[item.category] || 0) + getTransactionAmountMinor(item);
-  });
+const formatTopCategories = (totals, totalAmount, categoryList, t) => {
+  const labelMap = new Map();
+  for (let i = 0; i < categoryList.length; i += 1) {
+    labelMap.set(categoryList[i].value, categoryList[i].label);
+  }
   return Object.entries(totals)
     .sort(([, first], [, second]) => second - first)
     .slice(0, 5)
     .map(([category, amountMinor]) => {
       const amount = minorToMajor(amountMinor);
-      const categoryData = categoryList.find((candidate) => candidate.value === category);
-      const rawLabel = categoryData?.label || t(`categories.${category}`, { defaultValue: category });
+      const rawLabel = labelMap.get(category) || t(`categories.${category}`, { defaultValue: category });
       return {
         category,
         amount,
@@ -181,23 +190,64 @@ const topCategories = (transactions, type, totalAmount, categoryList, t) => {
     });
 };
 
-const topTransactions = (transactions, type) => transactions
-  .filter((item) => item.type === type)
-  .sort((first, second) => second.amount - first.amount || second.date.getTime() - first.date.getTime())
-  .slice(0, 3);
+const insertTop3 = (top, item) => {
+  const itemAmount = item.amount;
+  const itemTime = dateMs(item.date);
+  let pos = top.length;
+  while (pos > 0) {
+    const prev = top[pos - 1];
+    if (itemAmount > prev.amount || (itemAmount === prev.amount && itemTime > dateMs(prev.date))) {
+      pos -= 1;
+    } else {
+      break;
+    }
+  }
+  if (pos < 3) {
+    top.splice(pos, 0, item);
+    if (top.length > 3) top.length = 3;
+  }
+};
 
 export const buildMonthlyTrend = (transactions, now = new Date(), startDay = 1) => {
-  const trend = [];
   const current = cycleMonthFor(now, startDay);
-  for (let offset = TREND_MONTHS - 1; offset >= 0; offset -= 1) {
+  const buckets = new Array(TREND_MONTHS);
+  for (let i = 0; i < TREND_MONTHS; i += 1) {
+    const offset = TREND_MONTHS - 1 - i;
     const monthStart = subMonths(current, offset);
     const { startDate, endDate } = cycleRange(monthStart, startDay);
-    const inMonth = transactions.filter((item) => item.date && isWithinInterval(item.date, { start: startDate, end: endDate }));
-    const income = minorToMajor(sumMinor(inMonth.filter((item) => item.type === "income")));
-    const expense = minorToMajor(sumMinor(inMonth.filter((item) => item.type === "expense")));
-    trend.push({ month: format(monthStart, "MMM yyyy"), monthStart, income, expense, balance: income - expense });
+    buckets[i] = {
+      month: format(monthStart, "MMM yyyy"),
+      monthStart,
+      startMs: startDate.getTime(),
+      endMs: endDate.getTime(),
+      incomeMinor: 0,
+      expenseMinor: 0,
+    };
   }
-  return trend;
+  const minMs = buckets[0].startMs;
+  const maxMs = buckets[TREND_MONTHS - 1].endMs;
+
+  for (let i = 0; i < transactions.length; i += 1) {
+    const item = transactions[i];
+    if (!item.date) continue;
+    const ms = dateMs(item.date);
+    if (ms < minMs || ms > maxMs) continue;
+    for (let b = 0; b < TREND_MONTHS; b += 1) {
+      const bucket = buckets[b];
+      if (ms >= bucket.startMs && ms <= bucket.endMs) {
+        const minor = getTransactionAmountMinor(item);
+        if (item.type === "income") bucket.incomeMinor += minor;
+        else if (item.type === "expense") bucket.expenseMinor += minor;
+        break;
+      }
+    }
+  }
+
+  return buckets.map(({ month, monthStart, incomeMinor, expenseMinor }) => {
+    const income = minorToMajor(incomeMinor);
+    const expense = minorToMajor(expenseMinor);
+    return { month, monthStart, income, expense, balance: income - expense };
+  });
 };
 
 /** Everything the analytics view shows beyond the basic period totals. */
@@ -206,18 +256,40 @@ export const buildExtendedStats = ({
 }) => {
   if (!analyticsData.length) return {};
 
-  const filteredTransactions = analyticsData.filter((item) => (
-    item.date && isWithinInterval(item.date, { start: startDate, end: endDate })
-  ));
+  const startMs = startDate.getTime();
+  const endMs = endDate.getTime();
+  const filteredTransactions = [];
+  const expenseTotals = {};
+  const incomeTotals = {};
+  const topExpenseTransactions = [];
+  const topIncomeTransactions = [];
+  let sumAllMinor = 0;
+
+  for (let i = 0; i < analyticsData.length; i += 1) {
+    const item = analyticsData[i];
+    if (!item.date) continue;
+    const ms = dateMs(item.date);
+    if (Number.isNaN(ms) || ms < startMs || ms > endMs) continue;
+    filteredTransactions.push(item);
+    const minor = getTransactionAmountMinor(item);
+    sumAllMinor += minor;
+    if (item.type === "expense") {
+      expenseTotals[item.category] = (expenseTotals[item.category] || 0) + minor;
+      insertTop3(topExpenseTransactions, item);
+    } else if (item.type === "income") {
+      incomeTotals[item.category] = (incomeTotals[item.category] || 0) + minor;
+      insertTop3(topIncomeTransactions, item);
+    }
+  }
 
   return {
-    topExpenseCategories: topCategories(filteredTransactions, "expense", stats.totalExpense, expenseCategories, t),
-    topIncomeCategories: topCategories(filteredTransactions, "income", stats.totalIncome, incomeCategories, t),
-    topExpenseTransactions: topTransactions(filteredTransactions, "expense"),
-    topIncomeTransactions: topTransactions(filteredTransactions, "income"),
+    topExpenseCategories: formatTopCategories(expenseTotals, stats.totalExpense, expenseCategories, t),
+    topIncomeCategories: formatTopCategories(incomeTotals, stats.totalIncome, incomeCategories, t),
+    topExpenseTransactions,
+    topIncomeTransactions,
     monthlyTrend: buildMonthlyTrend(analyticsData, now, startDay),
     avgTransactionAmount: filteredTransactions.length > 0
-      ? minorToMajor(Math.round(sumMinor(filteredTransactions) / filteredTransactions.length))
+      ? minorToMajor(Math.round(sumAllMinor / filteredTransactions.length))
       : 0,
     savingsRate: stats.totalIncome > 0 ? ((stats.totalIncome - stats.totalExpense) / stats.totalIncome) * 100 : 0,
     filteredTransactions, // Needed for export

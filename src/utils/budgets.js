@@ -1,4 +1,4 @@
-import { addDays, endOfDay, isWithinInterval, subMonths } from "date-fns";
+import { addDays, endOfDay, subMonths } from "date-fns";
 import { getTransactionAmountMinor } from "./money.js";
 import { cycleMonthFor, cycleRange } from "./monthCycle.js";
 
@@ -20,12 +20,21 @@ export const averageRange = (now = new Date(), months = AVERAGE_MONTHS, startDay
 
 /** Average monthly expense per category over the range, in cents. */
 export const averageByCategory = (transactions, range, months = AVERAGE_MONTHS) => {
+  const startMs = range.startDate.getTime();
+  const endMs = range.endDate.getTime();
   const totals = {};
-  transactions.forEach((item) => {
-    if (item.type !== "expense" || !item.date || !isWithinInterval(item.date, { start: range.startDate, end: range.endDate })) return;
+  for (let i = 0; i < transactions.length; i += 1) {
+    const item = transactions[i];
+    if (item.type !== "expense" || !item.date) continue;
+    const ms = item.date instanceof Date ? item.date.getTime() : new Date(item.date).getTime();
+    if (Number.isNaN(ms) || ms < startMs || ms > endMs) continue;
     totals[item.category] = (totals[item.category] || 0) + getTransactionAmountMinor(item);
-  });
-  return Object.fromEntries(Object.entries(totals).map(([category, minor]) => [category, Math.round(minor / months)]));
+  }
+  const result = {};
+  for (const [category, minor] of Object.entries(totals)) {
+    result[category] = Math.round(minor / months);
+  }
+  return result;
 };
 
 /** A round suggestion: the average rounded up to the next 10 €. */

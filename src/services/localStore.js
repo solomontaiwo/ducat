@@ -200,13 +200,25 @@ export const createLocalStore = async ({ backend = localBackend(), passcode, key
     },
     /** Counts what the person entered, without the examples. */
     summary: () => run(() => {
-      const transactions = view.list("transactions");
+      const txMap = byKind.get("transactions");
+      let transactions = 0;
+      let samples = 0;
+      if (txMap) {
+        for (const row of txMap.values()) {
+          if (isSampleId(row.id)) samples += 1;
+          else transactions += 1;
+        }
+      }
       const budgets = view.get("budgets", "settings") || {};
+      let budgetCount = 0;
+      for (const value of Object.values(budgets)) {
+        if (value > 0) budgetCount += 1;
+      }
       return {
-        transactions: transactions.filter((row) => !isSampleId(row.id)).length,
-        samples: transactions.filter((row) => isSampleId(row.id)).length,
-        recurring: view.list("recurring").length,
-        budgets: Object.values(budgets).filter((value) => value > 0).length,
+        transactions,
+        samples,
+        recurring: byKind.get("recurring")?.size ?? 0,
+        budgets: budgetCount,
         hasPreferences: Boolean(view.get("preferences", "settings")),
       };
     }),

@@ -590,6 +590,13 @@ const TransactionList = () => {
       : groupTransactionsByDate(filteredTransactions, formatGroupDate)
   ), [isSearching, filteredTransactions, i18n.language, formatGroupDate]);
 
+  const showPanel = isDesktop && selectedTransaction && !selectionMode;
+  const activeSelectedId = showPanel ? selectedTransaction.id : null;
+  const isTransactionSelected = useCallback(
+    (transaction) => (selectionMode ? selectedIds.has(transaction.id) : activeSelectedId === transaction.id),
+    [selectionMode, selectedIds, activeSelectedId]
+  );
+
   if (loading) {
     return (
       <div className="page-shell">
@@ -619,7 +626,6 @@ const TransactionList = () => {
   const isAmountSorted = sortBy !== "date-desc";
   const hasAdvancedActive = hasCustomDates || hasAmountFilter;
   const hasFilters = searchTerm || selectedCategory !== "all" || selectedType !== "all" || isAmountSorted || hasAdvancedActive;
-  const showPanel = isDesktop && selectedTransaction && !selectionMode;
   const resetFilters = () => {
     setSearchTerm("");
     setSelectedCategory("all");
@@ -737,7 +743,7 @@ const TransactionList = () => {
             getCategoryLabel={getCategoryLabel}
             handleSelect={handleSelect}
             handleDeleteClick={handleDeleteClick}
-            isSelected={(transaction) => (selectionMode ? selectedIds.has(transaction.id) : Boolean(showPanel && selectedTransaction.id === transaction.id))}
+            isSelected={isTransactionSelected}
           />
 
           {canAdd && resultsReady && !hasMore && (

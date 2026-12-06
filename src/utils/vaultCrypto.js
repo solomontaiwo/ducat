@@ -3,15 +3,30 @@ const decoder = new TextDecoder();
 const random = (length) => crypto.getRandomValues(new Uint8Array(length));
 const iterations = 600_000;
 
+const HEX_TABLE = Array.from({ length: 256 }, (_, i) => i.toString(16).padStart(2, "0"));
+
 export const encodeBytes = (bytes) => {
+  if (bytes.length <= 8192) {
+    return btoa(String.fromCharCode.apply(null, bytes));
+  }
   const chunks = [];
   for (let offset = 0; offset < bytes.length; offset += 8192) {
-    chunks.push(String.fromCharCode(...bytes.subarray(offset, offset + 8192)));
+    chunks.push(String.fromCharCode.apply(null, bytes.subarray(offset, offset + 8192)));
   }
   return btoa(chunks.join(""));
 };
-export const decodeBytes = (value) => Uint8Array.from(atob(value), (char) => char.charCodeAt(0));
-const hex = (value) => Array.from(value, (byte) => byte.toString(16).padStart(2, "0")).join("");
+export const decodeBytes = (value) => {
+  const binary = atob(value);
+  const length = binary.length;
+  const out = new Uint8Array(length);
+  for (let i = 0; i < length; i += 1) out[i] = binary.charCodeAt(i);
+  return out;
+};
+const hex = (value) => {
+  let out = "";
+  for (let i = 0; i < value.length; i += 1) out += HEX_TABLE[value[i]];
+  return out;
+};
 const aes = (bytes) => crypto.subtle.importKey("raw", bytes, "AES-GCM", false, ["encrypt", "decrypt"]);
 const context = (...parts) => JSON.stringify(["ducat-vault", 1, ...parts]);
 

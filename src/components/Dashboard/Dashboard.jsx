@@ -28,7 +28,7 @@ import { usePrivacy } from "../../context/PrivacyProvider.jsx";
 import { hapticTap } from "../../platform/haptics.js";
 import HeaderProfileButton from "../Layout/HeaderProfileButton.jsx";
 import PullToRefresh from "../ui/PullToRefresh.jsx";
-import { todayDateKey } from "../../utils/dateUtils.js";
+import { localDateKey, todayDateKey } from "../../utils/dateUtils.js";
 import AnimatedNumber from "../ui/AnimatedNumber.jsx";
 import { useTransactionRange } from "../../hooks/useTransactionRange.js";
 import { upcomingOccurrences } from "../../utils/recurrence.js";
@@ -86,7 +86,7 @@ const Dashboard = () => {
 
   const stats = useMemo(() => {
     if (transactionsLoading) return null;
-    const actual = isCurrentMonth ? monthData.filter((item) => item.date && (item.dateKey || format(item.date, "yyyy-MM-dd")) <= todayKey) : monthData;
+    const actual = isCurrentMonth ? monthData.filter((item) => item.date && (item.dateKey || localDateKey(item.date)) <= todayKey) : monthData;
     return calculateStats(actual, startDate, endDate);
   }, [monthData, startDate, endDate, transactionsLoading, isCurrentMonth, todayKey]);
 
@@ -106,13 +106,14 @@ const Dashboard = () => {
     if (!stats?.transactionCount) return "";
     const days = new Map();
     for (const [entries, sign] of [[stats.incomeTrend, 1], [stats.expenseTrend, -1]]) {
-      for (const { x, y } of entries) {
-        const day = format(x, "yyyy-MM-dd");
+      for (let i = 0; i < entries.length; i += 1) {
+        const { x, y } = entries[i];
+        const day = localDateKey(x);
         days.set(day, (days.get(day) || 0) + sign * y);
       }
     }
     let cumulative = 0;
-    const points = [0, ...[...days].sort(([first], [second]) => first.localeCompare(second))
+    const points = [0, ...[...days].sort(([first], [second]) => (first < second ? -1 : first > second ? 1 : 0))
       .map(([, change]) => (cumulative += change))];
     const low = Math.min(...points);
     const span = Math.max(...points) - low || 1;
@@ -134,8 +135,11 @@ const Dashboard = () => {
     && recentSpare - (showQuickAdd ? QUICK_ADD_HEIGHT : 0) >= GLANCE_HEIGHT;
   const landscape = useMediaQuery({ query: "(orientation: landscape)" });
   const showPlan = fitScreen && isCurrentMonth && !isLoading;
-  const showUpcoming = isCurrentMonth && upcomingOccurrences(recurring, todayDateKey()).length > 0;
-  const monthName = formatMonthLabel(month, i18n.language);
+  const showUpcoming = useMemo(
+    () => isCurrentMonth && upcomingOccurrences(recurring, todayKey).length > 0,
+    [isCurrentMonth, recurring, todayKey]
+  );
+  const monthName = useMemo(() => formatMonthLabel(month, i18n.language), [month, i18n.language]);
   const balance = stats?.balance || 0;
   const expenseShare = stats?.totalIncome > 0 ? (stats.totalExpense / stats.totalIncome) * 100 : null;
   const balanceLabel = balance < 0

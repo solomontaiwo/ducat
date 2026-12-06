@@ -2,12 +2,12 @@ import { supabase, toDataError, unwrap } from "../utils/supabaseClient.js";
 import { emitLocalChange, watchTable } from "./changeEvents.js";
 import { readOffline, removeOffline, writeOffline } from "../utils/offlineCache.js";
 import { transactionV2InputSchema, transactionV2PatchSchema } from "../schemas/transaction.jsx";
-import { DEFAULT_CURRENCY, minorToMajor, parseMoneyToMinor } from "../utils/money.js";
+import { DEFAULT_CURRENCY, getTransactionAmountMinor, minorToMajor, parseMoneyToMinor } from "../utils/money.js";
 import { getAccountCurrency } from "../utils/currency.js";
 import { compareTransactions, transactionComparator } from "../utils/transactionOrder.js";
 import { coerceDateKey, dateKeyToDate, isDateKey } from "../utils/dateUtils.js";
 import { currentVault, vaultRecord } from "./vaultSession.js";
-import { computeOfflineTotals, filterOfflineTransactions } from "../utils/offlineQueue.js";
+import { computeOfflineTotals } from "../utils/offlineQueue.js";
 import { recurringDraftSchema } from "../schemas/planning.js";
 import { occurrenceRequestId } from "../utils/recurrence.js";
 
@@ -55,14 +55,19 @@ const normalizeRow = (row) => {
   };
 };
 
-const normalizeRows = (rows, onInvalid, compare = compareTransactions) => rows.flatMap((row) => {
-  try {
-    return [normalizeRow(row)];
-  } catch (error) {
-    onInvalid?.({ id: row.id, code: "invalid-transaction", error });
-    return [];
+const normalizeRows = (rows, onInvalid, compare = compareTransactions) => {
+  const result = [];
+  for (let i = 0; i < rows.length; i += 1) {
+    const row = rows[i];
+    try {
+      result.push(normalizeRow(row));
+    } catch (error) {
+      onInvalid?.({ id: row.id, code: "invalid-transaction", error });
+    }
   }
-}).sort(compare);
+  if (result.length > 1) result.sort(compare);
+  return result;
+};
 
 const applyFilters = (builder, { userId, type = "all", category = "all", startDate, endDate }) => {
   let query = builder.eq("user_id", userId);
@@ -240,8 +245,48 @@ const readNormalizedVaultRows = (vault, list, onInvalid) => {
   return normalized;
 };
 
+const filterVaultRows = (rows, { type = "all", category = "all", startDate, endDate, sortBy } = {}) => {
+  const startKey = startDate ? coerceDateKey(startDate) : null;
+  const endKey = endDate ? coerceDateKey(endDate) : null;
+  const needsSort = sortBy === "amount-asc" || sortBy === "amount-desc";
+  if (type === "all" && category === "all" && startKey === null && endKey === null) {
+    return needsSort ? rows.slice().sort(transactionComparator(sortBy)) : rows;
+  }
+  const matched = [];
+  for (let i = 0; i < rows.length; i += 1) {
+    const item = rows[i];
+    if (type !== "all" && item.type !== type) continue;
+    if (category !== "all" && item.category !== category) continue;
+    if (startKey !== null && item.dateKey < startKey) continue;
+    if (endKey !== null && item.dateKey > endKey) continue;
+    matched.push(item);
+  }
+  if (needsSort && matched.length > 1) matched.sort(transactionComparator(sortBy));
+  return matched;
+};
+
 const readVaultTransactions = (vault, options) => vault.read(({ list }) =>
-  filterOfflineTransactions(readNormalizedVaultRows(vault, list, options?.onInvalid), [], options), options?.forceRefresh);
+  filterVaultRows(readNormalizedVaultRows(vault, list, options?.onInvalid), options), options?.forceRefresh);
+
+const selectRecentVaultRows = (rows, limitCount) => {
+  if (limitCount <= 0) return [];
+  if (rows.length <= limitCount) {
+    return rows.slice().sort((first, second) => (Date.parse(second.created_at) || 0) - (Date.parse(first.created_at) || 0));
+  }
+  // Keep only the top `limitCount` rows by `created_at` in O(N) average time
+  // without parsing `new Date()` O(N log N) times.
+  const top = [];
+  for (let i = 0; i < rows.length; i += 1) {
+    const row = rows[i];
+    const ts = Date.parse(row.created_at) || 0;
+    if (top.length === limitCount && ts <= top[limitCount - 1].ts) continue;
+    let pos = top.length;
+    while (pos > 0 && ts > top[pos - 1].ts) pos -= 1;
+    top.splice(pos, 0, { row, ts });
+    if (top.length > limitCount) top.length = limitCount;
+  }
+  return top.map((entry) => entry.row);
+};
 
 export const TransactionService = {
   /** The most recently created transactions, kept current while subscribed. */
@@ -281,9 +326,7 @@ export const TransactionService = {
         }
       }
       try {
-        const rows = vault ? await vault.read(({ list }) => list(TABLE)
-          .sort((first, second) => new Date(second.created_at) - new Date(first.created_at))
-          .slice(0, limitCount)) : unwrap(await supabase.from(TABLE).select(COLUMNS)
+        const rows = vault ? await vault.read(({ list }) => selectRecentVaultRows(list(TABLE), limitCount)) : unwrap(await supabase.from(TABLE).select(COLUMNS)
           .eq("user_id", userId)
           .order("created_at", { ascending: false })
           .limit(limitCount));
@@ -435,7 +478,29 @@ export const TransactionService = {
    */
   getTotals: async (userId, options = {}) => {
     const vault = currentVault(userId);
-    if (vault) return computeOfflineTotals(await readVaultTransactions(vault, options), []);
+    if (vault) {
+      return vault.read(({ list }) => {
+        const rows = readNormalizedVaultRows(vault, list, options?.onInvalid);
+        const { type = "all", category = "all", startDate, endDate } = options;
+        const startKey = startDate ? coerceDateKey(startDate) : null;
+        const endKey = endDate ? coerceDateKey(endDate) : null;
+        let count = 0;
+        let incomeMinor = 0;
+        let expenseMinor = 0;
+        for (let i = 0; i < rows.length; i += 1) {
+          const item = rows[i];
+          if (type !== "all" && item.type !== type) continue;
+          if (category !== "all" && item.category !== category) continue;
+          if (startKey !== null && item.dateKey < startKey) continue;
+          if (endKey !== null && item.dateKey > endKey) continue;
+          count += 1;
+          const minor = getTransactionAmountMinor(item);
+          if (item.type === "income") incomeMinor += minor;
+          else if (item.type === "expense") expenseMinor += minor;
+        }
+        return { count, incomeMinor, expenseMinor };
+      }, options?.forceRefresh);
+    }
     const { forceRefresh = false, ttlMs = DEFAULT_TTL_MS, type = "all", category = "all", startDate, endDate } = options;
     const key = queryKey({ userId, type, category, startDate, endDate });
     const cached = totalsCache.get(key);
@@ -480,7 +545,25 @@ export const TransactionService = {
 
   getTotalCount: async (userId, options = {}) => {
     const vault = currentVault(userId);
-    if (vault) return (await readVaultTransactions(vault, options)).length;
+    if (vault) {
+      return vault.read(({ list }) => {
+        const rows = readNormalizedVaultRows(vault, list, options?.onInvalid);
+        const { type = "all", category = "all", startDate, endDate } = options;
+        const startKey = startDate ? coerceDateKey(startDate) : null;
+        const endKey = endDate ? coerceDateKey(endDate) : null;
+        if (type === "all" && category === "all" && startKey === null && endKey === null) return rows.length;
+        let count = 0;
+        for (let i = 0; i < rows.length; i += 1) {
+          const item = rows[i];
+          if (type !== "all" && item.type !== type) continue;
+          if (category !== "all" && item.category !== category) continue;
+          if (startKey !== null && item.dateKey < startKey) continue;
+          if (endKey !== null && item.dateKey > endKey) continue;
+          count += 1;
+        }
+        return count;
+      }, options?.forceRefresh);
+    }
     const { forceRefresh = false, ttlMs = DEFAULT_TTL_MS, type = "all", category = "all", startDate, endDate } = options;
     const key = queryKey({ userId, type, category, startDate, endDate });
     const cached = countCache.get(key);

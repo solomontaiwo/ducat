@@ -1,4 +1,5 @@
-import { Suspense, useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { Suspense, memo, useEffect, useLayoutEffect, useMemo, useState } from "react";
+import PropTypes from "prop-types";
 import lazyWithRetry from "../utils/lazyWithRetry.js";
 import { signalPageReady } from "../utils/appEntrance.js";
 import { useTranslation } from "react-i18next";
@@ -106,6 +107,30 @@ const routeDefinitions = [
   { path: "/budgets", page: "budgets", access: "app" },
 ];
 
+const routeByPath = new Map(routeDefinitions.map((definition) => [definition.path, definition]));
+
+/** Keeps a mounted tab's subtree from re-rendering when other tabs switch. */
+const StableTabContent = memo(({ Page }) => <Page />);
+StableTabContent.displayName = "StableTabContent";
+StableTabContent.propTypes = { Page: PropTypes.elementType.isRequired };
+
+const KeptTabPage = memo(({ path, Page, active }) => (
+  <div hidden={!active} data-tab-page={path} className="w-full">
+    <RouteLocationScope active={active}>
+      <Suspense fallback={active ? <PageLoader /> : null}>
+        <StableTabContent Page={Page} />
+        {active && <ReadySignal />}
+      </Suspense>
+    </RouteLocationScope>
+  </div>
+));
+KeptTabPage.displayName = "KeptTabPage";
+KeptTabPage.propTypes = {
+  path: PropTypes.string.isRequired,
+  Page: PropTypes.elementType.isRequired,
+  active: PropTypes.bool.isRequired,
+};
+
 const AppRouter = () => {
   const { currentUser, loading: authLoading, authStalled } = useAuth();
   const { isLocal, localLocked, ownerId, loading: transactionLoading } = useUnifiedTransactions();
@@ -139,7 +164,7 @@ const AppRouter = () => {
     return scheduleIdle(preload, session ? 300 : 1200);
   }, [currentUser, session]);
 
-  const route = routeDefinitions.find((candidate) => candidate.path === location.pathname);
+  const route = routeByPath.get(location.pathname);
   // `/` only sends a signed-in or local user on to the app: going straight
   // there skips loading the landing page's chunk on every cold start.
   const redirect = !route ? null
@@ -220,18 +245,14 @@ const AppRouter = () => {
 
   const visibleTabs = activeTab && !keptPaths.includes(activeTab) ? [...keptPaths, activeTab] : inApp ? keptPaths : [];
   const tabPages = visibleTabs.map((path) => {
-    const definition = routeDefinitions.find((candidate) => candidate.path === path);
-    const TabPage = pages[definition.page];
-    const active = path === activeTab;
+    const definition = routeByPath.get(path);
     return (
-      <div key={path} hidden={!active} data-tab-page={path} className="w-full">
-        <RouteLocationScope active={active}>
-          <Suspense fallback={active ? <PageLoader /> : null}>
-            <TabPage />
-            {active && <ReadySignal />}
-          </Suspense>
-        </RouteLocationScope>
-      </div>
+      <KeptTabPage
+        key={path}
+        path={path}
+        Page={pages[definition.page]}
+        active={path === activeTab}
+      />
     );
   });
 

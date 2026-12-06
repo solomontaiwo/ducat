@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import PropTypes from "prop-types";
 import { differenceInCalendarDays } from "date-fns";
 import { useTranslation } from "react-i18next";
@@ -160,4 +160,4 @@ SpendingCard.propTypes = {
   maxVisible: PropTypes.number,
 };
 
-export default SpendingCard;
+export default memo(SpendingCard);
