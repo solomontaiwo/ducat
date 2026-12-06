@@ -140,13 +140,12 @@ export const readLocalSnapshot = (store) => store.read(({ list, get }) => ({
 }));
 
 /**
- * Copies the local data into the account `uid`. Every movement and rule keeps
- * its id, so a retry after a failure never duplicates anything. Settings the
- * account already has win over the local ones. Returns what is still missing
- * (`failed`), so the caller removes the local copy only when nothing is.
+ * Copies `snapshot` (in the shapes of readLocalSnapshot) into the account
+ * `uid`. Every movement and rule keeps its id, so a retry after a failure
+ * never duplicates anything. `settings`: "merge" keeps what the account
+ * already has, "replace" writes the snapshot's, "skip" leaves them alone.
  */
-export const importLocalData = async ({ uid, store, onProgress }) => {
-  const snapshot = await readLocalSnapshot(store);
+const importSnapshot = async ({ uid, snapshot, onProgress, settings = "merge" }) => {
   const items = snapshot.transactions.map((row) => ({
     type: row.type,
     amountMinor: row.amountMinor,
@@ -171,8 +170,13 @@ export const importLocalData = async ({ uid, store, onProgress }) => {
   }
   let settingsFailed = false;
   try {
-    if (Object.keys(snapshot.budgets).length) await PlanningService.mergeBudgets(uid, snapshot.budgets);
-    if (Object.keys(snapshot.preferences).length) await PlanningService.mergePreferences(uid, snapshot.preferences);
+    if (settings === "merge") {
+      if (Object.keys(snapshot.budgets).length) await PlanningService.mergeBudgets(uid, snapshot.budgets);
+      if (Object.keys(snapshot.preferences).length) await PlanningService.mergePreferences(uid, snapshot.preferences);
+    } else if (settings === "replace") {
+      await PlanningService.saveBudgets(uid, snapshot.budgets);
+      if (Object.keys(snapshot.preferences).length) await PlanningService.savePreferences(uid, snapshot.preferences);
+    }
   } catch (error) {
     console.error("Unable to import the local settings", error);
     settingsFailed = true;
@@ -184,3 +188,74 @@ export const importLocalData = async ({ uid, store, onProgress }) => {
     recurring: snapshot.recurring.length - failedRules,
   };
 };
+
+/**
+ * Copies the local data into the account `uid`. Settings the account already
+ * has win over the local ones. Returns what is still missing (`failed`), so
+ * the caller removes the local copy only when nothing is.
+ */
+export const importLocalData = async ({ uid, store, onProgress }) => importSnapshot({
+  uid, snapshot: await readLocalSnapshot(store), onProgress,
+});
+
+/**
+ * Restores into the account `uid` a backup saved without an account (its
+ * owner is LOCAL_USER_ID), the same way the local data moves into it: the
+ * examples stay out and a retry duplicates nothing. Throws when something
+ * could not be restored, so the person can simply try again.
+ */
+export const importBackupIntoAccount = async ({ uid, backup, restoreSettings = false }) => {
+  const snapshot = {
+    transactions: backup.transactions.filter((row) => !isSampleId(row.id)),
+    recurring: backup.recurring,
+    budgets: backup.budgets || {},
+    preferences: backup.preferences || {},
+  };
+  const result = await importSnapshot({ uid, snapshot, settings: restoreSettings ? "replace" : "skip" });
+  if (result.failed) throw new Error(`${result.failed} items of the backup could not be restored`);
+  return { transactions: result.imported, recurring: result.recurring };
+};
+
+/**
+ * Copies the data of the account `uid` (`snapshot`, as BackupService.read
+ * returns it) into the local store, for whoever leaves the account and keeps
+ * using Ducat on this device. Movements and rules keep their ids, so moving
+ * them back into an account later duplicates nothing; the account's settings
+ * win over those already on the device. Returns the changes that undo the
+ * copy (see undoLocalCopy). Throws, writing nothing, when a row is invalid.
+ */
+export const copyAccountToLocal = ({ uid, store, snapshot }) => store.change(({ get }) => {
+  const accountPrefix = `${safeId(uid)}_`;
+  const timestamp = new Date().toISOString();
+  const changes = [];
+  const undo = [];
+  const add = (kind, id, value) => {
+    undo.push(vaultRecord(kind, id, get(kind, id) ?? null));
+    changes.push(vaultRecord(kind, id, value));
+  };
+  for (const row of snapshot.transactions) {
+    const id = localId(row.id.startsWith(accountPrefix) ? row.id.slice(accountPrefix.length) : row.id);
+    if (get(TRANSACTIONS, id)) continue;
+    const input = transactionV2InputSchema.parse({
+      type: row.type, amountMinor: row.amountMinor, currency: row.currency,
+      description: row.description, category: row.category, dateKey: row.dateKey,
+    });
+    add(TRANSACTIONS, id, transactionRecord(id, LOCAL_USER_ID, toTransactionRow(input)).value);
+  }
+  for (const rule of snapshot.recurring) {
+    if (get(RECURRING, rule.id)) continue;
+    const input = recurringInputSchema.parse(rule);
+    add(RECURRING, rule.id, recurringRecord(rule.id, input, timestamp).value);
+  }
+  if (Object.keys(snapshot.budgets || {}).length) {
+    const merged = budgetLimitsSchema.safeParse({ ...(get(BUDGETS, "settings") || {}), ...snapshot.budgets });
+    add(BUDGETS, "settings", merged.success ? merged.data : budgetLimitsSchema.parse(snapshot.budgets));
+  }
+  if (snapshot.preferences && Object.keys(snapshot.preferences).length) {
+    add(PREFERENCES, "settings", { ...(get(PREFERENCES, "settings") || {}), ...preferencesSchema.partial().parse(snapshot.preferences) });
+  }
+  return { changes, result: undo };
+});
+
+/** Puts back what copyAccountToLocal changed, when the account could not be left after all. */
+export const undoLocalCopy = (store, undo) => store.change(() => ({ changes: undo || [] }));

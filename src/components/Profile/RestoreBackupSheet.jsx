@@ -18,7 +18,8 @@ const MAX_FILE_SIZE = 14 * 1024 * 1024;
 const RestoreBackupSheet = ({ onClose }) => {
   const { currentUser } = useAuth();
   const { isLocal } = useTransactionActions();
-  // A backup made without an account restores only into the local mode, and an account's only into that account.
+  // An account's backup restores only into that account; one made without an
+  // account restores into the local mode, or joins an account like the local data.
   const owner = isLocal ? LOCAL_USER : currentUser;
   const { t } = useTranslation();
   const notification = useNotification();
@@ -27,6 +28,9 @@ const RestoreBackupSheet = ({ onClose }) => {
   const [restoreSettings, setRestoreSettings] = useState(false);
   const [reading, setReading] = useState(false);
   const [busy, setBusy] = useState(false);
+  // A backup of local data protected by a code: its text, until the code opens it.
+  const [sealedText, setSealedText] = useState(null);
+  const [passcode, setPasscode] = useState("");
   const requestRef = useRef(0);
   const savingRef = useRef(false);
 
@@ -37,16 +41,45 @@ const RestoreBackupSheet = ({ onClose }) => {
     setError("");
     setRestoreSettings(false);
     setReading(false);
+    setSealedText(null);
+    setPasscode("");
     if (!file) return;
     if (file.size > MAX_FILE_SIZE) { setError(t("backupRestore.tooLarge")); return; }
     setReading(true);
+    let text = null;
     try {
-      const parsed = await parseAccountBackupFile(await file.text(), owner.uid);
+      text = await file.text();
+      const parsed = await parseAccountBackupFile(text, owner.uid);
       if (request === requestRef.current) setBackup(parsed);
     } catch (error) {
-      if (request === requestRef.current) setError(t(error.code === "backup/wrong-account" ? "backupRestore.wrongAccount" : "backupRestore.invalid"));
+      if (request !== requestRef.current) return;
+      if (error.code === "local-locked") setSealedText(text);
+      else setError(t(error.code === "backup/wrong-account" ? "backupRestore.wrongAccount" : "backupRestore.invalid"));
     } finally {
       if (request === requestRef.current) setReading(false);
+    }
+  };
+
+  const openSealed = async (event) => {
+    event.preventDefault();
+    if (!sealedText || !passcode || reading) return;
+    const request = ++requestRef.current;
+    setReading(true);
+    setError("");
+    try {
+      const parsed = await parseAccountBackupFile(sealedText, owner.uid, { passcode });
+      if (request !== requestRef.current) return;
+      setBackup(parsed);
+      setSealedText(null);
+    } catch (error) {
+      if (request !== requestRef.current) return;
+      setError(t(error.code === "local-wrong-passcode" ? "local.lock.wrong"
+        : error.code === "backup/wrong-account" ? "backupRestore.wrongAccount" : "backupRestore.invalid"));
+    } finally {
+      if (request === requestRef.current) {
+        setPasscode("");
+        setReading(false);
+      }
     }
   };
 
@@ -77,6 +110,17 @@ const RestoreBackupSheet = ({ onClose }) => {
           <Label htmlFor="backup-file">{t("backupRestore.file")}</Label>
           <Input id="backup-file" type="file" accept=".json,application/json" onChange={chooseFile} disabled={busy} />
         </div>
+        {sealedText && (
+          <form onSubmit={openSealed} className="space-y-2" data-testid="backup-code-form">
+            <Label htmlFor="backup-code">{t("backupRestore.code")}</Label>
+            <p className="text-[13px] text-muted-foreground">{t("backupRestore.codeHelp")}</p>
+            <div className="flex gap-2">
+              <Input id="backup-code" type="password" value={passcode} onChange={(event) => setPasscode(event.target.value)}
+                autoComplete="off" disabled={reading} />
+              <Button type="submit" variant="outline" disabled={!passcode || reading}>{t("backupRestore.open")}</Button>
+            </div>
+          </form>
+        )}
         {reading && <p role="status">{t("backupRestore.reading")}</p>}
         {backup && <>
           <p role="status" className="text-sm">{t("backupRestore.summary", { transactions: backup.transactions.length, recurring: backup.recurring.length })}</p>

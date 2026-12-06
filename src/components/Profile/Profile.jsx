@@ -32,6 +32,8 @@ import { downloadJson } from "../../utils/accountExport.js";
 import { deleteCurrentAccount } from "../../services/accountService.js";
 import { currentVault } from "../../services/vaultSession.js";
 import { useVaultRecoveryStatus } from "../../hooks/useVaultRecoveryStatus.js";
+import { useLogout } from "../../hooks/useLogout.js";
+import { isLocalBiometricEnabled } from "../../platform/localKeychain.js";
 import "../../utils/recoveryTranslations.js";
 import { LOCAL_USER } from "../../utils/localMode.js";
 import { loadLanguage } from "../../utils/loadLanguage.js";
@@ -75,8 +77,11 @@ const LocalPasscodeSheet = lazyWithRetry(() => import("./LocalPasscodeSheet.jsx"
 const BACKUP_REMINDER_DAYS = 30;
 
 const Profile = () => {
-  const { currentUser, loading: userLoading, logout, profileName, profileNameLoading, refreshProfileName } = useAuth();
-  const { loading: transactionsLoading, isLocal, clearLocalData, localProtected } = useUnifiedTransactions();
+  const { currentUser, loading: userLoading, profileName, profileNameLoading, refreshProfileName } = useAuth();
+  const logout = useLogout();
+  const {
+    loading: transactionsLoading, isLocal, clearLocalData, localProtected, exportLocalKey, startLocal,
+  } = useUnifiedTransactions();
   // Without an account (local mode) the data owner is this device.
   const owner = isLocal ? LOCAL_USER : currentUser;
   const { recurring, budgets, preferences, savePreferences } = usePlanning();
@@ -111,6 +116,12 @@ const Profile = () => {
   const [deletePassword, setDeletePassword] = useState("");
   const [deleting, setDeleting] = useState(false);
   const [deletingLocal, setDeletingLocal] = useState(false);
+  // Deleting the account can leave a copy of the data here, in the local mode.
+  const [keepCopy, setKeepCopy] = useState(false);
+  const [keepCopyAvailable, setKeepCopyAvailable] = useState(false);
+  // Face ID instead of the code for the local data (iOS app only).
+  const [localBiometric, setLocalBiometric] = useState(isLocalBiometricEnabled);
+  const [togglingLocalBiometric, setTogglingLocalBiometric] = useState(false);
 
   const archiveManaged = Boolean(currentUser?.emailVerified && currentVault(currentUser.uid)?.canPair());
   const recoveryStatus = useVaultRecoveryStatus(currentUser?.uid, archiveManaged);
@@ -194,8 +205,7 @@ const Profile = () => {
   };
 
   const handleLogout = async () => {
-    await logout();
-    navigate("/");
+    if (await logout()) navigate("/");
   };
 
   const handleToggleReminders = async () => {
@@ -332,15 +342,85 @@ const Profile = () => {
       return;
     }
     setDeleting(true);
+    // The copy is written first: the account goes only once the device holds
+    // everything, and the copy is undone when the account stays after all.
+    let copy = null;
+    if (keepCopy && keepCopyAvailable) {
+      try {
+        const [{ BackupService }, { getLocalStore }, { copyAccountToLocal }] = await Promise.all([
+          import("../../services/backupService.js"),
+          import("../../services/localStore.js"),
+          import("../../services/localData.js"),
+        ]);
+        const snapshot = await BackupService.read(currentUser);
+        const store = await getLocalStore();
+        copy = { store, undo: await copyAccountToLocal({ uid: currentUser.uid, store, snapshot }) };
+      } catch (error) {
+        console.error("Unable to keep a copy on this device", error);
+        notification.error(t("profile.keepCopyError"));
+        setDeletePassword("");
+        setDeleting(false);
+        return;
+      }
+    }
     try {
       await deleteCurrentAccount(deletePassword);
-      navigate("/", { replace: true });
+      if (copy) {
+        startLocal({ seed: false });
+        navigate("/dashboard", { replace: true });
+      } else {
+        navigate("/", { replace: true });
+      }
     } catch (error) {
       console.error("Unable to delete account", error);
+      if (copy) {
+        const { undoLocalCopy } = await import("../../services/localData.js");
+        await undoLocalCopy(copy.store, copy.undo).catch((undoError) => console.error("Unable to undo the copy on this device", undoError));
+      }
       notification.error(error.code === "functions/failed-precondition" ? t("profile.sessionExpired") : t("profile.deleteError"));
     } finally {
       setDeletePassword("");
       setDeleting(false);
+    }
+  };
+
+  // The copy needs the local data open: data protected by a code stays as it is.
+  useEffect(() => {
+    if (sheet !== "delete" || isLocal) return undefined;
+    let cancelled = false;
+    setKeepCopy(false);
+    import("../../services/localStore.js")
+      .then(({ getLocalStore }) => getLocalStore())
+      .then(() => { if (!cancelled) setKeepCopyAvailable(true); })
+      .catch(() => { if (!cancelled) setKeepCopyAvailable(false); });
+    return () => { cancelled = true; };
+  }, [sheet, isLocal]);
+
+  useEffect(() => { setLocalBiometric(isLocalBiometricEnabled()); }, [localProtected]);
+
+  const handleToggleLocalBiometric = async () => {
+    if (togglingLocalBiometric) return;
+    hapticTap();
+    setTogglingLocalBiometric(true);
+    try {
+      const keychain = await import("../../platform/localKeychain.js");
+      if (localBiometric) {
+        await keychain.forgetLocalKey();
+        setLocalBiometric(false);
+        return;
+      }
+      const { authenticateBiometric } = await import("../../platform/biometrics.js");
+      const { authenticated } = await authenticateBiometric(t("local.biometric.reason", { app: APP_NAME }));
+      if (!authenticated) return;
+      const key = await exportLocalKey();
+      if (key && await keychain.rememberLocalKey(key)) {
+        setLocalBiometric(true);
+        notification.success(t("local.biometric.enabled", { method: biometricLabel }));
+      } else {
+        notification.error(t("local.biometric.error", { method: biometricLabel }));
+      }
+    } finally {
+      setTogglingLocalBiometric(false);
     }
   };
 
@@ -664,6 +744,24 @@ const Profile = () => {
                 testId="row-local-passcode"
               />
             )}
+            {isLocal && localProtected && biometricAvailable && (
+              <SettingsRow
+                icon={FiShield}
+                tone="blue"
+                title={t("local.biometric.title", { method: biometricLabel })}
+                subtitle={t("local.biometric.summary", { method: biometricLabel })}
+                subtitleWrap
+                testId="row-local-biometric"
+                trailing={(
+                  <Switch
+                    checked={localBiometric}
+                    disabled={togglingLocalBiometric}
+                    aria-label={t("local.biometric.title", { method: biometricLabel })}
+                    onCheckedChange={handleToggleLocalBiometric}
+                  />
+                )}
+              />
+            )}
             {!isLocal && (
               <>
                 <SettingsRow icon={FiKey} title={t("profilePage.password.title")} subtitle={t("profilePage.password.summary")} subtitleWrap onClick={() => setSheet("password")} />
@@ -806,9 +904,18 @@ const Profile = () => {
           description={t("profile.deleteAccountHelp")}
           footer={<Button variant="destructive" size="lg" className="w-full" onClick={handleDeleteAccount} disabled={deleting}>{deleting ? t("profile.deleting") : t("profile.deleteAccountButton")}</Button>}
         >
-          <div className="space-y-2">
-            <Label htmlFor="delete-password">{t("profile.currentPassword")}</Label>
-            <Input id="delete-password" type="password" value={deletePassword} onChange={(event) => setDeletePassword(event.target.value)} autoComplete="current-password" />
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="delete-password">{t("profile.currentPassword")}</Label>
+              <Input id="delete-password" type="password" value={deletePassword} onChange={(event) => setDeletePassword(event.target.value)} autoComplete="current-password" />
+            </div>
+            {keepCopyAvailable && (
+              <label className="flex items-start gap-3 text-sm">
+                <input type="checkbox" checked={keepCopy} onChange={(event) => setKeepCopy(event.target.checked)} disabled={deleting}
+                  className="mt-1" data-testid="delete-keep-copy" />
+                <span>{t("profile.keepCopy")}<span className="mt-1 block text-muted-foreground">{t("profile.keepCopyHint")}</span></span>
+              </label>
+            )}
           </div>
         </Sheet>
       )}

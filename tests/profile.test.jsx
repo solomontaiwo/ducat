@@ -37,7 +37,12 @@ const mocks = vi.hoisted(() => {
     recoveryStatus: { passkeys: null, devices: null, recoveryUpdatedAt: null },
     recoveryStatusArgs: [],
     local: false,
+    localProtected: false,
     clearLocalData: vi.fn(async () => true),
+    startLocal: vi.fn(),
+    exportLocalKey: vi.fn(async () => "a2V5"),
+    localKeychain: { enabled: false, remember: vi.fn(async () => true), forget: vi.fn(async () => {}) },
+    authenticateBiometric: vi.fn(async () => ({ authenticated: true })),
   };
 });
 vi.mock("../src/utils/recoveryTranslations.js", () => ({}));
@@ -75,8 +80,10 @@ vi.mock("../src/context/UnifiedTransactionProvider.jsx", () => {
     getTransactionTotals: async () => ({ count: mocks.transactions.length, incomeMinor: 0, expenseMinor: 0 }),
     getFirstTransactionDate: async () => mocks.transactions.map((item) => item.date).sort((a, b) => a - b)[0] ?? null,
   };
-  const local = { ...value, ownerId: "local", isLocal: true, clearLocalData: mocks.clearLocalData };
-  const pick = () => (mocks.local ? local : value);
+  value.startLocal = mocks.startLocal;
+  const local = { ...value, ownerId: "local", isLocal: true, clearLocalData: mocks.clearLocalData, exportLocalKey: mocks.exportLocalKey };
+  const localProtected = { ...local, localProtected: true };
+  const pick = () => (mocks.local ? (mocks.localProtected ? localProtected : local) : value);
   return { useUnifiedTransactions: pick, useTransactionActions: pick };
 });
 vi.mock("../src/context/PlanningProvider.jsx", () => {
@@ -108,6 +115,12 @@ vi.mock("../src/context/PrivacyProvider.jsx", () => ({
   }),
 }));
 vi.mock("../src/platform/index.js", async (importOriginal) => ({ ...(await importOriginal()), isMobile: () => mocks.mobile }));
+vi.mock("../src/platform/localKeychain.js", () => ({
+  isLocalBiometricEnabled: () => mocks.localKeychain.enabled,
+  rememberLocalKey: (...args) => mocks.localKeychain.remember(...args),
+  forgetLocalKey: (...args) => mocks.localKeychain.forget(...args),
+}));
+vi.mock("../src/platform/biometrics.js", () => ({ authenticateBiometric: (...args) => mocks.authenticateBiometric(...args) }));
 vi.mock("../src/platform/savedLogin.js", () => ({
   quickLoginStatus: (...args) => mocks.quickLoginStatus(...args),
   disableQuickLogin: (...args) => mocks.disableQuickLogin(...args),
@@ -119,10 +132,17 @@ vi.mock("../src/platform/savedLogin.js", () => ({
 import ImportCsvSheet from "../src/components/Profile/ImportCsvSheet.jsx";
 import Profile from "../src/components/Profile/Profile.jsx";
 import { setCurrentVault } from "../src/services/vaultSession.js";
+import { deleteCurrentAccount } from "../src/services/accountService.js";
+import { BackupService } from "../src/services/backupService.js";
+import { createMemoryBackend, setLocalBackend } from "../src/utils/localArchive.js";
+import { getLocalStore, releaseLocalStore } from "../src/services/localStore.js";
 
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.local = false;
+  mocks.localProtected = false;
+  mocks.localKeychain.enabled = false;
+  mocks.authenticateBiometric.mockResolvedValue({ authenticated: true });
   mocks.clearLocalData.mockResolvedValue(true);
   mocks.savePreferences.mockResolvedValue(true);
   mocks.biometric = { biometricAvailable: false, biometricType: "none", biometricEnabled: false, systemAppLock: false };
@@ -132,9 +152,11 @@ beforeEach(() => {
   mocks.enableBiometricLock.mockResolvedValue(true);
   mocks.disableBiometricLock.mockResolvedValue(true);
 });
-afterEach(() => {
+afterEach(async () => {
   cleanup();
   setCurrentVault(null);
+  await releaseLocalStore();
+  setLocalBackend(null);
 });
 
 describe("Profile", () => {
@@ -153,6 +175,84 @@ describe("Profile", () => {
     fireEvent.click(within(sheet).getByTestId("confirm-delete-local"));
     await waitFor(() => expect(mocks.clearLocalData).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(mocks.navigate).toHaveBeenLastCalledWith("/", { replace: true }));
+  });
+
+  it("opens the protected local data with Face ID once turned on", async () => {
+    mocks.local = true;
+    mocks.localProtected = true;
+    mocks.biometric = { ...mocks.biometric, biometricAvailable: true, biometricType: "faceID" };
+    render(<Profile />);
+    const toggle = within(screen.getByTestId("row-local-biometric")).getByRole("switch");
+    fireEvent.click(toggle);
+    await waitFor(() => expect(mocks.localKeychain.remember).toHaveBeenCalledWith("a2V5"));
+    expect(mocks.authenticateBiometric).toHaveBeenCalled();
+    await waitFor(() => expect(toggle).toHaveAttribute("aria-checked", "true"));
+    fireEvent.click(toggle);
+    await waitFor(() => expect(mocks.localKeychain.forget).toHaveBeenCalled());
+  });
+
+  it("offers Face ID for the local data only when a code protects it", () => {
+    mocks.local = true;
+    mocks.biometric = { ...mocks.biometric, biometricAvailable: true, biometricType: "faceID" };
+    render(<Profile />);
+    expect(screen.queryByTestId("row-local-biometric")).toBeNull();
+  });
+
+  it("keeps a copy on this device when the account is deleted, then continues without an account", async () => {
+    const backend = createMemoryBackend();
+    setLocalBackend(backend);
+    vi.spyOn(BackupService, "read").mockResolvedValue({
+      transactions: [{ id: "u1_abc", type: "expense", amountMinor: 500, currency: "EUR", description: "Coffee", category: "altro", dateKey: "2026-11-02" }],
+      recurring: [], budgets: {}, preferences: {},
+    });
+    deleteCurrentAccount.mockResolvedValue();
+    render(<Profile />);
+    fireEvent.click(screen.getByText("profile.deleteAccountTitle"));
+    const sheet = await screen.findByRole("dialog", { name: "profile.deleteAccountTitle" });
+    fireEvent.change(within(sheet).getByLabelText("profile.currentPassword"), { target: { value: "secret-password" } });
+    fireEvent.click(await within(sheet).findByTestId("delete-keep-copy"));
+    fireEvent.click(within(sheet).getByRole("button", { name: "profile.deleteAccountButton" }));
+    await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith("/dashboard", { replace: true }));
+    expect(deleteCurrentAccount).toHaveBeenCalledWith("secret-password");
+    expect(mocks.startLocal).toHaveBeenCalledWith({ seed: false });
+    expect(Object.keys(backend.peek().records.transactions)).toEqual(["local_abc"]);
+  });
+
+  it("undoes the copy when the account cannot be deleted", async () => {
+    const backend = createMemoryBackend();
+    setLocalBackend(backend);
+    const store = await getLocalStore();
+    await store.change(() => ({ changes: [{ kind: "budgets", id: "settings", value: { trasporti: 1000 } }] }));
+    vi.spyOn(BackupService, "read").mockResolvedValue({
+      transactions: [{ id: "u1_abc", type: "expense", amountMinor: 500, currency: "EUR", description: "Coffee", category: "altro", dateKey: "2026-11-02" }],
+      recurring: [], budgets: { supermercato: 2000 }, preferences: {},
+    });
+    deleteCurrentAccount.mockRejectedValue(new Error("wrong password"));
+    render(<Profile />);
+    fireEvent.click(screen.getByText("profile.deleteAccountTitle"));
+    const sheet = await screen.findByRole("dialog", { name: "profile.deleteAccountTitle" });
+    fireEvent.change(within(sheet).getByLabelText("profile.currentPassword"), { target: { value: "bad" } });
+    fireEvent.click(await within(sheet).findByTestId("delete-keep-copy"));
+    fireEvent.click(within(sheet).getByRole("button", { name: "profile.deleteAccountButton" }));
+    await waitFor(() => expect(mocks.notification.error).toHaveBeenCalledWith("profile.deleteError"));
+    expect(mocks.startLocal).not.toHaveBeenCalled();
+    expect(backend.peek().records.transactions).toEqual({});
+    expect(backend.peek().records.budgets.settings).toEqual({ trasporti: 1000 });
+  });
+
+  it("deletes the account without touching the device when no copy is asked", async () => {
+    setLocalBackend(createMemoryBackend());
+    const read = vi.spyOn(BackupService, "read");
+    deleteCurrentAccount.mockResolvedValue();
+    render(<Profile />);
+    fireEvent.click(screen.getByText("profile.deleteAccountTitle"));
+    const sheet = await screen.findByRole("dialog", { name: "profile.deleteAccountTitle" });
+    fireEvent.change(within(sheet).getByLabelText("profile.currentPassword"), { target: { value: "secret-password" } });
+    await within(sheet).findByTestId("delete-keep-copy");
+    fireEvent.click(within(sheet).getByRole("button", { name: "profile.deleteAccountButton" }));
+    await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith("/", { replace: true }));
+    expect(read).not.toHaveBeenCalled();
+    expect(mocks.startLocal).not.toHaveBeenCalled();
   });
 
   it("shows the summary and the planning previews", async () => {

@@ -210,7 +210,27 @@ describe("local data protected by a code", () => {
     fireEvent.change(screen.getByLabelText("local.lock.field"), { target: { value: CODE } });
     fireEvent.click(screen.getByRole("button", { name: "local.lock.unlock" }));
     expect(await screen.findByText(/local\.import\.description/, {}, { timeout: 10_000 })).toBeInTheDocument();
+    expect(localStorage.getItem("ducat-local-unlock-failures")).toBeNull();
   }, 30_000);
+
+  it("limits the attempts at the code from the offer too", async () => {
+    const store = await getLocalStore();
+    await addRow(store, "local_a");
+    await store.protect(CODE);
+    await releaseLocalStore();
+    mocks.user = { uid: "owner-throttled", email: "ada@example.com", emailVerified: true, metadata: {} };
+    mocks.stubUnified = true;
+
+    render(<LocalImportPrompt />);
+    await screen.findByText("local.import.lockedDescription");
+    for (let attempt = 0; attempt < FREE_ATTEMPTS; attempt += 1) {
+      fireEvent.change(screen.getByLabelText("local.lock.field"), { target: { value: `guess-${attempt}-x` } });
+      fireEvent.click(screen.getByRole("button", { name: "local.lock.unlock" }));
+      await waitFor(() => expect(screen.getByLabelText("local.lock.field")).not.toBeDisabled(), SLOW);
+    }
+    expect(await screen.findByText(/local\.lock\.wait/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "local.lock.unlock" })).toBeDisabled();
+  }, 60_000);
 });
 
 describe("backup reminder without an account", () => {

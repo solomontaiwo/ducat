@@ -43,3 +43,25 @@ it('keeps the reviewed file on failure so retry uses the same data and option', 
   expect(mocks.restore.mock.calls[1][1]).toEqual(mocks.restore.mock.calls[0][1]);
   expect(mocks.restore.mock.calls[1][2]).toEqual({ restoreSettings: true });
 });
+it('accepts a backup saved without an account', async () => {
+  mocks.restore.mockResolvedValue({ transactions: 0, recurring: 0 });
+  render(<RestoreBackupSheet onClose={vi.fn()} />);
+  choose({ ...backup, account: { uid: 'local' } });
+  expect(await screen.findByText('backupRestore.summary')).toBeInTheDocument();
+});
+it('asks for the code of a backup of protected local data before reading it', async () => {
+  const { createSeal, sealBackup } = await import('../src/utils/localSeal.js');
+  const sealed = await sealBackup(await createSeal('orange-boat'), { ...backup, account: { uid: 'local' } });
+  render(<RestoreBackupSheet onClose={vi.fn()} />);
+  choose(sealed);
+  const field = await screen.findByLabelText('backupRestore.code');
+  expect(screen.getByRole('button', { name: 'backupRestore.restore' })).toBeDisabled();
+  fireEvent.change(field, { target: { value: 'nope-nope' } });
+  fireEvent.click(screen.getByRole('button', { name: 'backupRestore.open' }));
+  expect(await screen.findByRole('alert', {}, { timeout: 10_000 })).toHaveTextContent('local.lock.wrong');
+  fireEvent.change(screen.getByLabelText('backupRestore.code'), { target: { value: 'orange-boat' } });
+  fireEvent.click(screen.getByRole('button', { name: 'backupRestore.open' }));
+  expect(await screen.findByText('backupRestore.summary', {}, { timeout: 10_000 })).toBeInTheDocument();
+  expect(screen.queryByLabelText('backupRestore.code')).toBeNull();
+  expect(mocks.restore).not.toHaveBeenCalled();
+}, 30_000);

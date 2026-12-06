@@ -90,7 +90,10 @@
     "emailChangeError": "Could not change your email address. Check the details and try again.",
     "deletePasswordRequired": "Enter your current password before deleting your account.",
     "sessionExpired": "Your session is not recent enough. Sign in again and try again.",
-    "deleteError": "Deletion failed. No local data was deleted."
+    "deleteError": "Deletion failed. No local data was deleted.",
+    "keepCopy": "Keep a copy on this device",
+    "keepCopyHint": "Your transactions, recurring items, budgets and preferences stay here, without an account. You can keep using Ducat on this device.",
+    "keepCopyError": "Couldn’t copy the data to this device. The account was not deleted."
   },
   "searchTransactions": "Search description, category or amount",
   "type": "Type",
@@ -891,7 +894,7 @@
   "backupRestore": {
     "title": "Restore backup",
     "rowSummary": "Import a JSON backup from this account",
-    "description": "Adds only missing transactions and recurring rules. Existing records are preserved. Use a backup from the same account, up to 10 MB.",
+    "description": "Adds only missing transactions and recurring rules. Existing records are preserved. Use a backup from this account, or one saved without an account, up to 10 MB.",
     "file": "JSON backup file",
     "reading": "Checking backup…",
     "summary": "{{transactions}} transactions and {{recurring}} recurring rules in the backup.",
@@ -904,7 +907,10 @@
     "invalid": "Invalid backup or unsupported version. No data has been changed.",
     "failed": "Restore could not be confirmed. You can retry without duplicating records.",
     "success": "Restore complete: {{transactions}} transactions and {{recurring}} recurring rules added.",
-    "onlyAdds": "Restoring only adds missing transactions: existing ones are left untouched."
+    "onlyAdds": "Restoring only adds missing transactions: existing ones are left untouched.",
+    "code": "Backup code",
+    "codeHelp": "This backup is protected by the code that protected the data when it was saved.",
+    "open": "Open"
   },
   "planning": {
     "loadError": "Budgets, recurring rules or preferences are unavailable. Retry before editing them.",
@@ -965,7 +971,9 @@
     "pendingReady_one": "1 offline transaction ready to sync.",
     "pendingReady_other": "{{count}} offline transactions ready to sync.",
     "syncNow": "Sync now",
-    "pendingBadge": "Queued"
+    "pendingBadge": "Queued",
+    "logoutConfirm_one": "1 change hasn’t been sent yet. If you sign out now it will be lost. Sign out anyway?",
+    "logoutConfirm_other": "{{count}} changes haven’t been sent yet. If you sign out now they will be lost. Sign out anyway?"
   },
   "privacy": {
     "hideAmounts": "Hide amounts",
@@ -1101,7 +1109,9 @@
       "partial": "Not everything could be moved ({{count}} items left). The data stays on this device: try again.",
       "failed": "Moving failed. The data stays on this device: try again.",
       "offline": "You are offline. Connect to the Internet to move the data into your account.",
-      "lockedDescription": "You used Ducat on this device without an account and the data is protected by a code. Enter it to move the data into your account."
+      "lockedDescription": "You used Ducat on this device without an account and the data is protected by a code. Enter it to move the data into your account.",
+      "notMine": "Not mine",
+      "otherOwner": "This data was entered with another email. If it isn’t yours, choose “Not mine”: it stays on the device for its owner."
     },
     "profile": {
       "subtitle": "You use Ducat without an account: your data is saved here only. Remember to make a backup now and then.",
@@ -1122,7 +1132,8 @@
       "body": "Without an account your data exists only on this device: a backup file keeps it safe if you lose or reset the device.",
       "save": "Save backup",
       "later": "Later",
-      "saved": "Backup saved."
+      "saved": "Backup saved.",
+      "bodyVolatile": "This browser may delete the data of websites you don’t open for a while, and your data exists only here. Save a backup file now and then, or use the Ducat app for iPhone, Mac or Windows."
     },
     "lock": {
       "title": "Unlock {{app}}",
@@ -1148,7 +1159,7 @@
       "current": "Current code",
       "new": "New code",
       "confirm": "Repeat the code",
-      "rule": "At least {{min}} characters.",
+      "rule": "At least {{min}} characters, not only numbers.",
       "tooShort": "The code must have at least {{min}} characters.",
       "mismatch": "The two codes don’t match.",
       "currentRequired": "Enter the current code.",
@@ -1159,7 +1170,16 @@
       "saving": "Saving…",
       "enabled": "Code on: the data is encrypted.",
       "changed": "Code changed.",
-      "removed": "Code removed."
+      "removed": "Code removed.",
+      "onlyDigits": "Use letters or symbols too: a code made only of numbers is easy to guess."
+    },
+    "biometric": {
+      "title": "Open with {{method}}",
+      "summary": "Use {{method}} instead of the code on this device. The code still works.",
+      "reason": "Open your data in {{app}}",
+      "enabled": "{{method}} turned on for your data.",
+      "error": "Couldn’t turn on {{method}}. Use the code.",
+      "expired": "The code was changed: enter it to open the data."
     }
   }
 }

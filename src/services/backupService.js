@@ -5,40 +5,57 @@ import { fromRecurringRow, toRecurringRow } from "./planningService.js";
 import { budgetLimitsSchema, normalizePreferences } from "../schemas/planning.js";
 import { currentVault, vaultRecord } from "./vaultSession.js";
 import { emitLocalChange } from "./changeEvents.js";
+import { LOCAL_USER_ID, isSampleId } from "../utils/localMode.js";
 
 const assertVerified = (user) => {
   if (!user?.uid || !user.emailVerified) throw new Error("Verified account required");
 };
 
+/** Every movement, rule and setting of `user`, read fresh from its source. */
+const readSnapshot = async (user) => {
+  const vault = currentVault(user.uid);
+  const snapshot = vault ? await vault.read(({ list, get }) => ({
+    transactions: list("transactions"),
+    recurring: list("recurring"),
+    budgets: get("budgets", "settings"),
+    preferences: get("preferences", "settings"),
+  }), true) : unwrap(await supabase.rpc("read_account_backup"));
+  // Legacy or partially invalid settings must not make the whole backup fail.
+  const storedBudgets = budgetLimitsSchema.safeParse(snapshot.budgets);
+  return {
+    transactions: snapshot.transactions.map(TransactionService.normalizeRow),
+    recurring: snapshot.recurring.map(fromRecurringRow),
+    budgets: storedBudgets.success ? storedBudgets.data : {},
+    preferences: normalizePreferences(snapshot.preferences),
+  };
+};
+
 export const BackupService = {
+  read: async (user) => {
+    assertVerified(user);
+    return readSnapshot(user);
+  },
+
   fetch: async (user, profileName) => {
     assertVerified(user);
     const vault = currentVault(user.uid);
-    const snapshot = vault ? await vault.read(({ list, get }) => ({
-      transactions: list("transactions"),
-      recurring: list("recurring"),
-      budgets: get("budgets", "settings"),
-      preferences: get("preferences", "settings"),
-    }), true) : unwrap(await supabase.rpc("read_account_backup"));
-    // Legacy or partially invalid settings must not make the whole backup fail.
-    const storedBudgets = budgetLimitsSchema.safeParse(snapshot.budgets);
-    const payload = buildAccountExport({
-      user, profileName,
-      transactions: snapshot.transactions.map(TransactionService.normalizeRow),
-      recurring: snapshot.recurring.map(fromRecurringRow),
-      budgets: storedBudgets.success ? storedBudgets.data : {},
-      preferences: normalizePreferences(snapshot.preferences),
-    });
+    const payload = buildAccountExport({ user, profileName, ...(await readSnapshot(user)) });
     parseAccountBackup(payload, user.uid);
-    // The local mode has no key to seal with: its backup is plain, like a standard account's.
-    return vault?.seal ? { format: "ducat-encrypted-backup", version: 1, ciphertext: await vault.seal(payload, "backup") } : payload;
+    if (vault?.seal) return { format: "ducat-encrypted-backup", version: 1, ciphertext: await vault.seal(payload, "backup") };
+    // The local mode seals its backup like its data when a code protects it; otherwise it is plain.
+    return (await vault?.sealBackup?.(payload)) || payload;
   },
 
   restore: async (user, raw, { restoreSettings = false } = {}) => {
     assertVerified(user);
-    const backup = parseAccountBackup(raw, user.uid);
+    const backup = parseAccountBackup(raw, user.uid, { allowLocal: true });
+    // Saved without an account: it joins the account the way the local data does.
+    if (backup.account.uid === LOCAL_USER_ID && user.uid !== LOCAL_USER_ID) {
+      const { importBackupIntoAccount } = await import("./localData.js");
+      return importBackupIntoAccount({ uid: user.uid, backup, restoreSettings });
+    }
     const vault = currentVault(user.uid);
-    if (vault) return vault.change(({ get }) => {
+    if (vault) return vault.change(({ get, list }) => {
       const transactions = backup.transactions.filter(({ id }) => !get("transactions", id));
       const recurring = backup.recurring.filter(({ id }) => !get("recurring", id));
       const timestamp = new Date().toISOString();
@@ -48,6 +65,13 @@ export const BackupService = {
           ...toRecurringRow(item), id: item.id, user_id: user.uid, created_at: timestamp, updated_at: timestamp,
         })),
       ];
+      // Without an account, the person's own data takes the place of the examples shown at the start.
+      if (vault.isLocal && (backup.transactions.length || backup.recurring.length)) {
+        const restored = new Set(backup.transactions.map(({ id }) => id));
+        for (const row of list("transactions")) {
+          if (isSampleId(row.id) && !restored.has(row.id)) changes.push(vaultRecord("transactions", row.id, null));
+        }
+      }
       if (restoreSettings) changes.push(vaultRecord("budgets", "settings", backup.budgets), vaultRecord("preferences", "settings", backup.preferences));
       return { changes, result: { transactions: transactions.length, recurring: recurring.length } };
     });

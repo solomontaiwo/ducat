@@ -90,7 +90,10 @@
     "emailChangeError": "Je e-mailadres kon niet worden gewijzigd. Controleer de gegevens en probeer het opnieuw.",
     "deletePasswordRequired": "Voer je huidige wachtwoord in voordat je je account verwijdert.",
     "sessionExpired": "Je sessie is niet recent genoeg. Log opnieuw in en probeer het nog eens.",
-    "deleteError": "Verwijderen is mislukt. Er zijn geen lokale gegevens verwijderd."
+    "deleteError": "Verwijderen is mislukt. Er zijn geen lokale gegevens verwijderd.",
+    "keepCopy": "Een kopie op dit apparaat bewaren",
+    "keepCopyHint": "Je transacties, terugkerende posten, budgetten en voorkeuren blijven hier, zonder account. Je kunt Ducat op dit apparaat blijven gebruiken.",
+    "keepCopyError": "Kan de gegevens niet naar dit apparaat kopiëren. Het account is niet verwijderd."
   },
   "searchTransactions": "Zoek op omschrijving, categorie of bedrag",
   "type": "Type",
@@ -891,7 +894,7 @@
   "backupRestore": {
     "title": "Back-up herstellen",
     "rowSummary": "Importeer een JSON-back-up van dit account",
-    "description": "Voegt alleen ontbrekende transacties en terugkerende regels toe. Bestaande gegevens blijven behouden. Gebruik een back-up van hetzelfde account, tot 10 MB.",
+    "description": "Voegt alleen ontbrekende transacties en terugkerende regels toe. Bestaande gegevens blijven behouden. Gebruik een back-up van dit account, of een die zonder account is bewaard, tot 10 MB.",
     "file": "JSON-back-upbestand",
     "reading": "Back-up controleren…",
     "summary": "{{transactions}} transacties en {{recurring}} terugkerende regels in de back-up.",
@@ -904,7 +907,10 @@
     "invalid": "Ongeldige back-up of niet-ondersteunde versie. Er zijn geen gegevens gewijzigd.",
     "failed": "Het herstel kon niet worden bevestigd. Je kunt het opnieuw proberen zonder gegevens te dupliceren.",
     "success": "Herstel voltooid: {{transactions}} transacties en {{recurring}} terugkerende regels toegevoegd.",
-    "onlyAdds": "Bij het herstellen worden alleen ontbrekende transacties toegevoegd: bestaande blijven ongemoeid."
+    "onlyAdds": "Bij het herstellen worden alleen ontbrekende transacties toegevoegd: bestaande blijven ongemoeid.",
+    "code": "Code van de back-up",
+    "codeHelp": "Deze back-up is beveiligd met de code die de gegevens beveiligde toen hij werd bewaard.",
+    "open": "Openen"
   },
   "planning": {
     "loadError": "Budgetten, terugkerende regels of voorkeuren zijn niet beschikbaar. Probeer het opnieuw voordat je ze bewerkt.",
@@ -965,7 +971,9 @@
     "pendingReady_one": "1 offline transactie klaar om te synchroniseren.",
     "pendingReady_other": "{{count}} offline transacties klaar om te synchroniseren.",
     "syncNow": "Nu synchroniseren",
-    "pendingBadge": "In wachtrij"
+    "pendingBadge": "In wachtrij",
+    "logoutConfirm_one": "1 wijziging is nog niet verzonden. Als je je nu afmeldt, gaat die verloren. Toch afmelden?",
+    "logoutConfirm_other": "{{count}} wijzigingen zijn nog niet verzonden. Als je je nu afmeldt, gaan ze verloren. Toch afmelden?"
   },
   "privacy": {
     "hideAmounts": "Bedragen verbergen",
@@ -1101,7 +1109,9 @@
       "partial": "Niet alles kon worden overgezet ({{count}} items over). De gegevens blijven op dit apparaat: probeer het opnieuw.",
       "failed": "Overzetten mislukt. De gegevens blijven op dit apparaat: probeer het opnieuw.",
       "offline": "Je bent offline. Maak verbinding met internet om de gegevens naar je account over te zetten.",
-      "lockedDescription": "Je hebt Ducat op dit apparaat zonder account gebruikt en de gegevens zijn beschermd met een code. Voer die in om ze naar je account te verplaatsen."
+      "lockedDescription": "Je hebt Ducat op dit apparaat zonder account gebruikt en de gegevens zijn beschermd met een code. Voer die in om ze naar je account te verplaatsen.",
+      "notMine": "Niet van mij",
+      "otherOwner": "Deze gegevens zijn ingevoerd met een ander e-mailadres. Zijn ze niet van jou, kies dan ‘Niet van mij’: ze blijven op het apparaat voor wie ze heeft ingevoerd."
     },
     "profile": {
       "subtitle": "Je gebruikt Ducat zonder account: je gegevens staan alleen hier. Maak af en toe een back-up.",
@@ -1122,7 +1132,8 @@
       "body": "Zonder account bestaan je gegevens alleen op dit apparaat: een back-upbestand beschermt ze als je het kwijtraakt of opnieuw instelt.",
       "save": "Back-up opslaan",
       "later": "Later",
-      "saved": "Back-up opgeslagen."
+      "saved": "Back-up opgeslagen.",
+      "bodyVolatile": "Deze browser kan de gegevens wissen van websites die je een tijd niet opent, en je gegevens bestaan alleen hier. Bewaar af en toe een back-upbestand, of gebruik de Ducat-app voor iPhone, Mac of Windows."
     },
     "lock": {
       "title": "{{app}} ontgrendelen",
@@ -1148,7 +1159,7 @@
       "current": "Huidige code",
       "new": "Nieuwe code",
       "confirm": "Herhaal de code",
-      "rule": "Minstens {{min}} tekens.",
+      "rule": "Minstens {{min}} tekens, niet alleen cijfers.",
       "tooShort": "De code moet minstens {{min}} tekens hebben.",
       "mismatch": "De twee codes komen niet overeen.",
       "currentRequired": "Voer de huidige code in.",
@@ -1159,7 +1170,16 @@
       "saving": "Opslaan…",
       "enabled": "Code aan: de gegevens zijn versleuteld.",
       "changed": "Code gewijzigd.",
-      "removed": "Code verwijderd."
+      "removed": "Code verwijderd.",
+      "onlyDigits": "Gebruik ook letters of symbolen: een code van alleen cijfers is makkelijk te raden."
+    },
+    "biometric": {
+      "title": "Openen met {{method}}",
+      "summary": "Gebruik {{method}} in plaats van de code op dit apparaat. De code blijft werken.",
+      "reason": "Open je gegevens in {{app}}",
+      "enabled": "{{method}} ingeschakeld voor je gegevens.",
+      "error": "Kan {{method}} niet inschakelen. Gebruik de code.",
+      "expired": "De code is gewijzigd: voer hem in om de gegevens te openen."
     }
   }
 }

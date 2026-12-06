@@ -13,12 +13,24 @@
  * Changing the code only wraps the same data key again, so other tabs that
  * hold it keep working. Nobody can open the data without the code: there is no
  * recovery, by design.
+ *
+ * A backup file of protected data is sealed the same way, with the same data
+ * key and its wrapping, so it opens on any device with the code that
+ * protected the data when it was saved:
+ *
+ *   { format: "ducat-local-encrypted-backup", version, salt, wrapped, payload }
  */
 
 export const SEALED_FORMAT = "ducat-local-sealed";
+export const SEALED_BACKUP_FORMAT = "ducat-local-encrypted-backup";
 const SEALED_VERSION = 1;
 const ITERATIONS = 600_000;
-export const MIN_PASSCODE_LENGTH = 6;
+/**
+ * Whoever copies the data off the device can try codes without any limit, so
+ * new codes are at least eight characters and never only digits. Codes set
+ * before this rule still open the data.
+ */
+export const MIN_PASSCODE_LENGTH = 8;
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -65,11 +77,20 @@ const codedError = (code, message) => Object.assign(new Error(message), { code }
 export const lockedError = () => codedError("local-locked", "The local data is protected by a code");
 /** The code does not open the data. */
 export const wrongPasscodeError = () => codedError("local-wrong-passcode", "Wrong code for the local data");
+/** The key remembered on the device no longer opens the data. */
+export const wrongKeyError = () => codedError("local-wrong-key", "The remembered key does not open the local data");
 
 export const isLockedError = (error) => error?.code === "local-locked";
 export const isWrongPasscodeError = (error) => error?.code === "local-wrong-passcode";
 
-export const isValidPasscode = (passcode) => typeof passcode === "string" && passcode.length >= MIN_PASSCODE_LENGTH;
+/** Why a new code is refused (`too-short`, `only-digits`), or null when it is fine. */
+export const passcodeProblem = (passcode) => {
+  if (typeof passcode !== "string" || passcode.length < MIN_PASSCODE_LENGTH) return "too-short";
+  if (/^\d+$/.test(passcode)) return "only-digits";
+  return null;
+};
+
+export const isValidPasscode = (passcode) => passcodeProblem(passcode) === null;
 
 export const isSealed = (value) => Boolean(value)
   && value.format === SEALED_FORMAT
@@ -92,7 +113,7 @@ const wrap = async (passcode, dataKey) => {
 
 /** A new seal: a fresh data key, wrapped by `passcode`. */
 export const createSeal = async (passcode) => {
-  if (!isValidPasscode(passcode)) throw new Error("The code is too short");
+  if (!isValidPasscode(passcode)) throw new Error("The code is too weak");
   const raw = random(32);
   try {
     const key = await importDataKey(raw);
@@ -104,7 +125,7 @@ export const createSeal = async (passcode) => {
 
 /** The same data key, wrapped by a new code. */
 export const rewrapSeal = async (seal, passcode) => {
-  if (!isValidPasscode(passcode)) throw new Error("The code is too short");
+  if (!isValidPasscode(passcode)) throw new Error("The code is too weak");
   return { key: seal.key, header: await wrap(passcode, seal.key) };
 };
 
@@ -120,6 +141,77 @@ export const openSeal = async (sealed, passcode) => {
     return { key: await importDataKey(raw), header: { salt: sealed.salt, wrapped: sealed.wrapped } };
   } finally {
     raw.fill(0);
+  }
+};
+
+/**
+ * Opens the seal of a stored snapshot with its data key (base64), as
+ * remembered on the device, instead of the code. The key is checked against
+ * the payload; one that does not open it throws `local-wrong-key`.
+ */
+export const openSealWithKey = async (sealed, encodedKey) => {
+  let seal;
+  try {
+    const raw = decodeBytes(encodedKey);
+    try {
+      if (raw.length !== 32) throw new Error("Invalid key");
+      seal = { key: await importDataKey(raw), header: { salt: sealed.salt, wrapped: sealed.wrapped } };
+    } finally {
+      raw.fill(0);
+    }
+    await decrypt(seal.key, sealed.payload, scope("payload", sealed.revision));
+  } catch {
+    throw wrongKeyError();
+  }
+  return seal;
+};
+
+/** The data key of a seal (base64), to remember it on the device. */
+export const exportSealKey = async (seal) => {
+  const raw = new Uint8Array(await crypto.subtle.exportKey("raw", seal.key));
+  try {
+    return encodeBytes(raw);
+  } finally {
+    raw.fill(0);
+  }
+};
+
+export const isSealedBackup = (value) => Boolean(value)
+  && value.format === SEALED_BACKUP_FORMAT
+  && value.version === SEALED_VERSION
+  && typeof value.salt === "string"
+  && typeof value.wrapped === "string"
+  && typeof value.payload === "string";
+
+/** A backup sealed with the data key, carrying the key wrapped by the code. */
+export const sealBackup = async (seal, value) => ({
+  format: SEALED_BACKUP_FORMAT,
+  version: SEALED_VERSION,
+  ...seal.header,
+  payload: await encrypt(seal.key, encoder.encode(JSON.stringify(value)), scope("backup")),
+});
+
+/**
+ * The content of a sealed backup. `seal` (the data key already open on this
+ * device) is tried first; otherwise `passcode` opens the key the backup
+ * carries. Without a code the error is `local-locked`, with a wrong one
+ * `local-wrong-passcode`.
+ */
+export const openSealedBackup = async (sealed, { seal = null, passcode = null } = {}) => {
+  const read = async (key) => JSON.parse(decoder.decode(await decrypt(key, sealed.payload, scope("backup"))));
+  if (seal) {
+    try {
+      return await read(seal.key);
+    } catch {
+      // Another data key (the code was removed and set again): the code opens it.
+    }
+  }
+  if (!passcode) throw lockedError();
+  const opened = await openSeal(sealed, passcode);
+  try {
+    return await read(opened.key);
+  } catch {
+    throw new Error("The backup is damaged");
   }
 };
 

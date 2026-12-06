@@ -90,7 +90,10 @@
     "emailChangeError": "Nie udało się zmienić adresu e-mail. Sprawdź dane i spróbuj ponownie.",
     "deletePasswordRequired": "Wpisz obecne hasło przed usunięciem konta.",
     "sessionExpired": "Sesja jest zbyt stara. Zaloguj się ponownie i spróbuj jeszcze raz.",
-    "deleteError": "Usuwanie nie powiodło się. Żadne dane lokalne nie zostały usunięte."
+    "deleteError": "Usuwanie nie powiodło się. Żadne dane lokalne nie zostały usunięte.",
+    "keepCopy": "Zachowaj kopię na tym urządzeniu",
+    "keepCopyHint": "Twoje transakcje, pozycje cykliczne, budżety i preferencje zostaną tutaj, bez konta. Możesz dalej używać Ducat na tym urządzeniu.",
+    "keepCopyError": "Nie udało się skopiować danych na to urządzenie. Konto nie zostało usunięte."
   },
   "searchTransactions": "Szukaj według opisu, kategorii lub kwoty",
   "type": "Typ",
@@ -905,7 +908,7 @@
   "backupRestore": {
     "title": "Przywróć kopię zapasową",
     "rowSummary": "Zaimportuj kopię zapasową JSON tego konta",
-    "description": "Dodaje tylko brakujące transakcje i reguły cykliczne. Istniejące dane zostają bez zmian. Użyj kopii zapasowej tego samego konta, do 10 MB.",
+    "description": "Dodaje tylko brakujące transakcje i reguły cykliczne. Istniejące dane zostają bez zmian. Użyj kopii zapasowej tego konta lub kopii zapisanej bez konta, do 10 MB.",
     "file": "Plik kopii zapasowej JSON",
     "reading": "Sprawdzanie kopii zapasowej…",
     "summary": "W kopii zapasowej: transakcje: {{transactions}}, reguły cykliczne: {{recurring}}.",
@@ -918,7 +921,10 @@
     "invalid": "Nieprawidłowa kopia zapasowa lub nieobsługiwana wersja. Żadne dane nie zostały zmienione.",
     "failed": "Nie udało się potwierdzić przywracania. Możesz spróbować ponownie bez duplikowania danych.",
     "success": "Przywracanie zakończone. Dodano transakcje: {{transactions}}, reguły cykliczne: {{recurring}}.",
-    "onlyAdds": "Przywracanie dodaje tylko brakujące transakcje: istniejące zostają nietknięte."
+    "onlyAdds": "Przywracanie dodaje tylko brakujące transakcje: istniejące zostają nietknięte.",
+    "code": "Kod kopii zapasowej",
+    "codeHelp": "Ta kopia jest chroniona kodem, który chronił dane w chwili jej zapisania.",
+    "open": "Otwórz"
   },
   "planning": {
     "loadError": "Budżety, reguły cykliczne lub preferencje są niedostępne. Spróbuj ponownie, zanim je zmienisz.",
@@ -987,7 +993,11 @@
     "pendingReady_many": "{{count}} transakcji offline gotowych do synchronizacji.",
     "pendingReady_other": "{{count}} transakcji offline gotowych do synchronizacji.",
     "syncNow": "Synchronizuj teraz",
-    "pendingBadge": "W kolejce"
+    "pendingBadge": "W kolejce",
+    "logoutConfirm_one": "1 zmiana nie została jeszcze wysłana. Jeśli wylogujesz się teraz, przepadnie. Wylogować mimo to?",
+    "logoutConfirm_few": "{{count}} zmiany nie zostały jeszcze wysłane. Jeśli wylogujesz się teraz, przepadną. Wylogować mimo to?",
+    "logoutConfirm_many": "{{count}} zmian nie zostało jeszcze wysłanych. Jeśli wylogujesz się teraz, przepadną. Wylogować mimo to?",
+    "logoutConfirm_other": "{{count}} zmiany nie zostały jeszcze wysłane. Jeśli wylogujesz się teraz, przepadną. Wylogować mimo to?"
   },
   "privacy": {
     "hideAmounts": "Ukryj kwoty",
@@ -1135,7 +1145,9 @@
       "partial": "Nie udało się przenieść wszystkiego (pozostało elementów: {{count}}). Dane zostają na tym urządzeniu: spróbuj ponownie.",
       "failed": "Przenoszenie nie powiodło się. Dane zostają na tym urządzeniu: spróbuj ponownie.",
       "offline": "Jesteś offline. Połącz się z internetem, aby przenieść dane na swoje konto.",
-      "lockedDescription": "Korzystałeś z Ducat na tym urządzeniu bez konta, a dane są chronione kodem. Wpisz go, aby przenieść dane do konta."
+      "lockedDescription": "Korzystałeś z Ducat na tym urządzeniu bez konta, a dane są chronione kodem. Wpisz go, aby przenieść dane do konta.",
+      "notMine": "Nie moje",
+      "otherOwner": "Te dane zostały wprowadzone z innym adresem e-mail. Jeśli nie są Twoje, wybierz „Nie moje”: zostaną na urządzeniu dla osoby, która je wprowadziła."
     },
     "profile": {
       "subtitle": "Korzystasz z Ducat bez konta: Twoje dane są zapisane tylko tutaj. Pamiętaj, aby co jakiś czas zrobić kopię zapasową.",
@@ -1156,7 +1168,8 @@
       "body": "Bez konta dane istnieją tylko na tym urządzeniu: plik kopii zapasowej chroni je, jeśli je zgubisz lub zresetujesz.",
       "save": "Zapisz kopię",
       "later": "Później",
-      "saved": "Kopia zapisana."
+      "saved": "Kopia zapisana.",
+      "bodyVolatile": "Ta przeglądarka może usunąć dane stron, których przez jakiś czas nie otwierasz, a Twoje dane istnieją tylko tutaj. Od czasu do czasu zapisz plik kopii zapasowej albo używaj aplikacji Ducat na iPhone’a, Maca lub Windows."
     },
     "lock": {
       "title": "Odblokuj {{app}}",
@@ -1182,7 +1195,7 @@
       "current": "Obecny kod",
       "new": "Nowy kod",
       "confirm": "Powtórz kod",
-      "rule": "Co najmniej {{min}} znaków.",
+      "rule": "Co najmniej {{min}} znaków, nie same cyfry.",
       "tooShort": "Kod musi mieć co najmniej {{min}} znaków.",
       "mismatch": "Kody nie są takie same.",
       "currentRequired": "Wpisz obecny kod.",
@@ -1193,7 +1206,16 @@
       "saving": "Zapisywanie…",
       "enabled": "Kod włączony: dane są zaszyfrowane.",
       "changed": "Kod zmieniony.",
-      "removed": "Kod usunięty."
+      "removed": "Kod usunięty.",
+      "onlyDigits": "Użyj też liter lub symboli: kod złożony z samych cyfr łatwo odgadnąć."
+    },
+    "biometric": {
+      "title": "Otwieraj za pomocą {{method}}",
+      "summary": "Używaj {{method}} zamiast kodu na tym urządzeniu. Kod nadal działa.",
+      "reason": "Otwórz swoje dane w {{app}}",
+      "enabled": "{{method}} włączone dla Twoich danych.",
+      "error": "Nie udało się włączyć {{method}}. Użyj kodu.",
+      "expired": "Kod został zmieniony: wpisz go, aby otworzyć dane."
     }
   }
 }

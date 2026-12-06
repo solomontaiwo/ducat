@@ -40,7 +40,7 @@ const VerifyEmail = () => {
       if (refreshed?.emailVerified) {
         navigate("/dashboard", { replace: true });
       } else if (refreshed?.needsSignIn) {
-        await logout();
+        await logout({ keepLocal: true });
         notification.info(t("auth.verifyEmail.desktopHint"));
         navigate("/login", { replace: true });
       } else {
@@ -71,7 +71,7 @@ const VerifyEmail = () => {
   };
 
   const returnToLogin = async () => {
-    await logout();
+    await logout({ keepLocal: true });
     navigate("/login", { replace: true });
   };
 
@@ -84,7 +84,7 @@ const VerifyEmail = () => {
   };
 
   const exit = async () => {
-    await logout();
+    await logout({ keepLocal: true });
     navigate("/", { replace: true });
   };
 

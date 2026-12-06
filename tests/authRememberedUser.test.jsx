@@ -245,4 +245,27 @@ describe("remembered user on iOS", () => {
     expect(localStorage.getItem("ducat-profile-name:u1")).toBeNull();
     expect(localStorage.getItem("ducat-no-vault:u1")).toBeNull();
   });
+
+  it("keeps the local mode open when only a sign-up waiting for confirmation is given up", async () => {
+    mocks.stored = null;
+    localStorage.setItem("ducat-local-mode", "true");
+    localStorage.setItem("ducat-pending-verification", "ada@example.com");
+    const ended = vi.fn();
+    window.addEventListener("ducat:logout", ended);
+    try {
+      const { result } = renderHook(() => useAuth(), { wrapper });
+      await settle();
+      expect(result.current.currentUser).toMatchObject({ pending: true });
+      await act(async () => { await result.current.logout({ keepLocal: true }); });
+      expect(result.current.currentUser).toBeNull();
+      expect(localStorage.getItem("ducat-local-mode")).toBe("true");
+      expect(ended).not.toHaveBeenCalled();
+
+      await act(async () => { await result.current.logout(); });
+      expect(localStorage.getItem("ducat-local-mode")).toBeNull();
+      expect(ended).toHaveBeenCalledOnce();
+    } finally {
+      window.removeEventListener("ducat:logout", ended);
+    }
+  });
 });
