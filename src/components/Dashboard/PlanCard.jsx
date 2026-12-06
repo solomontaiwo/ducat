@@ -79,6 +79,7 @@ const PlanCard = ({ balance, startDate, endDate, projection, expenseTrend = [] }
   const perDay = spendable / daysLeft;
   const top = Math.max(...daily, perDay > 0 ? perDay : 0) * 1.15 || 1;
   const showChart = chartRoom >= MIN_CHART && daily.some((value) => value > 0);
+  const roomyMargin = !showChart && fit.available >= marginHeight + clear + 16;
   const endLabel = endDate.toLocaleDateString(i18n.language, { day: "numeric", month: "short" });
 
   return (
@@ -91,7 +92,7 @@ const PlanCard = ({ balance, startDate, endDate, projection, expenseTrend = [] }
       <div ref={fit.ref} className="flex min-h-0 flex-1 flex-col px-1">
         {shown.length > 0 && <UpcomingList items={shown} />}
         {!dueExpenses.length && (
-          <p className="plan-clear flex items-center gap-3 py-3">
+          <p className={cn("plan-clear flex items-center gap-3", roomyMargin ? "py-3" : "py-2")}>
             <FiCheckCircle className="h-5 w-5 shrink-0 text-income" aria-hidden="true" />
             <span className="flex min-w-0 flex-col">
               <span className="text-[15px] font-semibold leading-snug">{t("plan.nothingDue")}</span>
@@ -112,7 +113,7 @@ const PlanCard = ({ balance, startDate, endDate, projection, expenseTrend = [] }
             ))}
           </div>
         )}
-        <div className={cn("flex flex-col", showChart ? "mt-auto" : "plan-margin-roomy")}>
+        <div className={cn("flex flex-col", roomyMargin ? "plan-margin-roomy" : "mt-auto")}>
         <div ref={marginRef} className={cn("flex flex-col gap-3 pt-3", (showChart || shown.length > 0) && "border-t border-border")}>
           <div>
             <p className="text-sm font-semibold text-muted-foreground">{t("plan.margin")}</p>

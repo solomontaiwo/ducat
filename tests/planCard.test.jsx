@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import process from "node:process";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { addDays, format } from "date-fns";
@@ -88,5 +91,26 @@ describe("PlanCard", () => {
       projection: { remainingRecurringIncome: 2000, remainingRecurringExpense: 500, scheduledIncome: 0, scheduledExpense: 0 },
     });
     expect(screen.getByTestId("plan-margin")).toHaveTextContent("plan.perDay");
+  });
+
+  it("never clips the cycle card when vertical room is tight", () => {
+    const layoutCss = readFileSync(join(process.cwd(), "src/styles/layout.css"), "utf8");
+    const planRule = /\.dashboard-col > \.dashboard-plan \{[^}]+\}/.exec(layoutCss)?.[0] ?? "";
+    expect(planRule).toContain("flex: 1 0 auto");
+    expect(planRule).not.toContain("overflow: hidden");
+
+    const originalHeight = window.innerHeight;
+    try {
+      Object.defineProperty(window, "innerHeight", { configurable: true, writable: true, value: 180 });
+      const { container } = renderCard({ balance: 800 });
+      expect(container.querySelector(".plan-margin-roomy")).toBeNull();
+      cleanup();
+
+      Object.defineProperty(window, "innerHeight", { configurable: true, writable: true, value: 768 });
+      const roomy = renderCard({ balance: 800 });
+      expect(roomy.container.querySelector(".plan-margin-roomy")).not.toBeNull();
+    } finally {
+      Object.defineProperty(window, "innerHeight", { configurable: true, writable: true, value: originalHeight });
+    }
   });
 });

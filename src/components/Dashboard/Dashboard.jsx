@@ -214,13 +214,13 @@ const Dashboard = () => {
     </section>
   );
   const recentCard = (
-    <section className="recent-card surface space-y-3 p-4 sm:p-6" aria-labelledby="recent-transactions">
+    <section className="recent-card surface flex flex-col space-y-3 p-4 sm:p-6" aria-labelledby="recent-transactions">
       <div className="flex items-baseline justify-between gap-3 px-1">
         <h2 id="recent-transactions" className="text-lg font-bold short:text-base">{t("recentTransactions.title")}</h2>
         <Link to="/transactions" className="text-sm font-semibold text-primary hover:underline">{t("recentTransactions.viewAll")}</Link>
       </div>
       {!fitScreen && <QuickAddForm />}
-      <div ref={recentFit.ref} className="flex flex-col" style={recentFit.available ? { height: recentFit.available } : undefined}>
+      <div ref={recentFit.ref} className="flex flex-1 flex-col" style={recentFit.available ? { minHeight: recentFit.available } : undefined}>
         <RecentTransactions
           transactions={monthTransactions}
           loading={isLoading}
