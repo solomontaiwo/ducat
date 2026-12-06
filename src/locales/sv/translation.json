@@ -180,6 +180,7 @@
     "start": "Kom igång på en minut",
     "login": "Logga in",
     "sections": "Avsnitt",
+    "menu": "Meny",
     "preview": {
       "desktop": "Ducat-översikten i ett datorfönster med exempeldata",
       "phone": "Ducat-översikten på den yttre skärmen på iPhone Duo med exempeldata"
@@ -241,6 +242,7 @@
       "everywhereDesc": "Mobil och dator, ljust och mörkt"
     },
     "compare": {
+      "nav": "Jämför",
       "title": "Med eller utan konto?",
       "feature": "Funktion",
       "account": "Konto",

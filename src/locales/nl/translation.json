@@ -180,6 +180,7 @@
     "start": "Begin in één minuut",
     "login": "Inloggen",
     "sections": "Onderdelen",
+    "menu": "Menu",
     "preview": {
       "desktop": "Ducat-overzicht in een computervenster met voorbeeldgegevens",
       "phone": "Ducat-overzicht op het buitenscherm van de iPhone Duo met voorbeeldgegevens"
@@ -241,6 +242,7 @@
       "everywhereDesc": "Telefoon en computer, licht en donker"
     },
     "compare": {
+      "nav": "Vergelijken",
       "title": "Met of zonder account?",
       "feature": "Functie",
       "account": "Account",

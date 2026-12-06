@@ -180,6 +180,7 @@
     "start": "Começa num minuto",
     "login": "Iniciar sessão",
     "sections": "Secções",
+    "menu": "Menu",
     "preview": {
       "desktop": "Resumo do Ducat numa janela de computador com dados de exemplo",
       "phone": "Resumo do Ducat no ecrã exterior do iPhone Duo com dados de exemplo"
@@ -241,6 +242,7 @@
       "everywhereDesc": "Telemóvel e computador, claro e escuro"
     },
     "compare": {
+      "nav": "Comparar",
       "title": "Com ou sem conta?",
       "feature": "Funcionalidade",
       "account": "Conta",
