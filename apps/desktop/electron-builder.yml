@@ -1,0 +1,43 @@
+appId: app.ducat
+productName: Ducat
+copyright: Copyright © 2026 Ducat
+asar: true
+directories:
+  output: release
+files:
+  - dist/**/*
+  - package.json
+extraResources:
+  - from: ../../dist
+    to: web
+    filter:
+      - "**/*"
+protocols:
+  - name: Ducat
+    schemes:
+      - ducat
+mac:
+  category: public.app-category.finance
+  icon: ../../src-tauri/icons/icon.icns
+  target:
+    - target: dmg
+      arch:
+        - arm64
+    - target: zip
+      arch:
+        - arm64
+dmg:
+  artifactName: Ducat-macos-${arch}.${ext}
+win:
+  icon: ../../src-tauri/icons/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+        - arm64
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  artifactName: Ducat-windows-${arch}-setup.${ext}
+publish:
+  provider: github

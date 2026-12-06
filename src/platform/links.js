@@ -39,6 +39,10 @@ export const openExternal = async (url) => {
   }
 
   if (current === DESKTOP) {
+    if (typeof window !== "undefined" && window.ducatDesktop?.openExternal) {
+      await window.ducatDesktop.openExternal(target);
+      return;
+    }
     try {
       const { openUrl } = await import("@tauri-apps/plugin-opener");
       await openUrl(target);
