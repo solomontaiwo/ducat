@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
-import { FiAward, FiCalendar, FiCheck, FiChevronDown, FiCloud, FiDownload, FiExternalLink, FiFileText, FiLayers, FiLock, FiMinus, FiMonitor, FiMoon, FiSearch, FiShield, FiSmartphone, FiUploadCloud, FiUserPlus } from "react-icons/fi";
+import { FiAward, FiCalendar, FiCheck, FiChevronDown, FiCloud, FiDownload, FiExternalLink, FiFileText, FiLayers, FiLock, FiMenu, FiMinus, FiMonitor, FiMoon, FiSearch, FiShield, FiSmartphone, FiUploadCloud, FiUserPlus, FiX } from "react-icons/fi";
 import { Link, useNavigate } from "../../router/RouterProvider";
 import { useAuth } from "../../context/AuthProvider.jsx";
 import { useTransactionActions } from "../../context/UnifiedTransactionProvider.jsx";
@@ -94,9 +94,45 @@ const LandingPage = () => {
   const { isLocal, startLocal } = useTransactionActions();
   const navigate = useNavigate();
   const [startingLocal, setStartingLocal] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const headerRef = useRef(null);
   const { t, i18n } = useTranslation();
   const downloads = useAppDownloads();
   const install = useInstallPrompt();
+
+  const navItems = [
+    { id: "how", label: t("landing.how.title") },
+    { id: "local", label: t("landing.localMode.nav") },
+    { id: "security", label: t("landing.security.nav") },
+    { id: "compare", label: t("landing.compare.nav") },
+    ...(downloads.available ? [{ id: "download", label: t("landing.download.nav") }] : []),
+  ];
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const handlePointerDown = (event) => {
+      if (headerRef.current && !headerRef.current.contains(event.target)) {
+        setMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    const desktopQuery = typeof window !== "undefined" && typeof window.matchMedia === "function"
+      ? window.matchMedia("(min-width: 1024px)")
+      : null;
+    const handleViewportChange = (event) => {
+      if (event.matches) setMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    desktopQuery?.addEventListener?.("change", handleViewportChange);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+      desktopQuery?.removeEventListener?.("change", handleViewportChange);
+    };
+  }, [menuOpen]);
 
   // The whole app without an account; the data stays on this device.
   const handleStartLocal = () => {
@@ -107,43 +143,109 @@ const LandingPage = () => {
   };
 
   const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const handleNavSelect = (id) => {
+    setMenuOpen(false);
+    scrollTo(id);
+  };
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-x-clip text-foreground">
-      <header className="glass sticky top-[calc(env(safe-area-inset-top)+0.625rem)] z-30 mx-2.5 mt-[calc(env(safe-area-inset-top)+0.625rem)] flex items-center gap-6 rounded-full py-2 pl-4 pr-2 sm:mx-auto sm:w-[min(70rem,calc(100%-2.5rem))]">
-        <span className="flex flex-1 items-center gap-2.5">
-          <img src={logo} alt="" width="30" height="30" className="h-[30px] w-[30px] rounded-[10px]" />
-          <span className="font-display text-lg font-extrabold tracking-tight">{t("appName")}</span>
-        </span>
-        <nav className="hidden items-center gap-6 text-[15px] font-semibold text-foreground/75 md:flex" aria-label={t("landing.sections")}>
-          <button type="button" onClick={() => scrollTo("how")} className="hover:text-foreground">{t("landing.how.title")}</button>
-          <button type="button" onClick={() => scrollTo("local")} className="hover:text-foreground">{t("landing.localMode.nav")}</button>
-          <button type="button" onClick={() => scrollTo("security")} className="hover:text-foreground">{t("landing.security.nav")}</button>
-          <button type="button" onClick={() => scrollTo("compare")} className="hover:text-foreground">{t("landing.compare.title")}</button>
-          {downloads.available && (
-            <button type="button" onClick={() => scrollTo("download")} className="hover:text-foreground">{t("landing.download.nav")}</button>
-          )}
-        </nav>
-        <Button variant="ghost" className="rounded-full" onClick={() => navigate("/login")}>{t("landing.login")}</Button>
-        <Button className="hidden rounded-full md:inline-flex" onClick={() => navigate("/register")}>{t("landing.register")}</Button>
-      </header>
+    <div className="relative flex min-h-screen min-h-[100dvh] flex-col overflow-x-clip text-foreground">
+      <div
+        ref={headerRef}
+        className="sticky top-[calc(env(safe-area-inset-top)+0.625rem)] z-30 mx-auto mt-[calc(env(safe-area-inset-top)+0.625rem)] w-full max-w-[72.5rem] pl-[max(0.625rem,env(safe-area-inset-left))] pr-[max(0.625rem,env(safe-area-inset-right))] sm:pl-[max(1.25rem,env(safe-area-inset-left))] sm:pr-[max(1.25rem,env(safe-area-inset-right))]"
+      >
+        <div className="relative">
+          <header className="glass flex items-center gap-2 rounded-full py-2 pl-4 pr-2 sm:gap-3 lg:gap-4 xl:gap-6">
+            <span className="mr-auto flex shrink-0 items-center gap-2.5">
+              <img src={logo} alt="" width="30" height="30" className="h-[30px] w-[30px] shrink-0 rounded-[10px]" />
+              <span className="whitespace-nowrap font-display text-lg font-extrabold tracking-tight">{t("appName")}</span>
+            </span>
+            <nav
+              className="hidden items-center gap-4 text-sm font-semibold text-foreground/75 lg:flex xl:gap-6 xl:text-[15px]"
+              aria-label={t("landing.sections")}
+            >
+              {navItems.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => scrollTo(item.id)}
+                  className="shrink-0 whitespace-nowrap hover:text-foreground"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </nav>
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+              <Button variant="ghost" className="!rounded-full !px-3 sm:!px-4" onClick={() => navigate("/login")}>
+                {t("landing.login")}
+              </Button>
+              <Button className="hidden !rounded-full sm:inline-flex" onClick={() => navigate("/register")}>
+                {t("landing.register")}
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="!rounded-full lg:hidden"
+                aria-label={menuOpen ? t("common.close") : t("landing.menu")}
+                aria-expanded={menuOpen}
+                aria-controls="landing-mobile-nav"
+                onClick={() => setMenuOpen((open) => !open)}
+              >
+                {menuOpen ? <FiX className="h-5 w-5" aria-hidden="true" /> : <FiMenu className="h-5 w-5" aria-hidden="true" />}
+              </Button>
+            </div>
+          </header>
 
-      <div className="mx-auto w-full max-w-6xl flex-1 space-y-20 px-5 pb-12 pt-10 sm:space-y-28 lg:pt-16">
-        <section className="grid grid-cols-1 items-center gap-9 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-10">
-          <div className="animate-page-in space-y-6">
+          {menuOpen && (
+            <nav
+              id="landing-mobile-nav"
+              aria-label={t("landing.sections")}
+              className="glass-thick absolute inset-x-0 top-full mt-2 rounded-3xl p-2 sm:left-auto sm:w-64 lg:hidden"
+            >
+              <div className="flex flex-col">
+                {navItems.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleNavSelect(item.id)}
+                    className="flex h-11 items-center rounded-2xl px-4 text-left text-[15px] font-semibold text-foreground/85 transition-colors hover:bg-muted/70 hover:text-foreground"
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+              <div className="mt-1 border-t border-border/60 pt-2 sm:hidden">
+                <Button
+                  className="w-full !rounded-full"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    navigate("/register");
+                  }}
+                >
+                  {t("landing.register")}
+                </Button>
+              </div>
+            </nav>
+          )}
+        </div>
+      </div>
+
+      <div className="mx-auto w-full max-w-6xl flex-1 space-y-16 pb-12 pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] pt-7 sm:space-y-24 sm:pt-9 lg:space-y-28 lg:pt-16 short:space-y-14 short:pt-5">
+        <section className="grid grid-cols-1 items-center gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-10">
+          <div className="animate-page-in space-y-5 lg:space-y-6 short:space-y-4">
             <p className="inline-flex rounded-full border border-white/80 bg-card/70 px-3.5 py-1.5 text-[13px] font-bold text-accent-foreground backdrop-blur dark:border-white/10">
               {t("landing.badge")}
             </p>
-            <h1 className="text-[2.75rem] font-extrabold leading-[1.02] tracking-tight sm:text-6xl lg:text-[4.5rem]">
+            <h1 className="text-[2.375rem] font-extrabold leading-[1.04] tracking-tight sm:text-5xl lg:text-[4.25rem] xl:text-[4.5rem]">
               {t("landing.headlineStart")}<br />
               <span className="text-primary">{t("landing.headlineEnd")}</span>
             </h1>
-            <p className="max-w-xl text-lg leading-relaxed text-muted-foreground sm:text-xl">{t("landing.lead")}</p>
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <Button size="lg" onClick={() => navigate("/welcome")} className="h-14 rounded-full px-7 text-base">
+            <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg lg:text-xl">{t("landing.lead")}</p>
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <Button size="lg" onClick={() => navigate("/welcome")} className="h-12 !rounded-full px-6 text-base lg:h-14 lg:px-7">
                 {t("landing.start")}
               </Button>
-              <Button size="lg" variant="outline" onClick={handleStartLocal} disabled={startingLocal} className="h-14 rounded-full bg-card/70 px-7 text-base">
+              <Button size="lg" variant="outline" onClick={handleStartLocal} disabled={startingLocal} className="h-12 !rounded-full bg-card/70 px-6 text-base lg:h-14 lg:px-7">
                 {t("landing.useLocal")}
               </Button>
             </div>
@@ -224,7 +326,7 @@ const LandingPage = () => {
                 </li>
               ))}
             </ul>
-            <Button size="lg" variant="outline" onClick={handleStartLocal} disabled={startingLocal} className="h-12 rounded-full px-6">
+            <Button size="lg" variant="outline" onClick={handleStartLocal} disabled={startingLocal} className="h-12 !rounded-full px-6">
               {t("landing.useLocal")}
             </Button>
           </div>
@@ -251,7 +353,7 @@ const LandingPage = () => {
               ))}
             </ol>
             <p className="rounded-2xl bg-accent/60 p-3 text-sm leading-relaxed text-accent-foreground">{t("landing.localMode.safe")}</p>
-            <Button size="lg" onClick={() => navigate("/register")} className="h-12 rounded-full px-6">
+            <Button size="lg" onClick={() => navigate("/register")} className="h-12 !rounded-full px-6">
               {t("landing.register")}
             </Button>
           </div>
@@ -313,18 +415,18 @@ const LandingPage = () => {
         <section id="compare" className="grid scroll-mt-24 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]" aria-labelledby="compare-title">
           <div className="surface space-y-4 p-5 sm:p-7">
             <h2 id="compare-title" className="text-2xl font-extrabold sm:text-3xl">{t("landing.compare.title")}</h2>
-            <table className="w-full text-[15px]">
+            <table className="w-full text-sm sm:text-[15px]">
               <thead>
                 <tr className="text-xs font-bold uppercase tracking-wide">
                   <th scope="col" className="pb-2 text-left"><span className="sr-only">{t("landing.compare.feature")}</span></th>
-                  <th scope="col" className="w-24 pb-2 text-muted-foreground">{t("landing.compare.local")}</th>
-                  <th scope="col" className="w-24 pb-2 text-primary">{t("landing.compare.account")}</th>
+                  <th scope="col" className="w-20 pb-2 text-muted-foreground sm:w-24">{t("landing.compare.local")}</th>
+                  <th scope="col" className="w-20 pb-2 text-primary sm:w-24">{t("landing.compare.account")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {COMPARISON.map((row) => (
                   <tr key={row.key}>
-                    <th scope="row" className="py-2.5 text-left font-medium">{t(`landing.compare.${row.key}`)}</th>
+                    <th scope="row" className="py-2.5 pr-3 text-left font-medium">{t(`landing.compare.${row.key}`)}</th>
                     <td className="py-2.5 text-center"><Mark value={row.local} /></td>
                     <td className="py-2.5 text-center text-primary"><Mark value={row.account} /></td>
                   </tr>
@@ -336,7 +438,7 @@ const LandingPage = () => {
           <div className={cn("flex flex-col justify-center gap-5 rounded-[28px] bg-hero p-7 text-hero-foreground sm:p-9", "shadow-[0_16px_36px_rgb(29_78_216/0.3)] dark:shadow-none")}>
             <h2 className="text-3xl font-extrabold leading-tight sm:text-4xl">{t("landing.final.title")}</h2>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Button size="lg" onClick={() => navigate("/welcome")} className="h-14 rounded-full bg-white px-7 text-base !text-[#1d4ed8] hover:bg-white/90">
+              <Button size="lg" onClick={() => navigate("/welcome")} className="h-14 !rounded-full bg-white px-7 text-base !text-[#1d4ed8] hover:bg-white/90">
                 {t("landing.start")}
               </Button>
               <button type="button" onClick={handleStartLocal} disabled={startingLocal} className="px-2 py-2 text-left font-bold underline-offset-4 hover:underline">
@@ -396,7 +498,7 @@ const LandingPage = () => {
                         target="_blank"
                         rel="noopener noreferrer"
                         variant={current ? "default" : "outline"}
-                        className="w-full rounded-full"
+                        className="w-full !rounded-full"
                       >
                         <FiDownload className="h-4 w-4" aria-hidden="true" />
                         {t(`landing.download.${key}.action`)}
@@ -460,7 +562,7 @@ const LandingPage = () => {
         </section>
       </div>
 
-      <footer className="mx-auto flex w-full max-w-6xl flex-wrap justify-between gap-4 border-t border-border/70 px-5 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] pt-6 text-sm text-muted-foreground">
+      <footer className="mx-auto flex w-full max-w-6xl flex-wrap justify-between gap-4 border-t border-border/70 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] pt-6 text-sm text-muted-foreground">
         <span>© {t("appName")}</span>
         <span className="flex flex-wrap gap-6">
           <a href={`${import.meta.env.BASE_URL}support/`} className="hover:text-foreground">{t("landing.footer.support")}</a>

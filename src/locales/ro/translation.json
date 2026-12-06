@@ -180,6 +180,7 @@
     "start": "Începe într-un minut",
     "login": "Autentifică-te",
     "sections": "Secțiuni",
+    "menu": "Meniu",
     "preview": {
       "desktop": "Prezentarea generală Ducat într-o fereastră de computer, cu date de exemplu",
       "phone": "Prezentarea generală Ducat pe ecranul exterior al iPhone Duo, cu date de exemplu"
@@ -241,6 +242,7 @@
       "everywhereDesc": "Telefon și computer, luminos și întunecat"
     },
     "compare": {
+      "nav": "Compară",
       "title": "Cu sau fără cont?",
       "feature": "Funcție",
       "account": "Cont",

@@ -180,6 +180,7 @@
     "start": "In einer Minute starten",
     "login": "Anmelden",
     "sections": "Bereiche",
+    "menu": "Menü",
     "preview": {
       "desktop": "Ducat-Übersicht in einem Desktop-Fenster mit Beispieldaten",
       "phone": "Ducat-Übersicht auf dem Außendisplay des iPhone Duo mit Beispieldaten"
@@ -241,6 +242,7 @@
       "everywhereDesc": "Handy und Computer, hell und dunkel"
     },
     "compare": {
+      "nav": "Vergleich",
       "title": "Mit oder ohne Konto?",
       "feature": "Funktion",
       "account": "Konto",

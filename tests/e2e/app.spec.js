@@ -1938,3 +1938,51 @@ test("a future expense is included in the forecast but not the current balance",
   await expect(forecast).toContainText("−89,00");
   await expect(page.getByRole("radio", { name: /^mese$/i })).toHaveAttribute("aria-checked", "true");
 });
+
+test("landing header stays single-line and accessible across mobile, landscape, and desktop widths", { tag: "@desktop-only" }, async ({ browser }) => {
+  for (const viewport of [
+    { width: 390, height: 844, inlineNav: false },
+    { width: 850, height: 600, inlineNav: false },
+    { width: 951, height: 669, inlineNav: false },
+    { width: 1024, height: 768, inlineNav: true },
+    { width: 1280, height: 800, inlineNav: true },
+  ]) {
+    const context = await browser.newContext({ viewport, locale: "en-US" });
+    const page = await context.newPage();
+    await page.goto(".");
+
+    const header = page.locator("header");
+    await expect(header).toBeVisible();
+    const headerBox = await header.boundingBox();
+    expect(headerBox.height, `${viewport.width}x${viewport.height} header height`).toBeLessThanOrEqual(66);
+
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, `${viewport.width}x${viewport.height} horizontal overflow`).toBeLessThanOrEqual(0);
+
+    const brand = header.locator("> span").first();
+    const brandBox = await brand.boundingBox();
+
+    if (viewport.inlineNav) {
+      const nav = header.locator("nav");
+      await expect(nav).toBeVisible();
+      const navBox = await nav.boundingBox();
+      expect(navBox.x - (brandBox.x + brandBox.width), `${viewport.width} brand-nav gap`).toBeGreaterThanOrEqual(12);
+      const itemHeights = await nav.locator("button").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
+      for (const height of itemHeights) {
+        expect(height, `${viewport.width} single-line nav button`).toBeLessThanOrEqual(28);
+      }
+    } else {
+      const menuButton = header.getByRole("button", { name: /^menu$/i });
+      await expect(menuButton).toBeVisible();
+      await expect(header.locator("nav")).toBeHidden();
+      await menuButton.click();
+      const mobileNav = page.locator("#landing-mobile-nav");
+      await expect(mobileNav).toBeVisible();
+      await expect(mobileNav.getByRole("button", { name: /^compare$/i })).toBeVisible();
+      await mobileNav.getByRole("button", { name: /^security$/i }).click();
+      await expect(mobileNav).toBeHidden();
+    }
+
+    await context.close();
+  }
+});
