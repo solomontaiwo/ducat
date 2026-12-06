@@ -6,6 +6,11 @@
     @apply rounded-[var(--radius)] border border-border bg-card text-card-foreground;
     box-shadow: var(--shadow-card);
   }
+  /* Skip layout and paint for off-screen transaction day/month groups in long lists. */
+  .tx-group {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 72px;
+  }
   /*
    * Liquid glass. Translucent, blurred material for the layer that floats
    * above the content. Content (cards, lists, forms) stays solid so amounts

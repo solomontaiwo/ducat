@@ -37,13 +37,20 @@ const decoder = new TextDecoder();
 const random = (length) => crypto.getRandomValues(new Uint8Array(length));
 
 const encodeBytes = (bytes) => {
-  let binary = "";
+  if (bytes.length <= 8192) return btoa(String.fromCharCode.apply(null, bytes));
+  const chunks = [];
   for (let offset = 0; offset < bytes.length; offset += 8192) {
-    binary += String.fromCharCode(...bytes.subarray(offset, offset + 8192));
+    chunks.push(String.fromCharCode.apply(null, bytes.subarray(offset, offset + 8192)));
   }
-  return btoa(binary);
+  return btoa(chunks.join(""));
 };
-const decodeBytes = (value) => Uint8Array.from(atob(value), (char) => char.charCodeAt(0));
+const decodeBytes = (value) => {
+  const binary = atob(value);
+  const length = binary.length;
+  const out = new Uint8Array(length);
+  for (let i = 0; i < length; i += 1) out[i] = binary.charCodeAt(i);
+  return out;
+};
 const scope = (...parts) => encoder.encode(JSON.stringify(["ducat-local", SEALED_VERSION, ...parts]));
 
 const encrypt = async (key, bytes, context) => {

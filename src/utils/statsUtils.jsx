@@ -1,4 +1,4 @@
-import { differenceInDays, endOfDay, startOfDay, isWithinInterval } from "date-fns";
+import { differenceInDays, endOfDay, startOfDay } from "date-fns";
 import {
   startOfMonth,
   endOfMonth,
@@ -6,11 +6,11 @@ import {
   endOfWeek,
   startOfYear,
   endOfYear,
+  addMonths,
 } from "date-fns";
 import { dateKeyToDate } from "./dateUtils";
 import { getTransactionAmountMinor, minorToMajor } from "./money";
 import { cycleMonthFor, cycleRange } from "./monthCycle.js";
-import { addMonths } from "date-fns";
 
 export const getPeriodRange = (period, customRange, startDay = 1) => {
   const today = new Date();
@@ -46,55 +46,66 @@ export const calculateStats = (transactions = [], startDate, endDate) => {
   // Safe fallbacks if ranges are missing
   const safeStart = startDate ? startOfDay(startDate) : new Date(0);
   const safeEnd = endDate ? endOfDay(endDate) : new Date();
+  const startMs = safeStart.getTime();
+  const endMs = safeEnd.getTime();
 
   let totalIncome = 0;
   let totalExpense = 0;
+  let transactionCount = 0;
   const categories = {};
   const incomeTrend = [];
   const expenseTrend = [];
   let largestExpense = null;
+  let largestExpenseMinor = -1;
 
-  // Filter transactions within range (assuming dates are normalized)
-  const normalizedTransactions = transactions.filter((tx) => 
-    tx.date && isWithinInterval(tx.date, { start: safeStart, end: safeEnd })
-  );
+  for (let i = 0; i < transactions.length; i += 1) {
+    const tx = transactions[i];
+    const txDate = tx.date;
+    if (!txDate) continue;
+    const txMs = txDate instanceof Date ? txDate.getTime() : new Date(txDate).getTime();
+    if (Number.isNaN(txMs) || txMs < startMs || txMs > endMs) continue;
 
-  normalizedTransactions.forEach((tx) => {
+    transactionCount += 1;
     if (tx.type === "income") {
       const amountMinor = getTransactionAmountMinor(tx);
       totalIncome += amountMinor;
-      incomeTrend.push({ x: tx.date, y: minorToMajor(amountMinor) });
+      incomeTrend.push({ x: txDate, y: minorToMajor(amountMinor) });
     } else if (tx.type === "expense") {
       const amountMinor = getTransactionAmountMinor(tx);
       totalExpense += amountMinor;
-      expenseTrend.push({ x: tx.date, y: minorToMajor(amountMinor) });
-      if (!largestExpense || amountMinor > getTransactionAmountMinor(largestExpense)) {
+      expenseTrend.push({ x: txDate, y: minorToMajor(amountMinor) });
+      if (amountMinor > largestExpenseMinor) {
+        largestExpenseMinor = amountMinor;
         largestExpense = tx;
       }
       if (tx.category) {
         categories[tx.category] = (categories[tx.category] || 0) + amountMinor;
       }
     }
-  });
+  }
 
   const daysCount = differenceInDays(safeEnd, safeStart) + 1;
   const dailyAverageExpense = daysCount ? minorToMajor(Math.round(totalExpense / daysCount)) : 0;
 
-  const sortedCategories = Object.entries(categories)
+  const categoryEntries = Object.entries(categories);
+  const sortedCategories = categoryEntries
+    .slice()
     .sort(([, a], [, b]) => b - a)
     .slice(0, 5)
     .map(([category, amount]) => ({ category, amount: minorToMajor(amount) }));
 
-  const categoryBreakdown = Object.fromEntries(
-    Object.entries(categories).map(([category, amount]) => [category, minorToMajor(amount)])
-  );
+  const categoryBreakdown = {};
+  for (let i = 0; i < categoryEntries.length; i += 1) {
+    const [category, amount] = categoryEntries[i];
+    categoryBreakdown[category] = minorToMajor(amount);
+  }
 
   return {
     totalIncome: minorToMajor(totalIncome),
     totalExpense: minorToMajor(totalExpense),
     balance: minorToMajor(totalIncome - totalExpense),
     dailyAverageExpense,
-    transactionCount: normalizedTransactions.length,
+    transactionCount,
     categoryBreakdown,
     topCategories: sortedCategories,
     incomeTrend,

@@ -6,7 +6,7 @@ import { useNotification } from "../utils/notificationUtils.jsx";
 import { todayDateKey } from "../utils/dateUtils.js";
 import { MAX_AMOUNT_MINOR } from "../utils/money.js";
 import { dueOccurrences, nextOccurrence } from "../utils/recurrence.js";
-import { DEFAULT_PREFERENCES, budgetLimitsSchema, normalizePreferences, preferencesSchema, recurringInputSchema } from "../schemas/planning.js";
+import { DEFAULT_PREFERENCES, normalizePreferences, parseBudgetLimits } from "../utils/planningDefaults.js";
 import { LOCAL_USER_ID } from "../utils/localMode.js";
 import { currentVault } from "../services/vaultSession.js";
 import { readOffline } from "../utils/offlineCache.js";
@@ -65,7 +65,7 @@ const readInitialPlanning = (source) => {
   try {
     const cachedBudgets = readOffline(`budgets:${source}`);
     if (cachedBudgets && typeof cachedBudgets === "object") {
-      result.budgets = budgetLimitsSchema.parse(cachedBudgets);
+      result.budgets = parseBudgetLimits(cachedBudgets);
       result.status.budgets = "ready";
     }
   } catch {
@@ -165,7 +165,7 @@ export const PlanningProvider = ({ children }) => {
         }, onError("recurring")),
         PlanningService.subscribeBudgets(userId, (limits) => {
           if (cancelled) return;
-          setBudgets(budgetLimitsSchema.parse(limits));
+          setBudgets(parseBudgetLimits(limits));
           markLoaded("budgets");
         }, onError("budgets")),
         PlanningService.subscribePreferences(userId, (stored) => {
@@ -182,9 +182,12 @@ export const PlanningProvider = ({ children }) => {
   const addRecurring = useCallback(async (data) => {
     try {
       if (statusRef.current.recurring !== "ready") throw new Error("Recurring rules have not loaded");
-      const input = recurringInputSchema.parse({ currency: getAccountCurrency(), nextIndex: 1, paused: false, ...data });
       if (userId) {
-        const { PlanningService } = await import("../services/planningService.js");
+        const [{ PlanningService }, { recurringInputSchema }] = await Promise.all([
+          import("../services/planningService.js"),
+          import("../schemas/planning.js"),
+        ]);
+        const input = recurringInputSchema.parse({ currency: getAccountCurrency(), nextIndex: 1, paused: false, ...data });
         await PlanningService.addRecurring(userId, input);
       } else {
         return false;
@@ -272,7 +275,7 @@ export const PlanningProvider = ({ children }) => {
   const saveBudgets = useCallback(async (limits) => {
     try {
       if (statusRef.current.budgets !== "ready") throw new Error("Budgets have not loaded");
-      const parsed = budgetLimitsSchema.parse(limits);
+      const parsed = parseBudgetLimits(limits);
       if (userId) {
         const { PlanningService } = await import("../services/planningService.js");
         await PlanningService.saveBudgets(userId, parsed);
@@ -297,23 +300,25 @@ export const PlanningProvider = ({ children }) => {
         if (sourceRef.current !== source || statusRef.current.preferences !== "ready") {
           throw new Error("Preferences have not loaded");
         }
-        const parsedPatch = preferencesSchema.partial().parse(patch);
-        let next = preferencesSchema.parse({ ...preferencesRef.current, ...parsedPatch });
         if (userId) {
-          const { PlanningService } = await import("../services/planningService.js");
+          const [{ PlanningService }, { preferencesSchema }] = await Promise.all([
+            import("../services/planningService.js"),
+            import("../schemas/planning.js"),
+          ]);
+          const parsedPatch = preferencesSchema.partial().parse(patch);
+          preferencesSchema.parse({ ...preferencesRef.current, ...parsedPatch });
           if (!mountedRef.current || sourceRef.current !== source) return false;
-          next = normalizePreferences(await PlanningService.savePreferences(userId, parsedPatch));
-        } else {
-          return false;
+          const next = normalizePreferences(await PlanningService.savePreferences(userId, parsedPatch));
+          if (sourceRef.current !== source) return false;
+          preferencesRef.current = next;
+          setPreferences(next);
+          if (parsedPatch.currency) {
+            currencyMissingRef.current = false;
+            setCurrencyMissing(false);
+          }
+          return true;
         }
-        if (sourceRef.current !== source) return false;
-        preferencesRef.current = next;
-        setPreferences(next);
-        if (parsedPatch.currency) {
-          currencyMissingRef.current = false;
-          setCurrencyMissing(false);
-        }
-        return true;
+        return false;
       } catch (error) {
         console.error("Unable to save preferences", error);
         if (!silent) notification.error(t("preferences.saveError"));

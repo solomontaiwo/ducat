@@ -19,7 +19,7 @@ import { exportAnalyticsCsv, exportAnalyticsPdf } from "../../utils/analyticsExp
 import { dateToDateKey } from "../../utils/dateUtils.js";
 import { reauthenticateWithPassword, requestEmailChange, requestPasswordReset } from "../../services/accountService.js";
 import { enableQuickLogin, saveToSystemPasswords, setQuickLoginDeclined } from "../../platform/savedLogin.js";
-import { DEFAULT_QUICK_AMOUNTS, MAX_QUICK_AMOUNT } from "../../schemas/planning.js";
+import { DEFAULT_QUICK_AMOUNTS, MAX_QUICK_AMOUNT } from "../../utils/planningDefaults.js";
 
 export { CategoriesSheet } from "./CategoriesSheet.jsx";
 export { CurrencySheet } from "./CurrencySheet.jsx";

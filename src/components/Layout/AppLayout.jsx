@@ -1,4 +1,4 @@
-import { Suspense, useState, useCallback, useEffect, useLayoutEffect, useMemo } from "react";
+import { Suspense, useState, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import lazyWithRetry from "../../utils/lazyWithRetry.js";
 import { useLocation, useNavigate } from "../../router/RouterProvider";
 import { useAuth } from "../../context/AuthProvider";
@@ -200,11 +200,16 @@ const AppLayout = ({ children }) => {
     return () => { cancelled = true; };
   }, [showNavigation, locked, addDisabled, location.search, location.pathname, openAddTransaction, navigate]);
 
+  // Keep latest pathname in a ref so global keyboard/menu listeners don't
+  // tear down and re-register on every navigation.
+  const pathnameRef = useRef(location.pathname);
+  pathnameRef.current = location.pathname;
+
   // Global desktop keyboard shortcuts (`N`/`⌘N`, `/`/`⌘K`, `P`/`⌘⇧P`, `1-6`, `⌘,`, `?`).
   useEffect(() => {
     if (!showNavigation || locked) return undefined;
     const focusSearch = () => {
-      if (location.pathname !== "/transactions") navigate("/transactions");
+      if (pathnameRef.current !== "/transactions") navigate("/transactions");
       window.setTimeout(() => document.querySelector("input[type='search']")?.focus(), 60);
     };
     const onKeyDown = (event) => {
@@ -229,7 +234,7 @@ const AppLayout = ({ children }) => {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [showNavigation, locked, location.pathname, navigate, openAddTransaction, toggleHideAmounts, hasProfile]);
+  }, [showNavigation, locked, navigate, openAddTransaction, toggleHideAmounts, hasProfile]);
 
   // Native macOS/desktop menu actions emitted by Tauri.
   useEffect(() => {
@@ -241,7 +246,7 @@ const AppLayout = ({ children }) => {
       const dispose = await listen("ducat:menu-action", ({ payload }) => {
         if (payload === "new-transaction") openAddTransaction();
         else if (payload === "focus-search") {
-          if (location.pathname !== "/transactions") navigate("/transactions");
+          if (pathnameRef.current !== "/transactions") navigate("/transactions");
           window.setTimeout(() => document.querySelector("input[type='search']")?.focus(), 60);
         } else if (payload === "toggle-privacy") toggleHideAmounts();
         else if (payload === "open-profile" && hasProfile) navigate("/profile");
@@ -261,7 +266,7 @@ const AppLayout = ({ children }) => {
       cancelled = true;
       unlisten?.();
     };
-  }, [showNavigation, locked, location.pathname, navigate, openAddTransaction, toggleHideAmounts, hasProfile]);
+  }, [showNavigation, locked, navigate, openAddTransaction, toggleHideAmounts, hasProfile]);
 
   const sendVerificationEmail = async () => {
     if (!currentUser?.email) return;

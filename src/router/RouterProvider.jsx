@@ -5,9 +5,12 @@ import { isSectionPath, isTabPath } from "./tabs.js";
 import { preloadRoute } from "./routeLoaders.js";
 import { isMobile } from "../platform/index.js";
 
-const RouterContext = createContext(null);
-// Location seen by a page kept mounted in the background (see `RouteLocationScope`).
-const LocationOverrideContext = createContext(null);
+// Split stable router actions (`base`, `navigate`, `getRememberedScroll`) from
+// the changing `location` so `<Link>` and `useNavigate()` consumers never
+// re-render on route switches.
+const RouterActionsContext = createContext(null);
+// Current location, overridden per kept-alive tab by `RouteLocationScope`.
+const RouterLocationContext = createContext(null);
 // False for a page kept mounted but hidden; true everywhere else.
 const RouteActiveContext = createContext(true);
 
@@ -99,12 +102,18 @@ export const RouterProvider = ({ basename = "", children }) => {
     if (!isTabPath(next.pathname)) window.scrollTo?.(0, 0);
   }, [base, readLocation]);
 
-  const value = useMemo(
-    () => ({ base, location, navigate, getRememberedScroll }),
-    [base, location, navigate, getRememberedScroll]
+  const actions = useMemo(
+    () => ({ base, navigate, getRememberedScroll }),
+    [base, navigate, getRememberedScroll]
   );
 
-  return <RouterContext.Provider value={value}>{children}</RouterContext.Provider>;
+  return (
+    <RouterActionsContext.Provider value={actions}>
+      <RouterLocationContext.Provider value={location}>
+        {children}
+      </RouterLocationContext.Provider>
+    </RouterActionsContext.Provider>
+  );
 };
 
 RouterProvider.propTypes = {
@@ -112,25 +121,21 @@ RouterProvider.propTypes = {
   children: PropTypes.node.isRequired,
 };
 
-const useRouter = () => {
-  const context = useContext(RouterContext);
+const useRouterActions = () => {
+  const context = useContext(RouterActionsContext);
   if (!context) throw new Error("Router hooks must be used inside RouterProvider");
   return context;
 };
 
 export const useLocation = () => {
-  const override = useContext(LocationOverrideContext);
-  const { location } = useRouter();
-  return override ?? location;
+  const location = useContext(RouterLocationContext);
+  if (!location) throw new Error("Router hooks must be used inside RouterProvider");
+  return location;
 };
-export const useNavigate = () => useRouter().navigate;
-export const useOptionalLocation = () => {
-  const override = useContext(LocationOverrideContext);
-  const router = useContext(RouterContext);
-  return override ?? router?.location ?? null;
-};
+export const useNavigate = () => useRouterActions().navigate;
+export const useOptionalLocation = () => useContext(RouterLocationContext) ?? null;
 /** Scroll position a page had when the user last navigated away from it. */
-export const useRememberedScroll = () => useRouter().getRememberedScroll;
+export const useRememberedScroll = () => useRouterActions().getRememberedScroll;
 
 /**
  * Gives a page kept mounted in the background the location it last had while
@@ -138,12 +143,12 @@ export const useRememberedScroll = () => useRouter().getRememberedScroll;
  * example the transaction list resetting its filters).
  */
 export const RouteLocationScope = ({ active, children }) => {
-  const live = useRouter().location;
+  const live = useContext(RouterLocationContext);
   const lastRef = useRef(live);
   if (active) lastRef.current = live;
   return (
     <RouteActiveContext.Provider value={active}>
-      <LocationOverrideContext.Provider value={lastRef.current}>{children}</LocationOverrideContext.Provider>
+      <RouterLocationContext.Provider value={lastRef.current}>{children}</RouterLocationContext.Provider>
     </RouteActiveContext.Provider>
   );
 };
@@ -155,10 +160,10 @@ RouteLocationScope.propTypes = {
   active: PropTypes.bool.isRequired,
   children: PropTypes.node.isRequired,
 };
-export const useOptionalNavigate = () => useContext(RouterContext)?.navigate ?? null;
+export const useOptionalNavigate = () => useContext(RouterActionsContext)?.navigate ?? null;
 
 export const Link = forwardRef(({ to, onClick, onPointerEnter, onPointerDown, onFocus, target, children, ...props }, ref) => {
-  const { base, navigate } = useRouter();
+  const { base, navigate } = useRouterActions();
   const normalized = normalizeInternalPath(to);
   const prefetch = () => preloadRoute(normalized);
 

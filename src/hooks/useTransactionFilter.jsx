@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { isWithinInterval } from 'date-fns';
 import { transactionComparator } from '../utils/transactionOrder.js';
 import { matchesSearch, MIN_SEARCH_LENGTH, prepareSearchNeedle } from '../utils/transactionSearch.js';
 import { minorToMajor, parseMoneyToMinor } from '../utils/money.js';
@@ -43,31 +42,32 @@ export const useTransactionFilter = (
     const source = searchTerm.trim() && searchSource ? searchSource : transactions;
     if (!source || source.length === 0) return [];
 
-    const start = startMs !== null ? new Date(startMs) : null;
-    const end = endMs !== null ? new Date(endMs) : null;
+    const checkRange = !isSearching && (startMs !== null || endMs !== null);
     const min = parseAmountBound(minAmount);
     const max = parseAmountBound(maxAmount);
     const preparedNeedle = searchTerm.trim() ? prepareSearchNeedle(searchTerm) : "";
-    const filtered = source.filter((transaction) => {
-      if (!isSearching && (start || end)) {
-        if (!transaction.date) return false;
-        if (start && end) {
-          if (!isWithinInterval(transaction.date, { start, end })) return false;
-        } else if (start && transaction.date < start) {
-          return false;
-        } else if (end && transaction.date > end) {
-          return false;
-        }
-      }
-      if (preparedNeedle && !matchesSearch(transaction, searchTerm, getCategoryLabel, preparedNeedle)) return false;
-      if (selectedCategory !== "all" && transaction.category !== selectedCategory) return false;
-      if (selectedType !== "all" && transaction.type !== selectedType) return false;
-      if (min !== null && transaction.amount < min) return false;
-      if (max !== null && transaction.amount > max) return false;
-      return true;
-    });
+    const filtered = [];
 
-    return filtered.sort(transactionComparator(sortBy));
+    for (let i = 0; i < source.length; i += 1) {
+      const transaction = source[i];
+      if (checkRange) {
+        const d = transaction.date;
+        if (!d) continue;
+        const ms = d instanceof Date ? d.getTime() : new Date(d).getTime();
+        if (Number.isNaN(ms)) continue;
+        if (startMs !== null && ms < startMs) continue;
+        if (endMs !== null && ms > endMs) continue;
+      }
+      if (selectedCategory !== "all" && transaction.category !== selectedCategory) continue;
+      if (selectedType !== "all" && transaction.type !== selectedType) continue;
+      if (min !== null && transaction.amount < min) continue;
+      if (max !== null && transaction.amount > max) continue;
+      if (preparedNeedle && !matchesSearch(transaction, searchTerm, getCategoryLabel, preparedNeedle)) continue;
+      filtered.push(transaction);
+    }
+
+    if (filtered.length > 1) filtered.sort(transactionComparator(sortBy));
+    return filtered;
   }, [transactions, searchSource, isSearching, startMs, endMs, searchTerm, selectedCategory, selectedType, sortBy, minAmount, maxAmount, getCategoryLabel]);
 
   return {
