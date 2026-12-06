@@ -90,7 +90,10 @@
     "emailChangeError": "Impossible de changer votre adresse e-mail. Vérifiez les informations et réessayez.",
     "deletePasswordRequired": "Saisissez votre mot de passe actuel avant de supprimer votre compte.",
     "sessionExpired": "Votre session n’est pas assez récente. Reconnectez-vous et réessayez.",
-    "deleteError": "La suppression a échoué. Aucune donnée locale n’a été supprimée."
+    "deleteError": "La suppression a échoué. Aucune donnée locale n’a été supprimée.",
+    "keepCopy": "Garder une copie sur cet appareil",
+    "keepCopyHint": "Vos transactions, récurrences, budgets et préférences restent ici, sans compte. Vous pouvez continuer à utiliser Ducat sur cet appareil.",
+    "keepCopyError": "Impossible de copier les données sur cet appareil. Le compte n’a pas été supprimé."
   },
   "searchTransactions": "Rechercher une description, une catégorie ou un montant",
   "type": "Type",
@@ -898,7 +901,7 @@
   "backupRestore": {
     "title": "Restaurer une sauvegarde",
     "rowSummary": "Importer une sauvegarde JSON de ce compte",
-    "description": "Ajoute uniquement les opérations et règles récurrentes manquantes. Les enregistrements existants sont conservés. Utilisez une sauvegarde du même compte, jusqu’à 10 Mo.",
+    "description": "Ajoute uniquement les transactions et règles récurrentes manquantes. Les données existantes sont conservées. Utilisez une sauvegarde de ce compte, ou une sauvegarde faite sans compte, jusqu’à 10 Mo.",
     "file": "Fichier de sauvegarde JSON",
     "reading": "Vérification de la sauvegarde…",
     "summary": "{{transactions}} opérations et {{recurring}} règles récurrentes dans la sauvegarde.",
@@ -911,7 +914,10 @@
     "invalid": "Sauvegarde non valide ou version non prise en charge. Aucune donnée n’a été modifiée.",
     "failed": "La restauration n’a pas pu être confirmée. Vous pouvez réessayer sans dupliquer d’enregistrements.",
     "success": "Restauration terminée : {{transactions}} opérations et {{recurring}} règles récurrentes ajoutées.",
-    "onlyAdds": "La restauration ajoute uniquement les opérations manquantes : les existantes ne sont pas touchées."
+    "onlyAdds": "La restauration ajoute uniquement les opérations manquantes : les existantes ne sont pas touchées.",
+    "code": "Code de la sauvegarde",
+    "codeHelp": "Cette sauvegarde est protégée par le code qui protégeait les données lors de son enregistrement.",
+    "open": "Ouvrir"
   },
   "planning": {
     "loadError": "Les budgets, les règles récurrentes ou les préférences sont indisponibles. Réessayez avant de les modifier.",
@@ -976,7 +982,9 @@
     "pendingReady_many": "{{count}} d’opérations hors ligne prêtes à être synchronisées.",
     "pendingReady_other": "{{count}} opérations hors ligne prêtes à être synchronisées.",
     "syncNow": "Synchroniser maintenant",
-    "pendingBadge": "En file d’attente"
+    "pendingBadge": "En file d’attente",
+    "logoutConfirm_one": "1 modification n’a pas encore été envoyée. Si vous vous déconnectez maintenant, elle sera perdue. Se déconnecter quand même ?",
+    "logoutConfirm_other": "{{count}} modifications n’ont pas encore été envoyées. Si vous vous déconnectez maintenant, elles seront perdues. Se déconnecter quand même ?"
   },
   "privacy": {
     "hideAmounts": "Masquer les montants",
@@ -1112,7 +1120,9 @@
       "partial": "Tout n’a pas pu être transféré ({{count}} éléments en attente). Les données restent sur cet appareil : réessayez.",
       "failed": "Le transfert a échoué. Les données restent sur cet appareil : réessayez.",
       "offline": "Vous êtes hors ligne. Connectez-vous à Internet pour transférer les données vers votre compte.",
-      "lockedDescription": "Vous avez utilisé Ducat sur cet appareil sans compte et les données sont protégées par un code. Saisissez-le pour les transférer dans votre compte."
+      "lockedDescription": "Vous avez utilisé Ducat sur cet appareil sans compte et les données sont protégées par un code. Saisissez-le pour les transférer dans votre compte.",
+      "notMine": "Pas à moi",
+      "otherOwner": "Ces données ont été saisies avec une autre adresse e-mail. Si elles ne sont pas à vous, choisissez « Pas à moi » : elles restent sur l’appareil pour la personne qui les a saisies."
     },
     "profile": {
       "subtitle": "Vous utilisez Ducat sans compte : vos données sont enregistrées uniquement ici. Pensez à faire une sauvegarde de temps en temps.",
@@ -1133,7 +1143,8 @@
       "body": "Sans compte, vos données n’existent que sur cet appareil : un fichier de sauvegarde les protège si vous le perdez ou le réinitialisez.",
       "save": "Sauvegarder",
       "later": "Plus tard",
-      "saved": "Sauvegarde enregistrée."
+      "saved": "Sauvegarde enregistrée.",
+      "bodyVolatile": "Ce navigateur peut effacer les données des sites que vous n’ouvrez pas pendant un moment, et vos données n’existent qu’ici. Enregistrez de temps en temps un fichier de sauvegarde, ou utilisez l’app Ducat pour iPhone, Mac ou Windows."
     },
     "lock": {
       "title": "Déverrouiller {{app}}",
@@ -1159,7 +1170,7 @@
       "current": "Code actuel",
       "new": "Nouveau code",
       "confirm": "Répétez le code",
-      "rule": "Au moins {{min}} caractères.",
+      "rule": "Au moins {{min}} caractères, pas uniquement des chiffres.",
       "tooShort": "Le code doit comporter au moins {{min}} caractères.",
       "mismatch": "Les deux codes ne correspondent pas.",
       "currentRequired": "Saisissez le code actuel.",
@@ -1170,7 +1181,16 @@
       "saving": "Enregistrement…",
       "enabled": "Code activé : les données sont chiffrées.",
       "changed": "Code modifié.",
-      "removed": "Code supprimé."
+      "removed": "Code supprimé.",
+      "onlyDigits": "Utilisez aussi des lettres ou des symboles : un code fait uniquement de chiffres est facile à deviner."
+    },
+    "biometric": {
+      "title": "Ouvrir avec {{method}}",
+      "summary": "Utilisez {{method}} au lieu du code sur cet appareil. Le code fonctionne toujours.",
+      "reason": "Ouvrez vos données dans {{app}}",
+      "enabled": "{{method}} activé pour vos données.",
+      "error": "Impossible d’activer {{method}}. Utilisez le code.",
+      "expired": "Le code a changé : saisissez-le pour ouvrir les données."
     }
   }
 }

@@ -90,7 +90,10 @@
     "emailChangeError": "Deine E-Mail-Adresse konnte nicht geändert werden. Prüfe die Angaben und versuche es erneut.",
     "deletePasswordRequired": "Gib dein aktuelles Passwort ein, bevor du dein Konto löschst.",
     "sessionExpired": "Deine Sitzung ist nicht mehr aktuell genug. Melde dich erneut an und versuche es noch einmal.",
-    "deleteError": "Das Löschen ist fehlgeschlagen. Es wurden keine lokalen Daten gelöscht."
+    "deleteError": "Das Löschen ist fehlgeschlagen. Es wurden keine lokalen Daten gelöscht.",
+    "keepCopy": "Eine Kopie auf diesem Gerät behalten",
+    "keepCopyHint": "Deine Buchungen, wiederkehrenden Posten, Budgets und Einstellungen bleiben hier, ohne Konto. Du kannst Ducat auf diesem Gerät weiter nutzen.",
+    "keepCopyError": "Die Daten konnten nicht auf dieses Gerät kopiert werden. Das Konto wurde nicht gelöscht."
   },
   "searchTransactions": "Beschreibung, Kategorie oder Betrag suchen",
   "type": "Art",
@@ -891,7 +894,7 @@
   "backupRestore": {
     "title": "Sicherung wiederherstellen",
     "rowSummary": "JSON-Sicherung dieses Kontos importieren",
-    "description": "Fügt nur fehlende Buchungen und wiederkehrende Regeln hinzu. Bestehende Einträge bleiben erhalten. Nutze eine Sicherung desselben Kontos mit bis zu 10 MB.",
+    "description": "Fügt nur fehlende Buchungen und wiederkehrende Regeln hinzu. Vorhandene Daten bleiben erhalten. Verwende eine Sicherung dieses Kontos oder eine ohne Konto gespeicherte, bis 10 MB.",
     "file": "JSON-Sicherungsdatei",
     "reading": "Sicherung wird geprüft…",
     "summary": "{{transactions}} Buchungen und {{recurring}} wiederkehrende Regeln in der Sicherung.",
@@ -904,7 +907,10 @@
     "invalid": "Ungültige Sicherung oder nicht unterstützte Version. Es wurden keine Daten verändert.",
     "failed": "Die Wiederherstellung konnte nicht bestätigt werden. Du kannst es erneut versuchen, ohne Einträge zu duplizieren.",
     "success": "Wiederherstellung abgeschlossen: {{transactions}} Buchungen und {{recurring}} wiederkehrende Regeln hinzugefügt.",
-    "onlyAdds": "Beim Wiederherstellen werden nur fehlende Buchungen hinzugefügt: Bestehende bleiben unberührt."
+    "onlyAdds": "Beim Wiederherstellen werden nur fehlende Buchungen hinzugefügt: Bestehende bleiben unberührt.",
+    "code": "Code der Sicherung",
+    "codeHelp": "Diese Sicherung ist mit dem Code geschützt, der die Daten beim Speichern geschützt hat.",
+    "open": "Öffnen"
   },
   "planning": {
     "loadError": "Budgets, wiederkehrende Regeln oder Einstellungen sind nicht verfügbar. Versuche es erneut, bevor du sie bearbeitest.",
@@ -965,7 +971,9 @@
     "pendingReady_one": "1 Offline-Buchung bereit zur Synchronisierung.",
     "pendingReady_other": "{{count}} Offline-Buchungen bereit zur Synchronisierung.",
     "syncNow": "Jetzt synchronisieren",
-    "pendingBadge": "In Warteschlange"
+    "pendingBadge": "In Warteschlange",
+    "logoutConfirm_one": "1 Änderung wurde noch nicht gesendet. Wenn du dich jetzt abmeldest, geht sie verloren. Trotzdem abmelden?",
+    "logoutConfirm_other": "{{count}} Änderungen wurden noch nicht gesendet. Wenn du dich jetzt abmeldest, gehen sie verloren. Trotzdem abmelden?"
   },
   "privacy": {
     "hideAmounts": "Beträge ausblenden",
@@ -1101,7 +1109,9 @@
       "partial": "Nicht alles konnte übertragen werden ({{count}} Elemente offen). Die Daten bleiben auf diesem Gerät: Versuche es erneut.",
       "failed": "Übertragung fehlgeschlagen. Die Daten bleiben auf diesem Gerät: Versuche es erneut.",
       "offline": "Du bist offline. Verbinde dich mit dem Internet, um die Daten in dein Konto zu übertragen.",
-      "lockedDescription": "Du hast Ducat auf diesem Gerät ohne Konto genutzt und die Daten sind mit einem Code geschützt. Gib ihn ein, um sie in dein Konto zu übertragen."
+      "lockedDescription": "Du hast Ducat auf diesem Gerät ohne Konto genutzt und die Daten sind mit einem Code geschützt. Gib ihn ein, um sie in dein Konto zu übertragen.",
+      "notMine": "Nicht meine",
+      "otherOwner": "Diese Daten wurden mit einer anderen E-Mail-Adresse eingegeben. Wenn es nicht deine sind, wähle „Nicht meine“: Sie bleiben für die Person, die sie eingegeben hat, auf dem Gerät."
     },
     "profile": {
       "subtitle": "Du nutzt Ducat ohne Konto: Deine Daten sind nur hier gespeichert. Denk daran, ab und zu ein Backup zu machen.",
@@ -1122,7 +1132,8 @@
       "body": "Ohne Konto gibt es deine Daten nur auf diesem Gerät: Eine Backup-Datei schützt sie, falls du es verlierst oder zurücksetzt.",
       "save": "Backup speichern",
       "later": "Später",
-      "saved": "Backup gespeichert."
+      "saved": "Backup gespeichert.",
+      "bodyVolatile": "Dieser Browser kann die Daten von Websites löschen, die du eine Weile nicht öffnest, und deine Daten gibt es nur hier. Speichere ab und zu eine Sicherungsdatei oder nutze die Ducat-App für iPhone, Mac oder Windows."
     },
     "lock": {
       "title": "{{app}} entsperren",
@@ -1148,7 +1159,7 @@
       "current": "Aktueller Code",
       "new": "Neuer Code",
       "confirm": "Code wiederholen",
-      "rule": "Mindestens {{min}} Zeichen.",
+      "rule": "Mindestens {{min}} Zeichen, nicht nur Ziffern.",
       "tooShort": "Der Code muss mindestens {{min}} Zeichen haben.",
       "mismatch": "Die beiden Codes stimmen nicht überein.",
       "currentRequired": "Gib den aktuellen Code ein.",
@@ -1159,7 +1170,16 @@
       "saving": "Wird gespeichert…",
       "enabled": "Code aktiv: Die Daten sind verschlüsselt.",
       "changed": "Code geändert.",
-      "removed": "Code entfernt."
+      "removed": "Code entfernt.",
+      "onlyDigits": "Verwende auch Buchstaben oder Symbole: Ein Code nur aus Ziffern ist leicht zu erraten."
+    },
+    "biometric": {
+      "title": "Mit {{method}} öffnen",
+      "summary": "Verwende auf diesem Gerät {{method}} statt des Codes. Der Code funktioniert weiterhin.",
+      "reason": "Öffne deine Daten in {{app}}",
+      "enabled": "{{method}} für deine Daten aktiviert.",
+      "error": "{{method}} konnte nicht aktiviert werden. Verwende den Code.",
+      "expired": "Der Code wurde geändert: Gib ihn ein, um die Daten zu öffnen."
     }
   }
 }

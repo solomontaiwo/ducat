@@ -159,7 +159,11 @@ export const AuthProvider = ({ children }) => {
     pendingCredentialsRef.current = password ? { email: normalized, password } : null;
   }, []);
 
-  const logout = useCallback(async () => {
+  /**
+   * Signs out. `keepLocal` is for whoever only gives up a sign-up waiting for
+   * its confirmation: the local mode they may be using stays open.
+   */
+  const logout = useCallback(async ({ keepLocal = false } = {}) => {
     const uid = sessionUserRef.current?.uid;
     pendingCredentialsRef.current = null;
     removeLocalValue(PENDING_KEY);
@@ -169,9 +173,11 @@ export const AuthProvider = ({ children }) => {
     blockQuickLoginAutoStart();
     // Signing out leaves the local mode too (its data stays on the device and
     // comes back with "Use without an account").
-    removeLocalValue(LOCAL_MODE_KEY);
-    removeLocalValue(LEGACY_DEMO_FLAG_KEY);
-    window.dispatchEvent(new Event(LOGOUT_EVENT));
+    if (!keepLocal) {
+      removeLocalValue(LOCAL_MODE_KEY);
+      removeLocalValue(LEGACY_DEMO_FLAG_KEY);
+      window.dispatchEvent(new Event(LOGOUT_EVENT));
+    }
     if (import.meta.env.MODE === "mobile") {
       try {
         const { clearRecurringReminders, setDeviceApprovalNotificationsEnabled, setRecurringReminderDetails } = await import("../platform/reminders.js");

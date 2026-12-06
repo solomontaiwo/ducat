@@ -90,7 +90,10 @@
     "emailChangeError": "No se ha podido cambiar tu dirección de correo. Revisa los datos e inténtalo de nuevo.",
     "deletePasswordRequired": "Introduce tu contraseña actual antes de eliminar la cuenta.",
     "sessionExpired": "Tu sesión no es lo bastante reciente. Vuelve a iniciar sesión e inténtalo de nuevo.",
-    "deleteError": "No se ha podido eliminar. No se ha borrado ningún dato local."
+    "deleteError": "No se ha podido eliminar. No se ha borrado ningún dato local.",
+    "keepCopy": "Guardar una copia en este dispositivo",
+    "keepCopyHint": "Tus transacciones, recurrentes, presupuestos y preferencias se quedan aquí, sin cuenta. Puedes seguir usando Ducat en este dispositivo.",
+    "keepCopyError": "No se pudieron copiar los datos a este dispositivo. La cuenta no se ha eliminado."
   },
   "searchTransactions": "Buscar por descripción, categoría o importe",
   "type": "Tipo",
@@ -891,7 +894,7 @@
   "backupRestore": {
     "title": "Restaurar copia de seguridad",
     "rowSummary": "Importa una copia JSON de esta cuenta",
-    "description": "Solo añade los movimientos y las reglas recurrentes que faltan. Los registros existentes se conservan. Usa una copia de la misma cuenta, de hasta 10 MB.",
+    "description": "Añade solo las transacciones y reglas recurrentes que faltan. Los registros existentes se conservan. Usa una copia de esta cuenta, o una guardada sin cuenta, de hasta 10 MB.",
     "file": "Archivo de copia JSON",
     "reading": "Comprobando la copia…",
     "summary": "{{transactions}} movimientos y {{recurring}} reglas recurrentes en la copia.",
@@ -904,7 +907,10 @@
     "invalid": "Copia no válida o versión no compatible. No se ha cambiado ningún dato.",
     "failed": "No se ha podido confirmar la restauración. Puedes reintentar sin duplicar registros.",
     "success": "Restauración completada: {{transactions}} movimientos y {{recurring}} reglas recurrentes añadidos.",
-    "onlyAdds": "Al restaurar solo se añaden los movimientos que faltan: los existentes no se tocan."
+    "onlyAdds": "Al restaurar solo se añaden los movimientos que faltan: los existentes no se tocan.",
+    "code": "Código de la copia",
+    "codeHelp": "Esta copia está protegida por el código que protegía los datos cuando se guardó.",
+    "open": "Abrir"
   },
   "planning": {
     "loadError": "Los presupuestos, las reglas recurrentes o las preferencias no están disponibles. Reintenta antes de editarlos.",
@@ -965,7 +971,9 @@
     "pendingReady_one": "1 movimiento sin conexión listo para sincronizar.",
     "pendingReady_other": "{{count}} movimientos sin conexión listos para sincronizar.",
     "syncNow": "Sincronizar ahora",
-    "pendingBadge": "En cola"
+    "pendingBadge": "En cola",
+    "logoutConfirm_one": "1 cambio aún no se ha enviado. Si cierras sesión ahora, se perderá. ¿Cerrar sesión de todos modos?",
+    "logoutConfirm_other": "{{count}} cambios aún no se han enviado. Si cierras sesión ahora, se perderán. ¿Cerrar sesión de todos modos?"
   },
   "privacy": {
     "hideAmounts": "Ocultar importes",
@@ -1101,7 +1109,9 @@
       "partial": "No se ha podido trasladar todo ({{count}} elementos pendientes). Los datos se quedan en este dispositivo: inténtalo de nuevo.",
       "failed": "No se ha podido trasladar. Los datos se quedan en este dispositivo: inténtalo de nuevo.",
       "offline": "No tienes conexión. Conéctate a Internet para trasladar los datos a tu cuenta.",
-      "lockedDescription": "Has usado Ducat en este dispositivo sin cuenta y los datos están protegidos con un código. Introdúcelo para trasladarlos a tu cuenta."
+      "lockedDescription": "Has usado Ducat en este dispositivo sin cuenta y los datos están protegidos con un código. Introdúcelo para trasladarlos a tu cuenta.",
+      "notMine": "No son míos",
+      "otherOwner": "Estos datos se introdujeron con otro correo. Si no son tuyos, elige «No son míos»: se quedan en el dispositivo para quien los introdujo."
     },
     "profile": {
       "subtitle": "Usas Ducat sin cuenta: tus datos se guardan solo aquí. Recuerda hacer una copia de seguridad de vez en cuando.",
@@ -1122,7 +1132,8 @@
       "body": "Sin cuenta, los datos solo existen en este dispositivo: un archivo de copia los protege si lo pierdes o lo restableces.",
       "save": "Guardar copia",
       "later": "Más tarde",
-      "saved": "Copia guardada."
+      "saved": "Copia guardada.",
+      "bodyVolatile": "Este navegador puede borrar los datos de los sitios que no abres durante un tiempo, y tus datos solo existen aquí. Guarda de vez en cuando un archivo de copia de seguridad o usa la app Ducat para iPhone, Mac o Windows."
     },
     "lock": {
       "title": "Desbloquea {{app}}",
@@ -1148,7 +1159,7 @@
       "current": "Código actual",
       "new": "Código nuevo",
       "confirm": "Repite el código",
-      "rule": "Al menos {{min}} caracteres.",
+      "rule": "Al menos {{min}} caracteres, no solo números.",
       "tooShort": "El código debe tener al menos {{min}} caracteres.",
       "mismatch": "Los dos códigos no coinciden.",
       "currentRequired": "Introduce el código actual.",
@@ -1159,7 +1170,16 @@
       "saving": "Guardando…",
       "enabled": "Código activo: los datos están cifrados.",
       "changed": "Código cambiado.",
-      "removed": "Código eliminado."
+      "removed": "Código eliminado.",
+      "onlyDigits": "Usa también letras o símbolos: un código solo de números es fácil de adivinar."
+    },
+    "biometric": {
+      "title": "Abrir con {{method}}",
+      "summary": "Usa {{method}} en lugar del código en este dispositivo. El código sigue funcionando.",
+      "reason": "Abre tus datos en {{app}}",
+      "enabled": "{{method}} activado para tus datos.",
+      "error": "No se pudo activar {{method}}. Usa el código.",
+      "expired": "El código ha cambiado: introdúcelo para abrir los datos."
     }
   }
 }

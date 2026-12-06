@@ -7,12 +7,14 @@ import { useTranslation } from "react-i18next";
 import { Button } from "../ui/button";
 import { cn } from "../../lib/utils.js";
 import { isDesktop, isStoreBuild } from "../../platform/index.js";
+import { useLogout } from "../../hooks/useLogout.js";
 
 const logo = `${import.meta.env.BASE_URL}icon-192.png`;
 
 /** Desktop navigation column; tighter on short screens (iPhone Duo inner screen). */
 const Sidebar = ({ onAdd, addDisabled = false }) => {
-  const { currentUser, logout, profileName } = useAuth();
+  const { currentUser, profileName } = useAuth();
+  const logout = useLogout();
   const { isLocal } = useUnifiedTransactions();
   const location = useLocation();
   const navigate = useNavigate();
@@ -29,8 +31,7 @@ const Sidebar = ({ onAdd, addDisabled = false }) => {
   ];
 
   const handleLogout = async () => {
-    await logout();
-    navigate("/");
+    if (await logout()) navigate("/");
   };
 
   const displayName = isLocal ? t("local.profileName") : profileName || currentUser?.email || "";

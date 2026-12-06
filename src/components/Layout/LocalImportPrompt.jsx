@@ -5,11 +5,19 @@ import { useAuth } from "../../context/AuthProvider";
 import { useTransactionActions } from "../../context/UnifiedTransactionProvider";
 import { useNotification } from "../../utils/notificationUtils";
 import { readLegacyDemo } from "../../utils/legacyDemo.js";
+import { IMPORT_DECLINED_PREFIX, IMPORT_SNOOZE_PREFIX, isLocalOwner } from "../../utils/localMode.js";
+import { clearUnlockFailures, recordUnlockFailure, unlockWaitMs } from "../../utils/localUnlockThrottle.js";
+import { readLocalValue, writeLocalValue } from "../../utils/storage.js";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 
-// "Later" hides the offer until the app is opened again.
-const postponedFor = new Set();
+/** "Later" hides the offer for this long, per account. */
+export const IMPORT_SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
+
+const isHiddenFor = (uid) => Boolean(uid) && (
+  readLocalValue(`${IMPORT_DECLINED_PREFIX}${uid}`) === "true"
+  || Date.now() < (Number(readLocalValue(`${IMPORT_SNOOZE_PREFIX}${uid}`)) || 0)
+);
 
 const hasContent = (summary) => Boolean(summary && (summary.transactions || summary.recurring || summary.budgets));
 
@@ -38,6 +46,10 @@ const readLocalSummary = async (passcode) => {
  * account (the local mode). The move is explicit and idempotent: every
  * movement and rule keeps its id, so a retry never duplicates anything, and
  * the local copy is removed only once the account holds all of it.
+ *
+ * When the data is known to belong to another email (see claimLocalOwner),
+ * the offer says so and the account can turn it down for good, without
+ * deleting someone else's data.
  */
 const LocalImportPrompt = () => {
   const { currentUser } = useAuth();
@@ -45,12 +57,20 @@ const LocalImportPrompt = () => {
   const notification = useNotification();
   const { t } = useTranslation();
   const uid = currentUser?.uid;
+  const owner = isLocalOwner(currentUser?.email);
   const [local, setLocal] = useState(null);
-  const [hidden, setHidden] = useState(() => postponedFor.has(uid));
+  const [hidden, setHidden] = useState(() => isHiddenFor(uid));
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
   const [passcode, setPasscode] = useState("");
   const [unlockError, setUnlockError] = useState("");
+  const [waitMs, setWaitMs] = useState(() => unlockWaitMs());
+
+  useEffect(() => {
+    if (!waitMs) return undefined;
+    const timer = window.setInterval(() => setWaitMs(unlockWaitMs()), 1000);
+    return () => window.clearInterval(timer);
+  }, [waitMs]);
 
   const refresh = useCallback(() => readLocalSummary()
     .then(setLocal)
@@ -60,27 +80,36 @@ const LocalImportPrompt = () => {
     }), []);
 
   useEffect(() => {
-    setHidden(postponedFor.has(uid));
-    if (uid) refresh();
+    const hide = isHiddenFor(uid);
+    setHidden(hide);
+    if (uid && !hide) refresh();
   }, [uid, refresh]);
 
   const forget = useCallback(async () => {
     const { deleteLocalData } = await import("../../services/localStore.js");
-    await deleteLocalData();
-    stopLocal?.();
+    await deleteLocalData({ onCleared: () => stopLocal?.() });
     setLocal(null);
   }, [stopLocal]);
 
+  // The same limit on attempts as the unlock screen: this form must not be a
+  // faster way to guess the code.
   const unlock = async (event) => {
     event.preventDefault();
-    if (busy || !passcode) return;
+    if (busy || !passcode || unlockWaitMs() > 0) return;
     setBusy(true);
     setUnlockError("");
     try {
       setLocal(await readLocalSummary(passcode));
+      clearUnlockFailures();
     } catch (error) {
-      if (error?.code !== "local-wrong-passcode") console.error("Unable to open the protected local data", error);
-      setUnlockError(error?.code === "local-wrong-passcode" ? t("local.lock.wrong") : t("local.openError"));
+      const wrong = error?.code === "local-wrong-passcode";
+      if (wrong) {
+        recordUnlockFailure();
+        setWaitMs(unlockWaitMs());
+      } else {
+        console.error("Unable to open the protected local data", error);
+      }
+      setUnlockError(wrong ? t("local.lock.wrong") : t("local.openError"));
     } finally {
       setPasscode("");
       setBusy(false);
@@ -123,9 +152,25 @@ const LocalImportPrompt = () => {
   };
 
   const postpone = () => {
-    postponedFor.add(uid);
+    writeLocalValue(`${IMPORT_SNOOZE_PREFIX}${uid}`, String(Date.now() + IMPORT_SNOOZE_MS));
     setHidden(true);
   };
+
+  // Someone else's data: this account will not be asked again.
+  const decline = () => {
+    writeLocalValue(`${IMPORT_DECLINED_PREFIX}${uid}`, "true");
+    setHidden(true);
+  };
+
+  // Another person's data is never deleted from here: they turn the offer down instead.
+  const dismissButtons = owner ? (
+    <>
+      <Button variant="ghost" onClick={postpone} disabled={busy}>{t("local.import.later")}</Button>
+      <Button variant="outline" onClick={discard} disabled={busy}>{t("local.import.discard")}</Button>
+    </>
+  ) : (
+    <Button variant="ghost" onClick={decline} disabled={busy} data-testid="local-import-decline">{t("local.import.notMine")}</Button>
+  );
 
   if (!uid || hidden || !local) return null;
 
@@ -143,6 +188,7 @@ const LocalImportPrompt = () => {
           <div className="space-y-1">
             <h2 id="local-import-title" className="font-semibold">{t("local.import.title")}</h2>
             <p className="text-muted-foreground">{t("local.import.lockedDescription")}</p>
+            {!owner && <p className="text-muted-foreground">{t("local.import.otherOwner")}</p>}
           </div>
         </div>
         <form onSubmit={unlock} className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
@@ -156,11 +202,14 @@ const LocalImportPrompt = () => {
             className="sm:max-w-56"
             disabled={busy}
           />
-          <Button variant="ghost" onClick={postpone} disabled={busy}>{t("local.import.later")}</Button>
-          <Button variant="outline" onClick={discard} disabled={busy}>{t("local.import.discard")}</Button>
-          <Button type="submit" disabled={busy || !passcode}>{busy ? t("local.lock.unlocking") : t("local.lock.unlock")}</Button>
+          {dismissButtons}
+          <Button type="submit" disabled={busy || !passcode || waitMs > 0}>{busy ? t("local.lock.unlocking") : t("local.lock.unlock")}</Button>
         </form>
-        {unlockError && <p role="alert" className="text-sm font-medium text-destructive">{unlockError}</p>}
+        {(unlockError || waitMs > 0) && (
+          <p role="alert" className="text-sm font-medium text-destructive">
+            {waitMs > 0 ? t("local.lock.wait", { seconds: Math.ceil(waitMs / 1000) }) : unlockError}
+          </p>
+        )}
       </section>
     );
   }
@@ -185,11 +234,11 @@ const LocalImportPrompt = () => {
         <div className="space-y-1">
           <h2 id="local-import-title" className="font-semibold">{t("local.import.title")}</h2>
           <p className="text-muted-foreground">{t("local.import.description", { summary: parts.join(" · ") })}</p>
+          {!owner && <p className="text-muted-foreground">{t("local.import.otherOwner")}</p>}
         </div>
       </div>
       <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
-        <Button variant="ghost" onClick={postpone} disabled={busy}>{t("local.import.later")}</Button>
-        <Button variant="outline" onClick={discard} disabled={busy}>{t("local.import.discard")}</Button>
+        {dismissButtons}
         <Button onClick={importAll} disabled={busy}>
           {busy ? t("local.import.importing", { progress }) : t("local.import.action")}
         </Button>

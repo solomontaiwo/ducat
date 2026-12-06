@@ -7,7 +7,7 @@ import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { useTransactionActions } from "../../context/UnifiedTransactionProvider.jsx";
 import { useNotification } from "../../utils/notificationUtils.jsx";
-import { MIN_PASSCODE_LENGTH } from "../../utils/localSeal.js";
+import { MIN_PASSCODE_LENGTH, passcodeProblem } from "../../utils/localSeal.js";
 
 /**
  * Sets, changes or removes the code that encrypts the local data on this
@@ -44,8 +44,9 @@ const LocalPasscodeSheet = ({ open, onClose }) => {
       return;
     }
     if (!removing) {
-      if (next.length < MIN_PASSCODE_LENGTH) {
-        setError(t("local.passcode.tooShort", { min: MIN_PASSCODE_LENGTH }));
+      const problem = passcodeProblem(next);
+      if (problem) {
+        setError(problem === "only-digits" ? t("local.passcode.onlyDigits") : t("local.passcode.tooShort", { min: MIN_PASSCODE_LENGTH }));
         return;
       }
       if (next !== confirm) {

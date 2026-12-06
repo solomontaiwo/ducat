@@ -9,9 +9,10 @@ import { currentVault, setCurrentVault } from "../../src/services/vaultSession.j
 import { TransactionService } from "../../src/services/transactionService.jsx";
 import { PlanningService } from "../../src/services/planningService.js";
 import { createLocalStore } from "../../src/services/localStore.js";
-import { importLocalData, seedSamples } from "../../src/services/localData.js";
+import { copyAccountToLocal, importLocalData, readLocalSnapshot, seedSamples } from "../../src/services/localData.js";
+import { BackupService } from "../../src/services/backupService.js";
 import { createMemoryBackend } from "../../src/utils/localArchive.js";
-import { LOCAL_USER_ID } from "../../src/utils/localMode.js";
+import { LOCAL_USER, LOCAL_USER_ID } from "../../src/utils/localMode.js";
 
 /**
  * The move from the local mode into a real account, end to end against the
@@ -223,4 +224,41 @@ describe("moving the local data into an account", () => {
     const stored = JSON.stringify((await db.query("select * from public.vault_records")).rows);
     for (const secret of ["Spesa al mercato", "Stipendio", "Affitto", "transport"]) expect(stored).not.toContain(secret);
   }, 60_000);
+
+  it("restores a backup saved without an account into the account, once", async () => {
+    setCurrentVault(store);
+    const backup = await BackupService.fetch(LOCAL_USER, "");
+    setCurrentVault(null);
+    const alice = { uid: ALICE, email: "alice@example.com", emailVerified: true, metadata: {} };
+
+    expect(await BackupService.restore(alice, backup)).toEqual({ transactions: 3, recurring: 1 });
+    const { rows } = await db.query("select description from public.transactions order by date_key");
+    expect(rows.map((row) => row.description)).toEqual(["Affitto", "Spesa al mercato", "Stipendio"]);
+    // Settings only on request.
+    expect((await db.query("select count(*)::int as count from public.budgets")).rows[0].count).toBe(0);
+
+    expect(await BackupService.restore(alice, backup, { restoreSettings: true })).toMatchObject({ transactions: 0 });
+    expect((await db.query("select count(*)::int as count from public.transactions")).rows[0].count).toBe(3);
+    const { rows: [budgets] } = await db.query("select limits from public.budgets");
+    expect(budgets.limits).toEqual({ food: 30000, transport: 8000 });
+  });
+
+  it("copies the account onto the device and back without duplicating anything", async () => {
+    await importLocalData({ uid: ALICE, store });
+    const alice = { uid: ALICE, email: "alice@example.com", emailVerified: true, metadata: {} };
+    const device = await createLocalStore({ backend: createMemoryBackend() });
+    try {
+      await copyAccountToLocal({ uid: ALICE, store: device, snapshot: await BackupService.read(alice) });
+      const copied = await readLocalSnapshot(device);
+      expect(copied.transactions.map((row) => row.description).sort()).toEqual(["Affitto", "Spesa al mercato", "Stipendio"]);
+      expect(copied.recurring.map((rule) => rule.id)).toEqual([RULE_ID]);
+      expect(copied.budgets).toEqual({ food: 30000, transport: 8000 });
+
+      // Moving the copy into the same account again finds every row already there.
+      expect(await importLocalData({ uid: ALICE, store: device })).toMatchObject({ imported: 0, duplicates: 3, failed: 0 });
+      expect((await db.query("select count(*)::int as count from public.transactions")).rows[0].count).toBe(3);
+    } finally {
+      device.close();
+    }
+  });
 });

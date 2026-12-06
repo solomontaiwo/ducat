@@ -11,12 +11,13 @@ const readSnooze = () => Number(readLocalValue(BACKUP_SNOOZE_KEY)) || 0;
 
 /**
  * Notices of the local mode: the data on this device could not be opened, the
- * example movements added at the start are still there, or a backup is due.
+ * example movements added at the start are still there, or a backup is due
+ * (weekly when the browser did not promise to keep the data).
  */
 const LocalModeNotices = () => {
   const { t } = useTranslation();
   const notification = useNotification();
-  const { localError, retryLocal, sampleCount, removeSamples, localItemCount } = useTransactionActions();
+  const { localError, retryLocal, sampleCount, removeSamples, localItemCount, localPersistent } = useTransactionActions();
   const { preferences, savePreferences } = usePlanning();
   const [removing, setRemoving] = useState(false);
   const [savingBackup, setSavingBackup] = useState(false);
@@ -59,7 +60,8 @@ const LocalModeNotices = () => {
   }
 
   const lastBackupAt = preferences?.lastBackupAt ?? null;
-  if (!needsBackupReminder({ itemCount: localItemCount, lastBackupAt, snoozedUntil })) return null;
+  const volatile = localPersistent === false;
+  if (!needsBackupReminder({ itemCount: localItemCount, lastBackupAt, snoozedUntil, volatile })) return null;
 
   const snooze = () => {
     const until = snoozeUntil();
@@ -91,7 +93,7 @@ const LocalModeNotices = () => {
     <div role="status" data-testid="local-backup-notice" className="workspace-width flex flex-col gap-3 rounded-2xl border border-warning/50 bg-warning/10 p-4 text-sm sm:flex-row sm:items-center sm:justify-between">
       <div className="space-y-0.5">
         <p className="font-semibold">{t(lastBackupAt ? "local.backup.staleTitle" : "local.backup.title")}</p>
-        <p className="text-muted-foreground">{t("local.backup.body")}</p>
+        <p className="text-muted-foreground">{t(volatile ? "local.backup.bodyVolatile" : "local.backup.body")}</p>
       </div>
       <div className="flex shrink-0 gap-2">
         <button type="button" onClick={snooze} className="rounded-xl px-3 py-2 font-semibold hover:bg-muted">

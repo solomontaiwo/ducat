@@ -1,8 +1,14 @@
 import { localBackend } from "../utils/localArchive.js";
 import {
-  createSeal, isSealed, lockedError, openSeal, rewrapSeal, sealSnapshot, unsealSnapshot,
+  createSeal, exportSealKey, isSealed, lockedError, openSeal, openSealWithKey, openSealedBackup, rewrapSeal,
+  sealBackup as sealBackupWith, sealSnapshot, unsealSnapshot,
 } from "../utils/localSeal.js";
-import { LOCAL_USER_ID, isSampleId, setLocalModeEnabled } from "../utils/localMode.js";
+import {
+  IMPORT_DECLINED_PREFIX, IMPORT_SNOOZE_PREFIX, LOCAL_OWNER_KEY, LOCAL_USER_ID, isSampleId, setLocalModeEnabled,
+} from "../utils/localMode.js";
+import { BACKUP_SNOOZE_KEY } from "../utils/backupReminder.js";
+import { UNLOCK_FAILURES_KEY } from "../utils/localUnlockThrottle.js";
+import { removeLocalValue } from "../utils/storage.js";
 
 export { LOCAL_USER, LOCAL_USER_ID, LOCAL_MODE_KEY, SAMPLE_PREFIX, isLocalModeEnabled, isSampleId, setLocalModeEnabled } from "../utils/localMode.js";
 
@@ -37,10 +43,11 @@ const withLock = (operation) => {
 /**
  * Opens the local data. A damaged copy is an error, never an empty store:
  * writing over it would lose what is left. Data protected by a code (see
- * utils/localSeal.js) needs `passcode`: without it the error has the code
- * `local-locked`, with a wrong one `local-wrong-passcode`.
+ * utils/localSeal.js) needs `passcode`, or the data `key` remembered on the
+ * device: without either the error has the code `local-locked`, with a wrong
+ * code `local-wrong-passcode`, with a key that no longer fits `local-wrong-key`.
  */
-export const createLocalStore = async ({ backend = localBackend(), passcode } = {}) => {
+export const createLocalStore = async ({ backend = localBackend(), passcode, key } = {}) => {
   let seal = null;
   const unseal = async (sealed) => {
     try {
@@ -52,8 +59,9 @@ export const createLocalStore = async ({ backend = localBackend(), passcode } = 
 
   let stored = await backend.load();
   if (isSealed(stored)) {
-    if (!passcode) throw lockedError();
-    seal = await openSeal(stored, passcode);
+    if (key) seal = await openSealWithKey(stored, key);
+    else if (passcode) seal = await openSeal(stored, passcode);
+    else throw lockedError();
     stored = await unseal(stored);
   }
   if (stored !== null && !isSnapshot(stored)) throw new Error("The local data is damaged");
@@ -213,6 +221,12 @@ export const createLocalStore = async ({ backend = localBackend(), passcode } = 
     protect: (nextPasscode) => reseal(() => (seal ? rewrapSeal(seal, nextPasscode) : createSeal(nextPasscode))),
     /** Stores the data without encryption again. */
     unprotect: () => reseal(async () => null),
+    /** The data key (base64), to remember it on this device; null without a code. */
+    exportKey: () => run(() => (seal ? exportSealKey(seal) : null)),
+    /** `value` sealed like the data when it is protected by a code; null otherwise. */
+    sealBackup: (value) => run(() => (seal ? sealBackupWith(seal, value) : null)),
+    /** Opens a sealed backup with this device's key, or with `passcode`. */
+    openBackup: (sealed, passcode) => run(() => openSealedBackup(sealed, { seal, passcode })),
     /** Checks a code against the stored data (throws `local-wrong-passcode`). */
     verifyPasscode: (candidate) => run(async () => {
       const stored = await backend.load();
@@ -227,10 +241,10 @@ let shared = null;
 
 /**
  * The store of this device, opened once and shared by every caller. Data
- * protected by a code opens only with `passcode`; afterwards every caller
- * gets the open store without it.
+ * protected by a code opens only with `passcode` (or the remembered `key`);
+ * afterwards every caller gets the open store without it.
  */
-export const getLocalStore = async ({ passcode } = {}) => {
+export const getLocalStore = async ({ passcode, key } = {}) => {
   const current = shared;
   if (current) {
     let store = null;
@@ -238,13 +252,13 @@ export const getLocalStore = async ({ passcode } = {}) => {
       store = await current;
     } catch (error) {
       // A locked attempt in flight: a caller with the code tries again.
-      if (!passcode) throw error;
+      if (!passcode && !key) throw error;
     }
     if (store?.isOpen()) return store;
     if (shared === current) shared = null;
   }
   if (!shared) {
-    const opening = createLocalStore({ passcode });
+    const opening = createLocalStore({ passcode, key });
     shared = opening;
     opening.catch(() => { if (shared === opening) shared = null; });
   }
@@ -269,9 +283,38 @@ export const hasStoredLocalData = async (backend = localBackend()) => {
   return (await backend.load()) !== null;
 };
 
-/** Removes the local data from this device and leaves the local mode. */
-export const deleteLocalData = async () => {
-  await releaseLocalStore();
+/** Values that only make sense while the local data exists. */
+const SIDE_KEYS = [BACKUP_SNOOZE_KEY, UNLOCK_FAILURES_KEY, LOCAL_OWNER_KEY];
+const SIDE_PREFIXES = [IMPORT_SNOOZE_PREFIX, IMPORT_DECLINED_PREFIX];
+
+const clearLocalSideValues = () => {
+  SIDE_KEYS.forEach(removeLocalValue);
+  try {
+    const keys = [];
+    for (let index = 0; index < localStorage.length; index += 1) {
+      const key = localStorage.key(index);
+      if (key && SIDE_PREFIXES.some((prefix) => key.startsWith(prefix))) keys.push(key);
+    }
+    keys.forEach(removeLocalValue);
+  } catch {
+    // Storage unavailable: nothing to clean.
+  }
+};
+
+/**
+ * Removes the local data from this device and leaves the local mode, with
+ * everything that only made sense while it existed (reminders, attempts,
+ * the key remembered for Face ID). Nothing changes when the data cannot be
+ * deleted. `onCleared` runs once the data is gone, before the store closes,
+ * so the screens stop using it first.
+ */
+export const deleteLocalData = async ({ onCleared } = {}) => {
   await localBackend().clear();
   setLocalModeEnabled(false);
+  clearLocalSideValues();
+  onCleared?.();
+  await releaseLocalStore();
+  await import("../platform/localKeychain.js")
+    .then(({ forgetLocalKey }) => forgetLocalKey())
+    .catch(() => {});
 };

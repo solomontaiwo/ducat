@@ -90,7 +90,10 @@
     "emailChangeError": "Det gick inte att ändra din e-postadress. Kontrollera uppgifterna och försök igen.",
     "deletePasswordRequired": "Ange ditt nuvarande lösenord innan du raderar kontot.",
     "sessionExpired": "Din session är inte tillräckligt ny. Logga in igen och försök på nytt.",
-    "deleteError": "Raderingen misslyckades. Inga lokala data har tagits bort."
+    "deleteError": "Raderingen misslyckades. Inga lokala data har tagits bort.",
+    "keepCopy": "Behåll en kopia på den här enheten",
+    "keepCopyHint": "Dina transaktioner, återkommande poster, budgetar och inställningar stannar här, utan konto. Du kan fortsätta använda Ducat på den här enheten.",
+    "keepCopyError": "Det gick inte att kopiera dina data till den här enheten. Kontot har inte raderats."
   },
   "searchTransactions": "Sök på beskrivning, kategori eller belopp",
   "type": "Typ",
@@ -891,7 +894,7 @@
   "backupRestore": {
     "title": "Återställ säkerhetskopia",
     "rowSummary": "Importera en JSON-säkerhetskopia av det här kontot",
-    "description": "Lägger bara till transaktioner och återkommande regler som saknas. Befintliga data behålls. Använd en säkerhetskopia från samma konto, upp till 10 MB.",
+    "description": "Lägger bara till saknade transaktioner och återkommande regler. Befintliga uppgifter behålls. Använd en säkerhetskopia av det här kontot, eller en som sparats utan konto, upp till 10 MB.",
     "file": "JSON-fil med säkerhetskopia",
     "reading": "Kontrollerar säkerhetskopian…",
     "summary": "{{transactions}} transaktioner och {{recurring}} återkommande regler i säkerhetskopian.",
@@ -904,7 +907,10 @@
     "invalid": "Ogiltig säkerhetskopia eller version som inte stöds. Inga data har ändrats.",
     "failed": "Det gick inte att bekräfta återställningen. Du kan försöka igen utan att duplicera data.",
     "success": "Återställningen är klar: {{transactions}} transaktioner och {{recurring}} återkommande regler har lagts till.",
-    "onlyAdds": "Återställningen lägger bara till transaktioner som saknas: befintliga lämnas orörda."
+    "onlyAdds": "Återställningen lägger bara till transaktioner som saknas: befintliga lämnas orörda.",
+    "code": "Säkerhetskopians kod",
+    "codeHelp": "Den här säkerhetskopian skyddas av koden som skyddade dina data när den sparades.",
+    "open": "Öppna"
   },
   "planning": {
     "loadError": "Budgetar, återkommande regler eller inställningar är inte tillgängliga. Försök igen innan du redigerar dem.",
@@ -965,7 +971,9 @@
     "pendingReady_one": "1 offlinetransaktion är redo att synkas.",
     "pendingReady_other": "{{count}} offlinetransaktioner är redo att synkas.",
     "syncNow": "Synka nu",
-    "pendingBadge": "I kö"
+    "pendingBadge": "I kö",
+    "logoutConfirm_one": "1 ändring har inte skickats än. Om du loggar ut nu går den förlorad. Logga ut ändå?",
+    "logoutConfirm_other": "{{count}} ändringar har inte skickats än. Om du loggar ut nu går de förlorade. Logga ut ändå?"
   },
   "privacy": {
     "hideAmounts": "Dölj belopp",
@@ -1101,7 +1109,9 @@
       "partial": "Allt kunde inte flyttas ({{count}} poster kvar). Dina data stannar på den här enheten: försök igen.",
       "failed": "Flytten misslyckades. Dina data stannar på den här enheten: försök igen.",
       "offline": "Du är offline. Anslut till internet för att flytta dina data till ditt konto.",
-      "lockedDescription": "Du har använt Ducat på den här enheten utan konto och data är skyddade med en kod. Ange den för att flytta dem till ditt konto."
+      "lockedDescription": "Du har använt Ducat på den här enheten utan konto och data är skyddade med en kod. Ange den för att flytta dem till ditt konto.",
+      "notMine": "Inte mina",
+      "otherOwner": "De här uppgifterna har angetts med en annan e-postadress. Om de inte är dina, välj ”Inte mina”: de stannar på enheten för den som angav dem."
     },
     "profile": {
       "subtitle": "Du använder Ducat utan konto: dina data sparas bara här. Kom ihåg att göra en säkerhetskopia då och då.",
@@ -1122,7 +1132,8 @@
       "body": "Utan konto finns dina data bara på den här enheten: en säkerhetskopia skyddar dem om du tappar bort eller återställer den.",
       "save": "Spara kopia",
       "later": "Senare",
-      "saved": "Säkerhetskopia sparad."
+      "saved": "Säkerhetskopia sparad.",
+      "bodyVolatile": "Den här webbläsaren kan radera data för webbplatser som du inte öppnar på ett tag, och dina data finns bara här. Spara en säkerhetskopia då och då, eller använd Ducat-appen för iPhone, Mac eller Windows."
     },
     "lock": {
       "title": "Lås upp {{app}}",
@@ -1148,7 +1159,7 @@
       "current": "Nuvarande kod",
       "new": "Ny kod",
       "confirm": "Upprepa koden",
-      "rule": "Minst {{min}} tecken.",
+      "rule": "Minst {{min}} tecken, inte bara siffror.",
       "tooShort": "Koden måste ha minst {{min}} tecken.",
       "mismatch": "Koderna stämmer inte överens.",
       "currentRequired": "Ange nuvarande kod.",
@@ -1159,7 +1170,16 @@
       "saving": "Sparar…",
       "enabled": "Kod på: data är krypterade.",
       "changed": "Koden har bytts.",
-      "removed": "Koden har tagits bort."
+      "removed": "Koden har tagits bort.",
+      "onlyDigits": "Använd även bokstäver eller symboler: en kod med bara siffror är lätt att gissa."
+    },
+    "biometric": {
+      "title": "Öppna med {{method}}",
+      "summary": "Använd {{method}} i stället för koden på den här enheten. Koden fungerar fortfarande.",
+      "reason": "Öppna dina data i {{app}}",
+      "enabled": "{{method}} har aktiverats för dina data.",
+      "error": "Det gick inte att aktivera {{method}}. Använd koden.",
+      "expired": "Koden har ändrats: ange den för att öppna dina data."
     }
   }
 }

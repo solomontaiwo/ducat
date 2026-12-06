@@ -90,7 +90,10 @@
     "emailChangeError": "Adresa de e-mail nu a putut fi schimbată. Verifică datele și încearcă din nou.",
     "deletePasswordRequired": "Introdu parola curentă înainte de a șterge contul.",
     "sessionExpired": "Sesiunea nu este suficient de recentă. Autentifică-te din nou și reîncearcă.",
-    "deleteError": "Ștergerea nu a reușit. Nu au fost șterse date locale."
+    "deleteError": "Ștergerea nu a reușit. Nu au fost șterse date locale.",
+    "keepCopy": "Păstrează o copie pe acest dispozitiv",
+    "keepCopyHint": "Tranzacțiile, elementele recurente, bugetele și preferințele tale rămân aici, fără cont. Poți folosi în continuare Ducat pe acest dispozitiv.",
+    "keepCopyError": "Datele nu au putut fi copiate pe acest dispozitiv. Contul nu a fost șters."
   },
   "searchTransactions": "Caută după descriere, categorie sau sumă",
   "type": "Tip",
@@ -898,7 +901,7 @@
   "backupRestore": {
     "title": "Restabilește copia de siguranță",
     "rowSummary": "Importă o copie de siguranță JSON a acestui cont",
-    "description": "Adaugă doar tranzacțiile și regulile recurente care lipsesc. Datele existente sunt păstrate. Folosește o copie de siguranță a aceluiași cont, de până la 10 MB.",
+    "description": "Adaugă doar tranzacțiile și regulile recurente care lipsesc. Datele existente sunt păstrate. Folosește o copie de siguranță a acestui cont sau una salvată fără cont, de până la 10 MB.",
     "file": "Fișier de copie de siguranță JSON",
     "reading": "Se verifică copia de siguranță…",
     "summary": "În copia de siguranță: {{transactions}} tranzacții și {{recurring}} reguli recurente.",
@@ -911,7 +914,10 @@
     "invalid": "Copie de siguranță invalidă sau versiune neacceptată. Nu au fost modificate date.",
     "failed": "Restabilirea nu a putut fi confirmată. Poți încerca din nou fără a duplica datele.",
     "success": "Restabilire încheiată: {{transactions}} tranzacții și {{recurring}} reguli recurente adăugate.",
-    "onlyAdds": "Restabilirea adaugă doar tranzacțiile care lipsesc: cele existente rămân neatinse."
+    "onlyAdds": "Restabilirea adaugă doar tranzacțiile care lipsesc: cele existente rămân neatinse.",
+    "code": "Codul copiei de siguranță",
+    "codeHelp": "Această copie este protejată de codul care proteja datele când a fost salvată.",
+    "open": "Deschide"
   },
   "planning": {
     "loadError": "Bugetele, regulile recurente sau preferințele nu sunt disponibile. Încearcă din nou înainte de a le edita.",
@@ -976,7 +982,10 @@
     "pendingReady_few": "{{count}} tranzacții offline sunt gata de sincronizare.",
     "pendingReady_other": "{{count}} de tranzacții offline sunt gata de sincronizare.",
     "syncNow": "Sincronizează acum",
-    "pendingBadge": "În coadă"
+    "pendingBadge": "În coadă",
+    "logoutConfirm_one": "1 modificare nu a fost încă trimisă. Dacă te deconectezi acum, se va pierde. Te deconectezi oricum?",
+    "logoutConfirm_few": "{{count}} modificări nu au fost încă trimise. Dacă te deconectezi acum, se vor pierde. Te deconectezi oricum?",
+    "logoutConfirm_other": "{{count}} de modificări nu au fost încă trimise. Dacă te deconectezi acum, se vor pierde. Te deconectezi oricum?"
   },
   "privacy": {
     "hideAmounts": "Ascunde sumele",
@@ -1118,7 +1127,9 @@
       "partial": "Nu s-a putut muta totul ({{count}} elemente rămase). Datele rămân pe acest dispozitiv: încearcă din nou.",
       "failed": "Mutarea nu a reușit. Datele rămân pe acest dispozitiv: încearcă din nou.",
       "offline": "Ești offline. Conectează-te la internet ca să muți datele în contul tău.",
-      "lockedDescription": "Ai folosit Ducat pe acest dispozitiv fără cont, iar datele sunt protejate cu un cod. Introdu-l pentru a le muta în contul tău."
+      "lockedDescription": "Ai folosit Ducat pe acest dispozitiv fără cont, iar datele sunt protejate cu un cod. Introdu-l pentru a le muta în contul tău.",
+      "notMine": "Nu sunt ale mele",
+      "otherOwner": "Aceste date au fost introduse cu alt e-mail. Dacă nu sunt ale tale, alege „Nu sunt ale mele”: rămân pe dispozitiv pentru cine le-a introdus."
     },
     "profile": {
       "subtitle": "Folosești Ducat fără cont: datele sunt salvate doar aici. Nu uita să faci din când în când o copie de siguranță.",
@@ -1139,7 +1150,8 @@
       "body": "Fără cont, datele există doar pe acest dispozitiv: un fișier de backup le protejează dacă îl pierzi sau îl resetezi.",
       "save": "Salvează backup",
       "later": "Mai târziu",
-      "saved": "Backup salvat."
+      "saved": "Backup salvat.",
+      "bodyVolatile": "Acest browser poate șterge datele site-urilor pe care nu le deschizi o vreme, iar datele tale există doar aici. Salvează din când în când un fișier de rezervă sau folosește aplicația Ducat pentru iPhone, Mac sau Windows."
     },
     "lock": {
       "title": "Deblochează {{app}}",
@@ -1165,7 +1177,7 @@
       "current": "Codul actual",
       "new": "Cod nou",
       "confirm": "Repetă codul",
-      "rule": "Cel puțin {{min}} caractere.",
+      "rule": "Cel puțin {{min}} caractere, nu doar cifre.",
       "tooShort": "Codul trebuie să aibă cel puțin {{min}} caractere.",
       "mismatch": "Cele două coduri nu coincid.",
       "currentRequired": "Introdu codul actual.",
@@ -1176,7 +1188,16 @@
       "saving": "Se salvează…",
       "enabled": "Cod activ: datele sunt criptate.",
       "changed": "Cod schimbat.",
-      "removed": "Cod eliminat."
+      "removed": "Cod eliminat.",
+      "onlyDigits": "Folosește și litere sau simboluri: un cod format doar din cifre e ușor de ghicit."
+    },
+    "biometric": {
+      "title": "Deschide cu {{method}}",
+      "summary": "Folosește {{method}} în locul codului pe acest dispozitiv. Codul funcționează în continuare.",
+      "reason": "Deschide-ți datele în {{app}}",
+      "enabled": "{{method}} a fost activat pentru datele tale.",
+      "error": "Nu s-a putut activa {{method}}. Folosește codul.",
+      "expired": "Codul a fost schimbat: introdu-l pentru a deschide datele."
     }
   }
 }

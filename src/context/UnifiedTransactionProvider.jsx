@@ -17,7 +17,9 @@ import { usePendingTransactions } from "../hooks/usePendingTransactions.js";
 import { readLocalValue } from "../utils/storage.js";
 import { wasLegacyDemoEnabled } from "../utils/legacyDemo.js";
 import { currentVault, setCurrentVault } from "../services/vaultSession.js";
-import { LOCAL_MODE_KEY, LOCAL_USER_ID, LOGOUT_EVENT, isLocalModeEnabled, setLocalModeEnabled } from "../utils/localMode.js";
+import {
+  LOCAL_MODE_KEY, LOCAL_USER_ID, LOGOUT_EVENT, claimLocalOwner, isLocalModeEnabled, setLocalModeEnabled,
+} from "../utils/localMode.js";
 import { isNetworkFailure } from "../utils/networkFailure.js";
 
 const OFFLINE_QUEUE_PREFIX = "ducat-offline-queue:";
@@ -65,9 +67,13 @@ const INERT_VALUE = Object.freeze({
   localItemCount: 0,
   localLocked: false,
   localProtected: false,
+  // Whether the browser promised to keep the local data (null: not known yet).
+  localPersistent: null,
   unlockLocal: async () => false,
+  unlockLocalWithKey: async () => false,
   protectLocal: async () => false,
   unprotectLocal: async () => false,
+  exportLocalKey: async () => null,
   startLocal: () => false,
   stopLocal: () => {},
   retryLocal: () => {},
@@ -86,11 +92,11 @@ const UnifiedTransactionContext = createContext({ ...INERT_VALUE, loading: true 
 const ACTION_KEYS = [
   "addTransaction", "updateTransaction", "deleteTransaction", "startLocal", "stopLocal", "retryLocal",
   "removeSamples", "clearLocalData", "syncOfflineQueue", "getTotalTransactionCount",
-  "unlockLocal", "protectLocal", "unprotectLocal",
+  "unlockLocal", "unlockLocalWithKey", "protectLocal", "unprotectLocal", "exportLocalKey",
 ];
 const STATUS_KEYS = [
   "loading", "ownerId", "isLocal", "isAuthenticated", "localError", "sampleCount", "localItemCount",
-  "localLocked", "localProtected",
+  "localLocked", "localProtected", "localPersistent",
   "canAddMoreTransactions", "maxTransactions", "pendingOfflineCount",
 ];
 
@@ -129,7 +135,7 @@ TransactionContexts.propTypes = {
 };
 
 // Wrapper for the signed-in (Supabase) provider
-const AccountTransactionWrapper = ({ children, stopLocal }) => {
+const AccountTransactionWrapper = ({ children, startLocal, stopLocal }) => {
   const { currentUser } = useAuth();
   const {
     transactions: serverTransactions,
@@ -587,7 +593,9 @@ const AccountTransactionWrapper = ({ children, stopLocal }) => {
     maxTransactions: Infinity,
     ownerId: currentUser.uid,
     isAuthenticated: true,
-    // Lets the import end the local mode once its data reached the account.
+    // Lets the import end the local mode once its data reached the account,
+    // and the account deletion continue in it with a copy of the data.
+    startLocal,
     stopLocal,
     pendingOfflineCount: pendingTransactions.length + pendingMutations.length,
     syncingOfflineQueue,
@@ -597,7 +605,7 @@ const AccountTransactionWrapper = ({ children, stopLocal }) => {
   }), [
     transactions, loading, isProcessing, addTransaction, addTransactionsBatch, updateTransaction, deleteTransaction,
     fetchAllTransactions, readCachedTransactions, fetchTransactionPage, getTotalTransactionCount, getTransactionTotals,
-    getFirstTransactionDate, recentRevision, rangeCache, currentUser.uid, stopLocal, pendingTransactions.length, pendingMutations.length, syncingOfflineQueue, offlineSyncFailed, lastOfflineSync, syncOfflineQueue,
+    getFirstTransactionDate, recentRevision, rangeCache, currentUser.uid, startLocal, stopLocal, pendingTransactions.length, pendingMutations.length, syncingOfflineQueue, offlineSyncFailed, lastOfflineSync, syncOfflineQueue,
   ]);
 
   return <TransactionContexts value={value}>{children}</TransactionContexts>;
@@ -610,7 +618,21 @@ const loadTransactionService = () => import("../services/transactionService.jsx"
  * local owner id), with writes that go straight to the store on this device.
  * Nothing waits for the network, so there is no offline queue.
  */
-const LocalTransactionWrapper = ({ children, store, startLocal, stopLocal, clearLocalData }) => {
+// Face ID keeps a copy of the data key on the device (iOS app only): it
+// follows the code, and goes away with it.
+const syncRememberedKey = async (store) => {
+  try {
+    const keychain = await import("../platform/localKeychain.js");
+    if (!keychain.isLocalBiometricEnabled()) return;
+    const key = await store.exportKey();
+    if (key) await keychain.rememberLocalKey(key);
+    else await keychain.forgetLocalKey();
+  } catch (error) {
+    console.warn("Unable to update the key remembered for Face ID", error);
+  }
+};
+
+const LocalTransactionWrapper = ({ children, store, persistent, startLocal, stopLocal, clearLocalData }) => {
   const {
     transactions,
     loading,
@@ -709,6 +731,7 @@ const LocalTransactionWrapper = ({ children, store, startLocal, stopLocal, clear
     if (store.isProtected()) await store.verifyPasscode(currentPasscode);
     await store.protect(passcode);
     setLocalProtected(store.isProtected());
+    await syncRememberedKey(store);
     return true;
   }, [store]);
 
@@ -716,8 +739,11 @@ const LocalTransactionWrapper = ({ children, store, startLocal, stopLocal, clear
     await store.verifyPasscode(currentPasscode);
     await store.unprotect();
     setLocalProtected(store.isProtected());
+    await syncRememberedKey(store);
     return true;
   }, [store]);
+
+  const exportLocalKey = useCallback(() => store.exportKey(), [store]);
 
   // Another tab may have added or removed the code.
   useEffect(() => { setLocalProtected(store.isProtected()); }, [store, recentRevision]);
@@ -745,8 +771,10 @@ const LocalTransactionWrapper = ({ children, store, startLocal, stopLocal, clear
     sampleCount,
     localItemCount,
     localProtected,
+    localPersistent: persistent,
     protectLocal,
     unprotectLocal,
+    exportLocalKey,
     startLocal,
     stopLocal,
     removeSamples,
@@ -754,7 +782,8 @@ const LocalTransactionWrapper = ({ children, store, startLocal, stopLocal, clear
   }), [
     transactions, loading, addTransaction, addTransactionsBatch, updateTransaction, deleteTransaction,
     fetchAllTransactions, readCachedTransactions, fetchTransactionPage, getTotalTransactionCount, getTransactionTotals,
-    getFirstTransactionDate, recentRevision, rangeCache, sampleCount, localItemCount, localProtected, protectLocal, unprotectLocal, startLocal, stopLocal, removeSamples, clearLocalData,
+    getFirstTransactionDate, recentRevision, rangeCache, sampleCount, localItemCount, localProtected, persistent,
+    protectLocal, unprotectLocal, exportLocalKey, startLocal, stopLocal, removeSamples, clearLocalData,
   ]);
 
   return <TransactionContexts value={value}>{children}</TransactionContexts>;
@@ -767,6 +796,7 @@ const LocalTransactionWrapper = ({ children, store, startLocal, stopLocal, clear
  */
 const useLocalStore = (active, seedRequested, onSeeded) => {
   const [state, setState] = useState({ store: null, error: false, locked: false });
+  const [persistent, setPersistent] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const seedRef = useRef(seedRequested);
   seedRef.current = seedRequested;
@@ -792,7 +822,11 @@ const useLocalStore = (active, seedRequested, onSeeded) => {
         await seedSamples(store, tRef.current);
         onSeededRef.current?.();
       }
-      store.requestPersistence().catch(() => {});
+      // Without the browser's promise the data can be evicted: the backup
+      // reminder then asks more often (see LocalModeNotices).
+      store.requestPersistence()
+        .then((granted) => { if (!cancelled) setPersistent(Boolean(granted)); })
+        .catch(() => { if (!cancelled) setPersistent(false); });
       if (cancelled) return;
       opened = store;
       setCurrentVault(store);
@@ -822,7 +856,15 @@ const useLocalStore = (active, seedRequested, onSeeded) => {
     setAttempt((value) => value + 1);
     return true;
   }, []);
-  return { ...state, retry, unlock };
+  // The same with the data key remembered for Face ID; one that no longer
+  // fits throws `local-wrong-key`.
+  const unlockWithKey = useCallback(async (key) => {
+    const { getLocalStore } = await import("../services/localStore.js");
+    await getLocalStore({ key });
+    setAttempt((value) => value + 1);
+    return true;
+  }, []);
+  return { ...state, persistent, retry, unlock, unlockWithKey };
 };
 
 // Main unified provider
@@ -852,13 +894,8 @@ export const UnifiedTransactionProvider = ({ children }) => {
   // local mode ends only once the data is gone: after a failure it stays open.
   const clearLocalData = useCallback(async () => {
     try {
-      const [{ localBackend }, { releaseLocalStore }] = await Promise.all([
-        import("../utils/localArchive.js"),
-        import("../services/localStore.js"),
-      ]);
-      await localBackend().clear();
-      stopLocal();
-      await releaseLocalStore();
+      const { deleteLocalData } = await import("../services/localStore.js");
+      await deleteLocalData({ onCleared: stopLocal });
       return true;
     } catch (error) {
       console.error("Unable to delete the local data", error);
@@ -896,12 +933,27 @@ export const UnifiedTransactionProvider = ({ children }) => {
   const localActive = isReady && localEnabled && (!currentUser || Boolean(currentUser.pending));
   const local = useLocalStore(localActive, seedRequested, () => setSeedRequested(false));
 
+  // The data entered here belongs to whoever is confirming a sign-up from the
+  // local mode, or signs in from it: the offer to move it is addressed to them.
+  const claimEmail = currentUser?.email;
+  const claimPending = Boolean(currentUser?.pending);
+  const claimVerified = Boolean(currentUser?.emailVerified);
+  useEffect(() => {
+    if (!localEnabled || !claimEmail) return;
+    if (claimPending) claimLocalOwner(claimEmail, { replace: true });
+    else if (claimVerified) claimLocalOwner(claimEmail);
+  }, [localEnabled, claimEmail, claimPending, claimVerified]);
+
   const hasUser = Boolean(currentUser);
   const inertValue = useMemo(() => {
     const base = { ...INERT_VALUE, startLocal, stopLocal, clearLocalData };
     if (!isReady) return { ...base, loading: true };
     if (localActive) {
-      if (local.locked) return { ...base, isLocal: true, localLocked: true, localProtected: true, unlockLocal: local.unlock };
+      if (local.locked) {
+        return {
+          ...base, isLocal: true, localLocked: true, localProtected: true, unlockLocal: local.unlock, unlockLocalWithKey: local.unlockWithKey,
+        };
+      }
       return local.error
         ? { ...base, isLocal: true, localError: true, retryLocal: local.retry }
         : { ...base, isLocal: true, loading: true };
@@ -910,12 +962,12 @@ export const UnifiedTransactionProvider = ({ children }) => {
     // listener is opened and the UI sees an empty, authenticated state.
     if (hasUser) return { ...base, isAuthenticated: true };
     return base;
-  }, [isReady, localActive, local.locked, local.unlock, local.error, local.retry, hasUser, startLocal, stopLocal, clearLocalData]);
+  }, [isReady, localActive, local.locked, local.unlock, local.unlockWithKey, local.error, local.retry, hasUser, startLocal, stopLocal, clearLocalData]);
 
   if (isReady && currentUser?.emailVerified) {
     return (
       <TransactionProvider>
-        <AccountTransactionWrapper stopLocal={stopLocal}>
+        <AccountTransactionWrapper startLocal={startLocal} stopLocal={stopLocal}>
           {children}
         </AccountTransactionWrapper>
       </TransactionProvider>
@@ -925,7 +977,13 @@ export const UnifiedTransactionProvider = ({ children }) => {
   if (localActive && local.store) {
     return (
       <TransactionProvider userId={LOCAL_USER_ID}>
-        <LocalTransactionWrapper store={local.store} startLocal={startLocal} stopLocal={stopLocal} clearLocalData={clearLocalData}>
+        <LocalTransactionWrapper
+          store={local.store}
+          persistent={local.persistent}
+          startLocal={startLocal}
+          stopLocal={stopLocal}
+          clearLocalData={clearLocalData}
+        >
           {children}
         </LocalTransactionWrapper>
       </TransactionProvider>
@@ -937,12 +995,14 @@ export const UnifiedTransactionProvider = ({ children }) => {
 
 AccountTransactionWrapper.propTypes = {
   children: PropTypes.node.isRequired,
+  startLocal: PropTypes.func.isRequired,
   stopLocal: PropTypes.func.isRequired,
 };
 
 LocalTransactionWrapper.propTypes = {
   children: PropTypes.node.isRequired,
   store: PropTypes.object.isRequired,
+  persistent: PropTypes.bool,
   startLocal: PropTypes.func.isRequired,
   stopLocal: PropTypes.func.isRequired,
   clearLocalData: PropTypes.func.isRequired,
