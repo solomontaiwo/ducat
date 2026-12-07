@@ -1395,10 +1395,10 @@ test("numbers align horizontally and vertically across Overview and Insights", a
 
   // The category amounts in "Where your money goes" (including "Altre categorie",
   // which has no chevron) right-align vertically in the same column. On the
-  // Duo's inner screen in landscape the card shows three categories and
-  // "Altre categorie", so the overview fits the screen.
+  // Duo's inner screen in landscape the card caps total rows at three (two
+  // categories plus "Altre categorie"), so the overview fits the screen.
   const spendingAmounts = page.locator(".spending-card .spending-figures [data-amount='true']");
-  await expect(spendingAmounts).toHaveCount(4);
+  await expect(spendingAmounts).toHaveCount(3);
   const spendingRights = await spendingAmounts.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().right));
   expect(Math.max(...spendingRights) - Math.min(...spendingRights)).toBeLessThan(2);
 
