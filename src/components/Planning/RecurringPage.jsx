@@ -60,8 +60,6 @@ const RecurringPage = ({ embedded = false, active = true }) => {
   const fitScreen = useFitScreen();
   const isEmpty = ready && recurring.length === 0;
   const emptyFit = useFitRows({ enabled: fitScreen && active && isEmpty, rowHeight: 1, minRows: 0 });
-  const columnsFit = useFitRows({ enabled: fitScreen && active && !isEmpty, rowHeight: 1, minRows: 0 });
-  const fitColumnsHeight = fitScreen && !isEmpty && columnsFit.available >= 280 ? columnsFit.available : undefined;
 
   const editCategories = useMemo(() => {
     if (!editing) return [];
@@ -243,11 +241,7 @@ const RecurringPage = ({ embedded = false, active = true }) => {
         </section>
       )}
 
-      <div
-        ref={columnsFit.ref}
-        className="recurring-columns space-y-5 md:space-y-6"
-        style={fitColumnsHeight ? { height: fitColumnsHeight } : undefined}
-      >
+      <div className="recurring-columns space-y-5 md:space-y-6">
       {upcoming.length > 0 && (
         <section className="space-y-2" aria-labelledby="recurring-upcoming">
           <h2 id="recurring-upcoming" className="px-1 font-sans text-[13px] font-bold uppercase tracking-wide text-muted-foreground">

@@ -20,7 +20,7 @@ import { useTransactionRange } from "../../hooks/useTransactionRange.js";
 import { calculateStats } from "../../utils/statsUtils.jsx";
 import { todayDateKey } from "../../utils/dateUtils.js";
 import { hapticSuccess, hapticTap } from "../../platform/haptics.js";
-import { useFitRows, useFitScreen } from "../../hooks/useFitRows.js";
+import { useFitScreen } from "../../hooks/useFitRows.js";
 import { cn } from "../../lib/utils.js";
 
 const toInput = (minor, language, currency) => {
@@ -154,8 +154,6 @@ const BudgetsPage = ({ embedded = false, active = true }) => {
   const hasSuggestions = categories.some(({ value }) => !values[value] && suggestLimitMinor(averages[value]));
   const showSavePill = active && (isDirty || saving);
   const fitScreen = useFitScreen();
-  const listFit = useFitRows({ enabled: fitScreen && active, rowHeight: 1, minRows: 0 });
-  const fitListMaxHeight = fitScreen && listFit.available >= 240 ? listFit.available : undefined;
 
   return (
     <div
@@ -198,11 +196,7 @@ const BudgetsPage = ({ embedded = false, active = true }) => {
           </div>
         </section>
 
-        <ul
-          ref={listFit.ref}
-          className="budget-categories surface divide-y divide-border px-4"
-          style={fitListMaxHeight ? { maxHeight: fitListMaxHeight } : undefined}
-        >
+        <ul className="budget-categories surface divide-y divide-border px-4">
           {categories.map(({ value, label }) => {
             const average = averages[value];
             const suggestion = suggestLimitMinor(average);
