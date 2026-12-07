@@ -35,7 +35,7 @@ import HeaderProfileButton from "../Layout/HeaderProfileButton.jsx";
 import HeaderPrivacyButton from "../Layout/HeaderPrivacyButton.jsx";
 import PullToRefresh from "../ui/PullToRefresh.jsx";
 import Sheet from "../ui/sheet";
-import { useFitRows, useFitScreen } from "../../hooks/useFitRows.js";
+import { useFitScreen } from "../../hooks/useFitRows.js";
 import { FiChevronLeft, FiChevronRight, FiDownload, FiFileText, FiGrid } from "react-icons/fi";
 
 // "Last month" is one tap back on the month switcher, so it needs no chip of its own.
@@ -256,8 +256,6 @@ const TransactionAnalytics = () => {
   // While a period loads, the header and the period controls stay: only the figures wait.
   const showSkeleton = contextLoading || isLoadingAnalyticsData;
   const fitScreen = useFitScreen();
-  const contentFit = useFitRows({ enabled: fitScreen && !showSkeleton, rowHeight: 1, minRows: 0 });
-  const fitContentHeight = fitScreen && contentFit.available >= 320 ? contentFit.available : undefined;
 
   const savingsRate = stats.totalIncome > 0 ? extendedStats.savingsRate ?? 0 : null;
 
@@ -430,11 +428,7 @@ const TransactionAnalytics = () => {
         />
       </section>
 
-      <div
-        ref={contentFit.ref}
-        className="analytics-content space-y-5 md:space-y-6"
-        style={fitContentHeight ? { height: fitContentHeight } : undefined}
-      >
+      <div className="analytics-content space-y-5 md:space-y-6">
       {projection && (
         <section className="analytics-projection surface space-y-3 p-5 sm:p-6" aria-labelledby="projection-title" data-testid="month-projection-detail">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">

@@ -34,7 +34,7 @@ import { useOptionalLocation } from "../../router/RouterProvider";
 import { useAddTransaction } from "../../context/AddTransactionContext.jsx";
 import QuickAddForm from "../Dashboard/QuickAddForm.jsx";
 import FitRoom from "../ui/FitRoom.jsx";
-import { useFitRows, useFitScreen } from "../../hooks/useFitRows.js";
+import { useFitScreen } from "../../hooks/useFitRows.js";
 import { cn } from "../../lib/utils.js";
 
 const EMPTY_ROWS = [];
@@ -360,8 +360,6 @@ const TransactionList = () => {
   }, [fetchTransactionPage, hasMore, isLoadingInitial, pageReady, pageCursor, pageFilters, sortBy, t]);
 
   const loading = authLoading || (isLoadingInitial && allLoadedTransactions.length === 0 && transactions.length === 0);
-  const listFit = useFitRows({ enabled: fitScreen && !loading && Boolean(userId), rowHeight: 1, minRows: 0 });
-  const fitListMaxHeight = fitScreen && listFit.available >= 220 ? listFit.available : undefined;
   const sentinelRef = useRef(null);
 
   useEffect(() => {
@@ -371,14 +369,14 @@ const TransactionList = () => {
           handleLoadMore();
         }
       },
-      { root: fitListMaxHeight ? listFit.ref.current : null, threshold: 0.1, rootMargin: "100px" }
+      { threshold: 0.1, rootMargin: "100px" }
     );
     const currentRef = sentinelRef.current;
     if (currentRef) observer.observe(currentRef);
     return () => {
       if (currentRef) observer.unobserve(currentRef);
     };
-  }, [hasSearch, hasMore, isLoadingMore, allLoadedTransactions.length, handleLoadMore, fitListMaxHeight, listFit.ref]);
+  }, [hasSearch, hasMore, isLoadingMore, allLoadedTransactions.length, handleLoadMore]);
 
   // Keep the side panel in sync with the list (edits, deletions, period changes).
   useEffect(() => {
@@ -736,11 +734,7 @@ const TransactionList = () => {
           </div>
         )}
 
-        <div
-          ref={listFit.ref}
-          className={cn("transactions-scroll-pane space-y-5 pb-6", fitListMaxHeight && "overflow-y-auto pb-2")}
-          style={fitListMaxHeight ? { maxHeight: fitListMaxHeight } : undefined}
-        >
+        <div className="transactions-scroll-pane space-y-5 pb-6">
           <TransactionGroups
             filteredTransactions={filteredTransactions}
             groupedTransactions={groupedTransactions}

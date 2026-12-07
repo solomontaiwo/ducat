@@ -77,6 +77,8 @@ describe("iPhone Duo viewport-fit layouts", () => {
     expect(layoutCss).toContain(".analytics-fit .analytics-content");
     expect(layoutCss).toContain(".analytics-fit .analytics-category-scroll");
     expect(layoutCss).toContain(".plan-top-bar");
+    expect(layoutCss).toContain("grid-row: 1;");
+    expect(layoutCss).toContain("select.chip");
     expect(layoutCss).toContain(".recurring-fit .recurring-columns");
     expect(layoutCss).toContain(".budgets-fit .budget-categories");
     expect(layoutCss).toContain(".transactions-fit .transactions-sidebar");

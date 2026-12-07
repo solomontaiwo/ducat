@@ -52,7 +52,7 @@ const TransactionFilters = ({
         </p>
       )}
 
-      <div className="scroll-row-bleed flex items-center gap-2 overflow-x-auto overflow-y-hidden pb-1 scrollbar-none md:mx-0 md:flex-wrap md:px-0" data-swipe-ignore="true">
+      <div className="scroll-row-bleed flex items-center gap-2 overflow-x-auto overflow-y-hidden pb-1 scrollbar-none sm:mx-0 sm:flex-wrap sm:px-0" data-swipe-ignore="true">
         {TYPE_FILTERS.map((type) => (
           <button
             key={type}
