@@ -6,12 +6,14 @@ import WebKit
 /// WebView background adaptive to light/dark system appearance.
 class MainViewController: CAPBridgeViewController {
     private var pageBackgroundObservation: NSKeyValueObservation?
+    private var webViewLoadingObservation: NSKeyValueObservation?
     private var initialWebViewBottomConstraint: NSLayoutConstraint?
     /// The web view ends at the keyboard through the keyboard layout guide.
     private var keyboardBottomConstraint: NSLayoutConstraint?
     /// Used instead while the guide reports no usable frame.
     private var fallbackBottomConstraint: NSLayoutConstraint?
     private var keyboardGuideObserver: NSObjectProtocol?
+    private var lastReportedContainerSize: CGSize?
 
     deinit {
         if let keyboardGuideObserver {
@@ -63,6 +65,13 @@ class MainViewController: CAPBridgeViewController {
         }
         if ProcessInfo.processInfo.isiOSAppOnMac {
             disableKeyboardResizeOnMac()
+        } else if #available(iOS 17.0, *) {
+            webViewLoadingObservation = webView?.observe(\.isLoading, options: [.new]) { [weak self] _, change in
+                guard change.newValue == false else { return }
+                DispatchQueue.main.async {
+                    self?.syncContainerSize(force: true)
+                }
+            }
         }
     }
 
@@ -82,13 +91,17 @@ class MainViewController: CAPBridgeViewController {
             fallbackBottomConstraint = webView.bottomAnchor.constraint(equalTo: container.bottomAnchor)
             keyboardBottomConstraint?.isActive = true
             followKeyboardGuideIfUsable()
+            syncContainerSize()
             if keyboardGuideObserver == nil {
                 keyboardGuideObserver = NotificationCenter.default.addObserver(
                     forName: UIResponder.keyboardWillChangeFrameNotification,
                     object: nil,
                     queue: .main
                 ) { [weak self] _ in
-                    MainActor.assumeIsolated { self?.followKeyboardGuideIfUsable() }
+                    MainActor.assumeIsolated {
+                        self?.followKeyboardGuideIfUsable()
+                        self?.syncContainerSize()
+                    }
                 }
             }
         }
@@ -100,6 +113,26 @@ class MainViewController: CAPBridgeViewController {
     override open func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         followKeyboardGuideIfUsable()
+        syncContainerSize()
+    }
+
+    /// Reports the unshrunk container bounds to the web app so `--keyboard-inset`
+    /// never double-counts a keyboard the WebView already shrank for (e.g. when a
+    /// notification-opened sheet auto-focuses an input and shrinks the WebView
+    /// before Capacitor's async `keyboardWillShow` reaches JS).
+    private func syncContainerSize(force: Bool = false) {
+        guard #available(iOS 17.0, *), !ProcessInfo.processInfo.isiOSAppOnMac,
+              let webView, let container = webView.superview else { return }
+        let width = Int(container.bounds.width.rounded())
+        let height = Int(container.bounds.height.rounded())
+        guard width > 0, height > 0 else { return }
+        let size = CGSize(width: width, height: height)
+        if !force, lastReportedContainerSize == size { return }
+        lastReportedContainerSize = size
+        webView.evaluateJavaScript(
+            "document.documentElement.dataset.containerWidth='\(width)';document.documentElement.dataset.containerHeight='\(height)';",
+            completionHandler: nil
+        )
     }
 
     /// When the iPhone Duo moves the app between its screens (or rotates it),

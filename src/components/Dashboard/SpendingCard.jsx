@@ -21,7 +21,7 @@ const BAR_TONE = { ok: "bg-primary", near: "bg-warning", over: "bg-warning-stron
  * share, and every category with a limit shown against it. One card instead
  * of a spending card and a budget card about the same categories.
  */
-const SpendingCard = ({ breakdown, totalExpense, loading, isCurrentMonth, startDate, endDate, monthParam, maxVisible = MAX_VISIBLE_CATEGORIES }) => {
+const SpendingCard = ({ breakdown, totalExpense, loading, isCurrentMonth, startDate, endDate, monthParam, maxVisible = MAX_VISIBLE_CATEGORIES, capTotal = false }) => {
   const { t, i18n } = useTranslation();
   const { budgets } = usePlanning();
 
@@ -29,9 +29,14 @@ const SpendingCard = ({ breakdown, totalExpense, loading, isCurrentMonth, startD
     const limits = budgetRows(budgets, breakdown, (category) => t(`categories.${category}`, { defaultValue: category }));
     const budgetByCategory = new Map(limits.map((row) => [row.category, row]));
     const ranked = Object.entries(breakdown).filter(([, amount]) => amount > 0).sort(([, first], [, second]) => second - first);
-    // Every budgeted category stays visible; the others fill up to four rows.
+    // Every budgeted category stays visible; the others fill up to `maxVisible`.
+    // When `capTotal` is set (compact fit screens), reserve one slot for
+    // "Other categories" so the card does not exceed `maxVisible` total rows.
     const others = ranked.filter(([category]) => !budgetByCategory.has(category));
-    const freeSlots = Math.max(0, maxVisible - limits.length);
+    const unbudgetedSlots = Math.max(0, maxVisible - limits.length);
+    const freeSlots = capTotal && others.length > unbudgetedSlots && unbudgetedSlots > 0
+      ? unbudgetedSlots - 1
+      : unbudgetedSlots;
     const shown = new Set([...budgetByCategory.keys(), ...others.slice(0, freeSlots).map(([category]) => category)]);
     const list = [...shown]
       .map((category) => ({ category, amount: breakdown[category] || 0, budget: budgetByCategory.get(category) || null }))
@@ -44,7 +49,7 @@ const SpendingCard = ({ breakdown, totalExpense, loading, isCurrentMonth, startD
       color: CATEGORY_COLORS[index % CATEGORY_COLORS.length],
       percentage: totalExpense ? (item.amount / totalExpense) * 100 : 0,
     }));
-  }, [budgets, breakdown, totalExpense, t, maxVisible]);
+  }, [budgets, breakdown, totalExpense, t, maxVisible, capTotal]);
 
   const hasBudgets = rows.some((row) => row.budget);
   const hasSpending = rows.some((row) => row.amount > 0);
@@ -158,6 +163,7 @@ SpendingCard.propTypes = {
   endDate: PropTypes.instanceOf(Date),
   monthParam: PropTypes.string.isRequired,
   maxVisible: PropTypes.number,
+  capTotal: PropTypes.bool,
 };
 
 export default memo(SpendingCard);

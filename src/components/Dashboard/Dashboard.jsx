@@ -125,7 +125,9 @@ const Dashboard = () => {
   // as many movements as fit; what a short list leaves free shows the month's
   // figures, and the rest of the cycle sits beside it.
   const fitScreen = useFitScreen();
-  const recentFit = useFitRows({ enabled: fitScreen && !isLoading, rowHeight: RECENT_ROW, minRows: 3 });
+  const landscape = useMediaQuery({ query: "(orientation: landscape)" });
+  const shortScreen = useMediaQuery({ query: "(max-height: 740px) and (max-width: 1023.98px)" });
+  const recentFit = useFitRows({ enabled: fitScreen && !isLoading, rowHeight: RECENT_ROW, minRows: landscape ? 2 : 3 });
   const recentLimit = fitScreen && recentFit.rows ? recentFit.rows : 3;
   const recentShown = Math.min(recentLimit, monthTransactions.length);
   // What a short list leaves free: first the quick entry, then the figures.
@@ -133,7 +135,6 @@ const Dashboard = () => {
   const showQuickAdd = fitScreen && !isLoading && canAdd && recentSpare >= QUICK_ADD_HEIGHT;
   const showGlance = fitScreen && !isLoading && stats.transactionCount > 0
     && recentSpare - (showQuickAdd ? QUICK_ADD_HEIGHT : 0) >= GLANCE_HEIGHT;
-  const landscape = useMediaQuery({ query: "(orientation: landscape)" });
   const showPlan = fitScreen && isCurrentMonth && !isLoading;
   const showUpcoming = useMemo(
     () => isCurrentMonth && upcomingOccurrences(recurring, todayKey).length > 0,
@@ -244,7 +245,8 @@ const Dashboard = () => {
       startDate={startDate}
       endDate={endDate}
       monthParam={monthParam}
-      maxVisible={fitScreen && landscape ? 3 : undefined}
+      maxVisible={fitScreen ? (landscape ? 3 : 4) : (shortScreen ? 3 : undefined)}
+      capTotal={fitScreen || shortScreen}
     />
   );
 

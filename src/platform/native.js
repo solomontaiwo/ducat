@@ -73,27 +73,61 @@ export const startNativeShell = async ({ onActive, onInactive } = {}) => {
     });
 
     // The web view shrinks for the keyboard on most screens, but not on the
-    // iPhone Duo's outer one. The keyboard plugin still reports its height:
-    // whatever the web view did not give up is kept clear through
-    // `--keyboard-inset`, which dialogs and the onboarding subtract.
+    // iPhone Duo's outer one when the keyboard layout guide is unavailable.
+    // The keyboard plugin still reports its height: whatever the web view did
+    // not give up is kept clear through `--keyboard-inset`, which dialogs and
+    // the onboarding subtract.
     // `data-keyboard` tells the rest of the app the keyboard is up.
     const root = document.documentElement;
+    const expectedScreenHeight = () => {
+      const screenWidth = Number(window.screen?.width) || 0;
+      const screenHeight = Number(window.screen?.height) || 0;
+      const shortSide = Math.min(screenWidth, screenHeight);
+      const longSide = Math.max(screenWidth, screenHeight);
+      if (shortSide <= 0 || longSide <= 0) return 0;
+      // Match viewport width against the screen's sides rather than comparing
+      // innerWidth to innerHeight: on compact portrait screens (such as the
+      // iPhone Duo outer screen), the shrunk viewport can be wider than it is
+      // tall while the keyboard is up.
+      if (Math.abs(window.innerWidth - shortSide) <= 2) return longSide;
+      if (Math.abs(window.innerWidth - longSide) <= 2) return shortSide;
+      return 0;
+    };
+    const nativeContainerHeight = () => {
+      const width = Number(root.dataset.containerWidth) || 0;
+      const height = Number(root.dataset.containerHeight) || 0;
+      if (height <= 0) return 0;
+      if (width > 0 && Math.abs(width - window.innerWidth) > 2) return 0;
+      return height;
+    };
     let keyboardHeight = 0;
     let settled = false;
-    let fullHeight = window.innerHeight;
     let lastWidth = window.innerWidth;
+    let fullHeight = Math.max(window.innerHeight, expectedScreenHeight());
+    const syncFullHeight = () => {
+      if (window.innerWidth !== lastWidth) {
+        lastWidth = window.innerWidth;
+        fullHeight = Math.max(window.innerHeight, expectedScreenHeight());
+      } else {
+        // Never shrink `fullHeight` at constant width: on iOS 17+ the native
+        // keyboard layout guide can shrink the WebView and fire `resize` before
+        // Capacitor's async `keyboardWillShow` reaches JS.
+        fullHeight = Math.max(fullHeight, window.innerHeight, expectedScreenHeight());
+      }
+    };
     const applyInset = () => {
-      const shrunk = Math.max(0, fullHeight - window.innerHeight);
+      const nativeHeight = nativeContainerHeight();
+      const baseline = nativeHeight > 0
+        ? nativeHeight
+        : Math.max(fullHeight, expectedScreenHeight());
+      const shrunk = Math.max(0, baseline - window.innerHeight);
       const inset = keyboardHeight > 0 ? Math.max(0, keyboardHeight - shrunk) : 0;
       // A web view that shrank by most of the keyboard needs no help.
       root.style.setProperty("--keyboard-inset", `${shrunk > keyboardHeight / 2 ? 0 : Math.round(inset)}px`);
       revealFocusedField();
     };
     const onWillShow = (event) => {
-      if (!keyboardHeight) {
-        fullHeight = window.innerHeight;
-        lastWidth = window.innerWidth;
-      }
+      syncFullHeight();
       keyboardHeight = Number(event?.keyboardHeight) || keyboardHeight;
       root.dataset.keyboard = "open";
     };
@@ -107,8 +141,7 @@ export const startNativeShell = async ({ onActive, onInactive } = {}) => {
     const onHide = () => {
       keyboardHeight = 0;
       settled = false;
-      fullHeight = window.innerHeight;
-      lastWidth = window.innerWidth;
+      syncFullHeight();
       delete root.dataset.keyboard;
       root.style.setProperty("--keyboard-inset", "0px");
     };
@@ -116,16 +149,12 @@ export const startNativeShell = async ({ onActive, onInactive } = {}) => {
       // Width change while keyboard is open means rotation or Duo fold/unfold:
       // the pre-transition fullHeight is no longer valid, and the new
       // window.innerHeight may already be shrunk by the keyboard.
-      if (!keyboardHeight) {
-        fullHeight = window.innerHeight;
-        lastWidth = window.innerWidth;
-      } else if (window.innerWidth !== lastWidth) {
-        const expectedFull = window.innerWidth > window.innerHeight
-          ? Math.min(window.screen.width, window.screen.height)
-          : Math.max(window.screen.width, window.screen.height);
-        fullHeight = Math.max(window.innerHeight, expectedFull || 0);
-        lastWidth = window.innerWidth;
-        root.style.setProperty("--keyboard-inset", "0px");
+      const widthChanged = window.innerWidth !== lastWidth;
+      syncFullHeight();
+      if (!keyboardHeight) return;
+      if (widthChanged) {
+        if (settled) applyInset();
+        else root.style.setProperty("--keyboard-inset", "0px");
       } else if (settled) {
         applyInset();
       }
