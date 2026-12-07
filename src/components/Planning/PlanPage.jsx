@@ -63,47 +63,49 @@ const PlanPage = () => {
 
   return (
     <div className="page-shell plan-workspace">
-      <header className="mobile-glass-header flex items-center justify-between gap-2">
-        <h1 className="min-w-0 truncate pl-1 text-[1.75rem] font-extrabold leading-tight md:pl-0 md:text-3xl">
-          {t("navbar.plan")}
-        </h1>
-        <HeaderProfileButton />
-      </header>
+      <div className="plan-top-bar flex flex-col gap-3">
+        <header className="mobile-glass-header flex items-center justify-between gap-2">
+          <h1 className="min-w-0 truncate pl-1 text-[1.75rem] font-extrabold leading-tight md:pl-0 md:text-3xl">
+            {t("navbar.plan")}
+          </h1>
+          <HeaderProfileButton className="plan-profile-btn" />
+        </header>
 
-      <div
-        role="tablist"
-        aria-label={t("navbar.plan")}
-        className="plan-segmented segmented grid-cols-2"
-        onKeyDown={handleKeyDown}
-      >
-        <button
-          type="button"
-          role="tab"
-          id="plan-tab-recurring"
-          data-plan-tab="recurring"
-          aria-selected={section === "recurring"}
-          aria-controls="plan-panel-recurring"
-          tabIndex={section === "recurring" ? 0 : -1}
-          onClick={() => selectSection("recurring")}
-          className="flex items-center justify-center gap-1.5"
+        <div
+          role="tablist"
+          aria-label={t("navbar.plan")}
+          className="plan-segmented segmented grid-cols-2"
+          onKeyDown={handleKeyDown}
         >
-          <FiRepeat className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span className="truncate">{t("recurring.title")}</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          id="plan-tab-budgets"
-          data-plan-tab="budgets"
-          aria-selected={section === "budgets"}
-          aria-controls="plan-panel-budgets"
-          tabIndex={section === "budgets" ? 0 : -1}
-          onClick={() => selectSection("budgets")}
-          className="flex items-center justify-center gap-1.5"
-        >
-          <FiTarget className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span className="truncate">{t("budgets.title")}</span>
-        </button>
+          <button
+            type="button"
+            role="tab"
+            id="plan-tab-recurring"
+            data-plan-tab="recurring"
+            aria-selected={section === "recurring"}
+            aria-controls="plan-panel-recurring"
+            tabIndex={section === "recurring" ? 0 : -1}
+            onClick={() => selectSection("recurring")}
+            className="flex items-center justify-center gap-1.5"
+          >
+            <FiRepeat className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="truncate">{t("recurring.title")}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="plan-tab-budgets"
+            data-plan-tab="budgets"
+            aria-selected={section === "budgets"}
+            aria-controls="plan-panel-budgets"
+            tabIndex={section === "budgets" ? 0 : -1}
+            onClick={() => selectSection("budgets")}
+            className="flex items-center justify-center gap-1.5"
+          >
+            <FiTarget className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="truncate">{t("budgets.title")}</span>
+          </button>
+        </div>
       </div>
 
       {mountedSections.has("recurring") && (
@@ -113,7 +115,7 @@ const PlanPage = () => {
           aria-labelledby="plan-tab-recurring"
           hidden={section !== "recurring"}
         >
-          <RecurringPage embedded />
+          <RecurringPage embedded active={routeActive && section === "recurring"} />
         </div>
       )}
       {mountedSections.has("budgets") && (

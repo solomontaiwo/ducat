@@ -35,6 +35,7 @@ import HeaderProfileButton from "../Layout/HeaderProfileButton.jsx";
 import HeaderPrivacyButton from "../Layout/HeaderPrivacyButton.jsx";
 import PullToRefresh from "../ui/PullToRefresh.jsx";
 import Sheet from "../ui/sheet";
+import { useFitRows, useFitScreen } from "../../hooks/useFitRows.js";
 import { FiChevronLeft, FiChevronRight, FiDownload, FiFileText, FiGrid } from "react-icons/fi";
 
 // "Last month" is one tap back on the month switcher, so it needs no chip of its own.
@@ -254,12 +255,15 @@ const TransactionAnalytics = () => {
 
   // While a period loads, the header and the period controls stay: only the figures wait.
   const showSkeleton = contextLoading || isLoadingAnalyticsData;
+  const fitScreen = useFitScreen();
+  const contentFit = useFitRows({ enabled: fitScreen && !showSkeleton, rowHeight: 1, minRows: 0 });
+  const fitContentHeight = fitScreen && contentFit.available >= 320 ? contentFit.available : undefined;
 
   const savingsRate = stats.totalIncome > 0 ? extendedStats.savingsRate ?? 0 : null;
 
   return (
     <PullToRefresh onRefresh={handleRefresh} disabled={contextLoading || isLoadingAnalyticsData}>
-    <div className="page-shell analytics-workspace">
+    <div className={cn("page-shell analytics-workspace", fitScreen && "analytics-fit")}>
       {analyticsError && (
         <div role="alert" className="rounded-2xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
           {analyticsError}
@@ -292,7 +296,7 @@ const TransactionAnalytics = () => {
           <HeaderProfileButton className="ml-0.5" />
         </div>
       </header>
-      <div className="space-y-4">
+      <div className="analytics-controls space-y-3 sm:space-y-2.5">
         <Sheet
           open={exportSheetOpen}
           onOpenChange={setExportSheetOpen}
@@ -311,68 +315,70 @@ const TransactionAnalytics = () => {
             </Button>
           </div>
         </Sheet>
-        <div
-          role="radiogroup"
-          aria-label={t("analytics.period")}
-          className="scroll-row-bleed flex gap-2 overflow-x-auto overflow-y-hidden pb-1 scrollbar-none md:mx-0 md:flex-wrap md:px-0"
-          data-swipe-ignore="true"
-        >
-          {PERIODS.map((value) => (
-            <button
-              key={value}
-              type="button"
-              role="radio"
-              aria-checked={period === value}
-              className="chip"
-              onClick={() => {
-                if (value === "custom" && (!customRange.from || !customRange.to)) {
-                  const fallback = getPeriodRange("custom", customRange, startDay);
-                  setCustomRange({
-                    from: customRange.from || format(fallback.start, "yyyy-MM-dd"),
-                    to: customRange.to || format(fallback.end, "yyyy-MM-dd"),
-                  });
-                }
-                setPeriod(value);
-              }}
-            >
-              {t(`analytics.periods.${value}`)}
-            </button>
-          ))}
-        </div>
-        {period === "month" && (
-          <MonthSwitcher
-            month={monthRange.month}
-            onPrevious={monthRange.goToPrevious}
-            onNext={monthRange.goToNext}
-            canGoNext={monthRange.canGoNext}
-            size="sm"
-            className="-ml-2 w-fit"
-          />
-        )}
-        {period === "year" && (
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-1 py-0.5">
+        <div className="analytics-period-row flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+          <div
+            role="radiogroup"
+            aria-label={t("analytics.period")}
+            className="scroll-row-bleed flex gap-2 overflow-x-auto overflow-y-hidden pb-1 scrollbar-none sm:mx-0 sm:flex-wrap sm:px-0 sm:pb-0"
+            data-swipe-ignore="true"
+          >
+            {PERIODS.map((value) => (
               <button
+                key={value}
                 type="button"
-                aria-label={t("analytics.annual.prevYear")}
-                onClick={() => setSelectedYear((y) => y - 1)}
-                className="flex h-8 w-8 items-center justify-center rounded-full text-foreground transition hover:bg-muted"
+                role="radio"
+                aria-checked={period === value}
+                className="chip"
+                onClick={() => {
+                  if (value === "custom" && (!customRange.from || !customRange.to)) {
+                    const fallback = getPeriodRange("custom", customRange, startDay);
+                    setCustomRange({
+                      from: customRange.from || format(fallback.start, "yyyy-MM-dd"),
+                      to: customRange.to || format(fallback.end, "yyyy-MM-dd"),
+                    });
+                  }
+                  setPeriod(value);
+                }}
               >
-                <FiChevronLeft className="h-4 w-4" aria-hidden="true" />
+                {t(`analytics.periods.${value}`)}
               </button>
-              <span className="px-2 text-sm font-bold tabular-nums" data-testid="selected-year">{selectedYear}</span>
-              <button
-                type="button"
-                aria-label={t("analytics.annual.nextYear")}
-                disabled={selectedYear >= currentYear}
-                onClick={() => setSelectedYear((y) => Math.min(currentYear, y + 1))}
-                className="flex h-8 w-8 items-center justify-center rounded-full text-foreground transition hover:bg-muted disabled:opacity-40"
-              >
-                <FiChevronRight className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
+            ))}
           </div>
-        )}
+          {period === "month" && (
+            <MonthSwitcher
+              month={monthRange.month}
+              onPrevious={monthRange.goToPrevious}
+              onNext={monthRange.goToNext}
+              canGoNext={monthRange.canGoNext}
+              size="sm"
+              className="-ml-2 w-fit sm:ml-0"
+            />
+          )}
+          {period === "year" && (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-1 py-0.5">
+                <button
+                  type="button"
+                  aria-label={t("analytics.annual.prevYear")}
+                  onClick={() => setSelectedYear((y) => y - 1)}
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-foreground transition hover:bg-muted"
+                >
+                  <FiChevronLeft className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <span className="px-2 text-sm font-bold tabular-nums" data-testid="selected-year">{selectedYear}</span>
+                <button
+                  type="button"
+                  aria-label={t("analytics.annual.nextYear")}
+                  disabled={selectedYear >= currentYear}
+                  onClick={() => setSelectedYear((y) => Math.min(currentYear, y + 1))}
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-foreground transition hover:bg-muted disabled:opacity-40"
+                >
+                  <FiChevronRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
         {period === "custom" && (
           <div className="grid w-full max-w-md grid-cols-2 gap-3">
             <label className="flex min-w-0 flex-col gap-1.5 text-sm font-semibold">
@@ -424,7 +430,11 @@ const TransactionAnalytics = () => {
         />
       </section>
 
-      <div className="analytics-content space-y-5 md:space-y-6">
+      <div
+        ref={contentFit.ref}
+        className="analytics-content space-y-5 md:space-y-6"
+        style={fitContentHeight ? { height: fitContentHeight } : undefined}
+      >
       {projection && (
         <section className="analytics-projection surface space-y-3 p-5 sm:p-6" aria-labelledby="projection-title" data-testid="month-projection-detail">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
@@ -502,7 +512,7 @@ const TransactionAnalytics = () => {
             </div>
           </div>
           {hasTrend ? (
-            <div className="h-72 w-full min-w-0 sm:h-80 lg:h-96 short:h-60" data-swipe-ignore="true">
+            <div className="analytics-trend-canvas h-72 w-full min-w-0 sm:h-80 lg:h-96 short:h-60" data-swipe-ignore="true">
               {routeActive && (
                 <TrendBarChart
                   data={trend}
@@ -541,6 +551,7 @@ const TransactionAnalytics = () => {
             </div>
           </div>
 
+          <div className="analytics-category-scroll flex min-h-0 flex-1 flex-col gap-4">
           {categoryList.length ? (
             <ul className="space-y-1.5">
               {categoryList.map((category) => {
@@ -611,6 +622,7 @@ const TransactionAnalytics = () => {
               </ul>
             </div>
           )}
+          </div>
         </section>
       </div>
       </div>

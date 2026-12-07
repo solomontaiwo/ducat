@@ -20,6 +20,8 @@ import { useTransactionRange } from "../../hooks/useTransactionRange.js";
 import { calculateStats } from "../../utils/statsUtils.jsx";
 import { todayDateKey } from "../../utils/dateUtils.js";
 import { hapticSuccess, hapticTap } from "../../platform/haptics.js";
+import { useFitRows, useFitScreen } from "../../hooks/useFitRows.js";
+import { cn } from "../../lib/utils.js";
 
 const toInput = (minor, language, currency) => {
   if (!minor) return "";
@@ -151,13 +153,19 @@ const BudgetsPage = ({ embedded = false, active = true }) => {
 
   const hasSuggestions = categories.some(({ value }) => !values[value] && suggestLimitMinor(averages[value]));
   const showSavePill = active && (isDirty || saving);
+  const fitScreen = useFitScreen();
+  const listFit = useFitRows({ enabled: fitScreen && active, rowHeight: 1, minRows: 0 });
+  const fitListMaxHeight = fitScreen && listFit.available >= 240 ? listFit.available : undefined;
 
   return (
     <div
       data-dirty={showSavePill ? "true" : undefined}
-      className={embedded
-        ? "budgets-workspace w-full space-y-5 md:space-y-6 short:space-y-4"
-        : "budgets-workspace mx-auto w-full max-w-2xl space-y-5 md:space-y-6 short:space-y-4"}
+      className={cn(
+        embedded
+          ? "budgets-workspace w-full space-y-5 md:space-y-6 short:space-y-4"
+          : "budgets-workspace mx-auto w-full max-w-2xl space-y-5 md:space-y-6 short:space-y-4",
+        fitScreen && "budgets-fit"
+      )}
     >
       {!embedded && (
         <header className="mobile-glass-header flex items-center gap-2">
@@ -190,7 +198,11 @@ const BudgetsPage = ({ embedded = false, active = true }) => {
           </div>
         </section>
 
-        <ul className="budget-categories surface divide-y divide-border px-4">
+        <ul
+          ref={listFit.ref}
+          className="budget-categories surface divide-y divide-border px-4"
+          style={fitListMaxHeight ? { maxHeight: fitListMaxHeight } : undefined}
+        >
           {categories.map(({ value, label }) => {
             const average = averages[value];
             const suggestion = suggestLimitMinor(average);

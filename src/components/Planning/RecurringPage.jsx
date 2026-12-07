@@ -38,7 +38,7 @@ const EXAMPLES = [
   { category: "abbonamenti", type: "expense" },
 ];
 
-const RecurringPage = ({ embedded = false }) => {
+const RecurringPage = ({ embedded = false, active = true }) => {
   const { t, i18n } = useTranslation();
   const currency = useAccountCurrency();
   const { recurring, ready, updateRecurring, deleteRecurring, registerOccurrence, skipOccurrence } = usePlanning();
@@ -59,7 +59,9 @@ const RecurringPage = ({ embedded = false }) => {
   const [busy, setBusy] = useState(false);
   const fitScreen = useFitScreen();
   const isEmpty = ready && recurring.length === 0;
-  const emptyFit = useFitRows({ enabled: fitScreen && isEmpty, rowHeight: 1, minRows: 0 });
+  const emptyFit = useFitRows({ enabled: fitScreen && active && isEmpty, rowHeight: 1, minRows: 0 });
+  const columnsFit = useFitRows({ enabled: fitScreen && active && !isEmpty, rowHeight: 1, minRows: 0 });
+  const fitColumnsHeight = fitScreen && !isEmpty && columnsFit.available >= 280 ? columnsFit.available : undefined;
 
   const editCategories = useMemo(() => {
     if (!editing) return [];
@@ -217,7 +219,10 @@ const RecurringPage = ({ embedded = false }) => {
   };
 
   return (
-    <div className={embedded ? "recurring-workspace space-y-5 md:space-y-6 short:space-y-4" : "page-shell recurring-workspace"}>
+    <div className={cn(
+      embedded ? "recurring-workspace space-y-5 md:space-y-6 short:space-y-4" : "page-shell recurring-workspace",
+      fitScreen && "recurring-fit"
+    )}>
       {!embedded && (
         <header className="mobile-glass-header flex items-center gap-2">
           <div className="subpage-back-slot md:hidden"><BackButton /></div>
@@ -226,7 +231,7 @@ const RecurringPage = ({ embedded = false }) => {
       )}
 
       {recurring.length > 0 && (
-        <section className="surface grid grid-cols-2 divide-x divide-border py-4 text-center" aria-label={t("recurring.title")}>
+        <section className="recurring-summary surface grid grid-cols-2 divide-x divide-border py-4 text-center" aria-label={t("recurring.title")}>
           <div className="flex flex-col justify-between gap-0.5 px-3">
             <p className="text-xs font-semibold text-muted-foreground">{t("recurring.fixedExpenses")}</p>
             <p className="amount text-lg sm:text-xl">{formatSignedAmount(minorToMajor(totals.expense), "expense")}</p>
@@ -238,7 +243,11 @@ const RecurringPage = ({ embedded = false }) => {
         </section>
       )}
 
-      <div className="recurring-columns space-y-5 md:space-y-6">
+      <div
+        ref={columnsFit.ref}
+        className="recurring-columns space-y-5 md:space-y-6"
+        style={fitColumnsHeight ? { height: fitColumnsHeight } : undefined}
+      >
       {upcoming.length > 0 && (
         <section className="space-y-2" aria-labelledby="recurring-upcoming">
           <h2 id="recurring-upcoming" className="px-1 font-sans text-[13px] font-bold uppercase tracking-wide text-muted-foreground">
@@ -252,7 +261,7 @@ const RecurringPage = ({ embedded = false }) => {
 
       {isEmpty ? (
         <div ref={emptyFit.ref} className="flex flex-col" style={emptyFit.available ? { minHeight: emptyFit.available } : undefined}>
-          <section className="surface flex flex-1 flex-col items-center justify-center gap-3 px-6 py-12 text-center">
+          <section className="surface flex flex-1 flex-col items-center justify-center gap-3 px-6 py-12 text-center short:gap-2 short:py-6">
             {fitScreen && (
               <ul className="recurring-examples mb-3 w-full max-w-sm divide-y divide-border rounded-2xl bg-muted/50 px-3 text-left" aria-hidden="true">
                 {EXAMPLES.map(({ category, type }) => (
@@ -559,6 +568,7 @@ const RecurringPage = ({ embedded = false }) => {
 
 RecurringPage.propTypes = {
   embedded: PropTypes.bool,
+  active: PropTypes.bool,
 };
 
 export default RecurringPage;

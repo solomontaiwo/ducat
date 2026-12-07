@@ -34,6 +34,8 @@ import { useOptionalLocation } from "../../router/RouterProvider";
 import { useAddTransaction } from "../../context/AddTransactionContext.jsx";
 import QuickAddForm from "../Dashboard/QuickAddForm.jsx";
 import FitRoom from "../ui/FitRoom.jsx";
+import { useFitRows, useFitScreen } from "../../hooks/useFitRows.js";
+import { cn } from "../../lib/utils.js";
 
 const EMPTY_ROWS = [];
 
@@ -80,6 +82,8 @@ const TransactionList = () => {
   const { expenseCategories, incomeCategories } = useCategories();
   const isDesktop = useMediaQuery({ minWidth: 1024 });
   const desktopPointer = useMediaQuery({ query: "(hover: hover) and (pointer: fine)" });
+  const fitScreen = useFitScreen();
+  const landscape = useMediaQuery({ query: "(orientation: landscape)" });
 
   const [editTransaction, setEditTransaction] = useState(null);
   const [selectedTransaction, setSelectedTransaction] = useState(null);
@@ -355,6 +359,9 @@ const TransactionList = () => {
     }
   }, [fetchTransactionPage, hasMore, isLoadingInitial, pageReady, pageCursor, pageFilters, sortBy, t]);
 
+  const loading = authLoading || (isLoadingInitial && allLoadedTransactions.length === 0 && transactions.length === 0);
+  const listFit = useFitRows({ enabled: fitScreen && !loading && Boolean(userId), rowHeight: 1, minRows: 0 });
+  const fitListMaxHeight = fitScreen && listFit.available >= 220 ? listFit.available : undefined;
   const sentinelRef = useRef(null);
 
   useEffect(() => {
@@ -364,14 +371,14 @@ const TransactionList = () => {
           handleLoadMore();
         }
       },
-      { threshold: 0.1, rootMargin: "100px" }
+      { root: fitListMaxHeight ? listFit.ref.current : null, threshold: 0.1, rootMargin: "100px" }
     );
     const currentRef = sentinelRef.current;
     if (currentRef) observer.observe(currentRef);
     return () => {
       if (currentRef) observer.unobserve(currentRef);
     };
-  }, [hasSearch, hasMore, isLoadingMore, allLoadedTransactions.length, handleLoadMore]);
+  }, [hasSearch, hasMore, isLoadingMore, allLoadedTransactions.length, handleLoadMore, fitListMaxHeight, listFit.ref]);
 
   // Keep the side panel in sync with the list (edits, deletions, period changes).
   useEffect(() => {
@@ -381,8 +388,6 @@ const TransactionList = () => {
     if (!fresh) setSelectedTransaction(null);
     else if (fresh !== selectedTransaction) setSelectedTransaction(fresh);
   }, [allLoadedTransactions, hasSearch, searchSource, selectedTransaction, historyReady]);
-
-  const loading = authLoading || (isLoadingInitial && allLoadedTransactions.length === 0 && transactions.length === 0);
 
   const formatGroupDate = useCallback((date) => formatGroupDateLabel(date, i18n.language, t), [i18n.language, t]);
 
@@ -638,7 +643,7 @@ const TransactionList = () => {
   };
 
   const desktopWorkspace = isDesktop && desktopPointer && (document.documentElement.dataset.mode !== "mobile" || document.documentElement.dataset.host === "macos");
-  const showWorkspaceSummary = desktopWorkspace && !showPanel;
+  const showWorkspaceSummary = (desktopWorkspace || (fitScreen && landscape)) && !showPanel;
   const summary = (
     <TransactionTotalsCard
       monthRange={monthRange}
@@ -648,9 +653,9 @@ const TransactionList = () => {
   );
 
   return (
-    <PullToRefresh onRefresh={handleRefresh} disabled={loading} className="transactions-workspace workspace-width">
-    <div className="flex w-full gap-6">
-      <div className="min-w-0 flex-1 space-y-4">
+    <PullToRefresh onRefresh={handleRefresh} disabled={loading} className={cn("transactions-workspace workspace-width", fitScreen && "transactions-fit")}>
+    <div className="transactions-layout flex w-full gap-6">
+      <div className="transactions-main min-w-0 flex-1 space-y-4">
         {loadError && (
           <div role="alert" className="flex items-center justify-between gap-3 rounded-2xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
             <span>{loadError}</span>
@@ -731,7 +736,11 @@ const TransactionList = () => {
           </div>
         )}
 
-        <div className="space-y-5 pb-6">
+        <div
+          ref={listFit.ref}
+          className={cn("transactions-scroll-pane space-y-5 pb-6", fitListMaxHeight && "overflow-y-auto pb-2")}
+          style={fitListMaxHeight ? { maxHeight: fitListMaxHeight } : undefined}
+        >
           <TransactionGroups
             filteredTransactions={filteredTransactions}
             groupedTransactions={groupedTransactions}
