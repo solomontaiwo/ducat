@@ -53,9 +53,9 @@ Il branch `dev` pubblica su `https://dev.ducatapp.com/` con GitHub Actions dopo 
 
 ## 5. Attività periodica di Supabase dev
 
-Il workflow `supabase-keep-alive.yml` richiama ogni otto ore la funzione SQL `keep_alive` sui progetti `ducat-dev` e `ducat` di produzione, con job indipendenti. La funzione restituisce solo `1`, senza leggere o modificare dati applicativi. Per un nuovo progetto, applica le migrazioni seguendo il punto 1; controlla il dry run e la cronologia remota prima di applicarle.
+Il workflow `supabase-keep-alive.yml` richiama ogni quattro ore la funzione SQL `keep_alive` sui progetti `ducat-dev` e `ducat` di produzione, con job indipendenti. La funzione restituisce solo `1`, senza leggere o modificare dati applicativi. Per un nuovo progetto, applica le migrazioni seguendo il punto 1; controlla il dry run e la cronologia remota prima di applicarle.
 
-Su `ducat-dev` la sola funzione è già stata applicata direttamente; questa operazione non registra la migrazione nella cronologia. La migrazione è ripetibile e verrà registrata quando saranno applicate in ordine le migrazioni ancora mancanti. Non applicare le altre migrazioni senza prima verificarne l'impatto.
+La migrazione del keep-alive è stata applicata e registrata sia su `ducat-dev` sia in produzione.
 
 Le variabili del repository `KEEP_ALIVE_SUPABASE_URL` e `KEEP_ALIVE_SUPABASE_PUBLISHABLE_KEY` sono configurate in **Settings → Secrets and variables → Actions → Variables** con i valori del progetto dev. Quelle di produzione sono `KEEP_ALIVE_PRODUCTION_SUPABASE_URL` e `KEEP_ALIVE_PRODUCTION_SUPABASE_PUBLISHABLE_KEY`. Sono valori pubblici: non usare una secret key o la chiave `service_role`. Le variabili sono a livello repository perché le esecuzioni pianificate usano il branch predefinito e l'environment `dev` è limitato al branch `dev`.
 
