@@ -1,0 +1,55 @@
+name: Supabase keep alive
+
+on:
+  schedule:
+    - cron: '17 */8 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  keep-alive-dev:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Query the development database
+        env:
+          SUPABASE_URL: ${{ vars.KEEP_ALIVE_SUPABASE_URL }}
+          SUPABASE_KEY: ${{ vars.KEEP_ALIVE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          set -euo pipefail
+          if [[ "$SUPABASE_URL" != 'https://fhhyhwignlavyhxnkmwt.supabase.co' || "$SUPABASE_KEY" != sb_publishable_?* ]]; then
+            echo 'Configure the ducat-dev URL and publishable key in repository variables.' >&2
+            exit 1
+          fi
+          result=$(curl --fail --silent --show-error --max-time 30 \
+            --request POST "$SUPABASE_URL/rest/v1/rpc/keep_alive" \
+            --header "apikey: $SUPABASE_KEY" \
+            --header 'Content-Type: application/json' \
+            --data '{}')
+          if [[ "$result" != '1' ]]; then
+            echo 'Unexpected response from the keep_alive function.' >&2
+            exit 1
+          fi
+
+  keep-alive-production:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Query the production database
+        env:
+          SUPABASE_URL: ${{ vars.KEEP_ALIVE_PRODUCTION_SUPABASE_URL }}
+          SUPABASE_KEY: ${{ vars.KEEP_ALIVE_PRODUCTION_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          set -euo pipefail
+          if [[ "$SUPABASE_URL" != 'https://ztdiarzfcgazlrpqycvm.supabase.co' || "$SUPABASE_KEY" != sb_publishable_?* ]]; then
+            echo 'Configure the production URL and publishable key in repository variables.' >&2
+            exit 1
+          fi
+          result=$(curl --fail --silent --show-error --max-time 30 \
+            --request POST "$SUPABASE_URL/rest/v1/rpc/keep_alive" \
+            --header "apikey: $SUPABASE_KEY" \
+            --header 'Content-Type: application/json' \
+            --data '{}')
+          if [[ "$result" != '1' ]]; then
+            echo 'Unexpected response from the keep_alive function.' >&2
+            exit 1
+          fi
