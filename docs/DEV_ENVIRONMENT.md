@@ -50,3 +50,13 @@ Il branch `dev` pubblica su `https://dev.ducatapp.com/` con GitHub Actions dopo 
 3. Registra un account di prova, conferma l'indirizzo via email, accedi, crea un movimento e verifica che appaia in una seconda sessione. Prova anche il reset password. Controlla che gli utenti e i movimenti di prova compaiano nel progetto `ducat-dev`.
 4. Per ogni modifica crea un branch breve da `dev` e apri una pull request verso `dev`. Dopo il deploy e le verifiche, apri una pull request da `dev` verso `main` e usa un merge commit, così entrambi i branch condividono la stessa cronologia. Le pull request eseguono i controlli di qualità e la build iOS per simulatore senza firma né upload, usando valori Supabase dimostrativi.
 5. Dopo il commit automatico di versione su `main`, integra `main` in `dev` per riallineare i branch prima delle modifiche successive.
+
+## 5. Attività periodica di Supabase dev
+
+Il workflow `supabase-keep-alive.yml` richiama ogni otto ore la funzione SQL `keep_alive` sui progetti `ducat-dev` e `ducat` di produzione, con job indipendenti. La funzione restituisce solo `1`, senza leggere o modificare dati applicativi. Per un nuovo progetto, applica le migrazioni seguendo il punto 1; controlla il dry run e la cronologia remota prima di applicarle.
+
+Su `ducat-dev` la sola funzione è già stata applicata direttamente; questa operazione non registra la migrazione nella cronologia. La migrazione è ripetibile e verrà registrata quando saranno applicate in ordine le migrazioni ancora mancanti. Non applicare le altre migrazioni senza prima verificarne l'impatto.
+
+Le variabili del repository `KEEP_ALIVE_SUPABASE_URL` e `KEEP_ALIVE_SUPABASE_PUBLISHABLE_KEY` sono configurate in **Settings → Secrets and variables → Actions → Variables** con i valori del progetto dev. Quelle di produzione sono `KEEP_ALIVE_PRODUCTION_SUPABASE_URL` e `KEEP_ALIVE_PRODUCTION_SUPABASE_PUBLISHABLE_KEY`. Sono valori pubblici: non usare una secret key o la chiave `service_role`. Le variabili sono a livello repository perché le esecuzioni pianificate usano il branch predefinito e l'environment `dev` è limitato al branch `dev`.
+
+Il workflow deve essere presente nel branch predefinito `main` per essere eseguito automaticamente. Dopo averlo pubblicato, avvialo da **Actions → Supabase keep alive → Run workflow** e verifica l'esito di entrambi i job. In un repository pubblico GitHub può disabilitare le esecuzioni programmate dopo 60 giorni senza attività; controlla periodicamente lo stato del workflow. Supabase indica che alcune richieste giornaliere sono normalmente sufficienti, ma non garantisce che un progetto Free rimanga attivo. Un progetto già sospeso va riattivato dalla dashboard.
