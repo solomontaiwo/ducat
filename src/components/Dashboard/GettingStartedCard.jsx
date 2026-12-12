@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { FiCheck, FiChevronRight, FiX } from "react-icons/fi";
 import { useUnifiedTransactions } from "../../context/UnifiedTransactionProvider.jsx";
@@ -16,8 +17,12 @@ const NEW_ACCOUNT_MOVEMENTS = 10;
  * The first steps of a new account in one optional card: a first income, an
  * expense, a budget and, without an account, a way to keep the data safe.
  * It can be closed and leaves on its own once every step is done.
+ *
+ * `compact` (screens the overview has to fit, like the iPhone Duo inner
+ * screen): one row with the progress and only the next step, so the movements
+ * below keep their room.
  */
-const GettingStartedCard = () => {
+const GettingStartedCard = ({ compact = false }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { transactions = [], loading, isLocal, localProtected } = useUnifiedTransactions();
@@ -64,6 +69,40 @@ const GettingStartedCard = () => {
     writeLocalValue(GETTING_STARTED_DISMISSED_KEY, "1");
     setDismissed(true);
   };
+
+  if (compact) {
+    const next = steps.find((step) => !step.done);
+    return (
+      <section className="getting-started surface flex shrink-0 flex-col gap-2 px-4 py-3" aria-labelledby="getting-started-title" data-testid="getting-started">
+        <div className="flex items-center gap-3">
+          <h2 id="getting-started-title" className="min-w-0 flex-1 truncate text-[15px] font-bold">{t("gettingStarted.title")}</h2>
+          <span className="shrink-0 text-xs font-medium text-muted-foreground">
+            {t("gettingStarted.progress", { done: doneCount, total: steps.length })}
+          </span>
+          <button
+            type="button"
+            onClick={dismiss}
+            aria-label={t("gettingStarted.dismiss")}
+            title={t("gettingStarted.dismiss")}
+            className="-my-1 -mr-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground"
+          >
+            <FiX className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+        <button
+          type="button"
+          onClick={next.action}
+          disabled={next.disabled}
+          className="-mx-1 flex items-center gap-2 rounded-lg px-1 py-0.5 text-left text-sm font-semibold text-primary transition-colors hover:bg-muted/60 disabled:opacity-50"
+          data-testid={`getting-started-${next.id}`}
+        >
+          <span className="h-5 w-5 shrink-0 rounded-full border-2 border-border" aria-hidden="true" />
+          <span className="min-w-0 flex-1">{t(`gettingStarted.steps.${next.id}.title`)}</span>
+          <FiChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+        </button>
+      </section>
+    );
+  }
 
   return (
     <section className="getting-started surface flex flex-col gap-3 p-4 sm:p-5" aria-labelledby="getting-started-title" data-testid="getting-started">
@@ -125,6 +164,10 @@ const GettingStartedCard = () => {
       </ol>
     </section>
   );
+};
+
+GettingStartedCard.propTypes = {
+  compact: PropTypes.bool,
 };
 
 export default GettingStartedCard;

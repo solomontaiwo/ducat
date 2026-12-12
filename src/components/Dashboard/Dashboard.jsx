@@ -359,9 +359,13 @@ const Dashboard = () => {
       <div className={fitScreen ? "dashboard-summary dashboard-fit grid gap-4" : "dashboard-summary grid gap-4 lg:gap-5"}>
         {fitScreen ? (
           <>
-            <div className="dashboard-col">{balanceCard}{recentCard}</div>
             <div className="dashboard-col">
-              {isCurrentMonth && <GettingStartedCard />}
+              {balanceCard}
+              {/* Compact here: the overview fits the screen, and the movements below shrink to make room. */}
+              {isCurrentMonth && <GettingStartedCard compact />}
+              {recentCard}
+            </div>
+            <div className="dashboard-col">
               {spendingCard}
               {showPlan && (
                 <PlanCard balance={balance} startDate={startDate} endDate={endDate} projection={projection} expenseTrend={stats.expenseTrend} />
