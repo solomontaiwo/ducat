@@ -8,9 +8,9 @@
     "choose": "Escolhe «Ducat Apple Pay» como atalho e guarda. Apenas para pagamentos em euros.",
     "manual": "Configuração manual",
     "trigger": "Em Atalhos, escolhe Automação → Transação. Seleciona o cartão e Executar imediatamente.",
-    "action": "Cria o atalho nesta automação. Confirma que recebe uma transação e adiciona «{{action}}» da Ducat.",
-    "amount": "Toca em Importo in euro → Selecionar variável → Entrada do atalho. Toca na variável azul e escolhe Montante.",
-    "fields": "Repete para Esercente e escolhe Comerciante. Nas opções podes escrever Revolut em Carta. Guarda.",
+    "action": "Cria o atalho nesta automação. Confirma que recebe uma transação e adiciona «Registar despesa Apple Pay» da Ducat.",
+    "amount": "Toca em Montante em euros → Selecionar variável → Entrada do atalho. Toca na variável azul e escolhe Montante.",
+    "fields": "Repete para Comerciante e escolhe Comerciante. Nas opções podes escrever Revolut em Cartão. Guarda.",
     "hint": "Se faltar a entrada, verifica o acionador Transação. Evita montantes fixos e Perguntar sempre.",
     "open": "Abrir Atalhos",
     "unavailable": "Abre Atalhos manualmente ou reinstala a app."

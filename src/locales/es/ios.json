@@ -8,9 +8,9 @@
     "choose": "Elige «Ducat Apple Pay» como atajo y guarda. Solo para pagos en euros.",
     "manual": "Configuración manual",
     "trigger": "En Atajos, elige Automatización → Transacción. Selecciona la tarjeta y Ejecutar inmediatamente.",
-    "action": "Crea el atajo desde esta automatización. Comprueba que recibe una transacción y añade «{{action}}» de Ducat.",
-    "amount": "Toca Importo in euro → Seleccionar variable → Entrada del atajo. Toca la variable azul y elige Importe.",
-    "fields": "Repite con Esercente y elige Comercio. Puedes escribir Revolut en Carta en las opciones. Guarda.",
+    "action": "Crea el atajo desde esta automatización. Comprueba que recibe una transacción y añade «Registrar gasto de Apple Pay» de Ducat.",
+    "amount": "Toca Importe en euros → Seleccionar variable → Entrada del atajo. Toca la variable azul y elige Importe.",
+    "fields": "Repite con Comercio y elige Comercio. Puedes escribir Revolut en Tarjeta en las opciones. Guarda.",
     "hint": "Si falta la entrada, revisa el activador Transacción. Evita Preguntar cada vez y los importes fijos.",
     "open": "Abrir Atajos",
     "unavailable": "Abre Atajos manualmente o reinstala la app."

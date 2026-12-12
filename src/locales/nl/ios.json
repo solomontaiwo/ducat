@@ -8,9 +8,9 @@
     "choose": "Kies ‘Ducat Apple Pay’ als opdracht en sla op. Alleen voor betalingen in euro’s.",
     "manual": "Handmatig instellen",
     "trigger": "Kies in Opdrachten Automatisering → Transactie. Kies je kaart en Voer onmiddellijk uit.",
-    "action": "Maak de opdracht in deze automatisering. Controleer of een transactie als invoer verschijnt en voeg ‘{{action}}’ van Ducat toe.",
-    "amount": "Tik op Importo in euro → Selecteer variabele → Opdrachtinvoer. Tik op de blauwe variabele en kies Bedrag.",
-    "fields": "Herhaal dit voor Esercente en kies Winkelier. Je kunt bij Carta in de opties Revolut invullen. Sla op.",
+    "action": "Maak de opdracht in deze automatisering. Controleer of een transactie als invoer verschijnt en voeg ‘Apple Pay-uitgave vastleggen’ van Ducat toe.",
+    "amount": "Tik op Bedrag in euro → Selecteer variabele → Opdrachtinvoer. Tik op de blauwe variabele en kies Bedrag.",
+    "fields": "Herhaal dit voor Winkelier en kies Winkelier. Je kunt bij Kaart in de opties Revolut invullen. Sla op.",
     "hint": "Ontbreekt de invoer, controleer dan de trigger Transactie. Vermijd vaste bedragen en Vraag elke keer.",
     "open": "Open Opdrachten",
     "unavailable": "Open Opdrachten handmatig of installeer de app opnieuw."

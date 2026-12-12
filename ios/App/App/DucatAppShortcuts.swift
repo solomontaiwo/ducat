@@ -126,7 +126,7 @@ struct SpendTodayIntent: AppIntent {
     }
 
     static func answer(_ snapshot: WidgetSnapshot?, now: Date) -> String {
-        guard let snapshot else { return "Apri Ducat per aggiornare i dati del mese." }
+        guard let snapshot else { return String(localized: "Apri Ducat per aggiornare i dati del mese.") }
         if snapshot.hidden { return snapshot.labels.hidden }
         guard let day = snapshot.day(for: now) else { return snapshot.labels.stale }
         guard let perDay = day.perDay else { return snapshot.labels.overspent }

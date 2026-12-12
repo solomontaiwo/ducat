@@ -8,7 +8,7 @@
     "choose": "Scegli “Ducat Apple Pay” come comando da eseguire e salva. Usa solo pagamenti in euro.",
     "manual": "Configurazione manuale",
     "trigger": "In Comandi Rapidi scegli Automazione → Transazione. Seleziona la carta e scegli Esegui immediatamente.",
-    "action": "Crea il comando da questa automazione. Verifica che in alto riceva una transazione, poi cerca Ducat e aggiungi “{{action}}”.",
+    "action": "Crea il comando da questa automazione. Verifica che in alto riceva una transazione, poi cerca Ducat e aggiungi “Registra spesa Apple Pay”.",
     "amount": "Tocca Importo in euro → Seleziona variabile → Input comando rapido. Tocca la variabile blu e scegli Importo.",
     "fields": "Ripeti per Esercente scegliendo la proprietà Esercente. Nelle opzioni puoi scrivere Revolut in Carta. Salva.",
     "hint": "Se manca l’input, controlla il trigger Transazione. Evita “Chiedi ogni volta” e gli importi fissi.",

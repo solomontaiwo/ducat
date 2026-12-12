@@ -8,9 +8,9 @@
     "choose": "Alege „Ducat Apple Pay” ca scurtătură și salvează. Doar pentru plăți în euro.",
     "manual": "Configurare manuală",
     "trigger": "În Scurtături, alege Automatizare → Tranzacție. Selectează cardul și Execută imediat.",
-    "action": "Creează scurtătura în această automatizare. Verifică dacă primește o tranzacție și adaugă „{{action}}” din Ducat.",
-    "amount": "Atinge Importo in euro → Selectați variabila → Intrare scurtătură. Atinge variabila albastră și alege Suma.",
-    "fields": "Repetă pentru Esercente și alege comerciantul. În opțiuni poți scrie Revolut în Carta. Salvează.",
+    "action": "Creează scurtătura în această automatizare. Verifică dacă primește o tranzacție și adaugă „Înregistrează cheltuială Apple Pay” din Ducat.",
+    "amount": "Atinge Suma în euro → Selectați variabila → Intrare scurtătură. Atinge variabila albastră și alege Suma.",
+    "fields": "Repetă pentru Comerciant și alege comerciantul. În opțiuni poți scrie Revolut în Card. Salvează.",
     "hint": "Dacă lipsește intrarea, verifică declanșatorul Tranzacție. Evită sumele fixe și opțiunea Întreabă de fiecare dată.",
     "open": "Deschide Scurtături",
     "unavailable": "Deschide Scurtături manual sau reinstalează aplicația."
