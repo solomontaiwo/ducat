@@ -8,9 +8,9 @@
     "choose": "Wähle „Ducat Apple Pay“ als Kurzbefehl und speichere. Nur für Euro-Zahlungen.",
     "manual": "Manuell einrichten",
     "trigger": "Wähle in Kurzbefehle „Automation“ → „Transaktion“, deine Karte und „Sofort ausführen“.",
-    "action": "Erstelle den Kurzbefehl in dieser Automation. Prüfe oben die Transaktion als Eingabe und füge über Ducat „{{action}}“ hinzu.",
-    "amount": "Tippe auf Importo in euro → Variable auswählen → Kurzbefehleingabe. Tippe auf die blaue Variable und wähle Betrag.",
-    "fields": "Wähle für Esercente genauso den Händler. Unter Carta kannst du Revolut eintragen. Speichere die Automation.",
+    "action": "Erstelle den Kurzbefehl in dieser Automation. Prüfe oben die Transaktion als Eingabe und füge über Ducat „Apple-Pay-Ausgabe erfassen“ hinzu.",
+    "amount": "Tippe auf Betrag in Euro → Variable auswählen → Kurzbefehleingabe. Tippe auf die blaue Variable und wähle Betrag.",
+    "fields": "Wähle für Händler genauso den Händler. Unter Karte kannst du Revolut eintragen. Speichere die Automation.",
     "hint": "Fehlt die Eingabe, prüfe den Auslöser Transaktion. Vermeide „Jedes Mal fragen“ und feste Beträge.",
     "open": "Kurzbefehle öffnen",
     "unavailable": "Öffne Kurzbefehle manuell oder installiere die App erneut."

@@ -624,12 +624,12 @@ struct WalletInbox: Codable {
     }
 }
 
-private struct WalletDisabled: LocalizedError {
-    var errorDescription: String? { "Attiva Apple Pay nel profilo Ducat prima di registrare una spesa." }
+private struct WalletDisabled: Error, CustomLocalizedStringResourceConvertible {
+    var localizedStringResource: LocalizedStringResource { "Attiva Apple Pay nel profilo Ducat prima di registrare una spesa." }
 }
 
-private struct WalletAmountError: LocalizedError {
-    var errorDescription: String? {
+private struct WalletAmountError: Error, CustomLocalizedStringResourceConvertible {
+    var localizedStringResource: LocalizedStringResource {
         "Importo mancante o non valido. Collega “Importo in euro” alla proprietà Importo della transazione Wallet (Shortcut Input → Amount)."
     }
 }

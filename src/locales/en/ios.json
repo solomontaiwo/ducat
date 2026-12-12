@@ -8,9 +8,9 @@
     "choose": "Choose “Ducat Apple Pay” as the shortcut to run and save. Use only for euro payments.",
     "manual": "Manual setup",
     "trigger": "In Shortcuts, choose Automation → Transaction. Select your card and choose Run Immediately.",
-    "action": "Create the shortcut from this automation. Check for “Receive transaction as input” at the top, then search for Ducat and add “{{action}}”.",
-    "amount": "Tap Importo in euro → Select Variable → Shortcut Input. Tap the blue variable and choose Amount.",
-    "fields": "Repeat for Esercente and select Merchant. Optionally enter Revolut under Carta in the action options. Save.",
+    "action": "Create the shortcut from this automation. Check for “Receive transaction as input” at the top, then search for Ducat and add “Record Apple Pay expense”.",
+    "amount": "Tap Amount in euros → Select Variable → Shortcut Input. Tap the blue variable and choose Amount.",
+    "fields": "Repeat for Merchant and select Merchant. Optionally enter Revolut under Card in the action options. Save.",
     "hint": "If Shortcut Input is missing, check the Transaction trigger. Avoid Ask Each Time and fixed amounts.",
     "open": "Open Shortcuts",
     "unavailable": "Open Shortcuts manually or reinstall it."

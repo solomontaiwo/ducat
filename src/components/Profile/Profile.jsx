@@ -944,7 +944,7 @@ const Profile = () => {
             <details className="text-sm">
               <summary className="cursor-pointer font-semibold text-primary">{t("ios:wallet.manual")}</summary>
               <ol className="mt-3 list-decimal space-y-3 pl-5 leading-relaxed marker:font-bold marker:text-primary">
-                <li>{t("ios:wallet.action", { action: "Registra spesa Apple Pay" })}</li>
+                <li>{t("ios:wallet.action")}</li>
                 <li>{t("ios:wallet.amount")}</li>
                 <li>{t("ios:wallet.fields")}</li>
               </ol>

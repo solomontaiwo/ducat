@@ -18,6 +18,14 @@ def wallet_field(name):
     }
 
 
+def wallet_text(name):
+    """Text parameters stay empty unless the variable is wrapped in a token string."""
+    return {
+        "WFSerializationType": "WFTextTokenString",
+        "Value": {"string": "\ufffc", "attachmentsByRange": {"{0, 1}": wallet_field(name)["Value"]}},
+    }
+
+
 bundle = "com.ducatapp.ducat"
 intent = "RecordWalletExpense"
 workflow = {
@@ -41,8 +49,8 @@ workflow = {
                 "Name": "Ducat", "AppIntentIdentifier": intent,
             },
             "amount": wallet_field("Amount"),
-            "merchant": wallet_field("Merchant"),
-            "card": wallet_field("Card or Pass"),
+            "merchant": wallet_text("Merchant"),
+            "card": wallet_text("Card or Pass"),
         },
     }],
 }

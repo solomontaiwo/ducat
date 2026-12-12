@@ -8,9 +8,9 @@
     "choose": "Choisissez « Ducat Apple Pay » comme raccourci et enregistrez. Pour les paiements en euros uniquement.",
     "manual": "Configuration manuelle",
     "trigger": "Dans Raccourcis, choisissez Automatisation → Transaction. Sélectionnez la carte et Exécuter immédiatement.",
-    "action": "Créez le raccourci dans cette automatisation. Vérifiez que l’entrée est une transaction puis ajoutez « {{action}} » de Ducat.",
-    "amount": "Touchez Importo in euro → Sélectionner une variable → Entrée du raccourci. Touchez la variable bleue et choisissez Montant.",
-    "fields": "Pour Esercente, choisissez Commerçant de la même façon. Vous pouvez saisir Revolut dans Carta dans les options. Enregistrez.",
+    "action": "Créez le raccourci dans cette automatisation. Vérifiez que l’entrée est une transaction puis ajoutez « Enregistrer une dépense Apple Pay » de Ducat.",
+    "amount": "Touchez Montant en euros → Sélectionner une variable → Entrée du raccourci. Touchez la variable bleue et choisissez Montant.",
+    "fields": "Pour Commerçant, choisissez Commerçant de la même façon. Vous pouvez saisir Revolut dans Carte dans les options. Enregistrez.",
     "hint": "Si l’entrée manque, vérifiez le déclencheur Transaction. Évitez les montants fixes et Demander à chaque fois.",
     "open": "Ouvrir Raccourcis",
     "unavailable": "Ouvrez Raccourcis manuellement ou réinstallez l’app."
