@@ -1,4 +1,14 @@
 {
+  "wallet": {
+    "setup": "Enregistrez les dépenses en euros dans ce profil avec Raccourcis.",
+    "currency": "Importation suspendue. Une archive en euros est nécessaire.",
+    "guide": "Configurer l’automatisation",
+    "trigger": "Dans Raccourcis, choisissez Automatisation → Transaction. Sélectionnez la carte et Exécuter immédiatement.",
+    "action": "Recherchez Ducat et ajoutez « {{action}} ».",
+    "fields": "Utilisez le montant et le commerçant de la transaction. Ajoutez si besoin le nom de la carte, par exemple Revolut. Enregistrez.",
+    "open": "Ouvrir Raccourcis",
+    "unavailable": "Ouvrez Raccourcis manuellement ou réinstallez l’app."
+  },
   "transactionModal": {
     "recentCategories": "Catégories récentes",
     "otherCategories": "Plus de catégories",

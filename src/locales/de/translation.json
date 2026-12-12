@@ -222,6 +222,8 @@
       }
     },
     "how": {
+      "walletTitle": "Apple Pay-Zahlungen automatisch erfassen",
+      "walletDesc": "Richte Kurzbefehle auf dem iPhone einmal für deine Karte ein. Ducat erfasst Euro-Ausgaben auch bei geschlossener App. Ist das Archiv nicht verfügbar, erfolgt der Import beim nächsten Öffnen.",
       "title": "So funktioniert es",
       "addTitle": "In 3 Sekunden erfassen",
       "addDesc": "Betrag und Beschreibung: Die Kategorie wählt sich von selbst und lernt aus deiner Einordnung.",

@@ -1,4 +1,14 @@
 {
+  "wallet": {
+    "setup": "Registrera utgifter i euro i den här profilen med Genvägar.",
+    "currency": "Importen är pausad. Ett arkiv i euro krävs.",
+    "guide": "Ställ in automatisering",
+    "trigger": "Välj Automatisering → Transaktion i Genvägar. Välj kort och Kör direkt.",
+    "action": "Sök efter Ducat och lägg till ”{{action}}”.",
+    "fields": "Använd beloppet och handlaren från transaktionen. Ange om du vill kortets namn, till exempel Revolut. Spara.",
+    "open": "Öppna Genvägar",
+    "unavailable": "Öppna Genvägar manuellt eller installera om appen."
+  },
   "transactionModal": {
     "recentCategories": "Senaste kategorier",
     "otherCategories": "Fler kategorier",

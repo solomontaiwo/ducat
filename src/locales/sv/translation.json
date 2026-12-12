@@ -222,6 +222,8 @@
       }
     },
     "how": {
+      "walletTitle": "Registrera Apple Pay-köp automatiskt",
+      "walletDesc": "Ställ in Genvägar en gång för kortet på din iPhone. Ducat registrerar utgifter i euro även när appen är stängd. Om arkivet inte är tillgängligt importeras köpen när du öppnar appen igen.",
       "title": "Så fungerar det",
       "addTitle": "Lägg till på 3 sekunder",
       "addDesc": "Belopp och beskrivning: kategorin väljs av sig själv och lär sig av hur du sorterar.",

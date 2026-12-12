@@ -1,4 +1,14 @@
 {
+  "wallet": {
+    "setup": "Registra le spese in euro in questo profilo tramite Comandi Rapidi.",
+    "currency": "Serve un archivio in euro. Importazione sospesa.",
+    "guide": "Configura l’automazione",
+    "trigger": "In Comandi Rapidi scegli Automazione → Transazione. Seleziona la carta e scegli Esegui immediatamente.",
+    "action": "Cerca Ducat e aggiungi l’azione “{{action}}”.",
+    "fields": "Usa l’importo e l’esercente della transazione. Se vuoi, scrivi il nome della carta, ad esempio Revolut. Salva.",
+    "open": "Apri Comandi Rapidi",
+    "unavailable": "Apri Comandi Rapidi manualmente o reinstalla l’app."
+  },
   "transactionModal": {
     "recentCategories": "Categorie recenti",
     "otherCategories": "Altre categorie",

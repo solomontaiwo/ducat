@@ -1,4 +1,14 @@
 {
+  "wallet": {
+    "setup": "Înregistrează cheltuielile în euro în acest profil cu Scurtături.",
+    "currency": "Import suspendat. Este necesară o arhivă în euro.",
+    "guide": "Configurează automatizarea",
+    "trigger": "În Scurtături, alege Automatizare → Tranzacție. Selectează cardul și Execută imediat.",
+    "action": "Caută Ducat și adaugă „{{action}}”.",
+    "fields": "Folosește suma și comerciantul tranzacției. Poți adăuga numele cardului, de exemplu Revolut. Salvează.",
+    "open": "Deschide Scurtături",
+    "unavailable": "Deschide Scurtături manual sau reinstalează aplicația."
+  },
   "transactionModal": {
     "recentCategories": "Categorii recente",
     "otherCategories": "Mai multe categorii",

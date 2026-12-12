@@ -1,4 +1,5 @@
 import Foundation
+import AppIntents
 import LocalAuthentication
 import Security
 import StoreKit
@@ -19,6 +20,8 @@ public class NativeFeaturesPlugin: CAPPlugin, CAPBridgedPlugin, UNUserNotificati
     public let identifier = "NativeFeaturesPlugin"
     public let jsName = "NativeFeatures"
     public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "openShortcuts", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "walletInbox", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "getNotificationPermission", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "requestNotificationPermission", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "syncRecurringReminders", returnType: CAPPluginReturnPromise),
@@ -114,6 +117,60 @@ public class NativeFeaturesPlugin: CAPPlugin, CAPBridgedPlugin, UNUserNotificati
         center.removePendingNotificationRequests(withIdentifiers: [Self.deviceApprovalNotificationID])
         center.removeDeliveredNotifications(withIdentifiers: [Self.deviceApprovalNotificationID])
         call.resolve()
+    }
+
+    @objc func openShortcuts(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            UIApplication.shared.open(URL(string: "shortcuts://")!) { opened in
+                call.resolve(["opened": opened])
+            }
+        }
+    }
+
+    @objc func walletInbox(_ call: CAPPluginCall) {
+        guard let owner = call.getString("owner"), !owner.isEmpty else {
+            call.reject("Missing archive")
+            return
+        }
+        Task { @MainActor in
+            do {
+                var inbox = try WalletInbox.read()
+                if let enabled = call.getBool("enabled") {
+                    if enabled {
+                        inbox.owner = owner
+                        inbox.device = call.getString("device")
+                    } else if inbox.owner == owner {
+                        inbox.owner = nil
+                    }
+                    try inbox.save()
+                }
+                if inbox.owner == owner, let device = call.getString("device"), inbox.device != device {
+                    inbox.device = device
+                    try inbox.save()
+                }
+                if call.getBool("purge") == true {
+                    if inbox.owner == owner { inbox.owner = nil }
+                    inbox.items.removeAll { $0.owner == owner }
+                    try inbox.save()
+                }
+                if let id = call.getString("ack") {
+                    inbox.items.removeAll { $0.owner == owner && $0.id == id }
+                    try inbox.save()
+                }
+                let items: [[String: Any]] = inbox.items.filter { $0.owner == owner }.map {
+                    ["id": $0.id, "amountMinor": $0.amountMinor, "description": $0.description, "dateKey": $0.dateKey, "paymentMethod": $0.paymentMethod ?? "Apple Pay", "createdAt": $0.createdAt ?? ""]
+                }
+                call.resolve(["enabled": inbox.owner == owner, "items": items])
+            } catch {
+                call.reject("Wallet inbox unavailable", nil, error)
+            }
+        }
+    }
+
+    @MainActor static var hasBridge: Bool { sharedInstance != nil }
+
+    @MainActor static func walletChanged() {
+        sharedInstance?.notifyListeners("walletChanged", data: [:])
     }
 
     @objc func consumePendingRoute(_ call: CAPPluginCall) {
@@ -480,5 +537,97 @@ public class NativeFeaturesPlugin: CAPPlugin, CAPBridgedPlugin, UNUserNotificati
         } else {
             call.reject("Archive key removal failed (\(status))", "keychainError")
         }
+    }
+}
+
+// App Intents run in the app target. Serialize writes with bridge acknowledgements.
+struct WalletInbox: Codable {
+    struct Payment: Codable {
+        let owner: String
+        let id: String
+        let amountMinor: Int
+        let description: String
+        let dateKey: String
+        var paymentMethod: String?
+        var createdAt: String?
+    }
+
+    var device: String?
+    var owner: String?
+    var items: [Payment] = []
+
+    private static var url: URL {
+        URL.libraryDirectory.appending(path: "DucatWallet.json")
+    }
+
+    static func read() throws -> Self {
+        do {
+            return try JSONDecoder().decode(Self.self, from: Data(contentsOf: url))
+        } catch CocoaError.fileReadNoSuchFile {
+            return Self()
+        }
+    }
+
+    func save() throws {
+        var file = Self.url
+        try JSONEncoder().encode(self).write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try file.setResourceValues(values)
+    }
+}
+
+private struct WalletDisabled: LocalizedError {
+    var errorDescription: String? { "Attiva Apple Pay nel profilo Ducat prima di registrare una spesa." }
+}
+
+struct RecordWalletExpense: AppIntent {
+    static var title: LocalizedStringResource = "Registra spesa Apple Pay"
+    static var description = IntentDescription("Registra una spesa in euro per il profilo abilitato in Ducat.")
+
+    @Parameter(title: "Importo in euro") var amount: Double
+    @Parameter(title: "Esercente") var merchant: String?
+    @Parameter(title: "Carta") var card: String?
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        var inbox = try WalletInbox.read()
+        guard let owner = inbox.owner else {
+            throw WalletDisabled()
+        }
+        let cents = amount * 100
+        guard cents.isFinite, cents >= 0.999999, cents <= 100_000_000_000_000,
+              abs(cents - cents.rounded()) < 0.000001 else {
+            throw $amount.needsValueError("Inserisci un importo positivo in euro con al massimo due decimali.")
+        }
+        let shop = merchant?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let label = card?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let now = Date()
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd"
+        let payment = WalletInbox.Payment(owner: owner, id: UUID().uuidString, amountMinor: Int(cents.rounded()),
+            description: shop.isEmpty ? "Apple Pay" : shop, dateKey: formatter.string(from: now),
+            paymentMethod: label.isEmpty ? "Apple Pay" : "Apple Pay · " + label,
+            createdAt: ISO8601DateFormatter().string(from: now))
+        // Persist before network I/O. Both writers use the same transaction ID.
+        inbox.items.append(payment)
+        try inbox.save()
+        var saved = false
+        if owner == "local" {
+            // An active WebView owns the in-memory snapshot and its file.
+            if !NativeFeaturesPlugin.hasBridge && UIApplication.shared.connectedScenes.isEmpty {
+                saved = (try? WalletWriter.insertLocal(payment)) == true
+            }
+        } else if UIApplication.shared.applicationState != .active, let device = inbox.device {
+            saved = (try? await WalletWriter.insertCloud(payment, device: device)) == true
+        }
+        if saved {
+            var latest = try WalletInbox.read()
+            latest.items.removeAll { $0.id == payment.id && $0.owner == owner }
+            try latest.save()
+        }
+        NativeFeaturesPlugin.walletChanged()
+        return .result()
     }
 }

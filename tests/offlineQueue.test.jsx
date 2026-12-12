@@ -80,6 +80,14 @@ describe("offlineQueue store", () => {
     dateKey: "2026-11-24",
   };
 
+  it("preserves the Apple Pay label and original time while offline", () => {
+    const paymentMethod = "Apple Pay · Revolut";
+    const walletCreatedAt = "2026-12-12T09:45:00Z";
+    enqueueOfflineTransaction("u1", { ...sample, paymentMethod, walletCreatedAt }, { requestId: "apple" });
+    const [item] = readOfflineQueue("u1");
+    expect(queuedItemToTransaction("u1", item)).toMatchObject({ paymentMethod, createdAt: new Date(walletCreatedAt) });
+  });
+
   it("validates, deduplicates by clientRequestId and isolates per user", () => {
     const first = enqueueOfflineTransaction("u1", sample, { requestId: "req-1" });
     expect(first.ok).toBe(true);

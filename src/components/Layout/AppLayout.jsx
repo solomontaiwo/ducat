@@ -7,6 +7,8 @@ import { usePlanning } from "../../context/PlanningProvider.jsx";
 import { usePrivacy } from "../../context/PrivacyProvider.jsx";
 import { AddTransactionContext } from "../../context/AddTransactionContext.jsx";
 import { BOTTOM_NAV_HEIGHT_PX } from "../../router/tabs.js";
+import { supportsWallet } from "../../platform/wallet.js";
+import WalletImport from "./WalletImport.jsx";
 import OfflineNotice from "./OfflineNotice.jsx";
 import SyncStatusBar from "./SyncStatusBar.jsx";
 import { currentVault } from "../../services/vaultSession.js";
@@ -399,6 +401,7 @@ const AppLayout = ({ children }) => {
             <AppLockOverlay held={lockOpened} leaving={lockLeaving} onExited={finishLockExit} />
           </Suspense>
         )}
+        {showNavigation && !locked && (isLocal || currentUser?.emailVerified) && supportsWallet() && <WalletImport />}
         {showNavigation && hasAccount && isMobileApp() && (
           <Suspense fallback={null}>
             <QuickLoginOfferHost />

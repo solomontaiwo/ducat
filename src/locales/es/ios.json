@@ -1,4 +1,14 @@
 {
+  "wallet": {
+    "setup": "Registra gastos en euros en este perfil con Atajos.",
+    "currency": "Importación en pausa. Se necesita un archivo en euros.",
+    "guide": "Configurar automatización",
+    "trigger": "En Atajos, elige Automatización → Transacción. Selecciona la tarjeta y Ejecutar inmediatamente.",
+    "action": "Busca Ducat y añade «{{action}}».",
+    "fields": "Usa el importe y el comercio de la transacción. Si quieres, escribe el nombre de la tarjeta, por ejemplo Revolut. Guarda.",
+    "open": "Abrir Atajos",
+    "unavailable": "Abre Atajos manualmente o reinstala la app."
+  },
   "transactionModal": {
     "recentCategories": "Categorías recientes",
     "otherCategories": "Más categorías",

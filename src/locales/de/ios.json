@@ -1,4 +1,14 @@
 {
+  "wallet": {
+    "setup": "Euro-Ausgaben über Kurzbefehle in diesem Profil speichern.",
+    "currency": "Import pausiert. Ein Euro-Archiv ist erforderlich.",
+    "guide": "Automation einrichten",
+    "trigger": "Wähle in Kurzbefehle „Automation“ → „Transaktion“, deine Karte und „Sofort ausführen“.",
+    "action": "Suche nach Ducat und füge „{{action}}“ hinzu.",
+    "fields": "Übernimm Betrag und Händler der Transaktion. Gib bei Bedarf den Kartennamen ein, etwa Revolut. Speichere die Automation.",
+    "open": "Kurzbefehle öffnen",
+    "unavailable": "Öffne Kurzbefehle manuell oder installiere die App erneut."
+  },
   "transactionModal": {
     "recentCategories": "Zuletzt verwendete Kategorien",
     "otherCategories": "Weitere Kategorien",

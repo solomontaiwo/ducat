@@ -304,6 +304,13 @@ const LandingPage = () => {
               </li>
             ))}
           </ol>
+          <div className="flex items-start gap-4 rounded-2xl bg-primary/5 p-5 sm:items-center sm:p-6">
+            <FiSmartphone aria-hidden="true" className="h-6 w-6 shrink-0 text-primary" />
+            <div className="space-y-1">
+              <h3 className="font-display text-lg font-bold">{t("landing.how.walletTitle")}</h3>
+              <p className="text-[15px] leading-relaxed text-muted-foreground">{t("landing.how.walletDesc")}</p>
+            </div>
+          </div>
         </section>
 
         <section id="local" className="grid scroll-mt-24 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]" aria-labelledby="local-title" data-testid="landing-local">

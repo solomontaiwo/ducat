@@ -222,6 +222,8 @@
       }
     },
     "how": {
+      "walletTitle": "Paghi con Apple Pay? La spesa si registra da sola",
+      "walletDesc": "Su iPhone configura una volta Comandi Rapidi per la tua carta. Ducat registra le spese in euro anche ad app chiusa. Se l’archivio non è accessibile, le importa alla riapertura.",
       "title": "Come funziona",
       "addTitle": "Aggiungi in 3 secondi",
       "addDesc": "Importo e descrizione: la categoria si sceglie da sola, imparando da come classifichi.",

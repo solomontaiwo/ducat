@@ -1,4 +1,14 @@
 {
+  "wallet": {
+    "setup": "Regista despesas em euros neste perfil com a app Atalhos.",
+    "currency": "Importação em pausa. É necessário um arquivo em euros.",
+    "guide": "Configurar automação",
+    "trigger": "Em Atalhos, escolhe Automação → Transação. Seleciona o cartão e Executar imediatamente.",
+    "action": "Procura Ducat e adiciona «{{action}}».",
+    "fields": "Usa o valor e o comerciante da transação. Se quiseres, indica o nome do cartão, por exemplo Revolut. Guarda.",
+    "open": "Abrir Atalhos",
+    "unavailable": "Abre Atalhos manualmente ou reinstala a app."
+  },
   "transactionModal": {
     "recentCategories": "Categorias recentes",
     "otherCategories": "Mais categorias",

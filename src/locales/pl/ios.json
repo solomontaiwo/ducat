@@ -1,4 +1,14 @@
 {
+  "wallet": {
+    "setup": "Zapisuj wydatki w euro w tym profilu za pomocą aplikacji Skróty.",
+    "currency": "Import wstrzymany. Wymagane jest archiwum w euro.",
+    "guide": "Skonfiguruj automatyzację",
+    "trigger": "W aplikacji Skróty wybierz Automatyzacja → Transakcja. Wybierz kartę i opcję Uruchamiaj natychmiast.",
+    "action": "Wyszukaj Ducat i dodaj „{{action}}”.",
+    "fields": "Użyj kwoty i nazwy sprzedawcy z transakcji. Możesz wpisać nazwę karty, np. Revolut. Zapisz.",
+    "open": "Otwórz Skróty",
+    "unavailable": "Otwórz Skróty ręcznie lub zainstaluj aplikację ponownie."
+  },
   "transactionModal": {
     "recentCategories": "Ostatnie kategorie",
     "otherCategories": "Więcej kategorii",
