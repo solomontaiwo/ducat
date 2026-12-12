@@ -3,6 +3,7 @@ import PropTypes from "prop-types";
 import { endOfYear, format, startOfYear } from "date-fns";
 import { dateLocale } from "../../utils/dateLocale.js";
 import { useUnifiedTransactions } from "../../context/UnifiedTransactionProvider.jsx";
+import { useAddTransaction } from "../../context/AddTransactionContext.jsx";
 import { useAuth } from "../../context/AuthProvider.jsx";
 import formatCurrency, { formatCompactCurrency, formatSignedAmount } from "../../utils/formatCurrency.jsx";
 import { useCategories } from "../../utils/categories.jsx";
@@ -19,6 +20,9 @@ import {
 } from "../../utils/analyticsModel";
 import { getPeriodRange } from "../../utils/statsUtils.jsx";
 import { computeMonthProjection } from "../../utils/projection.js";
+import { buildInsights } from "../../utils/insights.js";
+import { minorToMajor } from "../../utils/money.js";
+import SpendingCalendar from "./SpendingCalendar.jsx";
 import MonthSwitcher from "../ui/MonthSwitcher.jsx";
 import { exportAnalyticsCsv, exportAnalyticsPdf } from "../../utils/analyticsExport";
 import { calculateStats } from "../../utils/statsUtils.jsx";
@@ -34,9 +38,16 @@ import { usePrivacy } from "../../context/PrivacyProvider.jsx";
 import HeaderProfileButton from "../Layout/HeaderProfileButton.jsx";
 import HeaderPrivacyButton from "../Layout/HeaderPrivacyButton.jsx";
 import PullToRefresh from "../ui/PullToRefresh.jsx";
+import PartialDataNotice from "../Layout/PartialDataNotice.jsx";
 import Sheet from "../ui/sheet";
 import { useFitScreen } from "../../hooks/useFitRows.js";
-import { FiChevronLeft, FiChevronRight, FiDownload, FiFileText, FiGrid } from "react-icons/fi";
+import { FiAlertTriangle, FiBarChart2, FiChevronLeft, FiChevronRight, FiDownload, FiFileText, FiGrid, FiPieChart, FiPlus, FiTrendingDown, FiTrendingUp } from "react-icons/fi";
+
+const INSIGHT_STYLE = {
+  good: { icon: FiTrendingDown, className: "bg-income/10 text-income" },
+  bad: { icon: FiTrendingUp, className: "bg-warning/15 text-warning-strong" },
+  warning: { icon: FiAlertTriangle, className: "bg-warning/15 text-warning-strong" },
+};
 
 // "Last month" is one tap back on the month switcher, so it needs no chip of its own.
 const PERIODS = ["month", "year", "custom"];
@@ -99,7 +110,8 @@ const TransactionAnalytics = () => {
   // A tab kept alive in the background is `hidden` and measures 0×0: the chart
   // is only drawn while the page is on screen.
   const routeActive = useRouteActive();
-  const { loading: contextLoading } = useUnifiedTransactions();
+  const { loading: contextLoading, transactions: recentTransactions = [] } = useUnifiedTransactions();
+  const { openAddTransaction, canAdd } = useAddTransaction();
   const { currentUser } = useAuth();
   const { expenseCategories, incomeCategories } = useCategories();
   const { t, i18n } = useTranslation();
@@ -160,7 +172,7 @@ const TransactionAnalytics = () => {
   );
   const rememberAnalytics = period === "month";
   const {
-    data: analyticsData, loading: isLoadingAnalyticsData, error: analyticsError, refresh: handleRefresh,
+    data: analyticsData, loading: isLoadingAnalyticsData, error: analyticsError, partial: analyticsPartial, refresh: handleRefresh,
   } = useTransactionRange({ ...queryRange, remember: rememberAnalytics, headStart: rememberAnalytics });
 
   useEffect(() => {
@@ -214,10 +226,16 @@ const TransactionAnalytics = () => {
       : {}),
     [hasPreviousData, analyticsData, categoryType, startDate, effectiveEnd, comparison]
   );
-  const trend = useMemo(() => (extendedStats.monthlyTrend || []).map((month) => ({
-    ...month,
-    label: format(month.monthStart, "MMM", { locale }).replace(".", ""),
-  })), [extendedStats.monthlyTrend, locale]);
+  // With a short history the six months start at the first month with data
+  // (at least three columns), instead of a row of empty months.
+  const trend = useMemo(() => {
+    const months = (extendedStats.monthlyTrend || []).map((month) => ({
+      ...month,
+      label: format(month.monthStart, "MMM", { locale }).replace(".", ""),
+    }));
+    const first = months.findIndex((month) => month.income > 0 || month.expense > 0);
+    return first > 0 ? months.slice(Math.min(first, Math.max(0, months.length - 3))) : months;
+  }, [extendedStats.monthlyTrend, locale]);
   const hasTrend = trend.some((month) => month.income > 0 || month.expense > 0);
   // The forecast lives here in full; the overview shows only its total.
   const projection = useMemo(() => {
@@ -225,6 +243,19 @@ const TransactionAnalytics = () => {
     const monthTransactions = analyticsData.filter((item) => item.date && item.date >= startDate && item.date <= endDate);
     return computeMonthProjection({ stats, monthTransactions, recurring, startDate, endDate });
   }, [period, monthRange.isCurrentMonth, analyticsData, stats, recurring, startDate, endDate]);
+  // "In evidenza": a few observations computed on this device, month view only.
+  const insights = useMemo(() => (period === "month"
+    ? buildInsights({
+      transactions: analyticsData,
+      current: { startDate, endDate: effectiveEnd },
+      comparison,
+      budgets,
+      isCurrentMonth: monthRange.isCurrentMonth,
+      startDay,
+    })
+    : []), [period, analyticsData, startDate, effectiveEnd, comparison, budgets, monthRange.isCurrentMonth, startDay]);
+  const categoryLabel = (value) => [...expenseCategories, ...incomeCategories].find((item) => item.value === value)?.label
+    || t(`categories.${value}`, { defaultValue: value });
   const annualSummary = useMemo(
     () => (period === "year" ? buildAnnualSummary(analyticsData, selectedYear, { expenseCategories, t, locale }) : null),
     [period, analyticsData, selectedYear, expenseCategories, t, locale]
@@ -258,6 +289,8 @@ const TransactionAnalytics = () => {
   const fitScreen = useFitScreen();
 
   const savingsRate = stats.totalIncome > 0 ? extendedStats.savingsRate ?? 0 : null;
+  // A brand-new account: a preview of what will appear instead of tiles at zero.
+  const accountEmpty = !showSkeleton && !analyticsError && recentTransactions.length === 0 && analyticsData.length === 0;
 
   return (
     <PullToRefresh onRefresh={handleRefresh} disabled={contextLoading || isLoadingAnalyticsData}>
@@ -267,6 +300,7 @@ const TransactionAnalytics = () => {
           {analyticsError}
         </div>
       )}
+      {analyticsPartial && !analyticsError && <PartialDataNotice />}
 
       <header className="mobile-glass-header flex items-center justify-between gap-2">
         <h1 className="min-w-0 truncate pl-1 text-[1.75rem] font-extrabold leading-tight md:pl-0 md:text-3xl">{t("analytics.title")}</h1>
@@ -391,7 +425,28 @@ const TransactionAnalytics = () => {
         )}
       </div>
 
-      {showSkeleton ? (
+      {accountEmpty ? (
+        <section className="analytics-empty surface flex flex-col items-center gap-5 px-5 py-8 text-center sm:px-10 sm:py-12" data-testid="analytics-empty" aria-labelledby="analytics-empty-title">
+          <ul className="grid w-full max-w-md grid-cols-3 gap-2.5" aria-hidden="true">
+            {[FiTrendingUp, FiPieChart, FiBarChart2].map((Icon, index) => (
+              <li key={index} className="flex aspect-[4/3] flex-col items-center justify-center gap-2 rounded-2xl bg-muted/70 text-muted-foreground">
+                <Icon className="h-6 w-6" />
+                <span className="h-1.5 w-1/2 rounded-full bg-border" />
+              </li>
+            ))}
+          </ul>
+          <div className="max-w-md space-y-2">
+            <h2 id="analytics-empty-title" className="text-xl font-bold">{t("analytics.empty.title")}</h2>
+            <p className="text-sm text-muted-foreground">{t("analytics.empty.body")}</p>
+          </div>
+          {canAdd && (
+            <Button onClick={() => openAddTransaction()}>
+              <FiPlus aria-hidden="true" />
+              {t("analytics.empty.action")}
+            </Button>
+          )}
+        </section>
+      ) : showSkeleton ? (
         <div className="space-y-5 md:space-y-6" data-testid="analytics-loading">
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {[...Array(4)].map((_, i) => <Skeleton key={i} height={104} borderRadius={18} />)}
@@ -427,6 +482,32 @@ const TransactionAnalytics = () => {
           delta={describeDelta(stats.dailyAverageExpense, previousStats.dailyAverageExpense, false)}
         />
       </section>
+
+      {insights.length > 0 && (
+        <section className="analytics-insights surface space-y-3 p-5 sm:p-6" aria-labelledby="insights-title" data-testid="analytics-insights">
+          <h2 id="insights-title" className="text-lg font-bold">{t("insights.title")}</h2>
+          <ul className="grid gap-2.5 md:grid-cols-3">
+            {insights.map((insight) => {
+              const { icon: Icon, className } = INSIGHT_STYLE[insight.tone] || INSIGHT_STYLE.warning;
+              return (
+                <li key={insight.id} className="flex items-start gap-3 rounded-2xl bg-muted/50 p-3">
+                  <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-xl", className)} aria-hidden="true">
+                    <Icon className="h-[18px] w-[18px]" />
+                  </span>
+                  <p className="min-w-0 text-sm font-medium leading-snug" data-amount={insight.amountMinor ? "true" : undefined}>
+                    {t(insight.key, {
+                      category: categoryLabel(insight.category),
+                      amount: insight.amountMinor ? formatCurrency(minorToMajor(insight.amountMinor)) : "",
+                      ref: reference,
+                      ...insight.values,
+                    })}
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       <div className="analytics-content space-y-5 md:space-y-6">
       {projection && (
@@ -499,7 +580,7 @@ const TransactionAnalytics = () => {
       <div className="analytics-charts grid grid-cols-1 gap-4 lg:gap-5">
         <section className="analytics-trend surface flex min-w-0 flex-col gap-4 p-5 sm:p-6" aria-labelledby="trend-title">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="trend-title" className="text-lg font-bold">{t("analytics.monthlyTrend")}</h2>
+            <h2 id="trend-title" className="text-lg font-bold">{t("analytics.lastMonths", { count: trend.length })}</h2>
             <div className="flex gap-4 text-[13px] font-semibold text-muted-foreground">
               <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-[4px]" style={{ background: CHART_SERIES_COLORS.income }} />{t("dashboard.income")}</span>
               <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-[4px]" style={{ background: CHART_SERIES_COLORS.expense }} />{t("dashboard.expenses")}</span>
@@ -510,7 +591,7 @@ const TransactionAnalytics = () => {
               {routeActive && (
                 <TrendBarChart
                   data={trend}
-                  label={t("analytics.monthlyTrend")}
+                  label={t("analytics.lastMonths", { count: trend.length })}
                   animate={animateChart}
                   series={[
                     { key: "income", name: t("dashboard.income"), color: CHART_SERIES_COLORS.income },
@@ -620,6 +701,13 @@ const TransactionAnalytics = () => {
         </section>
       </div>
       </div>
+      {period === "month" && (
+        <SpendingCalendar
+          transactions={analyticsData}
+          startDate={startDate}
+          endDate={endDate}
+        />
+      )}
       </>)}
 
     </div>

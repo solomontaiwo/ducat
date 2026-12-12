@@ -1,6 +1,13 @@
 import { DEFAULT_CURRENCY, isSupportedCurrency } from "./currency.js";
 import { MAX_AMOUNT_MINOR } from "./money.js";
 
+/** Saved movements reused with one tap ("coffee 1.30", "fuel 50"). */
+export const MAX_FAVORITES = 10;
+/** "Description contains X -> category Y", applied when typing a movement. */
+export const MAX_CATEGORY_RULES = 30;
+/** Savings goals, each with a target and what has been put aside. */
+export const MAX_GOALS = 10;
+
 export const DEFAULT_QUICK_AMOUNTS = Object.freeze([5, 10, 20, 50, 100]);
 
 /** Largest quick amount, in whole units: room for currencies with a small unit. */
@@ -16,12 +23,38 @@ export const DEFAULT_PREFERENCES = Object.freeze({
   lastBackupAt: null,
   // Accounts created before the currency setting keep their data in euro.
   currency: DEFAULT_CURRENCY,
+  favorites: [],
+  categoryRules: [],
+  goals: [],
 });
 
 const DEFAULT_TYPES = new Set(["last", "expense", "income"]);
 const isCategoryArray = (value) => Array.isArray(value)
   && value.length <= 40
   && value.every((item) => typeof item === "string" && item.length >= 1 && item.length <= 60);
+
+const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
+const isText = (value, max, min = 1) => typeof value === "string" && value.trim().length >= min && value.length <= max;
+const isId = (value) => typeof value === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(value);
+const isAmountMinor = (value) => Number.isSafeInteger(value) && value > 0 && value <= MAX_AMOUNT_MINOR;
+const isType = (value) => value === "expense" || value === "income";
+
+export const isValidFavorite = (item) => Boolean(item && typeof item === "object"
+  && isId(item.id) && isType(item.type) && isText(item.description, 200) && isText(item.category, 60)
+  && (item.amountMinor === null || isAmountMinor(item.amountMinor)));
+
+export const isValidCategoryRule = (item) => Boolean(item && typeof item === "object"
+  && isId(item.id) && isType(item.type) && isText(item.match, 60, 2) && isText(item.category, 60));
+
+export const isValidGoal = (item) => Boolean(item && typeof item === "object"
+  && isId(item.id) && isText(item.name, 60) && (item.emoji === null || isText(item.emoji, 16))
+  && isAmountMinor(item.targetMinor)
+  && Number.isSafeInteger(item.savedMinor) && item.savedMinor >= 0 && item.savedMinor <= MAX_AMOUNT_MINOR
+  && (item.targetDateKey === null || (typeof item.targetDateKey === "string" && DATE_KEY.test(item.targetDateKey)))
+  && Number.isSafeInteger(item.createdAt) && item.createdAt >= 0);
+
+/** Keeps the valid items of a stored list, never more than `max`. */
+const validList = (value, isValid, max) => (Array.isArray(value) ? value.filter(isValid).slice(0, max) : []);
 
 /** Stored data merged over the defaults; anything invalid falls back. */
 export const normalizePreferences = (raw = {}) => {
@@ -64,6 +97,9 @@ export const normalizePreferences = (raw = {}) => {
     categoryOrder,
     lastBackupAt,
     currency,
+    favorites: validList(source.favorites, isValidFavorite, MAX_FAVORITES),
+    categoryRules: validList(source.categoryRules, isValidCategoryRule, MAX_CATEGORY_RULES),
+    goals: validList(source.goals, isValidGoal, MAX_GOALS),
   };
 };
 

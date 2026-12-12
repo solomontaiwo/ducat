@@ -151,7 +151,16 @@
     "projectionLabel": "Prévision de fin de mois",
     "greetingMorningPlain": "Bonjour",
     "greetingAfternoonPlain": "Bon après-midi",
-    "greetingEveningPlain": "Bonsoir"
+    "greetingEveningPlain": "Bonsoir",
+    "allowance_one": "Vous pouvez dépenser {{amount}} aujourd’hui, dernier jour du cycle",
+    "allowance_other": "Vous pouvez dépenser {{amount}} par jour pendant {{count}} jours",
+    "allowanceAfterUpcoming_one": "Vous pouvez dépenser {{amount}} aujourd’hui, après {{upcoming}} de dépenses prévues",
+    "allowanceAfterUpcoming_other": "Vous pouvez dépenser {{amount}} par jour pendant {{count}} jours, après {{upcoming}} de dépenses prévues",
+    "compare": {
+      "up": "Dépenses +{{pct}} % par rapport à {{ref}}",
+      "down": "Dépenses −{{pct}} % par rapport à {{ref}}",
+      "flat": "Dépenses stables par rapport à {{ref}}"
+    }
   },
   "transaction": {
     "amount": "Montant ({{symbol}})",
@@ -347,7 +356,6 @@
     "topIncomeTransactions": "Plus gros revenus",
     "noExpenseData": "Aucune dépense sur la période sélectionnée",
     "noIncomeData": "Aucun revenu sur la période sélectionnée",
-    "monthlyTrend": "6 derniers mois",
     "insufficientData": "Données insuffisantes pour afficher la tendance",
     "avgDailyExpense": "Dépense moyenne par jour",
     "period": "Période",
@@ -376,7 +384,14 @@
       "bestMonth": "Meilleur mois",
       "highestSpend": "Plus grosse dépense",
       "topCategory": "Première catégorie"
-    }
+    },
+    "empty": {
+      "title": "Vos analyses apparaîtront ici",
+      "body": "Après vos premières opérations, vous verrez revenus et dépenses, votre épargne, où va l’argent et l’évolution par rapport au mois précédent.",
+      "action": "Ajouter une opération"
+    },
+    "lastMonths_one": "Dernier mois",
+    "lastMonths_other": "{{count}} derniers mois"
   },
   "transactionModal": {
     "editTitle": "Modifier l’opération",
@@ -433,7 +448,11 @@
       "advanced": "Filtres",
       "minAmount": "Min. {{symbol}}",
       "maxAmount": "Max. {{symbol}}",
-      "reset": "Effacer les filtres"
+      "reset": "Effacer les filtres",
+      "advancedActive_one": "Filtres, 1 actif",
+      "advancedActive_other": "Filtres, {{count}} actifs",
+      "resetCount_one": "Effacer 1 filtre",
+      "resetCount_other": "Effacer {{count}} filtres"
     },
     "scheduledBadge": "Programmée",
     "empty": {
@@ -732,7 +751,6 @@
     "title": "Budgets mensuels",
     "intro": "Fixez une limite seulement là où vous en avez besoin. La suggestion est votre dépense moyenne des 3 derniers mois.",
     "average": "Moyenne des 3 derniers mois : {{amount}}",
-    "noAverage": "Aucune dépense au cours des 3 derniers mois",
     "useSuggestions": "Utiliser les suggestions",
     "save": "Enregistrer les budgets",
     "saveError": "Impossible d’enregistrer les budgets",
@@ -749,7 +767,9 @@
     "planning": "Planification",
     "editLimits": "Modifier les limites",
     "unsavedChanges": "Modifications non enregistrées",
-    "discard": "Ignorer"
+    "discard": "Ignorer",
+    "noHistory": "Pas encore assez d’historique pour suggérer des limites : elles apparaîtront après votre premier mois de dépenses.",
+    "averageError": "Impossible de calculer les moyennes des derniers mois : les suggestions ne sont pas disponibles. Réessayez plus tard."
   },
   "profilePage": {
     "title": "Profil et réglages",
@@ -766,8 +786,6 @@
     "recurringEmpty": "Aucune pour le moment : activez « Se répète » sur une opération",
     "budgetSummary": "{{onTrack}} sur {{count}} dans les clous",
     "budgetEmpty": "Aucune limite définie",
-    "preferences": "Préférences",
-    "data": "Vos données",
     "security": "Sécurité",
     "archiveAccess": {
       "title": "Accès à l’archive",
@@ -892,10 +910,21 @@
       "title": "Importer",
       "summary": "CSV de la banque ou sauvegarde Ducat"
     },
-    "advanced": "Avancé",
     "archive": {
       "title": "Archive chiffrée",
       "summary": "Code de récupération, clés d’accès et appareils"
+    },
+    "movementsCount_one": "Opération",
+    "movementsCount_other": "Opérations",
+    "monthsTracked_one": "Mois suivi",
+    "monthsTracked_other": "Mois suivis",
+    "groups": {
+      "personalization": "Personnalisation",
+      "movements": "Opérations et catégories",
+      "integrations": "Notifications et intégrations",
+      "account": "Compte",
+      "data": "Données et sauvegardes",
+      "app": "Application"
     }
   },
   "preferences": {
@@ -987,7 +1016,8 @@
     "syncNow": "Synchroniser maintenant",
     "pendingBadge": "En file d’attente",
     "logoutConfirm_one": "1 modification n’a pas encore été envoyée. Si vous vous déconnectez maintenant, elle sera perdue. Se déconnecter quand même ?",
-    "logoutConfirm_other": "{{count}} modifications n’ont pas encore été envoyées. Si vous vous déconnectez maintenant, elles seront perdues. Se déconnecter quand même ?"
+    "logoutConfirm_other": "{{count}} modifications n’ont pas encore été envoyées. Si vous vous déconnectez maintenant, elles seront perdues. Se déconnecter quand même ?",
+    "partialData": "Données partielles : hors ligne, seules les opérations les plus récentes sont disponibles. Connectez-vous à Internet pour mettre à jour la période."
   },
   "privacy": {
     "hideAmounts": "Masquer les montants",
@@ -1189,6 +1219,162 @@
       "enabled": "{{method}} activé pour vos données.",
       "error": "Impossible d’activer {{method}}. Utilisez le code.",
       "expired": "Le code a changé : saisissez-le pour ouvrir les données."
+    },
+    "backupStatus": {
+      "never": "Aucune sauvegarde pour l’instant",
+      "today": "Dernière sauvegarde : aujourd’hui",
+      "daysAgo_one": "Dernière sauvegarde : hier",
+      "daysAgo_other": "Dernière sauvegarde : il y a {{count}} jours"
     }
+  },
+  "searchPlaceholder": "Rechercher des opérations",
+  "gettingStarted": {
+    "title": "Bien démarrer avec Ducat",
+    "progress": "{{done}} sur {{total}} terminés",
+    "dismiss": "Masquer",
+    "done": "Terminé",
+    "steps": {
+      "income": {
+        "title": "Enregistrez votre premier revenu",
+        "hint": "Votre salaire ou un autre revenu du mois"
+      },
+      "expense": {
+        "title": "Ajoutez une dépense",
+        "hint": "Courses, café, carburant : quelques secondes suffisent"
+      },
+      "budget": {
+        "title": "Fixez un budget",
+        "hint": "Une limite mensuelle seulement là où il faut"
+      },
+      "protect": {
+        "title": "Protégez vos données",
+        "hint": "Un code ou un fichier de sauvegarde, depuis le profil"
+      }
+    }
+  },
+  "duplicates": {
+    "hint": "Vous avez déjà enregistré « {{description}} » avec le même montant ce jour-là. Vous pouvez quand même l’ajouter."
+  },
+  "favorites": {
+    "title": "Opérations favorites",
+    "summary_one": "1 favori, à un geste du +",
+    "summary_other": "{{count}} favoris, à un geste du +",
+    "empty": "Café, carburant, déjeuner : enregistrez-les pour les ajouter d’un geste",
+    "hint": "Maintenez + (ou utilisez le menu Nouvelle opération) pour ajouter un favori. Sans montant, il vous sera demandé à chaque fois.",
+    "emptyHint": "Aucun favori. Ajoutez-en un ci-dessous ou touchez l’étoile en saisissant une opération.",
+    "add": "Ajouter un favori",
+    "save": "Enregistrer en favori",
+    "remove": "Retirer des favoris",
+    "saved": "Ajouté aux favoris.",
+    "removed": "Retiré des favoris.",
+    "removeNamed": "Supprimer le favori {{name}}",
+    "anyAmount": "Montant libre",
+    "amountOptional": "Montant (facultatif)"
+  },
+  "categoryRules": {
+    "title": "Règles automatiques",
+    "summary_one": "1 règle pour choisir la catégorie",
+    "summary_other": "{{count}} règles pour choisir la catégorie",
+    "empty": "Ex. « IKEA » va toujours dans Logement et factures",
+    "hint": "Quand la description contient le texte, Ducat propose la catégorie choisie. Vos règles passent avant les suggestions automatiques.",
+    "emptyHint": "Aucune règle. Ajoutez la première ci-dessous.",
+    "add": "Ajouter une règle",
+    "rule": "« {{match}} » → {{category}}",
+    "removeNamed": "Supprimer la règle {{match}}",
+    "matchLabel": "Si la description contient",
+    "matchPlaceholder": "ex. Netflix",
+    "categoryLabel": "Utiliser la catégorie"
+  },
+  "goals": {
+    "title": "Objectifs d’épargne",
+    "short": "Objectifs",
+    "summary_one": "1 objectif en cours",
+    "summary_other": "{{count}} objectifs en cours",
+    "empty": "Des vacances, un fonds d’urgence, un cadeau",
+    "new": "Nouvel objectif",
+    "totalSaved": "Mis de côté au total",
+    "totalOf": "sur {{target}} d’objectifs",
+    "ofTarget": "{{saved}} sur {{target}}",
+    "missing": "Il manque {{amount}}",
+    "by": "d’ici {{date}}",
+    "overdue": "échéance {{date}} dépassée",
+    "reached": "Objectif atteint ! 🎉",
+    "monthly": "Mettez de côté {{amount}} par mois pour y arriver à temps",
+    "add": "Épargner",
+    "withdraw": "Retirer",
+    "addTitle": "Épargner pour {{name}}",
+    "withdrawTitle": "Retirer de {{name}}",
+    "contributionHint": "L’argent mis de côté n’est pas une dépense : le solde des opérations ne change pas.",
+    "editNamed": "Modifier {{name}}",
+    "progressLabel": "{{name}} : {{percent}} %",
+    "emptyTitle": "Donnez un objectif à votre épargne",
+    "emptyBody": "Choisissez combien mettre de côté et, si vous voulez, pour quand : Ducat vous indique combien épargner chaque mois.",
+    "form": {
+      "newTitle": "Nouvel objectif",
+      "editTitle": "Modifier l’objectif",
+      "hint": "La date est facultative : elle sert à calculer le montant mensuel.",
+      "emoji": "Icône",
+      "name": "Nom",
+      "namePlaceholder": "Voyage au Japon",
+      "target": "Montant visé",
+      "saved": "Déjà épargné",
+      "date": "D’ici le (facultatif)",
+      "delete": "Supprimer l’objectif",
+      "nameRequired": "Donnez un nom à l’objectif.",
+      "targetRequired": "Saisissez le montant à atteindre."
+    }
+  },
+  "subscriptions": {
+    "title": "Abonnements et frais fixes",
+    "short": "Abonnements",
+    "totals": "Totaux",
+    "perMonth": "Par mois",
+    "perYear": "Par an",
+    "hint": "Calculés à partir des opérations récurrentes actives, quelle que soit leur fréquence.",
+    "scope": {
+      "subscriptions": "Abonnements",
+      "all": "Tous les frais fixes"
+    },
+    "paused": "En pause",
+    "next": "Prochain prélèvement {{date}}",
+    "monthlyShort": "{{amount}}/mois",
+    "yearlyShort": "{{amount}}/an",
+    "emptyTitle": "Aucun frais fixe",
+    "emptyBody": "Activez « Se répète » pour Netflix, la salle de sport ou le loyer : vous verrez ici leur coût par mois et par an."
+  },
+  "quickActions": {
+    "title": "Actions rapides",
+    "hint": "Le formulaire s’ouvre prérempli : vérifiez et confirmez.",
+    "expense": "Nouvelle dépense",
+    "income": "Nouveau revenu",
+    "repeat": "Répéter la dernière opération",
+    "manage": "Gérer",
+    "noFavorites": "Touchez l’étoile en saisissant une opération pour la retrouver ici.",
+    "longPressHint": "Maintenez pour les actions rapides et les favoris"
+  },
+  "insights": {
+    "title": "À retenir",
+    "budgetNear": "Vous avez utilisé {{percent}} % du budget {{category}}",
+    "budgetOver": "Budget {{category}} dépassé : vous êtes à {{percent}} %",
+    "categoryUp": "{{category}} : {{amount}} de plus qu'en {{ref}}",
+    "categoryDown": "{{category}} : {{amount}} de moins qu'en {{ref}}",
+    "rising": "{{category}} augmente depuis trois mois : +{{amount}}"
+  },
+  "calendar": {
+    "title": "Calendrier des dépenses",
+    "hint": "Touchez un jour pour voir ses dépenses",
+    "noSpending": "aucune dépense"
+  },
+  "widget": {
+    "remaining": "Il vous reste",
+    "perDay": "Aujourd'hui, vous pouvez dépenser",
+    "spent": "Dépenses",
+    "expense": "Dépense",
+    "income": "Revenu",
+    "hidden": "Montants masqués",
+    "stale": "Ouvrez Ducat pour actualiser",
+    "overspent": "Plus de marge",
+    "daysLeft_one": "dernier jour du mois",
+    "daysLeft_other": "par jour pendant {{count}} jours"
   }
 }

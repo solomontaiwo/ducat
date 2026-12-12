@@ -122,7 +122,9 @@ describe("Category drill-down & Dashboard privacy toggle", () => {
     mocks.fetchAll.mockReturnValueOnce(new Promise((resolve) => { resolveRefresh = resolve; }));
     mocks.transactions = [...mocks.transactions];
     view.rerender(<RouterProvider><PrivacyProvider><Dashboard /></PrivacyProvider></RouterProvider>);
-    await waitFor(() => expect(mocks.fetchAll).toHaveBeenCalledTimes(2));
+    // The first render also loaded the same days of last month once, for the
+    // comparison; live updates reload only the month on screen.
+    await waitFor(() => expect(mocks.fetchAll).toHaveBeenCalledTimes(3));
     expect(screen.getByRole("button", { name: /Esselunga/ })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "dashboard.summary" })).toHaveTextContent("dashboard.overspent");
     expect(within(screen.getByRole("region", { name: "dashboard.whereMoneyGoes" })).getByRole("link", { name: /supermercato/ })).toBeInTheDocument();
@@ -134,7 +136,7 @@ describe("Category drill-down & Dashboard privacy toggle", () => {
     mocks.fetchAll.mockReturnValueOnce(new Promise((resolve) => { resolveOldMonth = resolve; }));
     mocks.transactions = [...mocks.transactions];
     view.rerender(<RouterProvider><PrivacyProvider><Dashboard /></PrivacyProvider></RouterProvider>);
-    await waitFor(() => expect(mocks.fetchAll).toHaveBeenCalledTimes(3));
+    await waitFor(() => expect(mocks.fetchAll).toHaveBeenCalledTimes(4));
     mocks.fetchAll.mockReturnValueOnce(new Promise(() => {}));
     fireEvent.click(screen.getByRole("button", { name: "monthSwitcher.previous" }));
     expect(screen.queryByRole("button", { name: /Esselunga/ })).not.toBeInTheDocument();
@@ -209,7 +211,7 @@ describe("Category drill-down & Dashboard privacy toggle", () => {
     expect(await screen.findByText("Esselunga")).toBeInTheDocument();
     expect(screen.queryByText("Biglietto treno")).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "transactions.filters.reset" }));
+    fireEvent.click(screen.getByTestId("reset-filters"));
     await waitFor(() => expect(screen.getByText("Biglietto treno")).toBeInTheDocument());
   });
 });

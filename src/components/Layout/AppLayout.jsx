@@ -26,6 +26,7 @@ const PendingDeviceApproval = lazyWithRetry(() => import("../Profile/ApproveDevi
   .then(({ PendingDeviceApproval }) => ({ default: PendingDeviceApproval })));
 const BottomNavigation = lazyWithRetry(() => import("./BottomNavigation"));
 const Sidebar = lazyWithRetry(() => import("./Sidebar"));
+const QuickActionsSheet = lazyWithRetry(() => import("./QuickActionsSheet.jsx"));
 let resolvedTransactionModal = null;
 const loadTransactionModal = () => import("../Transaction/TransactionModal").then((mod) => {
   resolvedTransactionModal = mod.default;
@@ -64,6 +65,8 @@ const AppLayout = ({ children }) => {
   const [showAddModal, setShowAddModal] = useState(false);
   const [hasOpenedAddModal, setHasOpenedAddModal] = useState(false);
   const [addDraft, setAddDraft] = useState(null);
+  const [quickActionsOpen, setQuickActionsOpen] = useState(false);
+  const openQuickActions = useCallback(() => setQuickActionsOpen(true), []);
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [isSendingVerification, setIsSendingVerification] = useState(false);
   // True when iOS shows its native tab bar (bottom bar or Duo vertical bar) instead of ours.
@@ -301,7 +304,7 @@ const AppLayout = ({ children }) => {
         {hasAccount && showNavigation && !locked && <SyncStatusBar />}
         {showWebSidebar && (
           <Suspense fallback={null}>
-            <Sidebar onAdd={openAddTransaction} addDisabled={addDisabled} />
+            <Sidebar onAdd={openAddTransaction} onQuickActions={openQuickActions} addDisabled={addDisabled} />
           </Suspense>
         )}
 
@@ -370,7 +373,7 @@ const AppLayout = ({ children }) => {
           </div>
         </main>
 
-        {showWebBottomNav && <Suspense fallback={null}><BottomNavigation onAdd={openAddTransaction} addDisabled={addDisabled} /></Suspense>}
+        {showWebBottomNav && <Suspense fallback={null}><BottomNavigation onAdd={openAddTransaction} onQuickActions={openQuickActions} addDisabled={addDisabled} /></Suspense>}
         {isMobileApp() && (
           <Suspense fallback={null}>
             <NativeNavigationBridge
@@ -382,6 +385,7 @@ const AppLayout = ({ children }) => {
               profilePath={isLocal || verifiedAccount ? "/profile" : currentUser ? "/verify-email" : "/register"}
               onNavigate={navigate}
               onAdd={openAddTransaction}
+              onQuickActions={openQuickActions}
             />
           </Suspense>
         )}
@@ -389,6 +393,16 @@ const AppLayout = ({ children }) => {
         {showNavigation && hasOpenedAddModal && (
           <Suspense fallback={null}>
             <ActiveTransactionModal show={showAddModal} initialDraft={addDraft} onClose={closeAddModal} />
+          </Suspense>
+        )}
+        {showNavigation && quickActionsOpen && (
+          <Suspense fallback={null}>
+            <QuickActionsSheet
+              open={quickActionsOpen}
+              onClose={() => setQuickActionsOpen(false)}
+              onAdd={openAddTransaction}
+              onManageFavorites={hasProfile ? () => navigate("/profile?sheet=favorites") : undefined}
+            />
           </Suspense>
         )}
         {showNavigation && showShortcuts && (

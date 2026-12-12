@@ -152,6 +152,12 @@ const BudgetsPage = ({ embedded = false, active = true }) => {
   };
 
   const hasSuggestions = categories.some(({ value }) => !values[value] && suggestLimitMinor(averages[value]));
+  // One note for the whole page instead of "no spending" on every row; a
+  // failed load says so instead of looking like an empty history.
+  const hasAnyAverage = Object.values(averages).some(Boolean);
+  const averageNote = averageError
+    ? t("budgets.averageError")
+    : averageTransactions && !hasAnyAverage ? t("budgets.noHistory") : "";
   const showSavePill = active && (isDirty || saving);
   const fitScreen = useFitScreen();
 
@@ -180,6 +186,15 @@ const BudgetsPage = ({ embedded = false, active = true }) => {
           </div>
           <div className="budget-summary-meta flex flex-col items-start gap-2.5 sm:max-w-[19rem] sm:items-end">
             <p className="text-[13px] leading-snug text-muted-foreground sm:text-right">{t("budgets.intro")}</p>
+            {averageNote && (
+              <p
+                role={averageError ? "alert" : "status"}
+                data-testid="budget-average-note"
+                className={cn("text-[13px] font-medium leading-snug sm:text-right", averageError ? "text-warning-strong" : "text-muted-foreground")}
+              >
+                {averageNote}
+              </p>
+            )}
             {hasSuggestions && (
               <Button
                 type="button"
@@ -207,9 +222,11 @@ const BudgetsPage = ({ embedded = false, active = true }) => {
                 <CategoryBadge category={value} type="expense" size="sm" />
                 <label htmlFor={inputId} className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-[15px] font-semibold leading-snug">{label}</span>
-                  <span data-amount={average ? "true" : undefined} className="text-xs text-muted-foreground">
-                    {average ? t("budgets.average", { amount: formatCurrency(minorToMajor(average)) }) : t("budgets.noAverage")}
-                  </span>
+                  {average > 0 && (
+                    <span data-amount="true" className="text-xs text-muted-foreground">
+                      {t("budgets.average", { amount: formatCurrency(minorToMajor(average)) })}
+                    </span>
+                  )}
                 </label>
                 <div className="budget-input relative w-28 shrink-0">
                   <input

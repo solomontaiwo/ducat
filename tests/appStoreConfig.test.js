@@ -39,7 +39,9 @@ describe("app identity", () => {
     expect(tauri.identifier).toBe("app.ducat");
     const identifiers = [...pbxproj.matchAll(/PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);/g)].map((match) => match[1]);
     expect(identifiers.length).toBeGreaterThan(0);
-    for (const identifier of identifiers) expect(identifier).toBe(capacitor.appId);
+    // The widget extension's id must sit under the app's.
+    for (const identifier of identifiers) expect([capacitor.appId, `${capacitor.appId}.widget`]).toContain(identifier);
+    expect(identifiers).toContain(capacitor.appId);
     expect(readIosBundleId()).toBe(capacitor.appId);
     const appId = `TESTTEAM123.${capacitor.appId}`;
     const aasa = buildAasa({ teamId: "TESTTEAM123", bundleId: readIosBundleId() });
@@ -238,24 +240,46 @@ describe("iOS submission requirements", () => {
     expect(scene).toContain("verticalBarEdge != .unspecified");
   });
 
+  it("embeds the widget extension and shares the App Group with it", () => {
+    const group = "group.com.ducatapp.ducat";
+    for (const file of ["ios/App/App/App.entitlements", "ios/App/DucatWidget/DucatWidget.entitlements"]) {
+      expect(read(file)).toMatch(new RegExp(`<key>com\\.apple\\.security\\.application-groups</key>\\s*<array>\\s*<string>${group.replaceAll(".", "\\.")}</string>`));
+    }
+    expect(read("ios/App/App/WidgetSnapshot.swift")).toContain(`"${group}"`);
+    expect(read("ios/App/DucatWidget/Info.plist")).toContain("com.apple.widgetkit-extension");
+    expect(pbxproj).toContain("DucatWidgetExtension.appex in Embed Foundation Extensions");
+    expect(pbxproj).toContain("DucatAppShortcuts.swift in Sources");
+    // The snapshot model is compiled into both the app and the widget.
+    expect(pbxproj.match(/WidgetSnapshot\.swift in Sources \*\/ = \{isa = PBXBuildFile/g)).toHaveLength(2);
+    expect(pbxproj).toContain("PRODUCT_BUNDLE_IDENTIFIER = com.ducatapp.ducat.widget;");
+  });
+
   it("signs CI release builds with the App Store profile instead of creating certificates", async () => {
     const { signReleaseManually, manualExportOptions } = await import("../scripts/ios-release-signing.mjs");
     const uuid = "12345678-1234-1234-1234-123456789ABC";
-    const signed = signReleaseManually(pbxproj, uuid);
-    // Only the App target's Release configuration changes; Debug stays automatic.
-    expect(signed.match(/CODE_SIGN_STYLE = Manual;/g)).toHaveLength(1);
-    expect(signed.match(/CODE_SIGN_STYLE = Automatic;/g)).toHaveLength(1);
+    const widgetUuid = "87654321-4321-4321-4321-CBA987654321";
+    const profiles = { "com.ducatapp.ducat": uuid, "com.ducatapp.ducat.widget": widgetUuid };
+    const automatic = pbxproj.match(/CODE_SIGN_STYLE = Automatic;/g).length;
+    const signed = signReleaseManually(pbxproj, profiles);
+    // Only the Release configurations of the app and the widget change; Debug stays automatic.
+    expect(signed.match(/CODE_SIGN_STYLE = Manual;/g)).toHaveLength(2);
+    expect(signed.match(/CODE_SIGN_STYLE = Automatic;/g)).toHaveLength(automatic - 2);
     expect(signed).toContain(`PROVISIONING_PROFILE_SPECIFIER = "${uuid}";`);
+    expect(signed).toContain(`PROVISIONING_PROFILE_SPECIFIER = "${widgetUuid}";`);
     expect(signed).toContain('CODE_SIGN_IDENTITY = "Apple Distribution";');
-    expect(() => signReleaseManually("no project here", uuid)).toThrow();
+    expect(() => signReleaseManually("no project here", profiles)).toThrow();
+    // A widget without its profile would fall back to automatic signing on CI.
+    expect(() => signReleaseManually(pbxproj, { ...profiles, "com.ducatapp.ducat.missing": uuid })).toThrow();
 
-    const options = manualExportOptions(read("ios/ExportOptions.plist"), uuid, "TEAMID1234");
+    const options = manualExportOptions(read("ios/ExportOptions.plist"), profiles, "TEAMID1234");
     expect(options).toMatch(/<key>signingStyle<\/key>\s*<string>manual<\/string>/);
     expect(options).not.toMatch(/<string>automatic<\/string>/);
     expect(options).toMatch(/<key>com\.ducatapp\.ducat<\/key>\s*<string>12345678-1234-1234-1234-123456789ABC<\/string>/);
+    expect(options).toMatch(/<key>com\.ducatapp\.ducat\.widget<\/key>\s*<string>87654321-4321-4321-4321-CBA987654321<\/string>/);
 
     const workflow = read(".github/workflows/ios.yml");
-    expect(workflow).toContain("node scripts/ios-release-signing.mjs");
+    expect(workflow).toContain('node scripts/ios-release-signing.mjs "$PROFILE_UUID" "$TEAM_ID" "$RUNNER_TEMP/ExportOptions.plist" "$WIDGET_PROFILE_UUID"');
+    expect(workflow).toContain("secrets.APPLE_WIDGET_PROVISIONING_PROFILE");
     expect(workflow).not.toContain("-allowProvisioningUpdates");
   });
 

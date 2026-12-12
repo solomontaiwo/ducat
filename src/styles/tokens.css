@@ -40,7 +40,9 @@
   --cat-5: 220 9% 62%;
   --radius: 18px;
   --mobile-nav-height: 76px;
-  --shadow-card: 0 1px 2px rgb(20 25 36 / 0.05), 0 8px 24px rgb(20 25 36 / 0.05);
+  /* Light on purpose: cards are separated by their border, the deeper glass
+     shadow is kept for the floating navigation and the main actions. */
+  --shadow-card: 0 1px 2px rgb(20 25 36 / 0.04), 0 4px 14px rgb(20 25 36 / 0.03);
   /* Liquid glass: only for floating chrome (bars, header, sheets, toasts). */
   --glass-bg: 255 255 255 / 0.72;
   --glass-thick-bg: 248 250 255 / 0.86;

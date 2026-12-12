@@ -111,6 +111,7 @@ vi.mock("../src/utils/notificationUtils.jsx", () => ({ useNotification: () => mo
 vi.mock("../src/router/RouterProvider", () => ({
   Link: ({ to, children, ...props }) => <a href={to} {...props}>{children}</a>,
   useNavigate: () => mocks.navigate,
+  useOptionalLocation: () => null,
 }));
 vi.mock("../src/services/profileService.js", () => ({ saveProfileName: mocks.saveProfileName }));
 vi.mock("../src/services/accountService.js", () => ({

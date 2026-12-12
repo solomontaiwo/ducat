@@ -1437,7 +1437,7 @@ test("iPhone Duo portrait uses flat single-row headers and unified Plan tab", as
   // Unified Plan tab switches cleanly between Recurring and Monthly budgets with dirty-only Save pill.
   await page.goto("plan");
   await expect(page.getByRole("heading", { level: 1, name: "Pianifica" })).toBeVisible();
-  const budgetsTab = page.getByRole("tab", { name: "Budget mensili" });
+  const budgetsTab = page.getByRole("tab", { name: "Budget", exact: true });
   await budgetsTab.click();
   await expect(budgetsTab).toHaveAttribute("aria-selected", "true");
   await expect(page.getByTestId("budget-actions")).toHaveCount(0);
@@ -1589,7 +1589,8 @@ test("mobile header keeps the profile shortcut clear of other controls", async (
   await page.goto(".");
   await startLocalMode(page, "transactions");
   const nav = page.getByRole("navigation", { name: /navigazione principale/i });
-  await expect(nav.getByRole("button")).toHaveCount(4);
+  // Overview, movements, insights, plan and the "new movement" button.
+  await expect(nav.getByRole("button")).toHaveCount(5);
   for (const path of ["dashboard", "transactions", "analytics"]) {
     await goTo(page, path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -1891,7 +1892,8 @@ test("advanced filters, future scheduled transactions and safe bulk delete with 
   await panel.getByLabel(/max €/i).fill("100");
   await expect(page.getByRole("button", { name: /Bolletta futura/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /Benzina|Fuel/ })).toHaveCount(0);
-  await page.getByRole("button", { name: /azzera filtri|clear filters/i }).click();
+  // The reset chip counts the active filters ("Azzera 2 filtri").
+  await page.getByTestId("reset-filters").click();
 
   // 3. Bulk delete asks for confirmation and supports Undo.
   await page.getByTestId("toggle-bulk-select").click();

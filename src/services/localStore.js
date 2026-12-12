@@ -331,4 +331,7 @@ export const deleteLocalData = async ({ onCleared } = {}) => {
   await import("../platform/localKeychain.js")
     .then(({ forgetLocalKey }) => forgetLocalKey())
     .catch(() => {});
+  await import("../platform/widget.js")
+    .then(({ clearWidgetSnapshot }) => clearWidgetSnapshot())
+    .catch(() => {});
 };

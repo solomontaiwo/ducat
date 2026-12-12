@@ -22,7 +22,7 @@ const QuickAddForm = ({ visible = false }) => {
   const currency = useAccountCurrency();
   const { addTransaction, isLocal, ownerId } = useTransactionActions();
   const notification = useNotification();
-  const { draft, setDraft, setField, chooseCategory, setCategoryTouched, categories, buildPayload, markSaved } = useTransactionDraft();
+  const { draft, setDraft, setField, chooseCategory, setCategoryTouched, categories, buildPayload, markSaved, duplicate } = useTransactionDraft();
   const { type, amount, description, category, date } = draft;
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
@@ -97,6 +97,11 @@ const QuickAddForm = ({ visible = false }) => {
         <Input type="date" value={date} onChange={(event) => event.target.value && setField("date", event.target.value)} className="block min-w-0 max-w-full appearance-none whitespace-nowrap" disabled={disabled} />
       </label>
       <Button type="submit" disabled={disabled || submitting || !amount}>{t("dashboard.quickAddSubmit")}</Button>
+      {duplicate && (
+        <p role="status" data-testid="duplicate-hint" className="col-span-full px-1 text-xs font-medium text-warning-strong">
+          {t("duplicates.hint", { description: duplicate.description })}
+        </p>
+      )}
     </form>
   );
 };

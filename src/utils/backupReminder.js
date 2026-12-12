@@ -27,3 +27,11 @@ export const needsBackupReminder = ({ itemCount, lastBackupAt, snoozedUntil, vol
 };
 
 export const snoozeUntil = (now = Date.now()) => now + BACKUP_SNOOZE_DAYS * DAY_MS;
+
+/** "Last backup 3 days ago", for the local mode's status in the navigation. */
+export const formatBackupAge = (lastBackupAt, t, now = Date.now()) => {
+  if (!lastBackupAt) return t("local.backupStatus.never");
+  const days = Math.max(0, Math.floor((now - lastBackupAt) / DAY_MS));
+  if (days === 0) return t("local.backupStatus.today");
+  return t("local.backupStatus.daysAgo", { count: days });
+};

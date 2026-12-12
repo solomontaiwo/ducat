@@ -127,6 +127,7 @@
       .dashboard-summary:has(> .dashboard-upcoming) > .recent-card { grid-area: recent; }
       .dashboard-summary:has(> .dashboard-upcoming) > .spending-card { grid-area: spending; }
       .dashboard-summary:has(> .dashboard-upcoming) > .dashboard-upcoming { grid-area: upcoming; }
+      .dashboard-summary:has(> .dashboard-upcoming) > .getting-started { grid-column: 1 / -1; }
       .recurring-columns:has(> [aria-labelledby="recurring-upcoming"]) {
         grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
       }
@@ -193,7 +194,10 @@
       clip-path: inset(50%);
       white-space: nowrap;
     }
-    .sidebar-local { padding: 0; background: transparent; }
+    .sidebar-local { padding: 0; background: transparent; border: 0; }
+    .sidebar-local .sidebar-action { margin-inline: 0; width: 100%; }
+    .sidebar-add { flex-direction: column; }
+    .sidebar-add .sidebar-quick { width: 100%; }
     .sidebar-compact-icon { display: block; }
   }
 }
@@ -324,10 +328,24 @@
     grid-row: 1;
     width: max-content;
     max-width: 100%;
-    grid-template-columns: repeat(2, minmax(max-content, 1fr));
+    grid-template-columns: repeat(4, minmax(max-content, 1fr));
   }
-  .plan-top-bar > .plan-segmented > button { padding-inline: 1rem; white-space: nowrap; }
+  .plan-top-bar > .plan-segmented > button { padding-inline: 1rem !important; white-space: nowrap; }
   .plan-top-bar > .mobile-glass-header > .plan-profile-btn { grid-column: 3; grid-row: 1; justify-self: end; }
+}
+
+/*
+ * Four sections on a narrow phone: the labels keep the room, icons step aside,
+ * and each column takes the width of its label (short "Goals" leaves room for
+ * long "Subscriptions" / "Suscripciones") instead of four equal columns.
+ */
+@media (max-width: 419.98px) {
+  .plan-segmented { grid-template-columns: repeat(4, auto) !important; }
+  .plan-segmented .plan-tab-icon { display: none; }
+  .plan-segmented > button { font-size: 0.8125rem; padding-inline: 0.375rem !important; min-width: 0; }
+}
+@media (max-width: 379.98px) {
+  .plan-segmented > button { font-size: 0.75rem; }
 }
 
 /*

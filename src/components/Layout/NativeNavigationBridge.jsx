@@ -10,15 +10,15 @@ import { closeTopDialog, useAnyDialogOpen } from "../ui/dialogStack.js";
  * iPhone Duo) in sync with the web app. Loaded only in the iOS build; renders
  * nothing.
  */
-const NativeNavigationBridge = ({ onAvailabilityChange, visible, layout, path, addEnabled, profilePath, onNavigate, onAdd }) => {
+const NativeNavigationBridge = ({ onAvailabilityChange, visible, layout, path, addEnabled, profilePath, onNavigate, onAdd, onQuickActions }) => {
   const { t } = useTranslation();
   // The native tab bar steps aside while any dialog or sheet is open.
   // Keeping this subscription here avoids re-rendering AppLayout on dialog transitions.
   const anyDialogOpen = useAnyDialogOpen();
   const effectiveVisible = Boolean(visible && !anyDialogOpen);
   // Listeners are registered once and read the latest callbacks through refs.
-  const callbacks = useRef({ onAvailabilityChange, onNavigate, onAdd, path, profilePath });
-  callbacks.current = { onAvailabilityChange, onNavigate, onAdd, path, profilePath };
+  const callbacks = useRef({ onAvailabilityChange, onNavigate, onAdd, onQuickActions, path, profilePath });
+  callbacks.current = { onAvailabilityChange, onNavigate, onAdd, onQuickActions, path, profilePath };
 
   useEffect(() => subscribeNativeNavigation({
     onAvailability: (value, profileNavigation, verticalBar, planningNavigation) =>
@@ -32,6 +32,7 @@ const NativeNavigationBridge = ({ onAvailabilityChange, visible, layout, path, a
       }
     },
     onAdd: () => callbacks.current.onAdd(),
+    onQuickActions: () => (callbacks.current.onQuickActions ?? callbacks.current.onAdd)(),
     onProfile: () => {
       if (callbacks.current.path === callbacks.current.profilePath) {
         window.scrollTo?.({ top: 0, behavior: "smooth" });
@@ -89,6 +90,7 @@ NativeNavigationBridge.propTypes = {
   profilePath: PropTypes.oneOf(["/profile", "/verify-email", "/register"]).isRequired,
   onNavigate: PropTypes.func.isRequired,
   onAdd: PropTypes.func.isRequired,
+  onQuickActions: PropTypes.func,
 };
 
 export default NativeNavigationBridge;

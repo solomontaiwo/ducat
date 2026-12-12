@@ -6,9 +6,9 @@ import { FiCheckCircle, FiPlus } from "react-icons/fi";
 import { Link } from "../../router/RouterProvider";
 import { usePlanning } from "../../context/PlanningProvider.jsx";
 import formatCurrency from "../../utils/formatCurrency.jsx";
-import { minorToMajor } from "../../utils/money.js";
 import { todayDateKey } from "../../utils/dateUtils.js";
 import { upcomingOccurrences } from "../../utils/recurrence.js";
+import { computeDailyAllowance } from "../../utils/projection.js";
 import { useFitRows } from "../../hooks/useFitRows.js";
 import { cn } from "../../lib/utils.js";
 import UpcomingList from "../Planning/UpcomingList.jsx";
@@ -17,8 +17,6 @@ const ROW_HEIGHT = 65;
 const CLEAR_HEIGHT = 66;
 // Below this the daily spending chart would be too flat to read.
 const MIN_CHART = 84;
-
-const signedMinor = (rule) => (rule.type === "income" ? rule.amountMinor : -rule.amountMinor);
 
 /**
  * The rest of the cycle in one card, for the overview when it fits the screen:
@@ -72,11 +70,7 @@ const PlanCard = ({ balance, startDate, endDate, projection, expenseTrend = [] }
 
   // What can still be spent without going below zero, once the recurring
   // movements still due this cycle have been recorded.
-  const spendable = projection
-    ? balance + projection.remainingRecurringIncome + projection.scheduledIncome
-      - projection.remainingRecurringExpense - projection.scheduledExpense
-    : balance + minorToMajor(due.reduce((sum, item) => sum + signedMinor(item.rule), 0));
-  const perDay = spendable / daysLeft;
+  const { spendable, perDay } = computeDailyAllowance({ balance, projection, due, startDate, endDate, today });
   const top = Math.max(...daily, perDay > 0 ? perDay : 0) * 1.15 || 1;
   const showChart = chartRoom >= MIN_CHART && daily.some((value) => value > 0);
   const roomyMargin = !showChart && fit.available >= marginHeight + clear + 16;

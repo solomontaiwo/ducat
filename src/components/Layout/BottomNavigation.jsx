@@ -1,20 +1,35 @@
 import { useLocation, useNavigate } from "../../router/RouterProvider";
-import { FiBarChart2, FiHome, FiList, FiPlus } from "react-icons/fi";
+import { FiBarChart2, FiCompass, FiHome, FiList, FiPlus } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
 import { cn } from "../../lib/utils.js";
 import { hapticTap } from "../../platform/haptics.js";
 import { BOTTOM_NAV_HEIGHT_PX } from "../../router/tabs.js";
 import { preloadRoute } from "../../router/routeLoaders.js";
+import { useLongPress } from "../../hooks/useLongPress.js";
 
 export { BOTTOM_NAV_HEIGHT_PX };
 
+/** Planning pages that live inside the Plan tab on a phone. */
+const PLAN_PATHS = ["/plan", "/recurring", "/budgets", "/goals", "/subscriptions"];
+
 /**
- * Mobile tab bar: three everyday destinations in a pill, with the "new
+ * Mobile tab bar: four everyday destinations in a pill, with the "new
  * movement" action as its own round button. Profile lives in the page header.
  */
-const BottomNavigation = ({ onAdd, addDisabled = false }) => {
+const BottomNavigation = ({ onAdd, onQuickActions, addDisabled = false }) => {
   const location = useLocation();
+  const addPress = useLongPress({
+    onClick: () => {
+      hapticTap("medium");
+      onAdd();
+    },
+    onLongPress: onQuickActions ? () => {
+      hapticTap("heavy");
+      onQuickActions();
+    } : undefined,
+    disabled: addDisabled,
+  });
   const navigate = useNavigate();
   const { t } = useTranslation();
 
@@ -22,9 +37,11 @@ const BottomNavigation = ({ onAdd, addDisabled = false }) => {
     { icon: FiHome, label: t("navbar.dashboard"), path: "/dashboard" },
     { icon: FiList, label: t("navbar.transactions"), path: "/transactions" },
     { icon: FiBarChart2, label: t("navbar.analytics"), path: "/analytics" },
+    { icon: FiCompass, label: t("navbar.plan"), path: "/plan", match: PLAN_PATHS },
   ];
   const barHeight = BOTTOM_NAV_HEIGHT_PX - 12;
-  const activeIndex = items.findIndex((item) => item.path === location.pathname);
+  const isItemActive = (item) => (item.match ? item.match.includes(location.pathname) : item.path === location.pathname);
+  const activeIndex = items.findIndex(isItemActive);
 
   return (
     <nav
@@ -33,7 +50,7 @@ const BottomNavigation = ({ onAdd, addDisabled = false }) => {
     >
       <div className="mx-auto flex max-w-md items-center gap-2.5">
         <div
-          className="glass relative grid min-w-0 flex-1 grid-cols-3 items-center rounded-full px-1.5"
+          className="glass relative grid min-w-0 flex-1 grid-cols-4 items-center rounded-full px-1.5"
           style={{ height: `${barHeight}px` }}
         >
           {activeIndex >= 0 && (
@@ -41,13 +58,13 @@ const BottomNavigation = ({ onAdd, addDisabled = false }) => {
               aria-hidden="true"
               className="glass-active absolute bottom-1.5 left-1.5 top-1.5 rounded-full transition-transform duration-300 ease-out motion-reduce:transition-none"
               style={{
-                width: "calc((100% - 12px) / 3)",
+                width: "calc((100% - 12px) / 4)",
                 transform: `translate3d(${activeIndex * 100}%, 0, 0)`,
               }}
             />
           )}
           {items.map((item) => {
-            const isActive = location.pathname === item.path;
+            const isActive = isItemActive(item);
             const Icon = item.icon;
             return (
               <button
@@ -58,7 +75,7 @@ const BottomNavigation = ({ onAdd, addDisabled = false }) => {
                 onFocus={() => preloadRoute(item.path)}
                 onClick={() => {
                   hapticTap();
-                  if (isActive) {
+                  if (isActive && location.pathname === item.path) {
                     window.scrollTo({ top: 0, behavior: "smooth" });
                   } else {
                     navigate(item.path);
@@ -78,12 +95,11 @@ const BottomNavigation = ({ onAdd, addDisabled = false }) => {
         </div>
         <button
           type="button"
-          onClick={() => {
-            hapticTap("medium");
-            onAdd();
-          }}
+          {...addPress}
           disabled={addDisabled}
           aria-label={t("navbar.add")}
+          aria-haspopup={onQuickActions ? "dialog" : undefined}
+          aria-description={onQuickActions ? t("quickActions.longPressHint") : undefined}
           className="glass-tint flex shrink-0 items-center justify-center rounded-full text-white transition active:scale-95 disabled:opacity-50"
           style={{ height: `${barHeight}px`, width: `${barHeight}px` }}
         >
@@ -96,6 +112,7 @@ const BottomNavigation = ({ onAdd, addDisabled = false }) => {
 
 BottomNavigation.propTypes = {
   onAdd: PropTypes.func.isRequired,
+  onQuickActions: PropTypes.func,
   addDisabled: PropTypes.bool,
 };
 

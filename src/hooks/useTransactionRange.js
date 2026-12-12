@@ -27,9 +27,13 @@ const remember = (cache, key, data) => {
  *   later reloads (live updates) are silent.
  * - Answers that arrive after a newer request are ignored.
  *
+ * - With `live: false` (a reference range, such as last month for a
+ *   comparison) a range loaded once in the session is not reloaded on every
+ *   live update.
+ *
  * `loading` is true only while there is nothing correct to show yet.
  */
-export const useTransactionRange = ({ startDate, endDate, enabled = true, remember: saveCopy = false, headStart = false, trackSync = false }) => {
+export const useTransactionRange = ({ startDate, endDate, enabled = true, remember: saveCopy = false, headStart = false, trackSync = false, live = true }) => {
   const { t } = useTranslation();
   const {
     ownerId, transactions, fetchAllTransactions, readCachedTransactions, syncOfflineQueue, recentRevision, rangeCache: sharedCache,
@@ -54,7 +58,11 @@ export const useTransactionRange = ({ startDate, endDate, enabled = true, rememb
     []
   );
 
-  const store = useCallback((data) => remember(cache, key, { data, settled: true }), [cache, key]);
+  // A partial answer (offline) is shown but not trusted: the range loads again.
+  const store = useCallback((data) => remember(cache, key, { data, settled: !data?.partial }), [cache, key]);
+
+  const liveTransactions = live ? transactions : null;
+  const liveRevision = live ? recentRevision : null;
 
   useEffect(() => {
     if (!key) return undefined;
@@ -63,6 +71,7 @@ export const useTransactionRange = ({ startDate, endDate, enabled = true, rememb
     setError("");
     if (cached) {
       setResult((previous) => (previous.key === key && previous.data === cached.data ? previous : { key, data: cached.data }));
+      if (!live && cached.settled) return () => { requestIdRef.current += 1; };
     } else if (headStart) {
       readCachedTransactions?.(range).then((saved) => {
         if (!saved || requestId !== requestIdRef.current) return;
@@ -82,7 +91,7 @@ export const useTransactionRange = ({ startDate, endDate, enabled = true, rememb
     });
     return () => { requestIdRef.current += 1; };
     // `transactions` and `recentRevision` change with every live update: reload then.
-  }, [key, range, cache, store, fetchAllTransactions, readCachedTransactions, transactions, recentRevision, saveCopy, headStart, trackSync, describeError]);
+  }, [key, range, cache, store, fetchAllTransactions, readCachedTransactions, liveTransactions, liveRevision, live, saveCopy, headStart, trackSync, describeError]);
 
   /** Pull to refresh: sends queued offline changes, then reloads past every cache. */
   const refresh = useCallback(async () => {
@@ -120,7 +129,8 @@ export const useTransactionRange = ({ startDate, endDate, enabled = true, rememb
     });
   }, [key, range, fetchAllTransactions, saveCopy, store, describeError]);
 
-  if (!key) return { data: EMPTY, loading: false, error: "", refresh, removeLocally };
+  if (!key) return { data: EMPTY, loading: false, error: "", partial: false, refresh, removeLocally };
   const visible = result.key === key ? result.data : cache.get(key)?.data ?? null;
-  return { data: visible ?? EMPTY, loading: visible === null, error, refresh, removeLocally };
+  // `partial`: loaded offline without a saved copy, older movements may be missing.
+  return { data: visible ?? EMPTY, loading: visible === null, error, partial: Boolean(visible?.partial), refresh, removeLocally };
 };

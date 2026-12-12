@@ -6,15 +6,16 @@ import { differenceInCalendarDays, format } from "date-fns";
 import { dateLocale, datePattern } from "../../utils/dateLocale.js";
 import {
   FiBell, FiCalendar, FiDatabase, FiDownload, FiEdit2, FiEyeOff, FiFileText, FiGlobe, FiGrid, FiKey, FiLock, FiLogIn, FiMail, FiMessageSquare, FiMoon, FiPlusCircle,
-  FiRepeat, FiShield, FiSmartphone, FiTarget, FiTrash2, FiUpload, FiUserPlus,
+  FiFlag, FiRepeat, FiShield, FiSmartphone, FiStar, FiTarget, FiTrash2, FiUpload, FiUserPlus, FiZap,
 } from "react-icons/fi";
+import { CategoryRulesSheet, FavoritesSheet } from "./ListSheets.jsx";
 import { useAuth } from "../../context/AuthProvider.jsx";
 import { useUnifiedTransactions } from "../../context/UnifiedTransactionProvider.jsx";
 import { usePlanning } from "../../context/PlanningProvider.jsx";
 import { usePrivacy } from "../../context/PrivacyProvider.jsx";
 import { useTheme } from "../../utils/ThemeProvider";
 import { useNotification } from "../../utils/notificationUtils";
-import { Link, useNavigate } from "../../router/RouterProvider";
+import { Link, useNavigate, useOptionalLocation } from "../../router/RouterProvider";
 import { APP_NAME } from "../../utils/brand.js";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -86,6 +87,9 @@ const Profile = () => {
   // Without an account (local mode) the data owner is this device.
   const owner = isLocal ? LOCAL_USER : currentUser;
   const { recurring, budgets, preferences, savePreferences } = usePlanning();
+  const favorites = preferences.favorites || [];
+  const categoryRules = preferences.categoryRules || [];
+  const goals = preferences.goals || [];
   const {
     biometricAvailable,
     biometricType,
@@ -103,6 +107,14 @@ const Profile = () => {
   const summary = useAccountSummary();
   const budgetStatus = useBudgetStatus();
   const [sheet, setSheet] = useState(null);
+  // "?sheet=favorites" (from the quick actions) opens that sheet directly.
+  const location = useOptionalLocation();
+  useEffect(() => {
+    const requested = new URLSearchParams(location?.search || "").get("sheet");
+    if (requested !== "favorites" && requested !== "categoryRules") return;
+    setSheet(requested);
+    navigate("/profile", { replace: true });
+  }, [location?.search, navigate]);
   const downloads = useAppDownloads();
   const [backingUp, setBackingUp] = useState(false);
   const [togglingBiometric, setTogglingBiometric] = useState(false);
@@ -310,6 +322,8 @@ const Profile = () => {
   const quickLoginAvailable = !isLocal && quickLogin.available;
   const faceIdAvailable = lockAvailable || quickLoginAvailable;
   const faceIdOn = (lockAvailable && biometricEnabled) || (quickLoginAvailable && quickLogin.configured);
+  const hasSecurityRows = archiveManaged || isLocal || faceIdAvailable
+    || (biometricAvailable && systemAppLock && !biometricEnabled && !quickLoginAvailable);
   const faceIdSubtitle = !lockAvailable && systemAppLock
     ? t("privacy.faceId.summarySystem", { app: APP_NAME, method: biometricLabel })
     : lockAvailable && quickLoginAvailable
@@ -511,16 +525,27 @@ const Profile = () => {
             <div className="profile-summary mt-4 w-full border-t border-border pt-4 short:mt-3 short:pt-3">
               <dl className="profile-summary-list short:gap-1.5" aria-label={t("profilePage.summary")}>
                 {[
-                  { label: t("profilePage.movements"), value: summary ? summary.count.toLocaleString(i18n.language) : "–", mask: false },
-                  { label: t("profilePage.months"), value: summary ? summary.months : "–", mask: false },
                   {
+                    key: "movements",
+                    label: summary ? t("profilePage.movementsCount", { count: summary.count }) : t("profilePage.movements"),
+                    value: summary ? summary.count.toLocaleString(i18n.language) : "–",
+                    mask: false,
+                  },
+                  {
+                    key: "months",
+                    label: summary ? t("profilePage.monthsTracked", { count: summary.months }) : t("profilePage.months"),
+                    value: summary ? summary.months : "–",
+                    mask: false,
+                  },
+                  {
+                    key: "saving",
                     label: t("profilePage.averageSaving"),
                     value: summary ? formatSignedCompact(Math.abs(summary.averageSaving), summary.averageSaving >= 0 ? "income" : "expense", i18n.language) : "–",
                     tone: summary && summary.averageSaving >= 0 ? "text-income" : "",
                     mask: true,
                   },
                 ].map((item) => (
-                  <div key={item.label} className="profile-summary-item">
+                  <div key={item.key} className="profile-summary-item">
                     <dd className={cn(
                       "min-w-0 overflow-x-auto whitespace-nowrap text-xl short:text-lg",
                       item.mask ? "amount" : "font-display font-bold tabular-nums tracking-[-0.01em]",
@@ -589,6 +614,15 @@ const Profile = () => {
               subtitleWrap
               to="/budgets"
             />
+            <SettingsRow
+              icon={FiFlag}
+              tone="green"
+              title={t("goals.title")}
+              subtitle={goals.length ? t("goals.summary", { count: goals.length }) : t("goals.empty")}
+              subtitleWrap
+              to="/goals"
+              testId="row-goals"
+            />
           </SettingsGroup>
 
           {!isLocal && (
@@ -599,7 +633,7 @@ const Profile = () => {
         </div>
 
         <div className="space-y-6 short:space-y-4">
-          <SettingsGroup title={t("profilePage.preferences")}>
+          <SettingsGroup title={t("profilePage.groups.personalization")}>
             <SettingsRow
               icon={FiMoon}
               title={t("profile.theme")}
@@ -631,6 +665,48 @@ const Profile = () => {
               onClick={() => setSheet("currency")}
               testId="row-currency"
             />
+          </SettingsGroup>
+
+          <SettingsGroup title={t("profilePage.groups.movements")}>
+            <SettingsRow
+              icon={FiCalendar}
+              tone="blue"
+              title={t("profilePage.monthStart.title")}
+              subtitle={startDay > 1 ? t("profilePage.monthStart.summaryPayday", { day: startDay }) : t("profilePage.monthStart.summaryCalendar")}
+              subtitleWrap
+              onClick={() => setSheet("monthStart")}
+              testId="row-month-start"
+            />
+            <SettingsRow icon={FiPlusCircle} title={t("profilePage.quickAdd.title")} subtitle={quickAddSummary} subtitleWrap onClick={() => setSheet("quickAdd")} />
+            <SettingsRow
+              icon={FiStar}
+              tone="amber"
+              title={t("favorites.title")}
+              subtitle={favorites.length ? t("favorites.summary", { count: favorites.length }) : t("favorites.empty")}
+              subtitleWrap
+              onClick={() => setSheet("favorites")}
+              testId="row-favorites"
+            />
+            <SettingsRow
+              icon={FiGrid}
+              title={t("profilePage.categories.title")}
+              subtitle={t("profilePage.categories.summary", { visible: visibleCount, hidden: hiddenCount })}
+              subtitleWrap
+              onClick={() => setSheet("categories")}
+            />
+            <SettingsRow
+              icon={FiZap}
+              tone="blue"
+              title={t("categoryRules.title")}
+              subtitle={categoryRules.length ? t("categoryRules.summary", { count: categoryRules.length }) : t("categoryRules.empty")}
+              subtitleWrap
+              onClick={() => setSheet("categoryRules")}
+              testId="row-category-rules"
+            />
+          </SettingsGroup>
+
+          {((supportsWallet() && walletOwner) || showRemindersToggle) && (
+            <SettingsGroup title={t("profilePage.groups.integrations")}>
             {supportsWallet() && walletOwner && (
               <>
                 <SettingsRow icon={FiSmartphone} tone="green" title="Apple Pay"
@@ -667,29 +743,95 @@ const Profile = () => {
                 trailing={<Switch checked={reminderDetails} disabled={togglingReminders}
                   aria-label={t("ios:reminders.showDetails")} onCheckedChange={handleReminderDetails} />} />
             )}
-          </SettingsGroup>
+            </SettingsGroup>
+          )}
 
-          <SettingsGroup title={t("profilePage.advanced")}>
-            <SettingsRow
-              icon={FiCalendar}
-              tone="blue"
-              title={t("profilePage.monthStart.title")}
-              subtitle={startDay > 1 ? t("profilePage.monthStart.summaryPayday", { day: startDay }) : t("profilePage.monthStart.summaryCalendar")}
-              subtitleWrap
-              onClick={() => setSheet("monthStart")}
-              testId="row-month-start"
-            />
-            <SettingsRow icon={FiPlusCircle} title={t("profilePage.quickAdd.title")} subtitle={quickAddSummary} subtitleWrap onClick={() => setSheet("quickAdd")} />
-            <SettingsRow
-              icon={FiGrid}
-              title={t("profilePage.categories.title")}
-              subtitle={t("profilePage.categories.summary", { visible: visibleCount, hidden: hiddenCount })}
-              subtitleWrap
-              onClick={() => setSheet("categories")}
-            />
-          </SettingsGroup>
+          {hasSecurityRows && (
+            <SettingsGroup title={t("profilePage.security")}>
+              {archiveManaged && (
+                <SettingsRow
+                  icon={FiLock}
+                  tone="amber"
+                  title={t("profilePage.archive.title")}
+                  subtitle={passkeyAdvised ? t("recovery:profile.passkeysAdviceShort") : t("profilePage.archive.summary")}
+                  subtitleTone={passkeyAdvised ? "warning" : undefined}
+                  subtitleWrap
+                  onClick={() => setSheet("archive")}
+                  testId="row-archive"
+                />
+              )}
+              {/* iOS 18+ locks apps itself: without a saved sign-in there is nothing to switch here. */}
+              {biometricAvailable && systemAppLock && !biometricEnabled && !quickLoginAvailable && (
+                <SettingsRow
+                  icon={FiShield}
+                  tone="blue"
+                  title={t("privacy.biometric.title", { method: biometricLabel })}
+                  subtitle={t("privacy.biometric.systemHint", { app: APP_NAME, method: biometricLabel })}
+                  subtitleWrap
+                  testId="row-system-app-lock"
+                />
+              )}
+              {faceIdAvailable && (
+                <SettingsRow
+                  icon={FiShield}
+                  tone="blue"
+                  title={t("privacy.faceId.title", { method: biometricLabel })}
+                  subtitle={faceIdSubtitle}
+                  subtitleWrap
+                  testId="row-face-id"
+                  trailing={(
+                    <Switch
+                      checked={faceIdOn}
+                      disabled={togglingBiometric}
+                      aria-label={t("privacy.faceId.title", { method: biometricLabel })}
+                      onCheckedChange={handleToggleFaceId}
+                    />
+                  )}
+                />
+              )}
+              {isLocal && (
+                <SettingsRow
+                  icon={FiLock}
+                  tone="amber"
+                  title={t("local.passcode.title")}
+                  subtitle={localProtected ? t("local.passcode.onSummary") : t("local.passcode.offSummary")}
+                  subtitleWrap
+                  onClick={() => setSheet("localPasscode")}
+                  testId="row-local-passcode"
+                />
+              )}
+              {isLocal && localProtected && biometricAvailable && (
+                <SettingsRow
+                  icon={FiShield}
+                  tone="blue"
+                  title={t("local.biometric.title", { method: biometricLabel })}
+                  subtitle={t("local.biometric.summary", { method: biometricLabel })}
+                  subtitleWrap
+                  testId="row-local-biometric"
+                  trailing={(
+                    <Switch
+                      checked={localBiometric}
+                      disabled={togglingLocalBiometric}
+                      aria-label={t("local.biometric.title", { method: biometricLabel })}
+                      onCheckedChange={handleToggleLocalBiometric}
+                    />
+                  )}
+                />
+              )}
+            </SettingsGroup>
+          )}
 
-          <SettingsGroup title={t("profilePage.data")}>
+          {!isLocal && (
+            <SettingsGroup title={t("profilePage.groups.account")}>
+              <SettingsRow icon={FiKey} title={t("profilePage.password.title")} subtitle={t("profilePage.password.summary")} subtitleWrap onClick={() => setSheet("password")} />
+              <SettingsRow icon={FiMail} title={t("profilePage.email.title")} subtitle={currentUser?.email} onClick={() => setSheet("email")} />
+            {!isLocal && ACCOUNT_DELETION_ENABLED && (
+              <SettingsRow icon={FiTrash2} title={t("profile.deleteAccountTitle")} subtitle={t("profile.deleteAccountDescription")} subtitleWrap onClick={() => setSheet("delete")} />
+            )}
+            </SettingsGroup>
+          )}
+
+          <SettingsGroup title={t("profilePage.groups.data")}>
             <SettingsRow
               icon={FiDownload}
               tone="green"
@@ -701,6 +843,19 @@ const Profile = () => {
               testId="row-export"
             />
             <SettingsRow icon={FiUpload} tone="blue" title={t("profilePage.import.title")} subtitle={t("profilePage.import.summary")} subtitleWrap onClick={() => setSheet("import")} testId="row-import" />
+            {isLocal && (
+              <SettingsRow
+                icon={FiTrash2}
+                title={t("local.profile.deleteTitle")}
+                subtitle={t("local.profile.deleteSummary")}
+                subtitleWrap
+                onClick={() => setSheet("deleteLocal")}
+                testId="row-delete-local"
+              />
+            )}
+          </SettingsGroup>
+
+          <SettingsGroup title={t("profilePage.groups.app")}>
             <UpdateChecker />
             {downloads.available && (
               <SettingsRow
@@ -728,98 +883,6 @@ const Profile = () => {
               onClick={handleFeedback}
               testId="row-feedback"
             />
-          </SettingsGroup>
-
-          <SettingsGroup title={t("profilePage.security")}>
-            {archiveManaged && (
-              <SettingsRow
-                icon={FiLock}
-                tone="amber"
-                title={t("profilePage.archive.title")}
-                subtitle={passkeyAdvised ? t("recovery:profile.passkeysAdviceShort") : t("profilePage.archive.summary")}
-                subtitleTone={passkeyAdvised ? "warning" : undefined}
-                subtitleWrap
-                onClick={() => setSheet("archive")}
-                testId="row-archive"
-              />
-            )}
-            {/* iOS 18+ locks apps itself: without a saved sign-in there is nothing to switch here. */}
-            {biometricAvailable && systemAppLock && !biometricEnabled && !quickLoginAvailable && (
-              <SettingsRow
-                icon={FiShield}
-                tone="blue"
-                title={t("privacy.biometric.title", { method: biometricLabel })}
-                subtitle={t("privacy.biometric.systemHint", { app: APP_NAME, method: biometricLabel })}
-                subtitleWrap
-                testId="row-system-app-lock"
-              />
-            )}
-            {faceIdAvailable && (
-              <SettingsRow
-                icon={FiShield}
-                tone="blue"
-                title={t("privacy.faceId.title", { method: biometricLabel })}
-                subtitle={faceIdSubtitle}
-                subtitleWrap
-                testId="row-face-id"
-                trailing={(
-                  <Switch
-                    checked={faceIdOn}
-                    disabled={togglingBiometric}
-                    aria-label={t("privacy.faceId.title", { method: biometricLabel })}
-                    onCheckedChange={handleToggleFaceId}
-                  />
-                )}
-              />
-            )}
-            {isLocal && (
-              <SettingsRow
-                icon={FiLock}
-                tone="amber"
-                title={t("local.passcode.title")}
-                subtitle={localProtected ? t("local.passcode.onSummary") : t("local.passcode.offSummary")}
-                subtitleWrap
-                onClick={() => setSheet("localPasscode")}
-                testId="row-local-passcode"
-              />
-            )}
-            {isLocal && localProtected && biometricAvailable && (
-              <SettingsRow
-                icon={FiShield}
-                tone="blue"
-                title={t("local.biometric.title", { method: biometricLabel })}
-                subtitle={t("local.biometric.summary", { method: biometricLabel })}
-                subtitleWrap
-                testId="row-local-biometric"
-                trailing={(
-                  <Switch
-                    checked={localBiometric}
-                    disabled={togglingLocalBiometric}
-                    aria-label={t("local.biometric.title", { method: biometricLabel })}
-                    onCheckedChange={handleToggleLocalBiometric}
-                  />
-                )}
-              />
-            )}
-            {!isLocal && (
-              <>
-                <SettingsRow icon={FiKey} title={t("profilePage.password.title")} subtitle={t("profilePage.password.summary")} subtitleWrap onClick={() => setSheet("password")} />
-                <SettingsRow icon={FiMail} title={t("profilePage.email.title")} subtitle={currentUser?.email} onClick={() => setSheet("email")} />
-              </>
-            )}
-            {!isLocal && ACCOUNT_DELETION_ENABLED && (
-              <SettingsRow icon={FiTrash2} title={t("profile.deleteAccountTitle")} subtitle={t("profile.deleteAccountDescription")} subtitleWrap onClick={() => setSheet("delete")} />
-            )}
-            {isLocal && (
-              <SettingsRow
-                icon={FiTrash2}
-                title={t("local.profile.deleteTitle")}
-                subtitle={t("local.profile.deleteSummary")}
-                subtitleWrap
-                onClick={() => setSheet("deleteLocal")}
-                testId="row-delete-local"
-              />
-            )}
           </SettingsGroup>
 
           {!isLocal && (
@@ -857,6 +920,8 @@ const Profile = () => {
       <CurrencySheet open={sheet === "currency"} onClose={close} />
       <LanguageSheet open={sheet === "language"} onClose={close} onSelect={changeLanguage} />
       <QuickAddSheet open={sheet === "quickAdd"} onClose={close} />
+      <FavoritesSheet open={sheet === "favorites"} onClose={close} />
+      <CategoryRulesSheet open={sheet === "categoryRules"} onClose={close} />
       {sheet === "wallet" && (
         <Sheet open onOpenChange={(next) => !next && close()} title={t("ios:wallet.guide")}>
           <div className="space-y-5">

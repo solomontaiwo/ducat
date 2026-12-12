@@ -144,3 +144,32 @@ export const projectBudgetRow = (row, { startDate, endDate, today = new Date() }
     daysUntilOver,
   };
 };
+
+/**
+ * What can still be spent each day of the cycle without going below zero,
+ * once the recurring and scheduled movements still due have been recorded.
+ * `projection` comes from `computeMonthProjection`; without one (the first
+ * days of a cycle) the recurring payments `due` are used instead.
+ */
+export const computeDailyAllowance = ({ balance = 0, projection = null, due = [], startDate, endDate, today = new Date() }) => {
+  if (!startDate || !endDate) return null;
+  const totalDays = differenceInCalendarDays(startOfDay(endDate), startOfDay(startDate)) + 1;
+  const dayIndex = Math.min(totalDays - 1, Math.max(0, differenceInCalendarDays(startOfDay(today), startOfDay(startDate))));
+  const daysLeft = Math.max(1, totalDays - dayIndex);
+  const dueMinor = due.reduce((sum, item) => sum + (item.rule.type === "income" ? item.rule.amountMinor : -item.rule.amountMinor), 0);
+  const upcomingExpense = projection
+    ? projection.remainingRecurringExpense + projection.scheduledExpense
+    : minorToMajor(due.filter((item) => item.rule.type === "expense").reduce((sum, item) => sum + item.rule.amountMinor, 0));
+  const spendable = projection
+    ? balance + projection.remainingRecurringIncome + projection.scheduledIncome
+      - projection.remainingRecurringExpense - projection.scheduledExpense
+    : balance + minorToMajor(dueMinor);
+  return {
+    totalDays,
+    dayIndex,
+    daysLeft,
+    spendable,
+    perDay: spendable / daysLeft,
+    upcomingExpense,
+  };
+};

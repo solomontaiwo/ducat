@@ -18,6 +18,8 @@ export const routeLoaders = Object.fromEntries(Object.entries({
   plan: () => import("../components/Planning/PlanPage"),
   recurring: () => import("../components/Planning/RecurringPage"),
   budgets: () => import("../components/Planning/BudgetsPage"),
+  goals: () => import("../components/Planning/GoalsPage"),
+  subscriptions: () => import("../components/Planning/SubscriptionsPage"),
   home: () => import("../components/Home/Home"),
   landing: () => import("../components/Home/LandingPage"),
   welcome: () => import("../components/Onboarding/WelcomePage"),
@@ -55,6 +57,8 @@ const PATH_TO_PAGE = {
   "/plan": "plan",
   "/recurring": "recurring",
   "/budgets": "budgets",
+  "/goals": "goals",
+  "/subscriptions": "subscriptions",
 };
 
 const prefetched = new Set();

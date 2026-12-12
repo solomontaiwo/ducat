@@ -74,18 +74,20 @@ describe("native navigation bridge", () => {
   it("reports availability, forwards tab and add events, and stops listening", async () => {
     vi.stubEnv("MODE", "mobile");
     const { subscribeNativeNavigation, updateNativeNavigation } = await loadModule();
-    const handlers = { onAvailability: vi.fn(), onSelect: vi.fn(), onAdd: vi.fn(), onProfile: vi.fn(), onModalClose: vi.fn() };
+    const handlers = { onAvailability: vi.fn(), onSelect: vi.fn(), onAdd: vi.fn(), onQuickActions: vi.fn(), onProfile: vi.fn(), onModalClose: vi.fn() };
     const unsubscribe = subscribeNativeNavigation(handlers);
     await waitFor(() => expect(handlers.onAvailability).toHaveBeenCalledWith(true, true, true, false));
     expect(mocks.registerPlugin).toHaveBeenCalledWith("NativeNavigation");
 
     mocks.plugin.listeners.tabSelected({ path: "/analytics" });
     mocks.plugin.listeners.addRequested({});
+    mocks.plugin.listeners.quickActionsRequested({});
     mocks.plugin.listeners.profileRequested({});
     mocks.plugin.listeners.modalCloseRequested({});
     mocks.plugin.listeners.stateChanged({ available: false });
     expect(handlers.onSelect).toHaveBeenCalledWith("/analytics");
     expect(handlers.onAdd).toHaveBeenCalledTimes(1);
+    expect(handlers.onQuickActions).toHaveBeenCalledTimes(1);
     expect(handlers.onProfile).toHaveBeenCalledTimes(1);
     expect(handlers.onModalClose).toHaveBeenCalledTimes(1);
     expect(handlers.onAvailability).toHaveBeenLastCalledWith(false, false, false, false);
@@ -94,7 +96,17 @@ describe("native navigation bridge", () => {
     expect(mocks.plugin.update).toHaveBeenCalledWith({ visible: true, path: "/dashboard" });
 
     unsubscribe();
-    expect(mocks.plugin.removed.sort()).toEqual(["addRequested", "modalCloseRequested", "profileRequested", "stateChanged", "tabSelected"]);
+    expect(mocks.plugin.removed.sort()).toEqual(["addRequested", "modalCloseRequested", "profileRequested", "quickActionsRequested", "stateChanged", "tabSelected"]);
+  });
+
+  it("opens the add form on a long press when the layout has no quick actions", async () => {
+    vi.stubEnv("MODE", "mobile");
+    const { subscribeNativeNavigation } = await loadModule();
+    const handlers = { onAvailability: vi.fn(), onSelect: vi.fn(), onAdd: vi.fn() };
+    subscribeNativeNavigation(handlers);
+    await waitFor(() => expect(handlers.onAvailability).toHaveBeenCalled());
+    mocks.plugin.listeners.quickActionsRequested({});
+    expect(handlers.onAdd).toHaveBeenCalledTimes(1);
   });
 
   it("keeps the web navigation with an app build that has no plugin", async () => {

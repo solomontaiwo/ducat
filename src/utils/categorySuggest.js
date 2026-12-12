@@ -66,13 +66,32 @@ const matchKeyword = (normalized, type, allowed) => {
   return best?.category || null;
 };
 
+/** The category of the longest rule whose text appears in the description. */
+export const matchRule = (normalized, type, rules = [], allowed = null) => {
+  let best = null;
+  for (const rule of rules || []) {
+    if (!rule || rule.type !== type || (allowed && !allowed.has(rule.category))) continue;
+    const needle = normalizeDescription(rule.match);
+    if (needle.length < 2 || !` ${normalized} `.includes(needle)) continue;
+    if (!best || needle.length > best.length) best = { category: rule.category, length: needle.length };
+  }
+  return best?.category || null;
+};
+
 /**
  * @param {string} description
- * @param {{ type: "expense"|"income", history?: Array, categories: string[] }} options
- * @returns {{ category: string, source: "history"|"keyword", count: number } | null}
+ * The user's own rules come first ("IKEA" -> home): they are explicit, so
+ * they beat what the history and the keywords guess. The longest match wins.
+ *
+ * @param {string} description
+ * @param {{ type: "expense"|"income", history?: Array, categories: string[], rules?: Array }} options
+ * @returns {{ category: string, source: "rule"|"history"|"keyword", count: number } | null}
  */
-export const suggestCategory = (description, { type, history = [], categories = [] }) => {
+export const suggestCategory = (description, { type, history = [], categories = [], rules = [] }) => {
   const normalized = normalizeDescription(description);
+  if (normalized.length < 2) return null;
+  const ruleCategory = matchRule(normalized, type, rules, new Set(categories));
+  if (ruleCategory) return { category: ruleCategory, source: "rule", count: 0 };
   if (normalized.length < 3) return null;
   const allowed = new Set(categories.filter((value) => value !== "altro"));
   const tokens = new Set(descriptionTokens(description));

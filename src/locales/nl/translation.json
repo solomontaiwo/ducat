@@ -151,7 +151,16 @@
     "projectionLabel": "Verwachting voor het einde van de maand",
     "greetingMorningPlain": "Goedemorgen",
     "greetingAfternoonPlain": "Goedemiddag",
-    "greetingEveningPlain": "Goedenavond"
+    "greetingEveningPlain": "Goedenavond",
+    "allowance_one": "Je kunt vandaag, de laatste dag van de cyclus, {{amount}} uitgeven",
+    "allowance_other": "Je kunt {{count}} dagen lang {{amount}} per dag uitgeven",
+    "allowanceAfterUpcoming_one": "Je kunt vandaag {{amount}} uitgeven, na {{upcoming}} aan geplande uitgaven",
+    "allowanceAfterUpcoming_other": "Je kunt {{count}} dagen lang {{amount}} per dag uitgeven, na {{upcoming}} aan geplande uitgaven",
+    "compare": {
+      "up": "Uitgaven +{{pct}}% t.o.v. {{ref}}",
+      "down": "Uitgaven −{{pct}}% t.o.v. {{ref}}",
+      "flat": "Uitgaven gelijk aan {{ref}}"
+    }
   },
   "transaction": {
     "amount": "Bedrag ({{symbol}})",
@@ -347,7 +356,6 @@
     "topIncomeTransactions": "Grootste inkomsten",
     "noExpenseData": "Geen uitgaven in de geselecteerde periode",
     "noIncomeData": "Geen inkomsten in de geselecteerde periode",
-    "monthlyTrend": "Laatste 6 maanden",
     "insufficientData": "Te weinig gegevens om de trend te tonen",
     "avgDailyExpense": "Gemiddelde uitgaven per dag",
     "period": "Periode",
@@ -376,7 +384,14 @@
       "bestMonth": "Beste maand",
       "highestSpend": "Hoogste uitgave",
       "topCategory": "Topcategorie"
-    }
+    },
+    "empty": {
+      "title": "Je inzichten verschijnen hier",
+      "body": "Na je eerste transacties zie je inkomsten en uitgaven, hoeveel je spaart, waar het geld heen gaat en hoe dat verandert ten opzichte van vorige maand.",
+      "action": "Transactie toevoegen"
+    },
+    "lastMonths_one": "Laatste maand",
+    "lastMonths_other": "Laatste {{count}} maanden"
   },
   "transactionModal": {
     "editTitle": "Transactie bewerken",
@@ -433,7 +448,11 @@
       "advanced": "Filters",
       "minAmount": "Min. {{symbol}}",
       "maxAmount": "Max. {{symbol}}",
-      "reset": "Filters wissen"
+      "reset": "Filters wissen",
+      "advancedActive_one": "Filters, 1 actief",
+      "advancedActive_other": "Filters, {{count}} actief",
+      "resetCount_one": "1 filter wissen",
+      "resetCount_other": "{{count}} filters wissen"
     },
     "scheduledBadge": "Gepland",
     "empty": {
@@ -730,7 +749,6 @@
     "title": "Maandbudgetten",
     "intro": "Stel alleen een limiet in waar je er een nodig hebt. De suggestie is je gemiddelde uitgaven van de laatste 3 maanden.",
     "average": "Gemiddelde van de laatste 3 maanden: {{amount}}",
-    "noAverage": "Geen uitgaven in de laatste 3 maanden",
     "useSuggestions": "Suggesties gebruiken",
     "save": "Budgetten opslaan",
     "saveError": "De budgetten konden niet worden opgeslagen",
@@ -746,7 +764,9 @@
     "planning": "Planning",
     "editLimits": "Limieten bewerken",
     "unsavedChanges": "Niet-opgeslagen wijzigingen",
-    "discard": "Herstellen"
+    "discard": "Herstellen",
+    "noHistory": "Nog te weinig geschiedenis om limieten voor te stellen: die verschijnen na je eerste maand uitgaven.",
+    "averageError": "De gemiddelden van de afgelopen maanden konden niet worden berekend, dus er zijn geen voorstellen. Probeer het later opnieuw."
   },
   "profilePage": {
     "title": "Profiel en instellingen",
@@ -762,8 +782,6 @@
     "recurringEmpty": "Nog geen: zet ‘Herhaalt zich’ aan bij een transactie",
     "budgetSummary": "{{onTrack}} van {{count}} op schema",
     "budgetEmpty": "Geen limieten ingesteld",
-    "preferences": "Voorkeuren",
-    "data": "Je gegevens",
     "security": "Beveiliging",
     "archiveAccess": {
       "title": "Toegang tot het archief",
@@ -885,10 +903,21 @@
       "title": "Importeren",
       "summary": "Bank-CSV of Ducat-back-up"
     },
-    "advanced": "Geavanceerd",
     "archive": {
       "title": "Versleuteld archief",
       "summary": "Herstelcode, passkeys en apparaten"
+    },
+    "movementsCount_one": "Transactie",
+    "movementsCount_other": "Transacties",
+    "monthsTracked_one": "Maand bijgehouden",
+    "monthsTracked_other": "Maanden bijgehouden",
+    "groups": {
+      "personalization": "Personalisatie",
+      "movements": "Transacties en categorieën",
+      "integrations": "Meldingen en integraties",
+      "account": "Account",
+      "data": "Gegevens en back-ups",
+      "app": "App"
     }
   },
   "preferences": {
@@ -976,7 +1005,8 @@
     "syncNow": "Nu synchroniseren",
     "pendingBadge": "In wachtrij",
     "logoutConfirm_one": "1 wijziging is nog niet verzonden. Als je je nu afmeldt, gaat die verloren. Toch afmelden?",
-    "logoutConfirm_other": "{{count}} wijzigingen zijn nog niet verzonden. Als je je nu afmeldt, gaan ze verloren. Toch afmelden?"
+    "logoutConfirm_other": "{{count}} wijzigingen zijn nog niet verzonden. Als je je nu afmeldt, gaan ze verloren. Toch afmelden?",
+    "partialData": "Je ziet onvolledige gegevens: offline zijn alleen de nieuwste transacties beschikbaar. Maak verbinding met internet om de periode bij te werken."
   },
   "privacy": {
     "hideAmounts": "Bedragen verbergen",
@@ -1178,6 +1208,162 @@
       "enabled": "{{method}} ingeschakeld voor je gegevens.",
       "error": "Kan {{method}} niet inschakelen. Gebruik de code.",
       "expired": "De code is gewijzigd: voer hem in om de gegevens te openen."
+    },
+    "backupStatus": {
+      "never": "Nog geen back-up opgeslagen",
+      "today": "Laatste back-up: vandaag",
+      "daysAgo_one": "Laatste back-up: gisteren",
+      "daysAgo_other": "Laatste back-up: {{count}} dagen geleden"
     }
+  },
+  "searchPlaceholder": "Transacties zoeken",
+  "gettingStarted": {
+    "title": "Aan de slag met Ducat",
+    "progress": "{{done}} van {{total}} klaar",
+    "dismiss": "Verbergen",
+    "done": "Klaar",
+    "steps": {
+      "income": {
+        "title": "Voeg je eerste inkomsten toe",
+        "hint": "Je salaris of andere inkomsten van deze maand"
+      },
+      "expense": {
+        "title": "Voeg een uitgave toe",
+        "hint": "Boodschappen, koffie, tanken: het duurt maar even"
+      },
+      "budget": {
+        "title": "Stel een budget in",
+        "hint": "Een maandlimiet alleen waar je het nodig hebt"
+      },
+      "protect": {
+        "title": "Bescherm je gegevens",
+        "hint": "Een code of een back-upbestand, via je profiel"
+      }
+    }
+  },
+  "duplicates": {
+    "hint": "Je hebt „{{description}}” met hetzelfde bedrag op deze dag al toegevoegd. Je kunt het toch toevoegen."
+  },
+  "favorites": {
+    "title": "Favoriete transacties",
+    "summary_one": "1 favoriet, één tik vanaf +",
+    "summary_other": "{{count}} favorieten, één tik vanaf +",
+    "empty": "Koffie, tanken, lunch: sla ze op en voeg ze met één tik toe",
+    "hint": "Houd + ingedrukt (of gebruik het menu van Nieuwe transactie) om een favoriet toe te voegen. Zonder bedrag wordt het elke keer gevraagd.",
+    "emptyHint": "Nog geen favorieten. Voeg er hieronder een toe of tik op de ster bij een nieuwe transactie.",
+    "add": "Favoriet toevoegen",
+    "save": "Opslaan als favoriet",
+    "remove": "Uit favorieten verwijderen",
+    "saved": "Toegevoegd aan favorieten.",
+    "removed": "Uit favorieten verwijderd.",
+    "removeNamed": "Favoriet {{name}} verwijderen",
+    "anyAmount": "Vrij bedrag",
+    "amountOptional": "Bedrag (optioneel)"
+  },
+  "categoryRules": {
+    "title": "Automatische regels",
+    "summary_one": "1 regel om de categorie te kiezen",
+    "summary_other": "{{count}} regels om de categorie te kiezen",
+    "empty": "Bijv. „IKEA” altijd naar Wonen en rekeningen",
+    "hint": "Als de omschrijving de tekst bevat, stelt Ducat de gekozen categorie voor. Je regels gaan voor automatische suggesties.",
+    "emptyHint": "Nog geen regels. Voeg hieronder de eerste toe.",
+    "add": "Regel toevoegen",
+    "rule": "„{{match}}” → {{category}}",
+    "removeNamed": "Regel {{match}} verwijderen",
+    "matchLabel": "Als de omschrijving bevat",
+    "matchPlaceholder": "bijv. Netflix",
+    "categoryLabel": "Categorie gebruiken"
+  },
+  "goals": {
+    "title": "Spaardoelen",
+    "short": "Doelen",
+    "summary_one": "1 doel bezig",
+    "summary_other": "{{count}} doelen bezig",
+    "empty": "Een vakantie, een noodfonds, een cadeau",
+    "new": "Nieuw doel",
+    "totalSaved": "In totaal opzijgezet",
+    "totalOf": "van {{target}} aan doelen",
+    "ofTarget": "{{saved}} van {{target}}",
+    "missing": "Nog {{amount}}",
+    "by": "voor {{date}}",
+    "overdue": "deadline {{date}} verstreken",
+    "reached": "Doel bereikt! 🎉",
+    "monthly": "Zet {{amount}} per maand opzij om het op tijd te halen",
+    "add": "Inleggen",
+    "withdraw": "Opnemen",
+    "addTitle": "Inleggen voor {{name}}",
+    "withdrawTitle": "Opnemen uit {{name}}",
+    "contributionHint": "Opzijgezet geld is geen uitgave: het saldo van je transacties verandert niet.",
+    "editNamed": "{{name}} bewerken",
+    "progressLabel": "{{name}}: {{percent}}%",
+    "emptyTitle": "Geef je spaargeld een doel",
+    "emptyBody": "Kies hoeveel je opzij wilt zetten en eventueel wanneer: Ducat vertelt je hoeveel je per maand moet sparen.",
+    "form": {
+      "newTitle": "Nieuw doel",
+      "editTitle": "Doel bewerken",
+      "hint": "De datum is optioneel: hiermee wordt het maandbedrag berekend.",
+      "emoji": "Icoon",
+      "name": "Naam",
+      "namePlaceholder": "Reis naar Japan",
+      "target": "Doelbedrag",
+      "saved": "Al gespaard",
+      "date": "Voor (optioneel)",
+      "delete": "Doel verwijderen",
+      "nameRequired": "Geef het doel een naam.",
+      "targetRequired": "Vul het te bereiken bedrag in."
+    }
+  },
+  "subscriptions": {
+    "title": "Abonnementen en vaste lasten",
+    "short": "Abonnementen",
+    "totals": "Totalen",
+    "perMonth": "Per maand",
+    "perYear": "Per jaar",
+    "hint": "Berekend uit je actieve terugkerende transacties, ongeacht hoe vaak.",
+    "scope": {
+      "subscriptions": "Abonnementen",
+      "all": "Alle vaste lasten"
+    },
+    "paused": "Gepauzeerd",
+    "next": "Volgende afschrijving {{date}}",
+    "monthlyShort": "{{amount}}/mnd",
+    "yearlyShort": "{{amount}}/jaar",
+    "emptyTitle": "Geen vaste lasten",
+    "emptyBody": "Zet „Herhaalt” aan voor Netflix, sportschool of huur: hier zie je wat ze per maand en per jaar kosten."
+  },
+  "quickActions": {
+    "title": "Snelle acties",
+    "hint": "Het formulier opent al ingevuld: controleer en bevestig.",
+    "expense": "Nieuwe uitgave",
+    "income": "Nieuwe inkomsten",
+    "repeat": "Laatste transactie herhalen",
+    "manage": "Beheren",
+    "noFavorites": "Tik op de ster bij een nieuwe transactie om die hier terug te vinden.",
+    "longPressHint": "Ingedrukt houden voor snelle acties en favorieten"
+  },
+  "insights": {
+    "title": "Opvallend",
+    "budgetNear": "Je hebt {{percent}}% van je budget voor {{category}} gebruikt",
+    "budgetOver": "Budget voor {{category}} overschreden: je zit op {{percent}}%",
+    "categoryUp": "{{category}}: {{amount}} meer dan in {{ref}}",
+    "categoryDown": "{{category}}: {{amount}} minder dan in {{ref}}",
+    "rising": "{{category}} stijgt al drie maanden: +{{amount}}"
+  },
+  "calendar": {
+    "title": "Uitgavenkalender",
+    "hint": "Tik op een dag om de uitgaven te zien",
+    "noSpending": "geen uitgaven"
+  },
+  "widget": {
+    "remaining": "Je hebt nog",
+    "perDay": "Vandaag kun je uitgeven",
+    "spent": "Uitgaven",
+    "expense": "Uitgave",
+    "income": "Inkomst",
+    "hidden": "Bedragen verborgen",
+    "stale": "Open Ducat om bij te werken",
+    "overspent": "Geen ruimte meer",
+    "daysLeft_one": "laatste dag van de maand",
+    "daysLeft_other": "per dag voor {{count}} dagen"
   }
 }

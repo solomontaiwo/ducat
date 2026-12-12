@@ -22,17 +22,23 @@ import { useMonthRange } from "../../hooks/useMonthRange.js";
 import UpcomingCard from "../Planning/UpcomingCard.jsx";
 import PlanCard from "./PlanCard.jsx";
 import MonthGlance from "./MonthGlance.jsx";
+import GettingStartedCard from "./GettingStartedCard.jsx";
 import { useFitRows, useFitScreen } from "../../hooks/useFitRows.js";
 import { usePlanning } from "../../context/PlanningProvider.jsx";
 import { usePrivacy } from "../../context/PrivacyProvider.jsx";
 import { hapticTap } from "../../platform/haptics.js";
 import HeaderProfileButton from "../Layout/HeaderProfileButton.jsx";
 import PullToRefresh from "../ui/PullToRefresh.jsx";
+import PartialDataNotice from "../Layout/PartialDataNotice.jsx";
 import { localDateKey, todayDateKey } from "../../utils/dateUtils.js";
 import AnimatedNumber from "../ui/AnimatedNumber.jsx";
 import { useTransactionRange } from "../../hooks/useTransactionRange.js";
 import { upcomingOccurrences } from "../../utils/recurrence.js";
-import { computeMonthProjection } from "../../utils/projection.js";
+import { useWidgetSync } from "../../hooks/useWidgetSync.js";
+import { computeDailyAllowance, computeMonthProjection } from "../../utils/projection.js";
+import { buildBalanceLine } from "../../utils/balanceLine.js";
+import { compareValues, describeComparisonRange, getComparisonRange } from "../../utils/analyticsModel.js";
+import { dateLocale } from "../../utils/dateLocale.js";
 import { formatGroupDate } from "../../utils/transactionGrouping.js";
 
 const getGreetingKey = (hour, named = true) => {
@@ -65,7 +71,7 @@ const Dashboard = () => {
   // The same month as in analytics: moving to March here shows March there.
   const { month, startDate, endDate, startDay, isCurrentMonth, canGoNext, goToPrevious, goToNext } = useMonthRange(null, { shared: true });
   const {
-    data: monthData, loading: monthLoading, error: loadError, refresh: handleRefresh, removeLocally,
+    data: monthData, loading: monthLoading, error: loadError, partial: monthPartial, refresh: handleRefresh, removeLocally,
   } = useTransactionRange({ startDate, endDate, remember: isCurrentMonth, headStart: isCurrentMonth, trackSync: true });
   const [editing, setEditing] = useState(null);
   const [recurringTarget, setRecurringTarget] = useState(null);
@@ -102,23 +108,34 @@ const Dashboard = () => {
     [isCurrentMonth, stats, monthTransactions, recurring, startDate, endDate]
   );
 
+  // The running balance on a real time scale; it stops at today in the
+  // current month, and stays hidden until two days have movements.
   const balanceLine = useMemo(() => {
     if (!stats?.transactionCount) return "";
-    const days = new Map();
-    for (const [entries, sign] of [[stats.incomeTrend, 1], [stats.expenseTrend, -1]]) {
-      for (let i = 0; i < entries.length; i += 1) {
-        const { x, y } = entries[i];
-        const day = localDateKey(x);
-        days.set(day, (days.get(day) || 0) + sign * y);
-      }
-    }
-    let cumulative = 0;
-    const points = [0, ...[...days].sort(([first], [second]) => (first < second ? -1 : first > second ? 1 : 0))
-      .map(([, change]) => (cumulative += change))];
-    const low = Math.min(...points);
-    const span = Math.max(...points) - low || 1;
-    return points.map((value, i) => `${2 + 196 * i / (points.length - 1)},${54 - 50 * (value - low) / span}`).join(" ");
-  }, [stats]);
+    return buildBalanceLine(stats, startDate, endDate, isCurrentMonth ? new Date(`${todayKey}T12:00:00`) : endDate);
+  }, [stats, startDate, endDate, isCurrentMonth, todayKey]);
+
+  // The same days of the previous cycle, for "expenses -12% vs 1-12 Nov".
+  const comparison = useMemo(
+    () => (isCurrentMonth ? getComparisonRange("month", startDate, endDate) : null),
+    // todayKey moves the end of the comparison with the day.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [isCurrentMonth, startDate, endDate, todayKey]
+  );
+  const { data: previousData, loading: previousLoading } = useTransactionRange({
+    startDate: comparison?.startDate,
+    endDate: comparison?.endDate,
+    enabled: Boolean(comparison) && !transactionsLoading,
+    live: false,
+  });
+  const expenseComparison = useMemo(() => {
+    if (!comparison || previousLoading || !stats?.totalExpense) return null;
+    const previous = calculateStats(previousData, comparison.startDate, comparison.endDate);
+    const change = compareValues(stats.totalExpense, previous.totalExpense);
+    if (!change) return null;
+    const ref = describeComparisonRange(comparison, { startDay, locale: dateLocale(i18n.language) }).short;
+    return { ...change, ref };
+  }, [comparison, previousLoading, previousData, stats, startDay, i18n.language]);
 
   const isLoading = transactionsLoading || monthLoading || !stats;
   // On a screen the overview fits, the list runs to the bottom edge and shows
@@ -142,6 +159,25 @@ const Dashboard = () => {
   );
   const monthName = useMemo(() => formatMonthLabel(month, i18n.language), [month, i18n.language]);
   const balance = stats?.balance || 0;
+  // The daily margin, on screens without the cycle card that already shows it.
+  const allowance = useMemo(() => {
+    if (!isCurrentMonth || showPlan || !stats?.transactionCount) return null;
+    const { daysLeft } = computeDailyAllowance({ startDate, endDate });
+    const due = upcomingOccurrences(recurring, todayKey, daysLeft - 1);
+    return computeDailyAllowance({ balance, projection, due, startDate, endDate });
+  }, [isCurrentMonth, showPlan, stats, recurring, todayKey, balance, projection, startDate, endDate]);
+  // The iOS widget shows the same figures as this card.
+  useWidgetSync({
+    enabled: isCurrentMonth && !isLoading && !monthPartial,
+    stats,
+    projection,
+    recurring,
+    todayKey,
+    startDate,
+    endDate,
+    hideAmounts,
+    monthLabel: monthName,
+  });
   const expenseShare = stats?.totalIncome > 0 ? (stats.totalExpense / stats.totalIncome) * 100 : null;
   const balanceLabel = balance < 0
     ? t("dashboard.overspent")
@@ -194,6 +230,26 @@ const Dashboard = () => {
               <dd className="amount whitespace-nowrap text-lg sm:text-xl cols2:text-base short:text-base"><AnimatedNumber value={stats.totalExpense} format={formatExpense} /></dd>
             </div>
           </dl>
+          {(allowance || expenseComparison) && (
+            <ul className="dashboard-hero-notes -mt-1 flex flex-col gap-1 text-sm font-semibold leading-snug text-hero-muted short:text-xs">
+              {allowance && (
+                <li data-testid="hero-allowance" data-amount="true">
+                  {allowance.spendable > 0
+                    ? t(allowance.upcomingExpense > 0 ? "dashboard.allowanceAfterUpcoming" : "dashboard.allowance", {
+                      amount: formatCurrency(allowance.perDay),
+                      upcoming: formatCurrency(allowance.upcomingExpense),
+                      count: allowance.daysLeft,
+                    })
+                    : t(allowance.upcomingExpense > 0 ? "plan.noMargin" : "plan.overspent")}
+                </li>
+              )}
+              {expenseComparison && (
+                <li data-testid="hero-compare">
+                  {t(`dashboard.compare.${expenseComparison.direction}`, { pct: expenseComparison.pct, ref: expenseComparison.ref })}
+                </li>
+              )}
+            </ul>
+          )}
           {balanceLine && (
             <svg className="dashboard-balance-line h-16 w-full text-hero-muted" viewBox="0 0 200 58" preserveAspectRatio="none" data-amount="true" aria-hidden="true">
               <polyline points={balanceLine} fill="none" stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
@@ -298,11 +354,17 @@ const Dashboard = () => {
           {loadError}
         </div>
       )}
+      {monthPartial && !loadError && <PartialDataNotice />}
 
       <div className={fitScreen ? "dashboard-summary dashboard-fit grid gap-4" : "dashboard-summary grid gap-4 lg:gap-5"}>
         {fitScreen ? (
           <>
-            <div className="dashboard-col">{balanceCard}{recentCard}</div>
+            <div className="dashboard-col">
+              {balanceCard}
+              {/* Compact here: the overview fits the screen, and the movements below shrink to make room. */}
+              {isCurrentMonth && <GettingStartedCard compact />}
+              {recentCard}
+            </div>
             <div className="dashboard-col">
               {spendingCard}
               {showPlan && (
@@ -313,6 +375,7 @@ const Dashboard = () => {
         ) : (
           <>
             {balanceCard}
+            {isCurrentMonth && <GettingStartedCard />}
             {recentCard}
             {spendingCard}
             {showUpcoming && !isLoading && <UpcomingCard />}

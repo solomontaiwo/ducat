@@ -151,7 +151,18 @@
     "projectionLabel": "Estimare pentru sfârșitul lunii",
     "greetingMorningPlain": "Bună dimineața",
     "greetingAfternoonPlain": "Bună ziua",
-    "greetingEveningPlain": "Bună seara"
+    "greetingEveningPlain": "Bună seara",
+    "allowance_one": "Poți cheltui {{amount}} azi, ultima zi a ciclului",
+    "allowance_few": "Poți cheltui {{amount}} pe zi timp de {{count}} zile",
+    "allowance_other": "Poți cheltui {{amount}} pe zi timp de {{count}} de zile",
+    "allowanceAfterUpcoming_one": "Poți cheltui {{amount}} azi, după {{upcoming}} de cheltuieli planificate",
+    "allowanceAfterUpcoming_few": "Poți cheltui {{amount}} pe zi timp de {{count}} zile, după {{upcoming}} de cheltuieli planificate",
+    "allowanceAfterUpcoming_other": "Poți cheltui {{amount}} pe zi timp de {{count}} de zile, după {{upcoming}} de cheltuieli planificate",
+    "compare": {
+      "up": "Cheltuieli +{{pct}}% față de {{ref}}",
+      "down": "Cheltuieli −{{pct}}% față de {{ref}}",
+      "flat": "Cheltuieli la nivelul {{ref}}"
+    }
   },
   "transaction": {
     "amount": "Sumă ({{symbol}})",
@@ -347,7 +358,6 @@
     "topIncomeTransactions": "Cele mai mari venituri",
     "noExpenseData": "Nicio cheltuială în perioada selectată",
     "noIncomeData": "Niciun venit în perioada selectată",
-    "monthlyTrend": "Ultimele 6 luni",
     "insufficientData": "Prea puține date pentru a arăta tendința",
     "avgDailyExpense": "Cheltuială medie zilnică",
     "period": "Perioadă",
@@ -376,7 +386,15 @@
       "bestMonth": "Cea mai bună lună",
       "highestSpend": "Cea mai mare cheltuială",
       "topCategory": "Categoria principală"
-    }
+    },
+    "empty": {
+      "title": "Analizele tale vor apărea aici",
+      "body": "După primele tranzacții vei vedea venituri și cheltuieli, cât economisești, unde se duc banii și cum se schimbă față de luna trecută.",
+      "action": "Adaugă o tranzacție"
+    },
+    "lastMonths_one": "Ultima lună",
+    "lastMonths_few": "Ultimele {{count}} luni",
+    "lastMonths_other": "Ultimele {{count}} de luni"
   },
   "transactionModal": {
     "editTitle": "Editează tranzacția",
@@ -433,7 +451,13 @@
       "advanced": "Filtre",
       "minAmount": "Min. {{symbol}}",
       "maxAmount": "Max. {{symbol}}",
-      "reset": "Șterge filtrele"
+      "reset": "Șterge filtrele",
+      "advancedActive_one": "Filtre, 1 activ",
+      "advancedActive_few": "Filtre, {{count}} active",
+      "advancedActive_other": "Filtre, {{count}} active",
+      "resetCount_one": "Șterge 1 filtru",
+      "resetCount_few": "Șterge {{count}} filtre",
+      "resetCount_other": "Șterge {{count}} de filtre"
     },
     "scheduledBadge": "Programată",
     "empty": {
@@ -732,7 +756,6 @@
     "title": "Bugete lunare",
     "intro": "Setează o limită doar acolo unde ai nevoie de una. Sugestia este media cheltuielilor din ultimele 3 luni.",
     "average": "Media ultimelor 3 luni: {{amount}}",
-    "noAverage": "Nicio cheltuială în ultimele 3 luni",
     "useSuggestions": "Folosește sugestiile",
     "save": "Salvează bugetele",
     "saveError": "Bugetele nu au putut fi salvate",
@@ -749,7 +772,9 @@
     "planning": "Planificare",
     "editLimits": "Editează limitele",
     "unsavedChanges": "Modificări nesalvate",
-    "discard": "Renunță"
+    "discard": "Renunță",
+    "noHistory": "Nu există încă destul istoric pentru a sugera limite: vor apărea după prima lună de cheltuieli.",
+    "averageError": "Mediile ultimelor luni nu au putut fi calculate, așa că sugestiile nu sunt disponibile. Încearcă mai târziu."
   },
   "profilePage": {
     "title": "Profil și setări",
@@ -766,8 +791,6 @@
     "recurringEmpty": "Încă niciuna: activează „Se repetă” la o tranzacție",
     "budgetSummary": "{{onTrack}} din {{count}} în grafic",
     "budgetEmpty": "Nicio limită setată",
-    "preferences": "Preferințe",
-    "data": "Datele tale",
     "security": "Securitate",
     "archiveAccess": {
       "title": "Accesul la arhivă",
@@ -892,10 +915,23 @@
       "title": "Importă",
       "summary": "CSV de la bancă sau copie de siguranță Ducat"
     },
-    "advanced": "Avansat",
     "archive": {
       "title": "Arhivă criptată",
       "summary": "Cod de recuperare, chei de acces și dispozitive"
+    },
+    "movementsCount_one": "Tranzacție",
+    "movementsCount_few": "Tranzacții",
+    "movementsCount_other": "De tranzacții",
+    "monthsTracked_one": "Lună urmărită",
+    "monthsTracked_few": "Luni urmărite",
+    "monthsTracked_other": "De luni urmărite",
+    "groups": {
+      "personalization": "Personalizare",
+      "movements": "Tranzacții și categorii",
+      "integrations": "Notificări și integrări",
+      "account": "Cont",
+      "data": "Date și copii de rezervă",
+      "app": "Aplicația"
     }
   },
   "preferences": {
@@ -988,7 +1024,8 @@
     "pendingBadge": "În coadă",
     "logoutConfirm_one": "1 modificare nu a fost încă trimisă. Dacă te deconectezi acum, se va pierde. Te deconectezi oricum?",
     "logoutConfirm_few": "{{count}} modificări nu au fost încă trimise. Dacă te deconectezi acum, se vor pierde. Te deconectezi oricum?",
-    "logoutConfirm_other": "{{count}} de modificări nu au fost încă trimise. Dacă te deconectezi acum, se vor pierde. Te deconectezi oricum?"
+    "logoutConfirm_other": "{{count}} de modificări nu au fost încă trimise. Dacă te deconectezi acum, se vor pierde. Te deconectezi oricum?",
+    "partialData": "Vezi date parțiale: offline sunt disponibile doar cele mai recente tranzacții. Conectează-te la internet pentru a actualiza perioada."
   },
   "privacy": {
     "hideAmounts": "Ascunde sumele",
@@ -1196,6 +1233,167 @@
       "enabled": "{{method}} a fost activat pentru datele tale.",
       "error": "Nu s-a putut activa {{method}}. Folosește codul.",
       "expired": "Codul a fost schimbat: introdu-l pentru a deschide datele."
+    },
+    "backupStatus": {
+      "never": "Nicio copie de rezervă salvată încă",
+      "today": "Ultima copie: azi",
+      "daysAgo_one": "Ultima copie: ieri",
+      "daysAgo_few": "Ultima copie: acum {{count}} zile",
+      "daysAgo_other": "Ultima copie: acum {{count}} de zile"
     }
+  },
+  "searchPlaceholder": "Caută tranzacții",
+  "gettingStarted": {
+    "title": "Începe să folosești Ducat",
+    "progress": "{{done}} din {{total}} finalizate",
+    "dismiss": "Ascunde",
+    "done": "Gata",
+    "steps": {
+      "income": {
+        "title": "Adaugă primul venit",
+        "hint": "Salariul sau alt venit din luna aceasta"
+      },
+      "expense": {
+        "title": "Adaugă o cheltuială",
+        "hint": "Cumpărături, o cafea, benzină: durează câteva secunde"
+      },
+      "budget": {
+        "title": "Setează un buget",
+        "hint": "O limită lunară doar unde ai nevoie"
+      },
+      "protect": {
+        "title": "Protejează-ți datele",
+        "hint": "Un cod sau o copie de rezervă, din profil"
+      }
+    }
+  },
+  "duplicates": {
+    "hint": "Ai înregistrat deja „{{description}}” cu aceeași sumă în această zi. O poți adăuga oricum."
+  },
+  "favorites": {
+    "title": "Tranzacții favorite",
+    "summary_one": "1 favorită, la o atingere de +",
+    "summary_few": "{{count}} favorite, la o atingere de +",
+    "summary_other": "{{count}} de favorite, la o atingere de +",
+    "empty": "Cafea, benzină, prânz: salvează-le ca să le adaugi dintr-o atingere",
+    "hint": "Ține apăsat + (sau folosește meniul Tranzacție nouă) pentru a adăuga o favorită. Fără sumă, ți se va cere de fiecare dată.",
+    "emptyHint": "Nicio favorită. Adaug-o mai jos sau atinge steaua când adaugi o tranzacție.",
+    "add": "Adaugă favorită",
+    "save": "Salvează ca favorită",
+    "remove": "Elimină din favorite",
+    "saved": "Adăugată la favorite.",
+    "removed": "Eliminată din favorite.",
+    "removeNamed": "Șterge favorita {{name}}",
+    "anyAmount": "Sumă liberă",
+    "amountOptional": "Sumă (opțional)"
+  },
+  "categoryRules": {
+    "title": "Reguli automate",
+    "summary_one": "1 regulă pentru alegerea categoriei",
+    "summary_few": "{{count}} reguli pentru alegerea categoriei",
+    "summary_other": "{{count}} de reguli pentru alegerea categoriei",
+    "empty": "Ex. „IKEA” merge mereu la Casă și facturi",
+    "hint": "Când descrierea conține textul, Ducat propune categoria aleasă. Regulile tale au prioritate față de sugestiile automate.",
+    "emptyHint": "Nicio regulă. Adaug-o pe prima mai jos.",
+    "add": "Adaugă regulă",
+    "rule": "„{{match}}” → {{category}}",
+    "removeNamed": "Șterge regula {{match}}",
+    "matchLabel": "Dacă descrierea conține",
+    "matchPlaceholder": "ex. Netflix",
+    "categoryLabel": "Folosește categoria"
+  },
+  "goals": {
+    "title": "Obiective de economisire",
+    "short": "Obiective",
+    "summary_one": "1 obiectiv în curs",
+    "summary_few": "{{count}} obiective în curs",
+    "summary_other": "{{count}} de obiective în curs",
+    "empty": "O vacanță, un fond de urgență, un cadou",
+    "new": "Obiectiv nou",
+    "totalSaved": "Pus deoparte în total",
+    "totalOf": "din {{target}} obiective",
+    "ofTarget": "{{saved}} din {{target}}",
+    "missing": "Mai sunt {{amount}}",
+    "by": "până în {{date}}",
+    "overdue": "termenul din {{date}} a trecut",
+    "reached": "Obiectiv atins! 🎉",
+    "monthly": "Pune deoparte {{amount}} pe lună ca să ajungi la timp",
+    "add": "Pune deoparte",
+    "withdraw": "Retrage",
+    "addTitle": "Pune deoparte pentru {{name}}",
+    "withdrawTitle": "Retrage din {{name}}",
+    "contributionHint": "Banii puși deoparte nu sunt o cheltuială: soldul tranzacțiilor nu se schimbă.",
+    "editNamed": "Editează {{name}}",
+    "progressLabel": "{{name}}: {{percent}}%",
+    "emptyTitle": "Dă-le un scop economiilor tale",
+    "emptyBody": "Alege cât vrei să pui deoparte și, dacă vrei, până când: Ducat îți spune cât să economisești lunar.",
+    "form": {
+      "newTitle": "Obiectiv nou",
+      "editTitle": "Editează obiectivul",
+      "hint": "Data este opțională: ajută la calculul sumei lunare.",
+      "emoji": "Pictogramă",
+      "name": "Nume",
+      "namePlaceholder": "Călătorie în Japonia",
+      "target": "Suma țintă",
+      "saved": "Deja economisit",
+      "date": "Până la (opțional)",
+      "delete": "Șterge obiectivul",
+      "nameRequired": "Dă-i un nume obiectivului.",
+      "targetRequired": "Introdu suma de atins."
+    }
+  },
+  "subscriptions": {
+    "title": "Abonamente și costuri fixe",
+    "short": "Abonamente",
+    "totals": "Totaluri",
+    "perMonth": "Pe lună",
+    "perYear": "Pe an",
+    "hint": "Calculate din tranzacțiile recurente active, indiferent de frecvență.",
+    "scope": {
+      "subscriptions": "Abonamente",
+      "all": "Toate costurile fixe"
+    },
+    "paused": "În pauză",
+    "next": "Următoarea plată {{date}}",
+    "monthlyShort": "{{amount}}/lună",
+    "yearlyShort": "{{amount}}/an",
+    "emptyTitle": "Niciun cost fix",
+    "emptyBody": "Activează „Se repetă” pentru Netflix, sală sau chirie: aici vei vedea cât costă pe lună și pe an."
+  },
+  "quickActions": {
+    "title": "Acțiuni rapide",
+    "hint": "Formularul se deschide completat: verifică și confirmă.",
+    "expense": "Cheltuială nouă",
+    "income": "Venit nou",
+    "repeat": "Repetă ultima tranzacție",
+    "manage": "Gestionează",
+    "noFavorites": "Atinge steaua când adaugi o tranzacție ca s-o găsești aici.",
+    "longPressHint": "Ține apăsat pentru acțiuni rapide și favorite"
+  },
+  "insights": {
+    "title": "De reținut",
+    "budgetNear": "Ai folosit {{percent}}% din bugetul pentru {{category}}",
+    "budgetOver": "Bugetul pentru {{category}} a fost depășit: ești la {{percent}}%",
+    "categoryUp": "{{category}}: cu {{amount}} mai mult decât în {{ref}}",
+    "categoryDown": "{{category}}: cu {{amount}} mai puțin decât în {{ref}}",
+    "rising": "{{category}} crește de trei luni: +{{amount}}"
+  },
+  "calendar": {
+    "title": "Calendarul cheltuielilor",
+    "hint": "Atinge o zi pentru a vedea cheltuielile",
+    "noSpending": "nicio cheltuială"
+  },
+  "widget": {
+    "remaining": "Îți rămân",
+    "perDay": "Azi poți cheltui",
+    "spent": "Cheltuieli",
+    "expense": "Cheltuială",
+    "income": "Venit",
+    "hidden": "Sume ascunse",
+    "stale": "Deschide Ducat pentru a actualiza",
+    "overspent": "Fără marjă",
+    "daysLeft_one": "ultima zi a lunii",
+    "daysLeft_few": "pe zi timp de {{count}} zile",
+    "daysLeft_other": "pe zi timp de {{count}} de zile"
   }
 }

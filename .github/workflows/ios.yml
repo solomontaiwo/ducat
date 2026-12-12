@@ -111,6 +111,8 @@ jobs:
           grep -q "BiometricAuthPlugin.swift in Sources" ios/App/App.xcodeproj/project.pbxproj
           grep -q "NativeFeaturesPlugin.swift in Sources" ios/App/App.xcodeproj/project.pbxproj
           grep -q "NativeTabBarNavigation.swift in Sources" ios/App/App.xcodeproj/project.pbxproj
+          grep -q "DucatAppShortcuts.swift in Sources" ios/App/App.xcodeproj/project.pbxproj
+          grep -q "DucatWidgetExtension.appex in Embed Foundation Extensions" ios/App/App.xcodeproj/project.pbxproj
           grep -q "ITSAppUsesNonExemptEncryption" ios/App/App/Info.plist
           grep -q "NSFaceIDUsageDescription" ios/App/App/Info.plist
 
@@ -149,17 +151,27 @@ jobs:
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" build.keychain
           rm certificate.p12
 
-      - name: Install provisioning profile
+      - name: Install provisioning profiles
         if: ${{ env.UPLOAD_TO_TESTFLIGHT == 'true' }}
         env:
           PROFILE_BASE64: ${{ secrets.APPLE_PROVISIONING_PROFILE }}
+          # App Store profile for com.ducatapp.ducat.widget (the widget extension).
+          WIDGET_PROFILE_BASE64: ${{ secrets.APPLE_WIDGET_PROVISIONING_PROFILE }}
         run: |
           set -euo pipefail
+          if [ -z "$WIDGET_PROFILE_BASE64" ]; then
+            echo "::error::APPLE_WIDGET_PROVISIONING_PROFILE is not set: the widget extension needs its own App Store profile."
+            exit 1
+          fi
           mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
-          echo -n "$PROFILE_BASE64" | base64 --decode > "$RUNNER_TEMP/profile.mobileprovision"
-          uuid=$(security cms -D -i "$RUNNER_TEMP/profile.mobileprovision" | plutil -extract UUID raw -o - -)
-          cp "$RUNNER_TEMP/profile.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/$uuid.mobileprovision"
-          echo "PROFILE_UUID=$uuid" >> "$GITHUB_ENV"
+          install_profile() {
+            echo -n "$1" | base64 --decode > "$RUNNER_TEMP/$2.mobileprovision"
+            uuid=$(security cms -D -i "$RUNNER_TEMP/$2.mobileprovision" | plutil -extract UUID raw -o - -)
+            cp "$RUNNER_TEMP/$2.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/$uuid.mobileprovision"
+            echo "$3=$uuid" >> "$GITHUB_ENV"
+          }
+          install_profile "$PROFILE_BASE64" profile PROFILE_UUID
+          install_profile "$WIDGET_PROFILE_BASE64" widget-profile WIDGET_PROFILE_UUID
 
       - name: Sign the release with the App Store profile
         if: ${{ env.UPLOAD_TO_TESTFLIGHT == 'true' }}
@@ -167,7 +179,7 @@ jobs:
           TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         # Automatic signing would create a new development certificate on
         # every run and fail once Apple's limit is reached.
-        run: node scripts/ios-release-signing.mjs "$PROFILE_UUID" "$TEAM_ID" "$RUNNER_TEMP/ExportOptions.plist"
+        run: node scripts/ios-release-signing.mjs "$PROFILE_UUID" "$TEAM_ID" "$RUNNER_TEMP/ExportOptions.plist" "$WIDGET_PROFILE_UUID"
 
       - name: Write App Store Connect API key
         if: ${{ env.UPLOAD_TO_TESTFLIGHT == 'true' }}

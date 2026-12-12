@@ -2,20 +2,23 @@ import PropTypes from "prop-types";
 import { Link, useLocation, useNavigate } from "../../router/RouterProvider";
 import { useAuth } from "../../context/AuthProvider";
 import { useUnifiedTransactions } from "../../context/UnifiedTransactionProvider";
-import { FiBarChart2, FiHome, FiList, FiLogOut, FiPlus, FiRefreshCw, FiRepeat, FiSmartphone, FiTarget, FiUserPlus } from "react-icons/fi";
+import { FiBarChart2, FiCreditCard, FiFlag, FiHome, FiList, FiLogOut, FiPlus, FiRefreshCw, FiRepeat, FiSmartphone, FiStar, FiTarget, FiUserPlus } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui/button";
 import { cn } from "../../lib/utils.js";
 import { isDesktop, isStoreBuild } from "../../platform/index.js";
 import { useLogout } from "../../hooks/useLogout.js";
+import { usePlanning } from "../../context/PlanningProvider.jsx";
+import { formatBackupAge } from "../../utils/backupReminder.js";
 
 const logo = `${import.meta.env.BASE_URL}icon-192.png`;
 
 /** Desktop navigation column; tighter on short screens (iPhone Duo inner screen). */
-const Sidebar = ({ onAdd, addDisabled = false }) => {
+const Sidebar = ({ onAdd, onQuickActions, addDisabled = false }) => {
   const { currentUser, profileName } = useAuth();
   const logout = useLogout();
   const { isLocal } = useUnifiedTransactions();
+  const { preferences } = usePlanning();
   const location = useLocation();
   const navigate = useNavigate();
   const { t } = useTranslation();
@@ -28,6 +31,8 @@ const Sidebar = ({ onAdd, addDisabled = false }) => {
   const planningItems = [
     { label: t("recurring.title"), path: "/recurring", icon: FiRepeat },
     { label: t("budgets.title"), path: "/budgets", icon: FiTarget },
+    { label: t("goals.title"), path: "/goals", icon: FiFlag },
+    { label: t("subscriptions.short"), path: "/subscriptions", icon: FiCreditCard },
   ];
 
   const handleLogout = async () => {
@@ -44,10 +49,26 @@ const Sidebar = ({ onAdd, addDisabled = false }) => {
         <span className="sidebar-label font-display text-xl font-extrabold tracking-tight">{t("appName")}</span>
       </Link>
 
-      <Button onClick={onAdd} disabled={addDisabled} size="lg" title={t("navbar.add")} className="sidebar-action w-full short:h-10">
-        <FiPlus className="h-[18px] w-[18px]" strokeWidth={2.6} aria-hidden="true" />
-        <span className="sidebar-label">{t("navbar.add")}</span>
-      </Button>
+      <div className="sidebar-add flex items-stretch gap-1.5">
+        <Button onClick={onAdd} disabled={addDisabled} size="lg" title={t("navbar.add")} className="sidebar-action min-w-0 flex-1 short:h-10">
+          <FiPlus className="h-[18px] w-[18px]" strokeWidth={2.6} aria-hidden="true" />
+          <span className="sidebar-label">{t("navbar.add")}</span>
+        </Button>
+        {onQuickActions && (
+          <Button
+            variant="outline"
+            size="lg"
+            onClick={onQuickActions}
+            disabled={addDisabled}
+            title={t("quickActions.title")}
+            aria-label={t("quickActions.title")}
+            className="sidebar-quick w-11 shrink-0 !px-0 short:h-10"
+            data-testid="sidebar-quick-actions"
+          >
+            <FiStar className="h-[17px] w-[17px]" aria-hidden="true" />
+          </Button>
+        )}
+      </div>
 
       <nav aria-label={t("navbar.mainNavigation")} className="flex flex-col gap-1">
         {items.map((item) => {
@@ -111,15 +132,19 @@ const Sidebar = ({ onAdd, addDisabled = false }) => {
       )}
 
       {isLocal && (
-        <div className="sidebar-local space-y-3 rounded-2xl bg-foreground/5 p-4 short:space-y-2 short:p-3">
+        <div className="sidebar-local space-y-2 rounded-2xl border border-border/70 p-3 short:space-y-1.5 short:p-2.5">
           <p className="sidebar-label text-sm font-semibold">{t("local.badge")}</p>
-          <p className="sidebar-label text-xs text-muted-foreground">{t("local.sidebarHint")}</p>
+          <p className="sidebar-label text-xs text-muted-foreground" data-testid="sidebar-backup">
+            {formatBackupAge(preferences?.lastBackupAt ?? null, t)}
+          </p>
           <Button
-            className="sidebar-action w-full short:h-9"
+            variant="ghost"
+            size="sm"
+            className="sidebar-action -mx-1 h-8 w-[calc(100%+0.5rem)] justify-start px-2 text-primary short:h-8"
             title={accountLabel}
             onClick={() => navigate(currentUser?.pending ? "/verify-email" : "/register")}
           >
-            <FiUserPlus className="sidebar-compact-icon" aria-hidden="true" />
+            <FiUserPlus className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="sidebar-label">{accountLabel}</span>
           </Button>
         </div>
@@ -161,6 +186,7 @@ const Sidebar = ({ onAdd, addDisabled = false }) => {
 
 Sidebar.propTypes = {
   onAdd: PropTypes.func.isRequired,
+  onQuickActions: PropTypes.func,
   addDisabled: PropTypes.bool,
 };
 
