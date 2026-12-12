@@ -16,7 +16,9 @@ import { usePlanning } from "../../context/PlanningProvider.jsx";
 import { FREQUENCIES, occurrenceDateKey, occurrenceRequestId } from "../../utils/recurrence.js";
 import { dateLocale, datePattern } from "../../utils/dateLocale.js";
 import { useMediaQuery } from "../../hooks/useMediaQuery.js";
-import { FiCamera, FiChevronDown, FiFileText, FiImage, FiLoader } from "react-icons/fi";
+import { FiAlertCircle, FiCamera, FiChevronDown, FiFileText, FiImage, FiLoader, FiStar } from "react-icons/fi";
+import { usePreferenceList } from "../../hooks/usePreferenceList.js";
+import { addFavorite, removeFavorite, sameFavorite } from "../../utils/favorites.js";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import Switch from "../ui/switch";
@@ -51,8 +53,27 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
   const fieldsRef = useRef(null);
   const {
     draft: formData, setDraft: setFormData, setField, chooseCategory, categories, history,
-    isExpression, evaluatedAmount, parsedAmount, buildPayload, markSaved, reset,
+    isExpression, evaluatedAmount, parsedAmount, duplicate, buildPayload, markSaved, reset,
   } = useTransactionDraft({ transaction, initialDraft });
+  const { list: favorites, save: saveFavorites } = usePreferenceList("favorites");
+  const favoriteCandidate = useMemo(() => {
+    const description = formData.description.trim() || categories.find((item) => item.value === formData.category)?.label || "";
+    if (!description || !formData.category) return null;
+    return {
+      type: formData.type,
+      description,
+      category: formData.category,
+      amountMinor: parsedAmount ? Math.round(parsedAmount * 100) : null,
+    };
+  }, [formData.type, formData.description, formData.category, parsedAmount, categories]);
+  const savedFavorite = favoriteCandidate ? favorites.find((item) => sameFavorite(item, favoriteCandidate)) : null;
+  const toggleFavorite = async () => {
+    if (!favoriteCandidate) return;
+    const next = savedFavorite ? removeFavorite(favorites, savedFavorite.id) : addFavorite(favorites, favoriteCandidate);
+    if (await saveFavorites(next)) {
+      notification.success(t(savedFavorite ? "favorites.removed" : "favorites.saved"));
+    }
+  };
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [repeat, setRepeat] = useState(DEFAULT_REPEAT);
 
@@ -573,10 +594,30 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
         ) : otherFields}
       </div>
 
+      {duplicate && (
+        <p role="status" data-testid="duplicate-hint" className="mx-5 mb-2 flex items-start gap-2 rounded-xl bg-warning/10 px-3 py-2 text-[13px] font-medium text-warning-strong">
+          <FiAlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{t("duplicates.hint", { description: duplicate.description })}</span>
+        </p>
+      )}
       <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-border px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 short:flex-row short:pb-[calc(0.75rem+env(safe-area-inset-bottom))] short:pt-3 sm:flex-row sm:justify-end sm:pb-4">
         {onCancel && (
           <Button type="button" variant="ghost" onClick={onCancel} className="short:w-auto sm:w-auto">
             {t("transactionModal.cancel")}
+          </Button>
+        )}
+        {favoriteCandidate && (
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={toggleFavorite}
+            aria-pressed={Boolean(savedFavorite)}
+            title={t(savedFavorite ? "favorites.remove" : "favorites.save")}
+            className="short:w-auto sm:w-auto sm:mr-auto"
+            data-testid="toggle-favorite"
+          >
+            <FiStar className={cn("h-4 w-4", savedFavorite && "fill-current text-warning-strong")} aria-hidden="true" />
+            <span className="short:sr-only">{t(savedFavorite ? "favorites.remove" : "favorites.save")}</span>
           </Button>
         )}
         <Button

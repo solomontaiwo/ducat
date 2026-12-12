@@ -5,6 +5,7 @@ import Security
 import StoreKit
 import UIKit
 import UserNotifications
+import WidgetKit
 import Capacitor
 
 /// Local Capacitor plugin for lightweight iOS-native capabilities that need no
@@ -40,6 +41,8 @@ public class NativeFeaturesPlugin: CAPPlugin, CAPBridgedPlugin, UNUserNotificati
         CAPPluginMethod(name: "unlockArchiveKey", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "saveArchiveKey", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "removeArchiveKey", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "updateWidget", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "clearWidget", returnType: CAPPluginReturnPromise),
     ]
 
     private static let reminderPrefix = "ducat-rec-"
@@ -140,6 +143,27 @@ public class NativeFeaturesPlugin: CAPPlugin, CAPBridgedPlugin, UNUserNotificati
             }
             call.resolve(["opened": true])
         }
+    }
+
+    /// Writes the month summary shown by the widget (see WidgetSnapshot).
+    @objc func updateWidget(_ call: CAPPluginCall) {
+        guard let json = call.getString("snapshot"), let data = json.data(using: .utf8) else {
+            call.reject("Missing widget snapshot", "invalidArgument")
+            return
+        }
+        do {
+            try WidgetSnapshot.write(data)
+            WidgetCenter.shared.reloadAllTimelines()
+            call.resolve()
+        } catch {
+            call.reject("Invalid widget snapshot", "invalidArgument")
+        }
+    }
+
+    @objc func clearWidget(_ call: CAPPluginCall) {
+        WidgetSnapshot.remove()
+        WidgetCenter.shared.reloadAllTimelines()
+        call.resolve()
     }
 
     @objc func openShortcuts(_ call: CAPPluginCall) {

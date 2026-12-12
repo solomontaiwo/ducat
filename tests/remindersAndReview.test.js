@@ -159,10 +159,16 @@ describe("recurring reminders", () => {
     expect(onNavigate).toHaveBeenCalledWith("/recurring");
     nativeMock._listener?.({ route: "/dashboard" });
     expect(onNavigate).toHaveBeenCalledWith("/dashboard");
+    // Siri / Shortcuts "open a section" and the widget's quick-add buttons.
+    nativeMock._listener?.({ route: "/goals" });
+    nativeMock._listener?.({ route: "/subscriptions" });
+    nativeMock._listener?.({ route: "/dashboard?quickAdd=1&type=expense&amount=12.5" });
+    expect(onNavigate).toHaveBeenCalledWith("/dashboard?quickAdd=1&type=expense&amount=12.5");
     nativeMock._listener?.({ route: "https://evil.example" });
+    nativeMock._listener?.({ route: "//evil.example/goals" });
     nativeMock._listener?.({ route: "/profile?approveDevice=1" });
     nativeMock._listener?.({ route: "/profile?other=1" });
-    expect(onNavigate).toHaveBeenCalledTimes(3);
+    expect(onNavigate).toHaveBeenCalledTimes(6);
     expect(onNavigate).toHaveBeenLastCalledWith("/profile?approveDevice=1");
     cleanup();
   });

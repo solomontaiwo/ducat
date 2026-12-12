@@ -10,7 +10,7 @@ const TYPE_FILTERS = ["all", "expense", "income"];
 /** Search, type/category/order chips and the advanced filters of the movement list. */
 const TransactionFilters = ({
   searchTerm, setSearchTerm, isSearching, isLoadingHistory,
-  showAdvancedFilters, setShowAdvancedFilters, hasAdvancedActive,
+  showAdvancedFilters, setShowAdvancedFilters, hasAdvancedActive, advancedCount = 0, activeFilterCount = 0,
   selectedType, setSelectedType, selectedCategory, setSelectedCategory, categories, getCategoryLabel,
   sortBy, setSortBy, isAmountSorted, allTime, setAllTime, selectionMode, onToggleSelection,
   hasFilters, onReset, customFrom, setCustomFrom, customTo, setCustomTo,
@@ -28,7 +28,7 @@ const TransactionFilters = ({
           enterKeyHint="search"
           onKeyDown={dismissKeyboardOnEnter}
           className="h-12 w-full rounded-2xl border border-input bg-card pl-11 pr-4 text-base outline-none transition placeholder:text-muted-foreground/80 focus-visible:ring-2 focus-visible:ring-ring"
-          placeholder={t("searchTransactions")}
+          placeholder={t("searchPlaceholder")}
           value={searchTerm}
           onChange={(event) => setSearchTerm(event.target.value)}
           aria-describedby={isSearching ? "search-scope-help" : undefined}
@@ -38,12 +38,21 @@ const TransactionFilters = ({
         type="button"
         className="chip filters-toggle-btn relative shrink-0"
         aria-pressed={showAdvancedFilters || hasAdvancedActive}
+        aria-label={advancedCount ? t("transactions.filters.advancedActive", { count: advancedCount }) : undefined}
         onClick={() => setShowAdvancedFilters((open) => !open)}
         data-testid="toggle-advanced-filters"
       >
         <FiSliders className="h-4 w-4" aria-hidden="true" />
         <span className="filters-toggle-label">{t("transactions.filters.advanced")}</span>
-        {hasAdvancedActive && <span className="filters-toggle-dot h-2 w-2 rounded-full bg-current" aria-hidden="true" />}
+        {hasAdvancedActive && (
+          <span
+            className="filters-toggle-dot flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold leading-none text-primary-foreground"
+            aria-hidden="true"
+            data-testid="advanced-filters-count"
+          >
+            {advancedCount || ""}
+          </span>
+        )}
       </button>
       </div>
       {isSearching && (
@@ -52,7 +61,18 @@ const TransactionFilters = ({
         </p>
       )}
 
-      <div className="scroll-row-bleed flex items-center gap-2 overflow-x-auto overflow-y-hidden pb-1 scrollbar-none sm:mx-0 sm:flex-wrap sm:px-0" data-swipe-ignore="true">
+      <div className="scroll-row-bleed scroll-row-fade flex items-center gap-2 overflow-x-auto overflow-y-hidden pb-1 scrollbar-none sm:mx-0 sm:flex-wrap sm:px-0" data-swipe-ignore="true">
+        {hasFilters && (
+          <button
+            type="button"
+            className="chip shrink-0 text-muted-foreground"
+            onClick={onReset}
+            data-testid="reset-filters"
+          >
+            <FiX className="h-3.5 w-3.5" aria-hidden="true" />
+            {activeFilterCount > 0 ? t("transactions.filters.resetCount", { count: activeFilterCount }) : t("transactions.filters.reset")}
+          </button>
+        )}
         {TYPE_FILTERS.map((type) => (
           <button
             key={type}
@@ -107,16 +127,6 @@ const TransactionFilters = ({
           <FiCheckSquare className="h-3.5 w-3.5" aria-hidden="true" />
           {t("transactions.bulk.select")}
         </button>
-        {hasFilters && (
-          <button
-            type="button"
-            className="chip text-muted-foreground"
-            onClick={onReset}
-          >
-            <FiX className="h-3.5 w-3.5" aria-hidden="true" />
-            {t("transactions.filters.reset")}
-          </button>
-        )}
       </div>
       {showAdvancedFilters && (
         <div data-testid="advanced-filters-panel" className="surface grid grid-cols-2 gap-3 p-3.5 sm:grid-cols-4">
@@ -162,6 +172,8 @@ TransactionFilters.propTypes = {
   showAdvancedFilters: PropTypes.bool,
   setShowAdvancedFilters: PropTypes.func.isRequired,
   hasAdvancedActive: PropTypes.bool,
+  advancedCount: PropTypes.number,
+  activeFilterCount: PropTypes.number,
   selectedType: PropTypes.string.isRequired,
   setSelectedType: PropTypes.func.isRequired,
   selectedCategory: PropTypes.string.isRequired,

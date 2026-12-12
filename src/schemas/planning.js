@@ -5,6 +5,9 @@ import { isDateKey } from "../utils/dateUtils";
 import {
   DEFAULT_PREFERENCES,
   DEFAULT_QUICK_AMOUNTS,
+  MAX_CATEGORY_RULES,
+  MAX_FAVORITES,
+  MAX_GOALS,
   MAX_QUICK_AMOUNT,
   normalizePreferences,
 } from "../utils/planningDefaults.js";
@@ -49,6 +52,37 @@ export const budgetLimitsSchema = z.record(
   z.number().int().positive().max(MAX_AMOUNT_MINOR)
 ).refine((limits) => Object.keys(limits).length <= 40, "Too many budgets");
 
+const itemIdSchema = z.string().regex(/^[A-Za-z0-9_-]{1,40}$/);
+const amountMinorSchema = z.number().int().positive().max(MAX_AMOUNT_MINOR);
+
+/** A saved movement: one tap fills the form with it. No amount: asked each time. */
+export const favoriteSchema = z.object({
+  id: itemIdSchema,
+  type: z.enum(["income", "expense"]),
+  description: z.string().trim().min(1).max(200),
+  category: z.string().trim().min(1).max(60),
+  amountMinor: amountMinorSchema.nullable(),
+});
+
+/** When a description contains `match` (any case), the category is proposed. */
+export const categoryRuleSchema = z.object({
+  id: itemIdSchema,
+  type: z.enum(["income", "expense"]),
+  match: z.string().trim().min(2).max(60),
+  category: z.string().trim().min(1).max(60),
+});
+
+/** Money put aside for a purpose; it is not an expense and moves no balance. */
+export const goalSchema = z.object({
+  id: itemIdSchema,
+  name: z.string().trim().min(1).max(60),
+  emoji: z.string().min(1).max(16).nullable(),
+  targetMinor: amountMinorSchema,
+  savedMinor: z.number().int().min(0).max(MAX_AMOUNT_MINOR),
+  targetDateKey: z.string().refine(isDateKey, "Invalid date key").nullable(),
+  createdAt: z.number().int().nonnegative(),
+});
+
 /** Per-user settings synced across devices. */
 export const preferencesSchema = z.object({
   monthStartDay: z.number().int().min(1).max(31),
@@ -63,4 +97,7 @@ export const preferencesSchema = z.object({
   lastBackupAt: z.number().int().nonnegative().nullable(),
   /** Account currency: every amount is in this unit, never converted. */
   currency: currencyCodeSchema,
+  favorites: z.array(favoriteSchema).max(MAX_FAVORITES),
+  categoryRules: z.array(categoryRuleSchema).max(MAX_CATEGORY_RULES),
+  goals: z.array(goalSchema).max(MAX_GOALS),
 });

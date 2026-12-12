@@ -5,7 +5,8 @@ import Capacitor
 ///
 /// UIKit decides where the bar goes:
 /// - Standard iPhone (iOS 27+): the Liquid Glass tab bar at the bottom with
-///   the 3 core tabs + prominent "+". Profile stays in the page header.
+///   4 sections (Overview, Transactions, Insights, Plan) + prominent "+".
+///   Profile stays in the page header.
 /// - iPhone Duo outer screen (466×678, iOS 27.1+): the vertical bar next to
 ///   the vertical status bar with the 3 core tabs + Profile + prominent "+".
 /// - iPhone Duo inner screen (669×951 portrait / 951×669 landscape): 4 app
@@ -16,7 +17,7 @@ import Capacitor
 /// Everywhere else (older iOS, iPad, Mac, the web and desktop builds) the web
 /// app keeps its own navigation.
 @available(iOS 27.0, *)
-final class NativeTabBarController: UITabBarController, UITabBarControllerDelegate {
+final class NativeTabBarController: UITabBarController, UITabBarControllerDelegate, UIGestureRecognizerDelegate {
     private struct Destination {
         let identifier: String
         let path: String
@@ -33,6 +34,8 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         Destination(identifier: "plan", path: "/plan", title: "Plan", symbol: "target"),
     ]
     private static let allDestinations = coreDestinations + planningDestinations
+    /// The sections of the Plan page: the Plan tab stays selected on each.
+    private static let planPaths: Set<String> = ["/recurring", "/budgets", "/goals", "/subscriptions"]
     private static let profileIdentifier = "profile"
     private static let profilePath = "/profile"
     private static let addIdentifier = "add"
@@ -207,6 +210,10 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         view.backgroundColor = .systemBackground
         view.tintColor = Self.tint
         prominentTabIdentifier = Self.addIdentifier
+        let addLongPress = UILongPressGestureRecognizer(target: self, action: #selector(handleAddLongPress(_:)))
+        addLongPress.minimumPressDuration = 0.45
+        addLongPress.delegate = self
+        view.addGestureRecognizer(addLongPress)
         view.addSubview(keyboardDismissButton)
         view.addSubview(modalCloseButton)
         observeKeyboard()
@@ -272,8 +279,13 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
     /// (Recurring + Monthly budgets) and Profile stays in the page header.
     private var showsProfileTab: Bool { hasVerticalBar && !supportsAllSections }
 
+    /// Plan is a tab wherever there is room for 4 sections + "+": every bottom
+    /// bar and the inner screen. Only the compact outer-screen vertical bar,
+    /// which needs the slot for Profile, leaves it to the page.
+    private var showsPlanTab: Bool { supportsAllSections || !hasVerticalBar }
+
     private var activeDestinations: [Destination] {
-        supportsAllSections ? Self.allDestinations : Self.coreDestinations
+        showsPlanTab ? Self.allDestinations : Self.coreDestinations
     }
 
     /// Whether this bar replaces the web one: always on iPhone, elsewhere only
@@ -327,7 +339,7 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
             replacesWebNavigation,
             profileNavigation: showsProfileTab,
             verticalBar: hasVerticalBar,
-            planningNavigation: supportsAllSections
+            planningNavigation: showsPlanTab
         )
     }
 
@@ -508,7 +520,7 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         if let direct = activeDestinations.first(where: { $0.path == path }) {
             return direct
         }
-        if supportsAllSections, path == "/recurring" || path == "/budgets" {
+        if showsPlanTab, Self.planPaths.contains(path) {
             return activeDestinations.first(where: { $0.identifier == "plan" })
         }
         return nil
@@ -817,7 +829,41 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         return CGRect(x: centerX - size / 2, y: top, width: size, height: size)
     }
 
+    // MARK: - Quick actions (long press on "+")
+
+    /// Holding "+" opens the quick actions (repeat the last movement,
+    /// favorites) instead of the empty form. Tapping it still adds a movement.
+    @objc private func handleAddLongPress(_ gesture: UILongPressGestureRecognizer) {
+        guard gesture.state == .began, addEnabled else { return }
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        NativeNavigationPlugin.emit("quickActionsRequested", [:])
+    }
+
+    /// The on-screen frame of the "+" tab, found through its accessibility
+    /// label: UIKit does not expose the views of a `UITab`.
+    fileprivate func addButtonFrame() -> CGRect? {
+        let label = addTab.accessibilityLabel ?? tabTitles[Self.addIdentifier] ?? "Add"
+        var match: CGRect?
+        func visit(_ subview: UIView) {
+            guard match == nil, !subview.isHidden, subview.alpha > 0.01,
+                  subview !== keyboardDismissButton, subview !== modalCloseButton else { return }
+            if subview.accessibilityLabel == label, subview.bounds.width >= 30, subview.bounds.width <= 120 {
+                match = view.convert(subview.bounds, from: subview)
+                return
+            }
+            subview.subviews.forEach(visit)
+        }
+        barChromeViews().forEach(visit)
+        return match
+    }
+
     // MARK: - Tab selection
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        guard gestureRecognizer is UILongPressGestureRecognizer, !isTabBarHidden, addEnabled,
+              let frame = addButtonFrame() else { return false }
+        return frame.insetBy(dx: -6, dy: -6).contains(touch.location(in: view))
+    }
 
     func tabBarController(_ tabBarController: UITabBarController, shouldSelectTab tab: UITab) -> Bool {
         if tab.identifier == Self.addIdentifier {
@@ -883,7 +929,8 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
 ///
 /// JavaScript calls `getState` and `update`; the plugin sends `stateChanged`
 /// (`{ available, profileNavigation }`), `tabSelected` (`{ path }`),
-/// `profileRequested`, `addRequested`, and `modalCloseRequested`.
+/// `profileRequested`, `addRequested`, `quickActionsRequested` (long press on
+/// "+") and `modalCloseRequested`.
 @objc(NativeNavigationPlugin)
 public class NativeNavigationPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "NativeNavigationPlugin"

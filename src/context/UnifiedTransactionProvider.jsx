@@ -9,7 +9,7 @@ import {
   useCallback,
 } from "react";
 import { useAuth } from "./AuthProvider.jsx";
-import { TransactionProvider, useTransactions } from "./TransactionProvider.jsx";
+import { RECENT_LIMIT, TransactionProvider, useTransactions } from "./TransactionProvider.jsx";
 import { useNotification } from "../utils/notificationUtils.jsx";
 import PropTypes from "prop-types";
 import { useTranslation } from 'react-i18next';
@@ -29,6 +29,17 @@ const hasStoredOfflineQueue = (userId) => Boolean(
 );
 const isDeviceOffline = () => typeof navigator !== "undefined" && navigator.onLine === false;
 const loadOfflineQueue = () => import("../utils/offlineQueue.js");
+
+/**
+ * Flags a list of movements that may be incomplete (offline, with no saved
+ * copy of the range): screens say so instead of showing totals as final.
+ */
+const markPartial = (list, partial) => {
+  if (!partial) return list;
+  const copy = [...list];
+  Object.defineProperty(copy, "partial", { value: true });
+  return copy;
+};
 const runQueue = async (uid, operation, archive = currentVault(uid)) => {
   if (!archive) return operation();
   const { runVaultQueue } = await import("../services/vaultQueue.js");
@@ -204,17 +215,22 @@ const AccountTransactionWrapper = ({ children, startLocal, stopLocal }) => {
 
   const fetchAllTransactions = useCallback(async (options = {}) => {
     let remote = [];
+    let partial = false;
     try {
       remote = await fetchAllServer(options);
     } catch (error) {
       if (typeof navigator !== "undefined" && navigator.onLine === false) {
         // Offline: the saved copy of this very range beats the short recent list.
-        remote = (await readCachedServer(options).catch(() => null)) ?? serverTransactions;
+        const saved = await readCachedServer(options).catch(() => null);
+        remote = saved ?? serverTransactions;
+        // The recent list holds the latest movements only: a full list means
+        // older ones may be missing from this range.
+        partial = !saved && serverTransactions.length >= RECENT_LIMIT;
       } else {
         throw error;
       }
     }
-    return withPending(remote, options);
+    return markPartial(withPending(remote, options), partial);
   }, [fetchAllServer, readCachedServer, withPending, serverTransactions]);
 
   // A head start for screens that would otherwise wait for the network: the

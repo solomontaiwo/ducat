@@ -181,8 +181,10 @@ export const AuthProvider = ({ children }) => {
     if (import.meta.env.MODE === "mobile") {
       try {
         const { clearRecurringReminders, setDeviceApprovalNotificationsEnabled, setRecurringReminderDetails } = await import("../platform/reminders.js");
+        const { clearWidgetSnapshot } = await import("../platform/widget.js");
         await Promise.all([
           clearRecurringReminders(),
+          clearWidgetSnapshot(),
           setRecurringReminderDetails(false),
           setDeviceApprovalNotificationsEnabled(uid, false),
         ]);

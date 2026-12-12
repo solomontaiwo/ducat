@@ -629,6 +629,9 @@ const TransactionList = () => {
   const isAmountSorted = sortBy !== "date-desc";
   const hasAdvancedActive = hasCustomDates || hasAmountFilter;
   const hasFilters = searchTerm || selectedCategory !== "all" || selectedType !== "all" || isAmountSorted || hasAdvancedActive;
+  const advancedCount = Number(Boolean(hasCustomDates)) + Number(Boolean(hasAmountFilter));
+  const activeFilterCount = [searchTerm.trim(), selectedCategory !== "all", selectedType !== "all", isAmountSorted]
+    .filter(Boolean).length + advancedCount;
   const resetFilters = () => {
     setSearchTerm("");
     setSelectedCategory("all");
@@ -678,6 +681,8 @@ const TransactionList = () => {
             showAdvancedFilters={showAdvancedFilters}
             setShowAdvancedFilters={setShowAdvancedFilters}
             hasAdvancedActive={hasAdvancedActive}
+            advancedCount={advancedCount}
+            activeFilterCount={activeFilterCount}
             selectedType={selectedType}
             setSelectedType={setSelectedType}
             selectedCategory={selectedCategory}

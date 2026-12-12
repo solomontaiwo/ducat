@@ -151,7 +151,16 @@
     "projectionLabel": "End-of-month forecast",
     "greetingMorningPlain": "Good morning",
     "greetingAfternoonPlain": "Good afternoon",
-    "greetingEveningPlain": "Good evening"
+    "greetingEveningPlain": "Good evening",
+    "allowance_one": "You can spend {{amount}} today, the last day of the cycle",
+    "allowance_other": "You can spend {{amount}} a day for {{count}} days",
+    "allowanceAfterUpcoming_one": "You can spend {{amount}} today, after {{upcoming}} of planned expenses",
+    "allowanceAfterUpcoming_other": "You can spend {{amount}} a day for {{count}} days, after {{upcoming}} of planned expenses",
+    "compare": {
+      "up": "Spending +{{pct}}% vs {{ref}}",
+      "down": "Spending −{{pct}}% vs {{ref}}",
+      "flat": "Spending in line with {{ref}}"
+    }
   },
   "transaction": {
     "amount": "Amount ({{symbol}})",
@@ -347,7 +356,6 @@
     "topIncomeTransactions": "Largest income",
     "noExpenseData": "No expenses in the selected period",
     "noIncomeData": "No income in selected period",
-    "monthlyTrend": "Last 6 months",
     "insufficientData": "Insufficient data to show trend",
     "avgDailyExpense": "Average daily spending",
     "period": "Period",
@@ -376,7 +384,14 @@
       "bestMonth": "Best month",
       "highestSpend": "Highest spend",
       "topCategory": "Top category"
-    }
+    },
+    "empty": {
+      "title": "Your insights will appear here",
+      "body": "After your first movements you’ll see income and spending, how much you save, where the money goes and how it changes from last month.",
+      "action": "Add a movement"
+    },
+    "lastMonths_one": "Last month",
+    "lastMonths_other": "Last {{count}} months"
   },
   "transactionModal": {
     "editTitle": "Edit transaction",
@@ -433,7 +448,11 @@
       "advanced": "Filters",
       "minAmount": "Min {{symbol}}",
       "maxAmount": "Max {{symbol}}",
-      "reset": "Clear filters"
+      "reset": "Clear filters",
+      "advancedActive_one": "Filters, 1 active",
+      "advancedActive_other": "Filters, {{count}} active",
+      "resetCount_one": "Clear 1 filter",
+      "resetCount_other": "Clear {{count}} filters"
     },
     "scheduledBadge": "Scheduled",
     "empty": {
@@ -730,7 +749,6 @@
     "title": "Monthly budgets",
     "intro": "Set a limit only where you need one. The suggestion is your average spending over the last 3 months.",
     "average": "Last 3 months average: {{amount}}",
-    "noAverage": "No spending in the last 3 months",
     "useSuggestions": "Use suggestions",
     "save": "Save budgets",
     "saveError": "Unable to save budgets",
@@ -746,7 +764,9 @@
     "planning": "Planning",
     "editLimits": "Edit limits",
     "unsavedChanges": "Unsaved changes",
-    "discard": "Discard"
+    "discard": "Discard",
+    "noHistory": "There isn’t enough history to suggest limits yet: they’ll appear after your first month of spending.",
+    "averageError": "The averages of recent months couldn’t be calculated, so suggestions aren’t available. Try again later."
   },
   "profilePage": {
     "title": "Profile and settings",
@@ -762,8 +782,6 @@
     "recurringEmpty": "None yet: turn on “Repeats” on a movement",
     "budgetSummary": "{{onTrack}} of {{count}} on track",
     "budgetEmpty": "No limits set",
-    "preferences": "Preferences",
-    "data": "Your data",
     "security": "Security",
     "archiveAccess": {
       "title": "Archive access",
@@ -885,10 +903,21 @@
       "title": "Import",
       "summary": "Bank CSV or Ducat backup"
     },
-    "advanced": "Advanced",
     "archive": {
       "title": "Encrypted archive",
       "summary": "Recovery code, passkeys and devices"
+    },
+    "movementsCount_one": "Movement",
+    "movementsCount_other": "Movements",
+    "monthsTracked_one": "Month tracked",
+    "monthsTracked_other": "Months tracked",
+    "groups": {
+      "personalization": "Personalization",
+      "movements": "Movements and categories",
+      "integrations": "Notifications and integrations",
+      "account": "Account",
+      "data": "Data and backups",
+      "app": "App"
     }
   },
   "preferences": {
@@ -976,7 +1005,8 @@
     "syncNow": "Sync now",
     "pendingBadge": "Queued",
     "logoutConfirm_one": "1 change hasn’t been sent yet. If you sign out now it will be lost. Sign out anyway?",
-    "logoutConfirm_other": "{{count}} changes haven’t been sent yet. If you sign out now they will be lost. Sign out anyway?"
+    "logoutConfirm_other": "{{count}} changes haven’t been sent yet. If you sign out now they will be lost. Sign out anyway?",
+    "partialData": "You’re seeing partial data: offline only the latest movements are available. Connect to the internet to update this period."
   },
   "privacy": {
     "hideAmounts": "Hide amounts",
@@ -1178,6 +1208,162 @@
       "enabled": "{{method}} turned on for your data.",
       "error": "Couldn’t turn on {{method}}. Use the code.",
       "expired": "The code was changed: enter it to open the data."
+    },
+    "backupStatus": {
+      "never": "No backup saved yet",
+      "today": "Last backup: today",
+      "daysAgo_one": "Last backup: yesterday",
+      "daysAgo_other": "Last backup: {{count}} days ago"
     }
+  },
+  "searchPlaceholder": "Search movements",
+  "gettingStarted": {
+    "title": "Get started with Ducat",
+    "progress": "{{done}} of {{total}} done",
+    "dismiss": "Hide",
+    "done": "Done",
+    "steps": {
+      "income": {
+        "title": "Record your first income",
+        "hint": "Your salary or another income this month"
+      },
+      "expense": {
+        "title": "Add an expense",
+        "hint": "Groceries, a coffee, fuel: it takes seconds"
+      },
+      "budget": {
+        "title": "Set a budget",
+        "hint": "A monthly limit only where you need one"
+      },
+      "protect": {
+        "title": "Keep your data safe",
+        "hint": "A code or a backup file, from your profile"
+      }
+    }
+  },
+  "duplicates": {
+    "hint": "You already recorded “{{description}}” with the same amount on this day. You can still add it."
+  },
+  "favorites": {
+    "title": "Favorite movements",
+    "summary_one": "1 favorite, one tap from +",
+    "summary_other": "{{count}} favorites, one tap from +",
+    "empty": "Coffee, fuel, lunch: save them to add in one tap",
+    "hint": "Press and hold + (or use the New movement menu) to add a favorite. Without an amount, you’ll be asked each time.",
+    "emptyHint": "No favorites yet. Add one below, or tap the star while adding a movement.",
+    "add": "Add favorite",
+    "save": "Save as favorite",
+    "remove": "Remove from favorites",
+    "saved": "Added to favorites.",
+    "removed": "Removed from favorites.",
+    "removeNamed": "Delete favorite {{name}}",
+    "anyAmount": "Any amount",
+    "amountOptional": "Amount (optional)"
+  },
+  "categoryRules": {
+    "title": "Automatic rules",
+    "summary_one": "1 rule to pick the category",
+    "summary_other": "{{count}} rules to pick the category",
+    "empty": "E.g. “IKEA” always goes to Home and bills",
+    "hint": "When the description contains the text, Ducat proposes the chosen category. Your rules come before automatic suggestions.",
+    "emptyHint": "No rules yet. Add the first one below.",
+    "add": "Add rule",
+    "rule": "“{{match}}” → {{category}}",
+    "removeNamed": "Delete rule {{match}}",
+    "matchLabel": "If the description contains",
+    "matchPlaceholder": "e.g. Netflix",
+    "categoryLabel": "Use the category"
+  },
+  "goals": {
+    "title": "Savings goals",
+    "short": "Goals",
+    "summary_one": "1 goal in progress",
+    "summary_other": "{{count}} goals in progress",
+    "empty": "A holiday, an emergency fund, a gift",
+    "new": "New goal",
+    "totalSaved": "Set aside in total",
+    "totalOf": "of {{target}} in goals",
+    "ofTarget": "{{saved}} of {{target}}",
+    "missing": "{{amount}} to go",
+    "by": "by {{date}}",
+    "overdue": "{{date}} deadline passed",
+    "reached": "Goal reached! 🎉",
+    "monthly": "Set aside {{amount}} a month to get there on time",
+    "add": "Add money",
+    "withdraw": "Withdraw",
+    "addTitle": "Add money to {{name}}",
+    "withdrawTitle": "Withdraw from {{name}}",
+    "contributionHint": "Money set aside is not spending: your movement balance does not change.",
+    "editNamed": "Edit {{name}}",
+    "progressLabel": "{{name}}: {{percent}}%",
+    "emptyTitle": "Give your savings a goal",
+    "emptyBody": "Choose how much to put aside and, if you like, by when: Ducat tells you how much to set aside each month.",
+    "form": {
+      "newTitle": "New goal",
+      "editTitle": "Edit goal",
+      "hint": "The date is optional: it’s used to work out the monthly amount.",
+      "emoji": "Icon",
+      "name": "Name",
+      "namePlaceholder": "Trip to Japan",
+      "target": "Target",
+      "saved": "Already saved",
+      "date": "By (optional)",
+      "delete": "Delete goal",
+      "nameRequired": "Give the goal a name.",
+      "targetRequired": "Enter the amount to reach."
+    }
+  },
+  "subscriptions": {
+    "title": "Subscriptions and fixed costs",
+    "short": "Subscriptions",
+    "totals": "Totals",
+    "perMonth": "Per month",
+    "perYear": "Per year",
+    "hint": "Worked out from your active recurring movements, whatever their frequency.",
+    "scope": {
+      "subscriptions": "Subscriptions",
+      "all": "All fixed costs"
+    },
+    "paused": "Paused",
+    "next": "Next charge {{date}}",
+    "monthlyShort": "{{amount}}/mo",
+    "yearlyShort": "{{amount}}/yr",
+    "emptyTitle": "No fixed costs",
+    "emptyBody": "Turn on “Repeats” for Netflix, the gym or rent: you’ll see what they cost per month and per year here."
+  },
+  "quickActions": {
+    "title": "Quick actions",
+    "hint": "The form opens already filled in: check and confirm.",
+    "expense": "New expense",
+    "income": "New income",
+    "repeat": "Repeat the last movement",
+    "manage": "Manage",
+    "noFavorites": "Tap the star while adding a movement to find it here.",
+    "longPressHint": "Press and hold for quick actions and favorites"
+  },
+  "insights": {
+    "title": "Highlights",
+    "budgetNear": "You've used {{percent}}% of your {{category}} budget",
+    "budgetOver": "{{category}} budget exceeded: you're at {{percent}}%",
+    "categoryUp": "{{category}}: {{amount}} more than {{ref}}",
+    "categoryDown": "{{category}}: {{amount}} less than {{ref}}",
+    "rising": "{{category}} has risen for three months: +{{amount}}"
+  },
+  "calendar": {
+    "title": "Spending calendar",
+    "hint": "Tap a day to see its expenses",
+    "noSpending": "no expenses"
+  },
+  "widget": {
+    "remaining": "Left this month",
+    "perDay": "You can spend today",
+    "spent": "Spent",
+    "expense": "Expense",
+    "income": "Income",
+    "hidden": "Amounts hidden",
+    "stale": "Open Ducat to update",
+    "overspent": "No room left",
+    "daysLeft_one": "last day of the month",
+    "daysLeft_other": "a day for {{count}} days"
   }
 }

@@ -7,6 +7,7 @@ import { evaluateAmountExpression, formatEvaluatedAmount, hasAmountExpression } 
 import { coerceDateKey, dateKeyToDate, isDateKey, todayDateKey } from "../utils/dateUtils";
 import { readLocalValue, writeLocalValue } from "../utils/storage.js";
 import { suggestCategory } from "../utils/categorySuggest.js";
+import { findLikelyDuplicate } from "../utils/duplicates.js";
 
 /** Type and category of the last movement added, used when preferences say "last used". */
 export const LAST_USED_KEY = "ducat-quick-add-preferences";
@@ -121,8 +122,9 @@ export const useTransactionDraft = ({ transaction = null, initialDraft = null } 
       type: draft.type,
       history,
       categories: categories.map((item) => item.value),
+      rules: preferences?.categoryRules,
     });
-  }, [isEdit, draft.description, draft.type, history, categories]);
+  }, [isEdit, draft.description, draft.type, history, categories, preferences?.categoryRules]);
 
   useEffect(() => {
     if (suggestion && !categoryTouched && draft.category !== suggestion.category) {
@@ -159,6 +161,18 @@ export const useTransactionDraft = ({ transaction = null, initialDraft = null } 
       return null;
     }
   }, [draft.amount, isExpression, evaluatedAmount]);
+
+  // A movement like this one already recorded that day: a hint, never a block.
+  const duplicate = useMemo(() => {
+    if (isEdit || parsedAmount === null) return null;
+    return findLikelyDuplicate({
+      type: draft.type,
+      amountMinor: Math.round(parsedAmount * 100),
+      dateKey: draft.date,
+      description: draft.description,
+      category: draft.category,
+    }, history);
+  }, [isEdit, parsedAmount, draft.type, draft.date, draft.description, draft.category, history]);
 
   const setField = useCallback((field, value) => setDraft((previous) => ({ ...previous, [field]: value })), []);
   const chooseCategory = useCallback((value) => {
@@ -206,6 +220,7 @@ export const useTransactionDraft = ({ transaction = null, initialDraft = null } 
     isExpression,
     evaluatedAmount,
     parsedAmount,
+    duplicate,
     buildPayload,
     markSaved,
     reset,

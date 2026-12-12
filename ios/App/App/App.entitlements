@@ -16,5 +16,10 @@
 		<string>applinks:www.ducatapp.com</string>
 		<string>webcredentials:ducatapp.com</string>
 	</array>
+	<!-- Shared with the widget extension: the month summary it shows (WidgetSnapshot.swift). -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.ducatapp.ducat</string>
+	</array>
 </dict>
 </plist>

@@ -26,7 +26,7 @@ const getPlugin = () => {
  * Listens to the native tab bar. Returns an unsubscribe function.
  * `onAvailability(boolean)` reports whether the native bar replaces the web one.
  */
-export const subscribeNativeNavigation = ({ onAvailability, onSelect, onAdd, onProfile, onModalClose }) => {
+export const subscribeNativeNavigation = ({ onAvailability, onSelect, onAdd, onQuickActions, onProfile, onModalClose }) => {
   const pending = getPlugin();
   if (!pending) return () => {};
   let active = true;
@@ -48,6 +48,8 @@ export const subscribeNativeNavigation = ({ onAvailability, onSelect, onAdd, onP
       listen("stateChanged", emitAvailability),
       listen("tabSelected", ({ path }) => onSelect(path)),
       listen("addRequested", () => onAdd()),
+      // Long press on "+": the quick actions sheet.
+      listen("quickActionsRequested", () => (onQuickActions ? onQuickActions() : onAdd())),
       listen("profileRequested", () => onProfile?.()),
       listen("modalCloseRequested", () => onModalClose?.()),
     ]);

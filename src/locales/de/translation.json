@@ -151,7 +151,16 @@
     "projectionLabel": "Prognose zum Monatsende",
     "greetingMorningPlain": "Guten Morgen",
     "greetingAfternoonPlain": "Guten Tag",
-    "greetingEveningPlain": "Guten Abend"
+    "greetingEveningPlain": "Guten Abend",
+    "allowance_one": "Du kannst heute, am letzten Tag des Zyklus, {{amount}} ausgeben",
+    "allowance_other": "Du kannst {{count}} Tage lang {{amount}} pro Tag ausgeben",
+    "allowanceAfterUpcoming_one": "Du kannst heute {{amount}} ausgeben, nach {{upcoming}} geplanten Ausgaben",
+    "allowanceAfterUpcoming_other": "Du kannst {{count}} Tage lang {{amount}} pro Tag ausgeben, nach {{upcoming}} geplanten Ausgaben",
+    "compare": {
+      "up": "Ausgaben +{{pct}} % gegenüber {{ref}}",
+      "down": "Ausgaben −{{pct}} % gegenüber {{ref}}",
+      "flat": "Ausgaben wie {{ref}}"
+    }
   },
   "transaction": {
     "amount": "Betrag ({{symbol}})",
@@ -347,7 +356,6 @@
     "topIncomeTransactions": "Größte Einnahmen",
     "noExpenseData": "Keine Ausgaben im ausgewählten Zeitraum",
     "noIncomeData": "Keine Einnahmen im ausgewählten Zeitraum",
-    "monthlyTrend": "Letzte 6 Monate",
     "insufficientData": "Nicht genug Daten für die Trendanzeige",
     "avgDailyExpense": "Durchschnittliche Tagesausgaben",
     "period": "Zeitraum",
@@ -376,7 +384,14 @@
       "bestMonth": "Bester Monat",
       "highestSpend": "Höchste Ausgabe",
       "topCategory": "Top-Kategorie"
-    }
+    },
+    "empty": {
+      "title": "Deine Auswertungen erscheinen hier",
+      "body": "Nach den ersten Buchungen siehst du Einnahmen und Ausgaben, wie viel du sparst, wohin das Geld geht und wie es sich zum Vormonat verändert.",
+      "action": "Buchung hinzufügen"
+    },
+    "lastMonths_one": "Letzter Monat",
+    "lastMonths_other": "Letzte {{count}} Monate"
   },
   "transactionModal": {
     "editTitle": "Buchung bearbeiten",
@@ -433,7 +448,11 @@
       "advanced": "Filter",
       "minAmount": "Min. {{symbol}}",
       "maxAmount": "Max. {{symbol}}",
-      "reset": "Filter zurücksetzen"
+      "reset": "Filter zurücksetzen",
+      "advancedActive_one": "Filter, 1 aktiv",
+      "advancedActive_other": "Filter, {{count}} aktiv",
+      "resetCount_one": "1 Filter zurücksetzen",
+      "resetCount_other": "{{count}} Filter zurücksetzen"
     },
     "scheduledBadge": "Geplant",
     "empty": {
@@ -730,7 +749,6 @@
     "title": "Monatsbudgets",
     "intro": "Lege nur dort ein Limit fest, wo du eines brauchst. Der Vorschlag ist dein durchschnittlicher Verbrauch der letzten 3 Monate.",
     "average": "Durchschnitt der letzten 3 Monate: {{amount}}",
-    "noAverage": "Keine Ausgaben in den letzten 3 Monaten",
     "useSuggestions": "Vorschläge übernehmen",
     "save": "Budgets speichern",
     "saveError": "Die Budgets konnten nicht gespeichert werden",
@@ -746,7 +764,9 @@
     "planning": "Planung",
     "editLimits": "Limits bearbeiten",
     "unsavedChanges": "Ungespeicherte Änderungen",
-    "discard": "Verwerfen"
+    "discard": "Verwerfen",
+    "noHistory": "Noch zu wenig Verlauf für Vorschläge: Sie erscheinen nach deinem ersten Monat mit Ausgaben.",
+    "averageError": "Die Durchschnitte der letzten Monate konnten nicht berechnet werden, daher gibt es keine Vorschläge. Versuche es später erneut."
   },
   "profilePage": {
     "title": "Profil und Einstellungen",
@@ -762,8 +782,6 @@
     "recurringEmpty": "Noch keine: Aktiviere „Wiederholt sich“ bei einer Buchung",
     "budgetSummary": "{{onTrack}} von {{count}} im Rahmen",
     "budgetEmpty": "Keine Limits festgelegt",
-    "preferences": "Einstellungen",
-    "data": "Deine Daten",
     "security": "Sicherheit",
     "archiveAccess": {
       "title": "Archivzugriff",
@@ -885,10 +903,21 @@
       "title": "Importieren",
       "summary": "Bank-CSV oder Ducat-Sicherung"
     },
-    "advanced": "Erweitert",
     "archive": {
       "title": "Verschlüsseltes Archiv",
       "summary": "Wiederherstellungscode, Passkeys und Geräte"
+    },
+    "movementsCount_one": "Buchung",
+    "movementsCount_other": "Buchungen",
+    "monthsTracked_one": "Monat erfasst",
+    "monthsTracked_other": "Monate erfasst",
+    "groups": {
+      "personalization": "Personalisierung",
+      "movements": "Buchungen und Kategorien",
+      "integrations": "Mitteilungen und Integrationen",
+      "account": "Konto",
+      "data": "Daten und Sicherungen",
+      "app": "App"
     }
   },
   "preferences": {
@@ -976,7 +1005,8 @@
     "syncNow": "Jetzt synchronisieren",
     "pendingBadge": "In Warteschlange",
     "logoutConfirm_one": "1 Änderung wurde noch nicht gesendet. Wenn du dich jetzt abmeldest, geht sie verloren. Trotzdem abmelden?",
-    "logoutConfirm_other": "{{count}} Änderungen wurden noch nicht gesendet. Wenn du dich jetzt abmeldest, gehen sie verloren. Trotzdem abmelden?"
+    "logoutConfirm_other": "{{count}} Änderungen wurden noch nicht gesendet. Wenn du dich jetzt abmeldest, gehen sie verloren. Trotzdem abmelden?",
+    "partialData": "Du siehst unvollständige Daten: Offline sind nur die neuesten Buchungen verfügbar. Verbinde dich mit dem Internet, um den Zeitraum zu aktualisieren."
   },
   "privacy": {
     "hideAmounts": "Beträge ausblenden",
@@ -1178,6 +1208,162 @@
       "enabled": "{{method}} für deine Daten aktiviert.",
       "error": "{{method}} konnte nicht aktiviert werden. Verwende den Code.",
       "expired": "Der Code wurde geändert: Gib ihn ein, um die Daten zu öffnen."
+    },
+    "backupStatus": {
+      "never": "Noch keine Sicherung gespeichert",
+      "today": "Letzte Sicherung: heute",
+      "daysAgo_one": "Letzte Sicherung: gestern",
+      "daysAgo_other": "Letzte Sicherung: vor {{count}} Tagen"
     }
+  },
+  "searchPlaceholder": "Buchungen suchen",
+  "gettingStarted": {
+    "title": "Starte mit Ducat",
+    "progress": "{{done}} von {{total}} erledigt",
+    "dismiss": "Ausblenden",
+    "done": "Erledigt",
+    "steps": {
+      "income": {
+        "title": "Erfasse deine erste Einnahme",
+        "hint": "Dein Gehalt oder eine andere Einnahme des Monats"
+      },
+      "expense": {
+        "title": "Füge eine Ausgabe hinzu",
+        "hint": "Einkauf, Kaffee, Tanken: dauert nur Sekunden"
+      },
+      "budget": {
+        "title": "Lege ein Budget fest",
+        "hint": "Ein Monatslimit nur dort, wo du es brauchst"
+      },
+      "protect": {
+        "title": "Schütze deine Daten",
+        "hint": "Ein Code oder eine Sicherungsdatei, im Profil"
+      }
+    }
+  },
+  "duplicates": {
+    "hint": "Du hast „{{description}}“ mit demselben Betrag an diesem Tag schon erfasst. Du kannst es trotzdem hinzufügen."
+  },
+  "favorites": {
+    "title": "Favoriten",
+    "summary_one": "1 Favorit, einen Tipp vom + entfernt",
+    "summary_other": "{{count}} Favoriten, einen Tipp vom + entfernt",
+    "empty": "Kaffee, Tanken, Mittagessen: speichern und mit einem Tipp erfassen",
+    "hint": "Halte + gedrückt (oder nutze das Menü von Neue Buchung), um einen Favoriten zu erfassen. Ohne Betrag wirst du jedes Mal gefragt.",
+    "emptyHint": "Noch keine Favoriten. Füge unten einen hinzu oder tippe beim Erfassen auf den Stern.",
+    "add": "Favorit hinzufügen",
+    "save": "Als Favorit speichern",
+    "remove": "Aus Favoriten entfernen",
+    "saved": "Zu Favoriten hinzugefügt.",
+    "removed": "Aus Favoriten entfernt.",
+    "removeNamed": "Favorit {{name}} löschen",
+    "anyAmount": "Freier Betrag",
+    "amountOptional": "Betrag (optional)"
+  },
+  "categoryRules": {
+    "title": "Automatische Regeln",
+    "summary_one": "1 Regel für die Kategorie",
+    "summary_other": "{{count}} Regeln für die Kategorie",
+    "empty": "Z. B. „IKEA“ immer zu Wohnen und Rechnungen",
+    "hint": "Enthält die Beschreibung den Text, schlägt Ducat die gewählte Kategorie vor. Deine Regeln haben Vorrang vor automatischen Vorschlägen.",
+    "emptyHint": "Noch keine Regeln. Füge unten die erste hinzu.",
+    "add": "Regel hinzufügen",
+    "rule": "„{{match}}“ → {{category}}",
+    "removeNamed": "Regel {{match}} löschen",
+    "matchLabel": "Wenn die Beschreibung enthält",
+    "matchPlaceholder": "z. B. Netflix",
+    "categoryLabel": "Kategorie verwenden"
+  },
+  "goals": {
+    "title": "Sparziele",
+    "short": "Ziele",
+    "summary_one": "1 laufendes Ziel",
+    "summary_other": "{{count}} laufende Ziele",
+    "empty": "Ein Urlaub, ein Notgroschen, ein Geschenk",
+    "new": "Neues Ziel",
+    "totalSaved": "Insgesamt zurückgelegt",
+    "totalOf": "von {{target}} Zielen",
+    "ofTarget": "{{saved}} von {{target}}",
+    "missing": "Noch {{amount}}",
+    "by": "bis {{date}}",
+    "overdue": "Frist {{date}} abgelaufen",
+    "reached": "Ziel erreicht! 🎉",
+    "monthly": "Lege {{amount}} im Monat zurück, um es rechtzeitig zu schaffen",
+    "add": "Zurücklegen",
+    "withdraw": "Entnehmen",
+    "addTitle": "Für {{name}} zurücklegen",
+    "withdrawTitle": "Aus {{name}} entnehmen",
+    "contributionHint": "Zurückgelegtes Geld ist keine Ausgabe: Der Saldo deiner Buchungen ändert sich nicht.",
+    "editNamed": "{{name}} bearbeiten",
+    "progressLabel": "{{name}}: {{percent}} %",
+    "emptyTitle": "Gib deinem Sparen ein Ziel",
+    "emptyBody": "Wähle, wie viel du zurücklegen willst und optional bis wann: Ducat sagt dir, wie viel du monatlich sparen solltest.",
+    "form": {
+      "newTitle": "Neues Ziel",
+      "editTitle": "Ziel bearbeiten",
+      "hint": "Das Datum ist optional: Es dient zur Berechnung des Monatsbetrags.",
+      "emoji": "Symbol",
+      "name": "Name",
+      "namePlaceholder": "Reise nach Japan",
+      "target": "Zielbetrag",
+      "saved": "Schon gespart",
+      "date": "Bis (optional)",
+      "delete": "Ziel löschen",
+      "nameRequired": "Gib dem Ziel einen Namen.",
+      "targetRequired": "Gib den Zielbetrag ein."
+    }
+  },
+  "subscriptions": {
+    "title": "Abos und Fixkosten",
+    "short": "Abos",
+    "totals": "Summen",
+    "perMonth": "Pro Monat",
+    "perYear": "Pro Jahr",
+    "hint": "Berechnet aus deinen aktiven Daueraufträgen, egal wie oft sie anfallen.",
+    "scope": {
+      "subscriptions": "Abos",
+      "all": "Alle Fixkosten"
+    },
+    "paused": "Pausiert",
+    "next": "Nächste Abbuchung {{date}}",
+    "monthlyShort": "{{amount}}/Monat",
+    "yearlyShort": "{{amount}}/Jahr",
+    "emptyTitle": "Keine Fixkosten",
+    "emptyBody": "Aktiviere „Wiederholt sich“ für Netflix, Fitnessstudio oder Miete: Hier siehst du die Kosten pro Monat und Jahr."
+  },
+  "quickActions": {
+    "title": "Schnellaktionen",
+    "hint": "Das Formular öffnet sich ausgefüllt: prüfen und bestätigen.",
+    "expense": "Neue Ausgabe",
+    "income": "Neue Einnahme",
+    "repeat": "Letzte Buchung wiederholen",
+    "manage": "Verwalten",
+    "noFavorites": "Tippe beim Erfassen auf den Stern, um die Buchung hier wiederzufinden.",
+    "longPressHint": "Gedrückt halten für Schnellaktionen und Favoriten"
+  },
+  "insights": {
+    "title": "Auffällig",
+    "budgetNear": "Du hast {{percent}} % des Budgets für {{category}} verbraucht",
+    "budgetOver": "Budget für {{category}} überschritten: {{percent}} %",
+    "categoryUp": "{{category}}: {{amount}} mehr als im {{ref}}",
+    "categoryDown": "{{category}}: {{amount}} weniger als im {{ref}}",
+    "rising": "{{category}} steigt seit drei Monaten: +{{amount}}"
+  },
+  "calendar": {
+    "title": "Ausgabenkalender",
+    "hint": "Tippe auf einen Tag, um die Ausgaben zu sehen",
+    "noSpending": "keine Ausgaben"
+  },
+  "widget": {
+    "remaining": "Übrig",
+    "perDay": "Heute verfügbar",
+    "spent": "Ausgaben",
+    "expense": "Ausgabe",
+    "income": "Einnahme",
+    "hidden": "Beträge ausgeblendet",
+    "stale": "Öffne Ducat zum Aktualisieren",
+    "overspent": "Kein Spielraum",
+    "daysLeft_one": "letzter Tag des Monats",
+    "daysLeft_other": "pro Tag für {{count}} Tage"
   }
 }

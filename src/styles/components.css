@@ -206,6 +206,12 @@
       grid-column: 2;
       grid-row: 1;
     }
+    /* A new account's first steps sit between the summary and the list. */
+    .dashboard-summary > .getting-started {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+    .dashboard-summary:has(> .getting-started) > .recent-card { grid-row: 3; }
   }
   /* Wider, the summary card takes a little more room. */
   @container (min-width: 44em) {
@@ -264,8 +270,8 @@
     }
     .filters-toggle-dot {
       position: absolute;
-      top: 0.625rem;
-      right: 0.625rem;
+      top: 0.25rem;
+      right: 0.25rem;
     }
     .filters-toggle-label {
       position: absolute;
@@ -491,6 +497,13 @@
    * margin starts. Its first and last items still rest inside the margins, so
    * they stay clear of the camera and remain easy to tap.
    */
+  /* A row that scrolls sideways fades at its right edge, so the chips that
+     do not fit read as "more this way" instead of being cut off. */
+  @media (max-width: 639.98px) {
+    .scroll-row-fade {
+      mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+    }
+  }
   .scroll-row-bleed {
     margin-left: calc(-1 * var(--page-gutter-left, 1rem));
     margin-right: calc(-1 * var(--page-gutter-right, 1rem));
@@ -650,4 +663,20 @@
       translate: none;
     }
   }
+}
+
+/* Savings goal progress: primary while saving, income green once reached. */
+@layer components {
+  .goal-progress {
+    appearance: none;
+    border: 0;
+    border-radius: 999px;
+    overflow: hidden;
+    background: hsl(var(--muted));
+    color: hsl(var(--primary));
+  }
+  .goal-progress.reached { color: hsl(var(--income)); }
+  .goal-progress::-webkit-progress-bar { background: hsl(var(--muted)); border-radius: 999px; }
+  .goal-progress::-webkit-progress-value { background: currentColor; border-radius: 999px; }
+  .goal-progress::-moz-progress-bar { background: currentColor; border-radius: 999px; }
 }

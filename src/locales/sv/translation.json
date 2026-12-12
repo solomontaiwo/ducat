@@ -151,7 +151,16 @@
     "projectionLabel": "Prognos för slutet av månaden",
     "greetingMorningPlain": "God morgon",
     "greetingAfternoonPlain": "God eftermiddag",
-    "greetingEveningPlain": "God kväll"
+    "greetingEveningPlain": "God kväll",
+    "allowance_one": "Du kan spendera {{amount}} i dag, cykelns sista dag",
+    "allowance_other": "Du kan spendera {{amount}} per dag i {{count}} dagar",
+    "allowanceAfterUpcoming_one": "Du kan spendera {{amount}} i dag, efter {{upcoming}} i planerade utgifter",
+    "allowanceAfterUpcoming_other": "Du kan spendera {{amount}} per dag i {{count}} dagar, efter {{upcoming}} i planerade utgifter",
+    "compare": {
+      "up": "Utgifter +{{pct}} % jämfört med {{ref}}",
+      "down": "Utgifter −{{pct}} % jämfört med {{ref}}",
+      "flat": "Utgifter i nivå med {{ref}}"
+    }
   },
   "transaction": {
     "amount": "Belopp ({{symbol}})",
@@ -347,7 +356,6 @@
     "topIncomeTransactions": "Största inkomster",
     "noExpenseData": "Inga utgifter under den valda perioden",
     "noIncomeData": "Inga inkomster under den valda perioden",
-    "monthlyTrend": "Senaste 6 månaderna",
     "insufficientData": "För lite data för att visa trenden",
     "avgDailyExpense": "Genomsnittlig daglig utgift",
     "period": "Period",
@@ -376,7 +384,14 @@
       "bestMonth": "Bästa månad",
       "highestSpend": "Högsta utgift",
       "topCategory": "Toppkategori"
-    }
+    },
+    "empty": {
+      "title": "Dina insikter visas här",
+      "body": "Efter dina första transaktioner ser du inkomster och utgifter, hur mycket du sparar, vart pengarna går och hur det förändras jämfört med förra månaden.",
+      "action": "Lägg till en transaktion"
+    },
+    "lastMonths_one": "Senaste månaden",
+    "lastMonths_other": "Senaste {{count}} månaderna"
   },
   "transactionModal": {
     "editTitle": "Redigera transaktion",
@@ -433,7 +448,11 @@
       "advanced": "Filter",
       "minAmount": "Min {{symbol}}",
       "maxAmount": "Max {{symbol}}",
-      "reset": "Rensa filter"
+      "reset": "Rensa filter",
+      "advancedActive_one": "Filter, 1 aktivt",
+      "advancedActive_other": "Filter, {{count}} aktiva",
+      "resetCount_one": "Rensa 1 filter",
+      "resetCount_other": "Rensa {{count}} filter"
     },
     "scheduledBadge": "Planerad",
     "empty": {
@@ -730,7 +749,6 @@
     "title": "Månadsbudgetar",
     "intro": "Sätt bara en gräns där du behöver en. Förslaget är ditt genomsnitt för de senaste 3 månaderna.",
     "average": "Genomsnitt för de senaste 3 månaderna: {{amount}}",
-    "noAverage": "Inga utgifter de senaste 3 månaderna",
     "useSuggestions": "Använd förslagen",
     "save": "Spara budgetar",
     "saveError": "Det gick inte att spara budgetarna",
@@ -746,7 +764,9 @@
     "planning": "Planering",
     "editLimits": "Redigera gränser",
     "unsavedChanges": "Osparade ändringar",
-    "discard": "Ångra"
+    "discard": "Ångra",
+    "noHistory": "Det finns inte tillräckligt med historik för förslag än: de visas efter din första månad med utgifter.",
+    "averageError": "Genomsnitten för de senaste månaderna kunde inte beräknas, så förslag saknas. Försök igen senare."
   },
   "profilePage": {
     "title": "Profil och inställningar",
@@ -762,8 +782,6 @@
     "recurringEmpty": "Inga än: slå på ”Upprepas” på en transaktion",
     "budgetSummary": "{{onTrack}} av {{count}} på rätt spår",
     "budgetEmpty": "Inga gränser inställda",
-    "preferences": "Inställningar",
-    "data": "Dina data",
     "security": "Säkerhet",
     "archiveAccess": {
       "title": "Åtkomst till arkivet",
@@ -885,10 +903,21 @@
       "title": "Importera",
       "summary": "Bank-CSV eller Ducat-säkerhetskopia"
     },
-    "advanced": "Avancerat",
     "archive": {
       "title": "Krypterat arkiv",
       "summary": "Återställningskod, passkeys och enheter"
+    },
+    "movementsCount_one": "Transaktion",
+    "movementsCount_other": "Transaktioner",
+    "monthsTracked_one": "Månad registrerad",
+    "monthsTracked_other": "Månader registrerade",
+    "groups": {
+      "personalization": "Anpassning",
+      "movements": "Transaktioner och kategorier",
+      "integrations": "Notiser och integrationer",
+      "account": "Konto",
+      "data": "Data och säkerhetskopior",
+      "app": "Appen"
     }
   },
   "preferences": {
@@ -976,7 +1005,8 @@
     "syncNow": "Synka nu",
     "pendingBadge": "I kö",
     "logoutConfirm_one": "1 ändring har inte skickats än. Om du loggar ut nu går den förlorad. Logga ut ändå?",
-    "logoutConfirm_other": "{{count}} ändringar har inte skickats än. Om du loggar ut nu går de förlorade. Logga ut ändå?"
+    "logoutConfirm_other": "{{count}} ändringar har inte skickats än. Om du loggar ut nu går de förlorade. Logga ut ändå?",
+    "partialData": "Du ser ofullständiga data: offline finns bara de senaste transaktionerna. Anslut till internet för att uppdatera perioden."
   },
   "privacy": {
     "hideAmounts": "Dölj belopp",
@@ -1178,6 +1208,162 @@
       "enabled": "{{method}} har aktiverats för dina data.",
       "error": "Det gick inte att aktivera {{method}}. Använd koden.",
       "expired": "Koden har ändrats: ange den för att öppna dina data."
+    },
+    "backupStatus": {
+      "never": "Ingen säkerhetskopia sparad än",
+      "today": "Senaste säkerhetskopia: i dag",
+      "daysAgo_one": "Senaste säkerhetskopia: i går",
+      "daysAgo_other": "Senaste säkerhetskopia: för {{count}} dagar sedan"
     }
+  },
+  "searchPlaceholder": "Sök transaktioner",
+  "gettingStarted": {
+    "title": "Kom igång med Ducat",
+    "progress": "{{done}} av {{total}} klara",
+    "dismiss": "Dölj",
+    "done": "Klart",
+    "steps": {
+      "income": {
+        "title": "Lägg till din första inkomst",
+        "hint": "Din lön eller en annan inkomst den här månaden"
+      },
+      "expense": {
+        "title": "Lägg till en utgift",
+        "hint": "Mat, kaffe, bensin: det tar några sekunder"
+      },
+      "budget": {
+        "title": "Sätt en budget",
+        "hint": "En månadsgräns bara där du behöver den"
+      },
+      "protect": {
+        "title": "Skydda dina data",
+        "hint": "En kod eller en säkerhetskopia, i profilen"
+      }
+    }
+  },
+  "duplicates": {
+    "hint": "Du har redan lagt till ”{{description}}” med samma belopp den här dagen. Du kan ändå lägga till den."
+  },
+  "favorites": {
+    "title": "Favorittransaktioner",
+    "summary_one": "1 favorit, ett tryck från +",
+    "summary_other": "{{count}} favoriter, ett tryck från +",
+    "empty": "Kaffe, bensin, lunch: spara dem och lägg till med ett tryck",
+    "hint": "Håll in + (eller använd menyn Ny transaktion) för att lägga till en favorit. Utan belopp frågas du varje gång.",
+    "emptyHint": "Inga favoriter än. Lägg till en nedan eller tryck på stjärnan när du lägger till en transaktion.",
+    "add": "Lägg till favorit",
+    "save": "Spara som favorit",
+    "remove": "Ta bort från favoriter",
+    "saved": "Tillagd bland favoriter.",
+    "removed": "Borttagen från favoriter.",
+    "removeNamed": "Ta bort favoriten {{name}}",
+    "anyAmount": "Valfritt belopp",
+    "amountOptional": "Belopp (valfritt)"
+  },
+  "categoryRules": {
+    "title": "Automatiska regler",
+    "summary_one": "1 regel för att välja kategori",
+    "summary_other": "{{count}} regler för att välja kategori",
+    "empty": "T.ex. ”IKEA” hamnar alltid i Boende och räkningar",
+    "hint": "När beskrivningen innehåller texten föreslår Ducat den valda kategorin. Dina regler går före automatiska förslag.",
+    "emptyHint": "Inga regler än. Lägg till den första nedan.",
+    "add": "Lägg till regel",
+    "rule": "”{{match}}” → {{category}}",
+    "removeNamed": "Ta bort regeln {{match}}",
+    "matchLabel": "Om beskrivningen innehåller",
+    "matchPlaceholder": "t.ex. Netflix",
+    "categoryLabel": "Använd kategorin"
+  },
+  "goals": {
+    "title": "Sparmål",
+    "short": "Mål",
+    "summary_one": "1 pågående mål",
+    "summary_other": "{{count}} pågående mål",
+    "empty": "En semester, en buffert, en present",
+    "new": "Nytt mål",
+    "totalSaved": "Undanlagt totalt",
+    "totalOf": "av {{target}} i mål",
+    "ofTarget": "{{saved}} av {{target}}",
+    "missing": "{{amount}} kvar",
+    "by": "till {{date}}",
+    "overdue": "deadline {{date}} passerad",
+    "reached": "Målet nått! 🎉",
+    "monthly": "Lägg undan {{amount}} i månaden för att hinna",
+    "add": "Lägg undan",
+    "withdraw": "Ta ut",
+    "addTitle": "Lägg undan till {{name}}",
+    "withdrawTitle": "Ta ut från {{name}}",
+    "contributionHint": "Undanlagda pengar är ingen utgift: saldot för transaktionerna ändras inte.",
+    "editNamed": "Redigera {{name}}",
+    "progressLabel": "{{name}}: {{percent}} %",
+    "emptyTitle": "Ge ditt sparande ett mål",
+    "emptyBody": "Välj hur mycket du vill lägga undan och gärna till när: Ducat säger hur mycket du ska spara varje månad.",
+    "form": {
+      "newTitle": "Nytt mål",
+      "editTitle": "Redigera mål",
+      "hint": "Datumet är valfritt: det används för att räkna ut månadsbeloppet.",
+      "emoji": "Ikon",
+      "name": "Namn",
+      "namePlaceholder": "Resa till Japan",
+      "target": "Målbelopp",
+      "saved": "Redan sparat",
+      "date": "Senast (valfritt)",
+      "delete": "Ta bort mål",
+      "nameRequired": "Ge målet ett namn.",
+      "targetRequired": "Ange beloppet att nå."
+    }
+  },
+  "subscriptions": {
+    "title": "Prenumerationer och fasta kostnader",
+    "short": "Prenumerationer",
+    "totals": "Summor",
+    "perMonth": "Per månad",
+    "perYear": "Per år",
+    "hint": "Beräknat från dina aktiva återkommande transaktioner, oavsett hur ofta.",
+    "scope": {
+      "subscriptions": "Prenumerationer",
+      "all": "Alla fasta kostnader"
+    },
+    "paused": "Pausad",
+    "next": "Nästa dragning {{date}}",
+    "monthlyShort": "{{amount}}/mån",
+    "yearlyShort": "{{amount}}/år",
+    "emptyTitle": "Inga fasta kostnader",
+    "emptyBody": "Slå på ”Upprepas” för Netflix, gymmet eller hyran: här ser du vad de kostar per månad och år."
+  },
+  "quickActions": {
+    "title": "Snabbåtgärder",
+    "hint": "Formuläret öppnas ifyllt: kontrollera och bekräfta.",
+    "expense": "Ny utgift",
+    "income": "Ny inkomst",
+    "repeat": "Upprepa senaste transaktionen",
+    "manage": "Hantera",
+    "noFavorites": "Tryck på stjärnan när du lägger till en transaktion för att hitta den här.",
+    "longPressHint": "Håll in för snabbåtgärder och favoriter"
+  },
+  "insights": {
+    "title": "I fokus",
+    "budgetNear": "Du har använt {{percent}} % av budgeten för {{category}}",
+    "budgetOver": "Budgeten för {{category}} är överskriden: {{percent}} %",
+    "categoryUp": "{{category}}: {{amount}} mer än i {{ref}}",
+    "categoryDown": "{{category}}: {{amount}} mindre än i {{ref}}",
+    "rising": "{{category}} har ökat i tre månader: +{{amount}}"
+  },
+  "calendar": {
+    "title": "Utgiftskalender",
+    "hint": "Tryck på en dag för att se utgifterna",
+    "noSpending": "inga utgifter"
+  },
+  "widget": {
+    "remaining": "Kvar",
+    "perDay": "Idag kan du spendera",
+    "spent": "Utgifter",
+    "expense": "Utgift",
+    "income": "Inkomst",
+    "hidden": "Belopp dolda",
+    "stale": "Öppna Ducat för att uppdatera",
+    "overspent": "Inget utrymme kvar",
+    "daysLeft_one": "månadens sista dag",
+    "daysLeft_other": "per dag i {{count}} dagar"
   }
 }

@@ -199,7 +199,11 @@ export const syncDeviceApprovalNotification = async (uid, requests, { title, bod
   }).catch(() => {});
 };
 
-const ALLOWED_REMINDER_PATHS = new Set(["/recurring", "/dashboard"]);
+// Notification taps, Home Screen Quick Actions and the Siri / Shortcuts
+// "open a section" action: only top-level sections, never sign-in routes.
+const ALLOWED_REMINDER_PATHS = new Set([
+  "/recurring", "/dashboard", "/transactions", "/analytics", "/plan", "/budgets", "/goals", "/subscriptions",
+]);
 
 const isAllowedNativeRoute = (route) => {
   if (typeof route !== "string" || !route.startsWith("/") || route.startsWith("//") || route.includes("\\")) return false;

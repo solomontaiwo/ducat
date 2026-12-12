@@ -105,6 +105,8 @@ const routeDefinitions = [
   { path: "/plan", page: "plan", access: "app" },
   { path: "/recurring", page: "recurring", access: "app" },
   { path: "/budgets", page: "budgets", access: "app" },
+  { path: "/goals", page: "goals", access: "app" },
+  { path: "/subscriptions", page: "subscriptions", access: "app" },
 ];
 
 const routeByPath = new Map(routeDefinitions.map((definition) => [definition.path, definition]));

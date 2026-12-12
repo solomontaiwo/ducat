@@ -18,6 +18,9 @@ export const useTransactions = () => useContext(TransactionContext);
  * The recent movements and the readers of one owner: the signed-in account,
  * or `userId` when given (the local mode, see services/localStore.js).
  */
+/** How many recent movements stay subscribed; offline, a longer range may need more. */
+export const RECENT_LIMIT = 50;
+
 export const TransactionProvider = ({ children, userId }) => {
   const { currentUser } = useAuth();
   const uid = userId ?? currentUser?.uid ?? null;
@@ -47,7 +50,7 @@ export const TransactionProvider = ({ children, userId }) => {
     };
     import("../services/transactionService.jsx").then(({ TransactionService }) => {
       if (cancelled) return;
-      unsubscribe = TransactionService.subscribeToRecent(uid, 50,
+      unsubscribe = TransactionService.subscribeToRecent(uid, RECENT_LIMIT,
         (data, _unused, meta) => {
           setTransactions(data);
           setRecentRevision((revision) => revision + 1);
