@@ -222,6 +222,8 @@
       }
     },
     "how": {
+      "walletTitle": "Track Apple Pay purchases automatically",
+      "walletDesc": "Set up Shortcuts once for your card on iPhone. Ducat records euro purchases even when closed. If the archive is unavailable, purchases are imported when you reopen Ducat.",
       "title": "How it works",
       "addTitle": "Add in 3 seconds",
       "addDesc": "Amount and description: the category picks itself, learning from how you classify.",

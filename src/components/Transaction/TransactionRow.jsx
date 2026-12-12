@@ -39,9 +39,10 @@ const TransactionRow = ({ transaction, meta, onSelect, selected = false, classNa
       <CategoryBadge category={transaction.category} type={transaction.type} />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-base font-semibold leading-snug">{transaction.description}</span>
-        {(meta || transaction.pendingSync || isScheduled) && (
+        {(meta || transaction.paymentMethod || transaction.pendingSync || isScheduled) && (
           <span className="flex items-center gap-1.5 truncate text-sm font-medium text-muted-foreground">
             {meta && <span className="truncate">{meta}</span>}
+            {transaction.paymentMethod && <span className="truncate">{transaction.paymentMethod}</span>}
             {isScheduled && (
               <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-primary">
                 <FiCalendar className="h-3 w-3" aria-hidden="true" />
@@ -80,6 +81,7 @@ TransactionRow.propTypes = {
   transaction: PropTypes.shape({
     id: PropTypes.string,
     description: PropTypes.string.isRequired,
+    paymentMethod: PropTypes.string,
     category: PropTypes.string,
     type: PropTypes.oneOf(["income", "expense"]).isRequired,
     amount: PropTypes.number.isRequired,

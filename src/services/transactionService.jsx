@@ -46,6 +46,7 @@ const normalizeRow = (row) => {
     amount: minorToMajor(amountMinor),
     currency: row.currency || DEFAULT_CURRENCY,
     description: row.description,
+    ...(row.payment_method && { paymentMethod: row.payment_method }),
     category: row.category,
     dateKey,
     date: dateKeyToDate(dateKey),
@@ -618,6 +619,12 @@ export const TransactionService = {
     const vault = currentVault(userId);
     if (vault) {
       const fields = toTransactionRow(input);
+      if (typeof data.paymentMethod === "string" && data.paymentMethod.length <= 100) {
+        fields.payment_method = data.paymentMethod;
+        if (Number.isFinite(Date.parse(data.walletCreatedAt))) {
+          fields.created_at = new Date(data.walletCreatedAt).toISOString();
+        }
+      }
       return vault.change(({ get }) => {
         const changes = [];
         if (!get(TABLE, id)) changes.push(transactionRecord(id, userId, fields));

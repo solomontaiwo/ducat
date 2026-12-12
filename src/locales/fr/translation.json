@@ -222,6 +222,8 @@
       }
     },
     "how": {
+      "walletTitle": "Enregistrez automatiquement vos paiements Apple Pay",
+      "walletDesc": "Configurez Raccourcis une fois pour votre carte sur iPhone. Ducat enregistre vos dépenses en euros même si l’app est fermée. Si l’archive est inaccessible, les dépenses sont importées à la réouverture.",
       "title": "Comment ça marche",
       "addTitle": "Ajoutez en 3 secondes",
       "addDesc": "Montant et description : la catégorie se choisit toute seule, en apprenant de votre façon de classer.",

@@ -1,10 +1,11 @@
 import { defineConfig, loadEnv } from 'vite'
+import { KEYWORDS } from './src/utils/categorySuggest.js'
 import react from '@vitejs/plugin-react'
 import { visualizer } from 'rollup-plugin-visualizer'
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
-  const { ANALYZE, VITE_SUPABASE_URL } = loadEnv(mode, '', '')
+  const { ANALYZE, VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY } = loadEnv(mode, '', '')
   const desktop = mode === 'desktop'
   const mobile = mode === 'mobile'
   let supabaseOrigin = null
@@ -38,6 +39,12 @@ export default defineConfig(({ mode }) => {
     },
     mobile && {
       name: 'mobile-content-security-policy',
+      generateBundle() {
+        this.emitFile({
+          type: 'asset', fileName: 'wallet-config.json',
+          source: JSON.stringify({ origin: supabaseOrigin, apiKey: VITE_SUPABASE_PUBLISHABLE_KEY, keywords: KEYWORDS.expense }),
+        })
+      },
       transformIndexHtml(html) {
         return html.replace(' https://api.github.com', '')
           .replace('; upgrade-insecure-requests', '')

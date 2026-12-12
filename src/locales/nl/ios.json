@@ -1,4 +1,14 @@
 {
+  "wallet": {
+    "setup": "Registreer uitgaven in euro’s in dit profiel met Opdrachten.",
+    "currency": "Import gepauzeerd. Een archief in euro’s is vereist.",
+    "guide": "Automatisering instellen",
+    "trigger": "Kies in Opdrachten Automatisering → Transactie. Kies je kaart en Voer onmiddellijk uit.",
+    "action": "Zoek Ducat en voeg ‘{{action}}’ toe.",
+    "fields": "Gebruik het bedrag en de winkel van de transactie. Vul eventueel de kaartnaam in, zoals Revolut. Sla op.",
+    "open": "Open Opdrachten",
+    "unavailable": "Open Opdrachten handmatig of installeer de app opnieuw."
+  },
   "transactionModal": {
     "recentCategories": "Recente categorieën",
     "otherCategories": "Meer categorieën",

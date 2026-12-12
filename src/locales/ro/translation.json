@@ -222,6 +222,8 @@
       }
     },
     "how": {
+      "walletTitle": "Înregistrează automat plățile cu Apple Pay",
+      "walletDesc": "Configurează o singură dată Scurtături pentru cardul tău pe iPhone. Ducat înregistrează cheltuielile în euro și când aplicația este închisă. Dacă arhiva nu este disponibilă, importul are loc la redeschidere.",
       "title": "Cum funcționează",
       "addTitle": "Adaugi în 3 secunde",
       "addDesc": "Suma și descrierea: categoria se alege singură și învață din felul în care le împarți.",

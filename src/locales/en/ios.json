@@ -1,4 +1,14 @@
 {
+  "wallet": {
+    "setup": "Record euro expenses in this profile using Shortcuts.",
+    "currency": "Import paused. A EUR archive is required.",
+    "guide": "Set up automation",
+    "trigger": "In Shortcuts, choose Automation → Transaction. Select your card and choose Run Immediately.",
+    "action": "Search for Ducat and add “{{action}}”.",
+    "fields": "Use the transaction amount and merchant. Optionally enter a card label such as Revolut. Save.",
+    "open": "Open Shortcuts",
+    "unavailable": "Open Shortcuts manually or reinstall it."
+  },
   "transactionModal": {
     "recentCategories": "Recent categories",
     "otherCategories": "More categories",

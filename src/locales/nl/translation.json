@@ -222,6 +222,8 @@
       }
     },
     "how": {
+      "walletTitle": "Leg Apple Pay-betalingen automatisch vast",
+      "walletDesc": "Stel Opdrachten op je iPhone één keer in voor je kaart. Ducat registreert uitgaven in euro’s ook als de app gesloten is. Is het archief niet beschikbaar, dan volgt de import zodra je de app weer opent.",
       "title": "Zo werkt het",
       "addTitle": "Toevoegen in 3 seconden",
       "addDesc": "Bedrag en omschrijving: de categorie kiest zichzelf en leert van hoe jij indeelt.",

@@ -15,7 +15,10 @@ const mocks = vi.hoisted(() => ({
   native: { subscribe: null, update: vi.fn() },
 }));
 
-vi.mock("@capacitor/core", () => ({ registerPlugin: (...args) => mocks.registerPlugin(...args) }));
+vi.mock("@capacitor/core", () => ({
+  Capacitor: { getPlatform: () => "web" },
+  registerPlugin: (...args) => mocks.registerPlugin(...args),
+}));
 
 // Like Capacitor's plugin proxy, it answers every property, `then` included,
 // which rejects as an unimplemented native method.

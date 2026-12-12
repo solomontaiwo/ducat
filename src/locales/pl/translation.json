@@ -222,6 +222,8 @@
       }
     },
     "how": {
+      "walletTitle": "Automatycznie zapisuj płatności Apple Pay",
+      "walletDesc": "Skonfiguruj Skróty na iPhonie. Ducat zapisze wydatki w euro nawet po zamknięciu aplikacji. Jeśli archiwum jest niedostępne, zrobi to po jej otwarciu.",
       "title": "Jak to działa",
       "addTitle": "Dodawanie w 3 sekundy",
       "addDesc": "Kwota i opis: kategoria wybiera się sama i uczy się na podstawie Twoich wyborów.",

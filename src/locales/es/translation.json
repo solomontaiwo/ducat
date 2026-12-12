@@ -222,6 +222,8 @@
       }
     },
     "how": {
+      "walletTitle": "Registra automáticamente tus pagos con Apple Pay",
+      "walletDesc": "Configura Atajos una vez para tu tarjeta en el iPhone. Ducat registra los gastos en euros incluso con la app cerrada. Si el archivo no está disponible, los importa al volver a abrirla.",
       "title": "Cómo funciona",
       "addTitle": "Añade en 3 segundos",
       "addDesc": "Importe y descripción: la categoría se elige sola, aprendiendo de cómo clasificas.",

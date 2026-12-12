@@ -88,6 +88,22 @@ afterEach(async () => {
 });
 
 describe("local store", () => {
+  it("keeps the Apple Pay method separate on replay and leaves manual entries unchanged", async () => {
+    const store = await getLocalStore();
+    setCurrentVault(store);
+    const input = { type: "expense", description: "Esselunga", amountMinor: 1250, currency: "EUR", category: "supermercato", dateKey: "2026-12-10" };
+    const wallet = { ...input, paymentMethod: "Apple Pay · Revolut", walletCreatedAt: "2026-12-10T09:10:00Z" };
+    await TransactionService.add("local", wallet, { requestId: "wallet" });
+    await TransactionService.add("local", wallet, { requestId: "wallet" });
+    await TransactionService.add("local", input, { requestId: "manual" });
+    const rows = await TransactionService.fetchAll("local");
+    expect(rows).toHaveLength(2);
+    expect(rows.find(({ id }) => id === "local_wallet")).toMatchObject({
+      description: "Esselunga", paymentMethod: wallet.paymentMethod, createdAt: new Date(wallet.walletCreatedAt),
+    });
+    expect(rows.find(({ id }) => id === "local_manual")).not.toHaveProperty("paymentMethod");
+  });
+
   it("keeps every change on the device and finds it when opened again", async () => {
     const store = await createLocalStore({ backend });
     await store.change(() => ({ changes: [vaultRecord("transactions", "local_a", row("local_a"))] }));
