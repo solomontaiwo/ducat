@@ -20,6 +20,7 @@ public class NativeFeaturesPlugin: CAPPlugin, CAPBridgedPlugin, UNUserNotificati
     public let identifier = "NativeFeaturesPlugin"
     public let jsName = "NativeFeatures"
     public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "importWalletShortcut", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openShortcuts", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "walletInbox", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "getNotificationPermission", returnType: CAPPluginReturnPromise),
@@ -117,6 +118,28 @@ public class NativeFeaturesPlugin: CAPPlugin, CAPBridgedPlugin, UNUserNotificati
         center.removePendingNotificationRequests(withIdentifiers: [Self.deviceApprovalNotificationID])
         center.removeDeliveredNotifications(withIdentifiers: [Self.deviceApprovalNotificationID])
         call.resolve()
+    }
+
+    private var shortcutDocument: UIDocumentInteractionController?
+
+    @objc func importWalletShortcut(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard let url = Bundle.main.url(forResource: "Ducat Apple Pay", withExtension: "shortcut"),
+                  let controller = self.bridge?.viewController, let view = controller.viewIfLoaded,
+                  view.window != nil, controller.presentedViewController == nil else {
+                call.resolve(["opened": false])
+                return
+            }
+            let anchor = CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 1, height: 1)
+            let document = UIDocumentInteractionController(url: url)
+            self.shortcutDocument = document
+            if !document.presentOpenInMenu(from: anchor, in: view, animated: true) {
+                // Files can open the signed workflow if Shortcuts isn't offered by the share sheet.
+                let picker = UIDocumentPickerViewController(forExporting: [url], asCopy: true)
+                controller.present(picker, animated: true)
+            }
+            call.resolve(["opened": true])
+        }
     }
 
     @objc func openShortcuts(_ call: CAPPluginCall) {
@@ -581,13 +604,26 @@ private struct WalletDisabled: LocalizedError {
     var errorDescription: String? { "Attiva Apple Pay nel profilo Ducat prima di registrare una spesa." }
 }
 
+private struct WalletAmountError: LocalizedError {
+    var errorDescription: String? {
+        "Importo mancante o non valido. Collega “Importo in euro” alla proprietà Importo della transazione Wallet (Shortcut Input → Amount)."
+    }
+}
+
 struct RecordWalletExpense: AppIntent {
     static var title: LocalizedStringResource = "Registra spesa Apple Pay"
-    static var description = IntentDescription("Registra una spesa in euro per il profilo abilitato in Ducat.")
+    static var description = IntentDescription("Usa con Automazione → Transazione. Seleziona la variabile Shortcut Input e scegli Amount per l’importo e Merchant per l’esercente.")
 
-    @Parameter(title: "Importo in euro") var amount: Double
+    // Validate missing input ourselves so a background automation never asks for a number.
+    @Parameter(title: "Importo in euro") var amount: Double?
     @Parameter(title: "Esercente") var merchant: String?
     @Parameter(title: "Carta") var card: String?
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Registra \(\.$amount) presso \(\.$merchant)") {
+            \.$card
+        }
+    }
 
     @MainActor
     func perform() async throws -> some IntentResult {
@@ -595,10 +631,11 @@ struct RecordWalletExpense: AppIntent {
         guard let owner = inbox.owner else {
             throw WalletDisabled()
         }
+        guard let amount else { throw WalletAmountError() }
         let cents = amount * 100
         guard cents.isFinite, cents >= 0.999999, cents <= 100_000_000_000_000,
               abs(cents - cents.rounded()) < 0.000001 else {
-            throw $amount.needsValueError("Inserisci un importo positivo in euro con al massimo due decimali.")
+            throw WalletAmountError()
         }
         let shop = merchant?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let label = card?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""

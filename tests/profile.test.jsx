@@ -8,7 +8,7 @@ import { walletInbox } from "../src/platform/wallet.js";
 vi.mock("../src/platform/wallet.js", () => ({
   supportsWallet: () => mocks.wallet,
   walletInbox: vi.fn(),
-  walletPlugin: () => ({ openShortcuts: mocks.openShortcuts, addListener: async () => ({ remove: () => {} }) }),
+  walletPlugin: () => ({ importWalletShortcut: mocks.importWalletShortcut, openShortcuts: mocks.openShortcuts, addListener: async () => ({ remove: () => {} }) }),
 }));
 
 const mocks = vi.hoisted(() => {
@@ -40,6 +40,7 @@ const mocks = vi.hoisted(() => {
     disableBiometricLock: vi.fn(async () => true),
     mobile: false,
     wallet: false,
+    importWalletShortcut: vi.fn(async () => ({ opened: true })),
     openShortcuts: vi.fn(async () => ({ opened: true })),
     quickLogin: { available: false, configured: false },
     quickLoginStatus: vi.fn(),
@@ -571,6 +572,12 @@ describe("Apple Pay import", () => {
     fireEvent.click(await screen.findByRole("switch", { name: "Apple Pay" }));
     const guide = await screen.findByRole("dialog", { name: "ios:wallet.guide" });
     expect(walletInbox).toHaveBeenCalledWith("u1", { enabled: true });
+    fireEvent.click(within(guide).getByRole("button", { name: "ios:wallet.import" }));
+    expect(mocks.importWalletShortcut).toHaveBeenCalledOnce();
+    expect(within(guide).getByText("ios:wallet.amount")).not.toBeVisible();
+    fireEvent.click(within(guide).getByText("ios:wallet.manual"));
+    expect(within(guide).getByText("ios:wallet.amount")).toBeVisible();
+    expect(within(guide).getByText("ios:wallet.hint")).toBeVisible();
     fireEvent.click(within(guide).getByRole("button", { name: "ios:wallet.open" }));
     expect(mocks.openShortcuts).toHaveBeenCalledOnce();
   });
