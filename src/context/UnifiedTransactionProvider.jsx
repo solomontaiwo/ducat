@@ -230,7 +230,7 @@ const AccountTransactionWrapper = ({ children, startLocal, stopLocal }) => {
         throw error;
       }
     }
-    return markPartial(withPending(remote, options), partial);
+    return markPartial(await withPending(remote, options), partial);
   }, [fetchAllServer, readCachedServer, withPending, serverTransactions]);
 
   // A head start for screens that would otherwise wait for the network: the

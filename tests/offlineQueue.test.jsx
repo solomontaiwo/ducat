@@ -26,7 +26,8 @@ vi.mock("react-i18next", () => ({
 vi.mock("../src/services/transactionService.jsx", () => ({
   TransactionService: {
     subscribeToRecent: (_uid, _limit, callback) => { callback(mocks.serverRows); return () => {}; },
-    fetchAll: async () => mocks.serverRows,
+    fetchAll: vi.fn(async () => mocks.serverRows),
+    readRangeCopy: async () => null,
     fetchPage: (...args) => mocks.fetchPage(...args),
     getTotalCount: (...args) => mocks.getTotalCount(...args),
     getTotals: (...args) => mocks.getTotals(...args),
@@ -291,6 +292,18 @@ describe("UnifiedTransactionProvider offline write queue", () => {
     // When online, errors still propagate instead of masking real failures.
     setNavigatorOnline(true);
     await expect(result.current.fetchTransactionPage(range)).rejects.toThrow("offline");
+  });
+
+  it("marks the merged recent list as partial when no offline range exists", async () => {
+    mocks.serverRows = Array.from({ length: 50 }, (_, i) => ({ id: String(i) }));
+    const { TransactionService } = await import("../src/services/transactionService.jsx");
+    TransactionService.fetchAll.mockRejectedValueOnce(new Error("offline"));
+    setNavigatorOnline(false);
+    const { result } = renderHook(() => useUnifiedTransactions(), { wrapper: UnifiedTransactionProvider });
+    await waitFor(() => expect(result.current.transactions).toHaveLength(50));
+    const rows = await result.current.fetchAllTransactions();
+    expect(rows).toHaveLength(50);
+    expect(rows.partial).toBe(true);
   });
 
   it("edits and deletes pendingSync offline transactions in-place without calling Supabase", async () => {

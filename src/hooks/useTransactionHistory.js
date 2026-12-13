@@ -1,50 +1,46 @@
-import { useEffect, useMemo, useState } from "react";
-import { mergeTransactions, MIN_SEARCH_LENGTH } from "../utils/transactionSearch.js";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { MIN_SEARCH_LENGTH } from "../utils/transactionSearch.js";
+
+const EMPTY = [];
 
 export const useTransactionHistory = ({
-  searchTerm, userId, recentRevision, transactions,
-  removedIds, startDate, endDate, reloadKey, fetchAllTransactions, setLoadError, t,
+  searchTerm, userId, recentRevision, removedIds, startDate, endDate, reloadKey, fetchAllTransactions, setLoadError, t,
 }) => {
-  const [historyIndex, setHistoryIndex] = useState(null);
-  const [historyRevision, setHistoryRevision] = useState(null);
-  const [historyScope, setHistoryScope] = useState(null);
-  const [historyOwner, setHistoryOwner] = useState(null);
-  const [isLoadingHistory, setIsLoadingHistory] = useState(false);
-  const hasSearch = Boolean(searchTerm.trim());
-  const isSearching = searchTerm.trim().length >= MIN_SEARCH_LENGTH;
-  const searchScope = isSearching ? "history" : `${startDate?.getTime() ?? "start"}:${endDate?.getTime() ?? "end"}`;
-  const historyReady = historyOwner === userId && historyRevision === recentRevision && historyScope === searchScope;
-  const searchSource = useMemo(
-    () => mergeTransactions(historyOwner === userId && historyRevision === recentRevision ? historyIndex || [] : [], transactions, removedIds),
-    [historyIndex, historyOwner, userId, historyRevision, recentRevision, transactions, removedIds],
+  const globalSearch = searchTerm.trim().length >= MIN_SEARCH_LENGTH;
+  const from = globalSearch ? null : startDate;
+  const to = globalSearch ? null : endDate;
+  const scope = JSON.stringify([userId, from?.getTime(), to?.getTime()]);
+  const [snapshot, setSnapshot] = useState(null);
+  const lastReload = useRef(reloadKey);
+  const [pending, setPending] = useState(false);
+  const current = snapshot?.scope === scope ? snapshot : null;
+  const rows = current?.rows ?? EMPTY;
+  const visibleTransactions = useMemo(
+    () => removedIds.size ? rows.filter((item) => !removedIds.has(item.id)) : rows,
+    [rows, removedIds],
   );
+  const setHistoryIndex = useCallback((update) => {
+    setSnapshot((prev) => prev?.scope === scope ? { ...prev, rows: update(prev.rows) } : prev);
+  }, [scope]);
 
   useEffect(() => {
-    if (!hasSearch || !userId) {
-      setIsLoadingHistory(false);
-      return undefined;
-    }
-    if (historyIndex && historyReady) {
-      setIsLoadingHistory(false);
-      return undefined;
-    }
+    if (!userId) return;
     let cancelled = false;
-    setIsLoadingHistory(true);
+    setPending(true);
     setLoadError("");
-    fetchAllTransactions({ forceRefresh: true, ...(!isSearching && { startDate, endDate }) })
+    const forceRefresh = lastReload.current !== reloadKey;
+    lastReload.current = reloadKey;
+    fetchAllTransactions({ startDate: from, endDate: to, remember: Boolean(from && to), forceRefresh })
       .then((data) => {
-        if (!cancelled) {
-          setHistoryIndex(data);
-          setHistoryScope(searchScope);
-          setHistoryOwner(userId);
-          setHistoryRevision(recentRevision);
-          setIsLoadingHistory(false);
-        }
+        if (!cancelled) setSnapshot({ scope, rows: data, partial: Boolean(data.partial) });
       })
       .catch(() => { if (!cancelled) setLoadError(t("transactions.loadError")); })
-      .finally(() => { if (!cancelled) setIsLoadingHistory(false); });
+      .finally(() => { if (!cancelled) setPending(false); });
     return () => { cancelled = true; };
-  }, [hasSearch, isSearching, userId, historyIndex, historyReady, searchScope, startDate, endDate, recentRevision, reloadKey, fetchAllTransactions, setLoadError, t]);
+  }, [userId, scope, from, to, recentRevision, reloadKey, fetchAllTransactions, setLoadError, t]);
 
-  return { searchSource, historyReady, isLoadingHistory, setHistoryIndex };
+  return {
+    visibleTransactions, resultsReady: Boolean(current), partial: Boolean(current?.partial),
+    pending, setHistoryIndex,
+  };
 };

@@ -2,9 +2,10 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import TransactionList from '../src/components/Transaction/TransactionList.jsx';
 const mocks = vi.hoisted(() => ({ user:{uid:'owner'}, transactions:[], revision:0, fetch:vi.fn(), all:vi.fn(), count:vi.fn(), t:(key,options)=>options?.returnObjects?[]:key }));
+const fetchRange = (options) => options.startDate ? mocks.fetch().then((page) => page.items) : mocks.all(options);
 vi.mock('../src/components/Layout/HeaderProfileButton.jsx',()=>({default:()=>null}));
 vi.mock('../src/context/AuthProvider.jsx',()=>({useAuth:()=>({currentUser:mocks.user,loading:false})}));
-vi.mock('../src/context/UnifiedTransactionProvider.jsx',()=>({useUnifiedTransactions:()=>({transactions:mocks.transactions,get ownerId(){return mocks.user?.uid??null;},isLocal:false,fetchTransactionPage:mocks.fetch,fetchAllTransactions:mocks.all,getTotalTransactionCount:mocks.count,recentRevision:mocks.revision}), useTransactionActions: ()=>({transactions:mocks.transactions,get ownerId(){return mocks.user?.uid??null;},isLocal:false,fetchTransactionPage:mocks.fetch,fetchAllTransactions:mocks.all,getTotalTransactionCount:mocks.count,recentRevision:mocks.revision})}));
+vi.mock('../src/context/UnifiedTransactionProvider.jsx',()=>({useUnifiedTransactions:()=>({transactions:mocks.transactions,get ownerId(){return mocks.user?.uid??null;},isLocal:false,fetchTransactionPage:mocks.fetch,fetchAllTransactions:fetchRange,getTotalTransactionCount:mocks.count,recentRevision:mocks.revision}), useTransactionActions: ()=>({transactions:mocks.transactions,get ownerId(){return mocks.user?.uid??null;},isLocal:false,fetchTransactionPage:mocks.fetch,fetchAllTransactions:fetchRange,getTotalTransactionCount:mocks.count,recentRevision:mocks.revision})}));
 vi.mock('../src/hooks/useMediaQuery.js',()=>({useMediaQuery:()=>true}));
 vi.mock('react-i18next',()=>({useTranslation:()=>({t:mocks.t,i18n:{language:'it'}})}));
 vi.mock('../src/components/Transaction/TransactionModal.jsx',()=>({default:()=>null}));
@@ -22,7 +23,7 @@ it('reloads search history and removes remotely deleted transactions',async()=>{
  mocks.revision=1;mocks.transactions=[item('fresh')];
  mocks.fetch.mockResolvedValue({items:[item('fresh')],nextCursor:null,hasMore:false});
  view.rerender(<TransactionList auditRevision={1}/>);
- await waitFor(()=>expect(mocks.fetch).toHaveBeenCalledTimes(2));
+ expect(mocks.fetch).toHaveBeenCalledTimes(1);
  await waitFor(()=>expect(mocks.all).toHaveBeenCalledTimes(2));
  await waitFor(()=>expect(screen.queryByText('rent-old')).not.toBeInTheDocument());
 });

@@ -54,6 +54,16 @@ describe("opening the app with saved transactions", () => {
     await vi.waitFor(() => expect(state()).toBe("ready:new"));
   });
 
+  it("warms the full history after startup and reuses it for later reads", async () => {
+    supabase.respond = () => ({ data: [transactionRow("new")], error: null });
+    render(<TransactionProvider><Probe /></TransactionProvider>);
+    await vi.waitFor(() => expect(state()).toBe("ready:new"));
+    expect(supabase.calls).toHaveLength(1);
+    await vi.waitFor(() => expect(supabase.calls).toHaveLength(2), { timeout: 2500 });
+    expect(await TransactionService.fetchAll("owner")).toHaveLength(1);
+    expect(supabase.calls).toHaveLength(2);
+  });
+
   it("keeps loading while the network answers when nothing was saved", async () => {
     const network = deferred();
     supabase.respond = () => network.promise;

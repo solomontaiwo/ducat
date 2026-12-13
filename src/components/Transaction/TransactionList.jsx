@@ -11,7 +11,7 @@ import TransactionTotalsCard from "./TransactionTotalsCard.jsx";
 import BulkDeleteDialog from "./BulkDeleteDialog.jsx";
 import TransactionActionsDialog from "./TransactionActionsDialog.jsx";
 import DeleteTransactionDialog from "./DeleteTransactionDialog.jsx";
-import { transactionComparator } from "../../utils/transactionOrder.js";
+import PartialDataNotice from "../Layout/PartialDataNotice.jsx";
 import { formatGroupDate as formatGroupDateLabel, groupTransactionsByDate } from "../../utils/transactionGrouping.js";
 import { groupTransactionsByMonth } from "../../utils/transactionSearch.js";
 import { useTransactionHistory } from "../../hooks/useTransactionHistory.js";
@@ -63,18 +63,14 @@ const TransactionList = () => {
   const currency = useAccountCurrency();
   const currencyLabel = currencySymbol(currency, moneyLocale(i18n.language));
   const notification = useNotification();
-  const { currentUser, loading: authLoading } = useAuth();
+  const { currentUser, loading } = useAuth();
   const {
     transactions, // This is the limited recent stream
     deleteTransaction,
     addTransaction,
     updateTransaction,
     ownerId,
-    fetchTransactionPage,
-    getTotalTransactionCount,
-    getTransactionTotals,
     fetchAllTransactions,
-    readCachedTransactions,
     recentRevision,
     syncOfflineQueue,
   } = useUnifiedTransactions();
@@ -98,19 +94,9 @@ const TransactionList = () => {
   const [customTo, setCustomTo] = useState("");
   const [bulkBusy, setBulkBusy] = useState(false);
 
-  const [allLoadedTransactions, setAllLoadedTransactions] = useState([]);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [isLoadingInitial, setIsLoadingInitial] = useState(false);
-  const [hasMore, setHasMore] = useState(false);
-  const [pageCursor, setPageCursor] = useState(null);
-  const [totalTransactionCount, setTotalTransactionCount] = useState(0);
+  const [visibleCount, setVisibleCount] = useState(40);
   const [loadError, setLoadError] = useState("");
-  const [serverTotals, setServerTotals] = useState(null);
-  const [isLoadingAll, setIsLoadingAll] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
-  const pageRevisionRef = useRef(0);
-  const loadingMoreRef = useRef(false);
-  const loadedPageKey = useRef(null);
 
   const routerLocation = useOptionalLocation();
   const routeSearch = routerLocation ? routerLocation.search : (typeof window !== "undefined" ? window.location.search : "");
@@ -142,23 +128,11 @@ const TransactionList = () => {
     categoryLabels.get(category) ?? t(`categories.${category}`, { defaultValue: category })
   ), [categoryLabels, t]);
 
-  // Refresh the full-history search snapshot after every transaction revision.
-  // Whose movements these are: the account, or the local mode.
   const userId = ownerId;
   const [removedIds, setRemovedIds] = useState(() => new Set());
   const [searchTerm, setSearchTerm] = useState("");
-  // Deletes are optimistic: an id stays here while the undo toast is open, so
-  // it must be hidden from the list source too (not only from the merged history).
-  const baseTransactions = !loadedPageKey.current && allLoadedTransactions.length === 0
-    ? transactions
-    : allLoadedTransactions;
-  const visibleTransactions = useMemo(
-    () => (removedIds.size ? baseTransactions.filter((item) => !removedIds.has(item.id)) : baseTransactions),
-    [baseTransactions, removedIds],
-  );
-  const { searchSource, historyReady, isLoadingHistory, setHistoryIndex } = useTransactionHistory({
-    searchTerm, userId, recentRevision, transactions,
-    removedIds, startDate, endDate, reloadKey, fetchAllTransactions, setLoadError, t,
+  const { visibleTransactions, resultsReady, partial, pending, setHistoryIndex } = useTransactionHistory({
+    searchTerm, userId, recentRevision, removedIds, startDate, endDate, reloadKey, fetchAllTransactions, setLoadError, t,
   });
 
   const {
@@ -178,7 +152,6 @@ const TransactionList = () => {
     visibleTransactions,
     { startDate, endDate },
     {
-      searchSource,
       searchTerm,
       setSearchTerm,
       getCategoryLabel,
@@ -187,15 +160,15 @@ const TransactionList = () => {
     }
   );
 
-  const hasSearch = Boolean(searchTerm.trim());
-  const pageFilters = useMemo(() => ({
-    startDate, endDate, category: selectedCategory, type: selectedType,
-  }), [startDate, endDate, selectedCategory, selectedType]);
-
-  const pageKey = JSON.stringify([userId, startDate?.getTime() ?? null, endDate?.getTime() ?? null, selectedType, selectedCategory, sortBy]);
-  const pageReady = loadedPageKey.current === pageKey;
-  const resultsReady = hasSearch ? historyReady : pageReady;
   const filteredTransactions = resultsReady ? matchingTransactions : EMPTY_ROWS;
+  const hasMore = filteredTransactions.length > visibleCount;
+  const renderedRows = useMemo(() => filteredTransactions.slice(0, visibleCount), [filteredTransactions, visibleCount]);
+
+  useEffect(() => {
+    setVisibleCount(40);
+    setSelectedIds(new Set());
+    setBulkDeleteConfirm(false);
+  }, [userId, startDate, endDate, selectedType, selectedCategory, searchTerm, minAmount, maxAmount, sortBy]);
 
   // Apply drill-down query parameters if the user navigates here again with new filters.
   const appliedSearchRef = useRef(routeSearch);
@@ -210,182 +183,23 @@ const TransactionList = () => {
     setMonth(next.month);
   }, [routeSearch, setSelectedType, setSelectedCategory, setMonth]);
 
-  useEffect(() => {
-    let cancelled = false;
-    const fetchCount = async () => {
-      try {
-        if (userId) {
-          // When `getTransactionTotals` is available, its single RPC already
-          // returns `count` alongside income/expense sums—avoid a duplicate call.
-          if (getTransactionTotals) return;
-          const count = await getTotalTransactionCount(pageFilters);
-          if (!cancelled) setTotalTransactionCount(count);
-        }
-      } catch {
-        if (!cancelled) setLoadError(t("transactions.countLoadError"));
-      }
-    };
-    fetchCount();
-    return () => { cancelled = true; };
-  }, [userId, getTotalTransactionCount, getTransactionTotals, pageFilters, recentRevision, reloadKey, t]);
-
-  // Keep totals attached to the filters that produced them while the next request runs.
-  useEffect(() => {
-    let cancelled = false;
-    setServerTotals(null);
-    if (!userId || !getTransactionTotals) return undefined;
-    getTransactionTotals(pageFilters)
-      .then((totals) => {
-        if (cancelled) return;
-        setServerTotals({ owner: userId, filters: pageFilters, values: totals });
-        setTotalTransactionCount(totals.count);
-      })
-      .catch(() => { if (!cancelled) setLoadError(t("transactions.countLoadError")); });
-    return () => { cancelled = true; };
-  }, [getTransactionTotals, pageFilters, recentRevision, reloadKey, t, userId]);
-
-  // Reset to the first page in the selected order whenever the realtime
-  // stream changes. This prevents stale cross-device deletions from surviving
-  // in an independently merged history.
-  useEffect(() => {
-    let cancelled = false;
-    pageRevisionRef.current += 1;
-    loadingMoreRef.current = false;
-    setIsLoadingMore(false);
-    setIsLoadingAll(false);
-    setHasMore(false);
-    setPageCursor(null);
-    const loadFirstPage = async () => {
-      if (!userId) {
-        setAllLoadedTransactions([]);
-        return;
-      }
-      const hadPageForKey = loadedPageKey.current === pageKey;
-      // Head-start on relaunch for the default month view: show the saved copy
-      // immediately while the fresh page loads quietly behind it.
-      const canHeadStart = !hadPageForKey
-        && Boolean(readCachedTransactions)
-        && Boolean(pageFilters.startDate && pageFilters.endDate)
-        && pageFilters.category === "all"
-        && pageFilters.type === "all";
-      if (canHeadStart) {
-        readCachedTransactions({ startDate: pageFilters.startDate, endDate: pageFilters.endDate })
-          .then((saved) => {
-            if (cancelled || !saved || loadedPageKey.current === pageKey) return;
-            const ordered = saved.slice().sort(transactionComparator(sortBy));
-            setAllLoadedTransactions(ordered.slice(0, 40));
-            loadedPageKey.current = pageKey;
-            setHasMore(ordered.length > 40);
-            setIsLoadingInitial(false);
-          })
-          .catch(() => {});
-      }
-      setIsLoadingInitial(!hadPageForKey);
-      setLoadError("");
-      try {
-        const page = await fetchTransactionPage({ pageSize: 40, ...pageFilters, sortBy });
-        if (cancelled) return;
-        setAllLoadedTransactions(page.items);
-        loadedPageKey.current = pageKey;
-        setPageCursor(page.nextCursor);
-        setHasMore(page.hasMore);
-      } catch (error) {
-        if (!cancelled) setLoadError(error.code === "permission-denied"
-          ? t("security.emailVerificationRequired")
-          : t("transactions.loadError"));
-      } finally {
-        if (!cancelled) setIsLoadingInitial(false);
-      }
-    };
-    loadFirstPage();
-    return () => { cancelled = true; pageRevisionRef.current += 1; };
-  }, [userId, fetchTransactionPage, readCachedTransactions, recentRevision, reloadKey, transactions, pageFilters, pageKey, sortBy, t]);
-
-  const handleLoadMore = useCallback(async () => {
-    if (!pageReady || loadingMoreRef.current || isLoadingInitial || !hasMore) return;
-    const revision = pageRevisionRef.current;
-    loadingMoreRef.current = true;
-    setIsLoadingMore(true);
-    setLoadError("");
-    try {
-      const page = await fetchTransactionPage({ pageSize: 40, cursor: pageCursor, ...pageFilters, sortBy });
-      if (revision !== pageRevisionRef.current) return;
-      setAllLoadedTransactions((previous) => {
-        const merged = new Map(previous.map((item) => [item.id, item]));
-        page.items.forEach((item) => merged.set(item.id, item));
-        return Array.from(merged.values()).sort(transactionComparator(sortBy));
-      });
-      setPageCursor(page.nextCursor);
-      setHasMore(page.hasMore);
-    } catch {
-      if (revision === pageRevisionRef.current) setLoadError(t("transactions.loadMoreError"));
-    } finally {
-      if (revision === pageRevisionRef.current) {
-        loadingMoreRef.current = false;
-        setIsLoadingMore(false);
-      }
-    }
-  }, [fetchTransactionPage, hasMore, isLoadingInitial, pageReady, pageCursor, pageFilters, sortBy, t]);
-
-  /** Loads the remaining pages using the active filters and ordering. */
-  const handleLoadAll = useCallback(async () => {
-    if (!pageReady || loadingMoreRef.current || isLoadingInitial || !hasMore) return;
-    const revision = pageRevisionRef.current;
-    loadingMoreRef.current = true;
-    setIsLoadingAll(true);
-    setLoadError("");
-    let cursor = pageCursor;
-    try {
-      for (;;) {
-        const page = await fetchTransactionPage({ pageSize: 200, cursor, ...pageFilters, sortBy });
-        if (revision !== pageRevisionRef.current) return;
-        setAllLoadedTransactions((previous) => {
-          const merged = new Map(previous.map((item) => [item.id, item]));
-          page.items.forEach((item) => merged.set(item.id, item));
-          return Array.from(merged.values()).sort(transactionComparator(sortBy));
-        });
-        cursor = page.nextCursor;
-        setPageCursor(page.nextCursor);
-        setHasMore(page.hasMore);
-        if (!page.hasMore) break;
-      }
-    } catch {
-      if (revision === pageRevisionRef.current) setLoadError(t("transactions.loadMoreError"));
-    } finally {
-      if (revision === pageRevisionRef.current) {
-        loadingMoreRef.current = false;
-        setIsLoadingAll(false);
-      }
-    }
-  }, [fetchTransactionPage, hasMore, isLoadingInitial, pageReady, pageCursor, pageFilters, sortBy, t]);
-
-  const loading = authLoading || (isLoadingInitial && allLoadedTransactions.length === 0 && transactions.length === 0);
   const sentinelRef = useRef(null);
+  useEffect(() => {
+    const target = sentinelRef.current;
+    if (!target || !hasMore) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) setVisibleCount((count) => count + 40);
+    }, { rootMargin: "100px" });
+    observer.observe(target);
+    return () => observer.unobserve(target);
+  }, [hasMore, visibleCount, loading]);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && hasMore && !isLoadingMore && allLoadedTransactions.length > 0) {
-          handleLoadMore();
-        }
-      },
-      { threshold: 0.1, rootMargin: "100px" }
-    );
-    const currentRef = sentinelRef.current;
-    if (currentRef) observer.observe(currentRef);
-    return () => {
-      if (currentRef) observer.unobserve(currentRef);
-    };
-  }, [hasSearch, hasMore, isLoadingMore, allLoadedTransactions.length, handleLoadMore]);
-
-  // Keep the side panel in sync with the list (edits, deletions, period changes).
-  useEffect(() => {
-    if (!selectedTransaction) return;
-    if (hasSearch && !historyReady) return;
-    const fresh = (hasSearch ? searchSource : allLoadedTransactions).find((item) => item.id === selectedTransaction.id);
+    if (!selectedTransaction || !resultsReady) return;
+    const fresh = visibleTransactions.find((item) => item.id === selectedTransaction.id);
     if (!fresh) setSelectedTransaction(null);
     else if (fresh !== selectedTransaction) setSelectedTransaction(fresh);
-  }, [allLoadedTransactions, hasSearch, searchSource, selectedTransaction, historyReady]);
+  }, [visibleTransactions, selectedTransaction, resultsReady]);
 
   const formatGroupDate = useCallback((date) => formatGroupDateLabel(date, i18n.language, t), [i18n.language, t]);
 
@@ -439,7 +253,6 @@ const TransactionList = () => {
         const ok = await deleteTransaction(id, { silent: true });
         // A failed delete brings the row back (the provider shows the error).
         if (!ok) restore([id]);
-        else setAllLoadedTransactions((previous) => previous.filter((item) => item.id !== id));
       }
     };
 
@@ -469,22 +282,21 @@ const TransactionList = () => {
   }, [deleteConfirm, deleteWithUndo, t]);
 
   const transactionToDelete = deleteConfirm
-    ? searchSource.find((item) => item.id === deleteConfirm) || allLoadedTransactions.find((item) => item.id === deleteConfirm) || transactions.find((item) => item.id === deleteConfirm)
+    ? visibleTransactions.find((item) => item.id === deleteConfirm) || transactions.find((item) => item.id === deleteConfirm)
     : null;
 
   const categories = useMemo(() => {
-    const source = allLoadedTransactions.length > 0 ? allLoadedTransactions : transactions;
+    const source = visibleTransactions.length > 0 ? visibleTransactions : transactions;
     const values = new Set([...expenseCategories, ...incomeCategories].map((item) => item.value));
     source.forEach((item) => values.add(item.category));
     if (selectedCategory && selectedCategory !== "all") values.add(selectedCategory);
     return [...values].sort((first, second) =>
       getCategoryLabel(first).localeCompare(getCategoryLabel(second)));
-  }, [allLoadedTransactions, transactions, selectedCategory, getCategoryLabel, expenseCategories, incomeCategories]);
+  }, [visibleTransactions, transactions, selectedCategory, getCategoryLabel, expenseCategories, incomeCategories]);
 
   const saveEdit = useCallback(async (target, payload) => {
     const success = await updateTransaction(target.id, payload);
     if (success) {
-      setAllLoadedTransactions((prev) => prev.map((item) => (item.id === target.id ? { ...item, ...payload } : item)));
       setHistoryIndex((prev) => prev && prev.map((item) => (item.id === target.id ? { ...item, ...payload } : item)));
     }
     return success;
@@ -540,7 +352,6 @@ const TransactionList = () => {
       for (const item of selectedItems) {
         const ok = await updateTransaction(item.id, { category: nextCategory }, { silent: true });
         if (ok) {
-          setAllLoadedTransactions((prev) => prev.map((row) => (row.id === item.id ? { ...row, category: nextCategory } : row)));
           setHistoryIndex((prev) => prev && prev.map((row) => (row.id === item.id ? { ...row, category: nextCategory } : row)));
         } else {
           failed += 1;
@@ -564,18 +375,17 @@ const TransactionList = () => {
 
   const loadedTotals = useMemo(() => filteredTransactions.reduce(
     (sum, item) => {
-      if (item.type === "income") sum.income += item.amount;
-      else sum.expense += item.amount;
+      const minor = Math.round(item.amount * 100);
+      if (item.type === "income") sum.income += minor;
+      else sum.expense += minor;
       return sum;
     },
     { income: 0, expense: 0 }
   ), [filteredTransactions]);
   const hasAmountFilter = Boolean(minAmount.trim() || maxAmount.trim());
-  const completeLocalRows = hasSearch ? historyReady : !hasMore && !isLoadingInitial && pageReady && !loadError;
-  const exact = serverTotals?.filters === pageFilters && serverTotals.owner === userId ? serverTotals.values : null;
-  const totals = !hasSearch && !hasAmountFilter && exact
-    ? { count: exact.count, income: exact.incomeMinor / 100, expense: exact.expenseMinor / 100 }
-    : completeLocalRows || hasAmountFilter ? { count: filteredTransactions.length, ...loadedTotals } : null;
+  const totals = resultsReady && !partial && !loadError ? {
+    count: filteredTransactions.length, income: loadedTotals.income / 100, expense: loadedTotals.expense / 100,
+  } : null;
 
   const handleRefresh = useCallback(async () => {
     if (!userId) return;
@@ -677,7 +487,7 @@ const TransactionList = () => {
             searchTerm={searchTerm}
             setSearchTerm={setSearchTerm}
             isSearching={isSearching}
-            isLoadingHistory={isLoadingHistory}
+            isLoadingHistory={Boolean(searchTerm.trim()) && pending}
             showAdvancedFilters={showAdvancedFilters}
             setShowAdvancedFilters={setShowAdvancedFilters}
             hasAdvancedActive={hasAdvancedActive}
@@ -711,7 +521,7 @@ const TransactionList = () => {
           {selectionMode && (
             <TransactionBulkBar
               selectedItems={selectedItems}
-              canSelectAll={filteredTransactions.length > 0}
+              canSelectAll={!pending && !partial && !loadError && filteredTransactions.length > 0}
               allVisibleSelected={allVisibleSelected}
               toggleSelectAll={toggleSelectAll}
               bulkBusy={bulkBusy}
@@ -725,23 +535,11 @@ const TransactionList = () => {
         </div>
 
         {!showWorkspaceSummary && summary}
-        {!hasSearch && totalTransactionCount > 0 && allLoadedTransactions.length < totalTransactionCount && (
-          <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs font-medium text-muted-foreground">
-            <p>
-              {t("transactions.loadedOfTotal")}
-              <span className="ml-1 tabular-nums">{allLoadedTransactions.length} / {totalTransactionCount}</span>
-            </p>
-            {hasMore && (
-              <Button variant="outline" size="sm" onClick={handleLoadAll} disabled={isLoadingAll}>
-                {isLoadingAll ? t("loading") : t("transactions.loadAll")}
-              </Button>
-            )}
-          </div>
-        )}
+        {partial && <PartialDataNotice />}
 
         <div className="transactions-scroll-pane space-y-5 pb-6">
           <TransactionGroups
-            filteredTransactions={filteredTransactions}
+            filteredTransactions={renderedRows}
             groupedTransactions={groupedTransactions}
             isAmountSorted={isAmountSorted}
             isSearching={isSearching}
@@ -762,16 +560,7 @@ const TransactionList = () => {
             </FitRoom>
           )}
 
-          {!hasSearch && hasMore && allLoadedTransactions.length > 0 && (
-            <div ref={sentinelRef} className="flex justify-center py-6">
-              {isLoadingMore && (
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-                  {t("loading")}
-                </div>
-              )}
-            </div>
-          )}
+          {hasMore && <div ref={sentinelRef} className="h-1" aria-hidden="true" />}
         </div>
       </div>
 

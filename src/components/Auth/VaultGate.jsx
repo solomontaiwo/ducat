@@ -107,7 +107,7 @@ const VaultAccess = ({ uid, email, logout, children }) => {
     opening.current = archive;
     try {
       if (!alive.current) return;
-      await archive.initialize(current, options);
+      await archive.initialize(current, { ...options, background: true });
       if (!current.active) await archive.migrate();
       if (hasLegacyVaultQueue(uid)) await runVaultQueue(uid, () => {}, archive);
       clearOfflineForUser(uid);
