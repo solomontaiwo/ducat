@@ -735,9 +735,9 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
         <fieldset className="space-y-3">
           <legend className={cn("text-sm font-bold", quickEntry ? "mb-1" : "mb-3 short:mb-2")}>{t("transactionModal.category")}</legend>
           {quickEntry && recentCategories.length > 0 && (
-            <div className="flex gap-1.5" role="group" aria-label={t("ios:transactionModal.recentCategories")}>
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("ios:transactionModal.recentCategories")}>
               {recentCategories.map(({ value, label }) => (
-                <button key={value} type="button" className="chip h-auto min-h-11 min-w-0 flex-[1_1_auto] px-1.5 py-1 text-center leading-tight [overflow-wrap:anywhere]"
+                <button key={value} type="button" className="chip h-auto min-h-11 max-w-full flex-[1_0_auto] break-normal px-3.5 py-2 text-center leading-tight"
                   aria-pressed={value === formData.category}
                   onClick={() => chooseCategory(value)}>
                   {label}
