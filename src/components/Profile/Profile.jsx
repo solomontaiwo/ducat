@@ -1,4 +1,3 @@
-import { supportsWallet, walletInbox, walletPlugin } from "../../platform/wallet.js";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import lazyWithRetry from "../../utils/lazyWithRetry.js";
 import { useTranslation } from "react-i18next";
@@ -121,31 +120,6 @@ const Profile = () => {
   // Accesso rapido (solo app iOS): `available` se il dispositivo ha un codice.
   const [quickLogin, setQuickLogin] = useState({ available: false, configured: false });
   const showRemindersToggle = isMobile();
-  const [walletEnabled, setWalletEnabled] = useState(false);
-  const [walletBusy, setWalletBusy] = useState(false);
-  const walletOwner = owner?.uid;
-  useEffect(() => {
-    if (!supportsWallet() || !walletOwner) return;
-    let active = true;
-    walletInbox(walletOwner).then(({ enabled }) => {
-      if (active) setWalletEnabled(enabled);
-    }).catch(() => { if (active) setWalletEnabled(false); });
-    return () => { active = false; };
-  }, [walletOwner]);
-
-  const toggleWallet = async (enabled) => {
-    setWalletBusy(true);
-    try {
-      const result = await walletInbox(walletOwner, { enabled });
-      setWalletEnabled(result.enabled);
-      if (result.enabled) setSheet("wallet");
-    } catch {
-      notification.error(t("preferences.saveError"));
-    } finally {
-      setWalletBusy(false);
-    }
-  };
-
   const [remindersEnabled, setRemindersEnabled] = useState(() => isRecurringRemindersEnabled());
   const [reminderDetails, setReminderDetails] = useState(showRecurringReminderDetails);
   const [togglingReminders, setTogglingReminders] = useState(false);
@@ -404,7 +378,6 @@ const Profile = () => {
     }
     try {
       await deleteCurrentAccount(deletePassword);
-      if (supportsWallet()) await walletInbox(walletOwner, { purge: true }).catch(() => {});
       if (copy) {
         startLocal({ seed: false });
         navigate("/dashboard", { replace: true });
@@ -705,22 +678,8 @@ const Profile = () => {
             />
           </SettingsGroup>
 
-          {((supportsWallet() && walletOwner) || showRemindersToggle) && (
+          {showRemindersToggle && (
             <SettingsGroup title={t("profilePage.groups.integrations")}>
-            {supportsWallet() && walletOwner && (
-              <>
-                <SettingsRow icon={FiSmartphone} tone="green" title="Apple Pay"
-                  subtitle={t(preferences.currency === "EUR" ? "ios:wallet.setup" : "ios:wallet.currency")}
-                  subtitleWrap trailing={(
-                    <Switch checked={walletEnabled} aria-label="Apple Pay" onCheckedChange={toggleWallet}
-                      disabled={walletBusy || (!walletEnabled && preferences.currency !== "EUR")} />
-                  )} />
-                {walletEnabled && preferences.currency === "EUR" && (
-                  <SettingsRow icon={FiRepeat} title={t("ios:wallet.guide")} onClick={() => setSheet("wallet")} />
-                )}
-              </>
-            )}
-            {showRemindersToggle && (
               <SettingsRow
                 icon={FiBell}
                 tone="blue"
@@ -737,12 +696,11 @@ const Profile = () => {
                   />
                 )}
               />
-            )}
-            {showRemindersToggle && remindersEnabled && (
-              <SettingsRow icon={FiEyeOff} title={t("ios:reminders.showDetails")} subtitle={t("ios:reminders.showDetailsHint")} subtitleWrap
-                trailing={<Switch checked={reminderDetails} disabled={togglingReminders}
-                  aria-label={t("ios:reminders.showDetails")} onCheckedChange={handleReminderDetails} />} />
-            )}
+              {remindersEnabled && (
+                <SettingsRow icon={FiEyeOff} title={t("ios:reminders.showDetails")} subtitle={t("ios:reminders.showDetailsHint")} subtitleWrap
+                  trailing={<Switch checked={reminderDetails} disabled={togglingReminders}
+                    aria-label={t("ios:reminders.showDetails")} onCheckedChange={handleReminderDetails} />} />
+              )}
             </SettingsGroup>
           )}
 
@@ -922,37 +880,6 @@ const Profile = () => {
       <QuickAddSheet open={sheet === "quickAdd"} onClose={close} />
       <FavoritesSheet open={sheet === "favorites"} onClose={close} />
       <CategoryRulesSheet open={sheet === "categoryRules"} onClose={close} />
-      {sheet === "wallet" && (
-        <Sheet open onOpenChange={(next) => !next && close()} title={t("ios:wallet.guide")}>
-          <div className="space-y-5">
-            <div className="space-y-2">
-              <h3 className="font-semibold">1. Ducat Apple Pay</h3>
-              <p className="text-sm leading-relaxed">{t("ios:wallet.install")}</p>
-              <Button className="w-full" onClick={async () => {
-                const result = await walletPlugin().importWalletShortcut().catch(() => null);
-                if (!result?.opened) notification.error(t("ios:wallet.unavailable"));
-              }}>{t("ios:wallet.import")}</Button>
-            </div>
-            <div className="space-y-2">
-              <h3 className="font-semibold">2. {t("ios:wallet.guide")}</h3>
-              <p className="text-sm leading-relaxed">{t("ios:wallet.trigger")} {t("ios:wallet.choose")}</p>
-              <Button variant="outline" className="w-full" onClick={async () => {
-                const result = await walletPlugin().openShortcuts().catch(() => null);
-                if (!result?.opened) notification.error(t("ios:wallet.unavailable"));
-              }}>{t("ios:wallet.open")}</Button>
-            </div>
-            <details className="text-sm">
-              <summary className="cursor-pointer font-semibold text-primary">{t("ios:wallet.manual")}</summary>
-              <ol className="mt-3 list-decimal space-y-3 pl-5 leading-relaxed marker:font-bold marker:text-primary">
-                <li>{t("ios:wallet.action")}</li>
-                <li>{t("ios:wallet.amount")}</li>
-                <li>{t("ios:wallet.fields")}</li>
-              </ol>
-              <p className="mt-3 rounded-xl bg-muted p-3">{t("ios:wallet.hint")}</p>
-            </details>
-          </div>
-        </Sheet>
-      )}
       <CategoriesSheet open={sheet === "categories"} onClose={close} />
       <ExportSheet
         open={sheet === "export"}

@@ -1,12 +1,4 @@
 /* App Intents shown in Shortcuts and Siri. Keys are the Italian source strings. */
-"Registra spesa Apple Pay" = "Record Apple Pay expense";
-"Usa con Automazione → Transazione. Seleziona la variabile Shortcut Input e scegli Amount per l’importo e Merchant per l’esercente." = "Use with Automation → Transaction. Select the Shortcut Input variable and choose Amount for the amount and Merchant for the merchant.";
-"Importo in euro" = "Amount in euros";
-"Esercente" = "Merchant";
-"Carta" = "Card";
-"Registra ${amount} presso ${merchant}" = "Record ${amount} at ${merchant}";
-"Attiva Apple Pay nel profilo Ducat prima di registrare una spesa." = "Turn on Apple Pay in your Ducat profile before recording an expense.";
-"Importo mancante o non valido. Collega “Importo in euro” alla proprietà Importo della transazione Wallet (Shortcut Input → Amount)." = "Missing or invalid amount. Link “Amount in euros” to the Amount property of the Wallet transaction (Shortcut Input → Amount).";
 "Aggiungi una spesa" = "Add an expense";
 "Aggiungi un’entrata" = "Add income";
 "Apre Ducat con il modulo di una nuova uscita, già compilato con l’importo e la descrizione se li indichi." = "Opens Ducat on the new expense form, filled in with the amount and description if you give them.";
