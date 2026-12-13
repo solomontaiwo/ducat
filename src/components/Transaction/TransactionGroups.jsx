@@ -15,6 +15,7 @@ const TransactionGroups = ({
   getCategoryLabel, handleSelect, handleDeleteClick, isSelected,
 }) => {
   const { t, i18n } = useTranslation();
+  let remaining = filteredTransactions.length;
   return (
     filteredTransactions.length > 0 && isAmountSorted ? (
       <section aria-label={t("transactions.sort.label")} className="surface overflow-hidden px-2 [&>:first-child>.swipe-divider]:hidden">
@@ -31,6 +32,9 @@ const TransactionGroups = ({
       </section>
     ) : groupedTransactions.length > 0 ? (
       groupedTransactions.map((group) => {
+        if (remaining <= 0) return null;
+        const rows = group.transactions.slice(0, remaining);
+        remaining -= rows.length;
         const net = groupNetAmount(group.transactions);
         return (
           <section key={group.date.toISOString()} aria-label={group.displayDate} className="tx-group space-y-2">
@@ -39,7 +43,7 @@ const TransactionGroups = ({
               <span data-amount="true" className={cn("tabular-nums", net > 0 && "text-income")}>{formatSignedAmount(net, net >= 0 ? "income" : "expense")}</span>
             </div>
             <div className="surface overflow-hidden px-2 [&>:first-child>.swipe-divider]:hidden">
-              {group.transactions.map((transaction) => (
+              {rows.map((transaction) => (
                 <SwipeableTransactionCard
                   key={transaction.id}
                   transaction={transaction}

@@ -296,6 +296,7 @@ export const TransactionService = {
     let active = true;
     let request = 0;
     let delivered = false;
+    let preloadTimer;
     const reload = async () => {
       const currentRequest = ++request;
       if (!vault && typeof navigator !== "undefined" && navigator.onLine === false) {
@@ -332,7 +333,17 @@ export const TransactionService = {
           .limit(limitCount));
         if (!active || currentRequest !== request) return;
         invalidateCache();
-        if (!vault) writeOffline(cacheId, rows);
+        if (!vault) {
+          writeOffline(cacheId, rows);
+          // The encrypted vault already holds the history. For legacy accounts
+          // warm the existing memory cache once, after the first screen.
+          if (preloadTimer === undefined) {
+            preloadTimer = setTimeout(() => {
+              if (!active || navigator.onLine === false || currentVault(userId)) return;
+              TransactionService.fetchAll(userId).catch(() => {});
+            }, 1000);
+          }
+        }
         delivered = true;
         onUpdate(normalizeRows(rows, onInvalid), [], { fresh: true });
       } catch (error) {
@@ -348,7 +359,7 @@ export const TransactionService = {
       }
     };
     const stop = vault ? vault.watch(reload) : watchTable({ supabase, table: TABLE, userId, reload, privateTopic: true });
-    return () => { active = false; stop(); };
+    return () => { active = false; clearTimeout(preloadTimer); stop(); };
   },
 
   fetchRange: async (userId, options = {}) => {

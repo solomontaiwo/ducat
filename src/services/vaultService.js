@@ -135,21 +135,32 @@ export const openVault = async (uid, key) => {
     const snapshot = { revision, rows: [...encrypted.values()] };
     return storeVaultLocal(uid, "snapshot", snapshot, (stored) => !closed && (!stored || stored.revision <= snapshot.revision)).catch(() => {});
   };
+  const decodeRows = async (rows, decoded, onProgress) => {
+    const batchSize = 64;
+    for (let offset = 0; offset < rows.length; offset += batchSize) {
+      requireOpen();
+      const chunk = rows.slice(offset, offset + batchSize);
+      const batch = await Promise.all(chunk.map(async (row) => [row, await recoverRecord(row)]));
+      requireOpen();
+      decoded.push(...batch);
+      if (offset + batchSize < rows.length) {
+        if (batch.some(([, record]) => record !== null)) onProgress?.();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      }
+    }
+  };
   const loadSnapshot = async () => {
     const cached = await readVaultLocal(uid, "snapshot").catch(() => null);
     if (!cached) return;
     const decoded = [];
-    for (let offset = 0; offset < cached.rows.length; offset += PAGE_SIZE) {
-      const chunk = cached.rows.slice(offset, offset + PAGE_SIZE);
-      decoded.push(...await Promise.all(chunk.map(async (row) => [row, await recoverRecord(row)])));
-    }
+    await decodeRows(cached.rows, decoded);
     requireOpen();
     applyRows(decoded);
     revision = cached.revision;
     initialized = true;
   };
 
-  const sync = async ({ offline = true, force = false } = {}) => {
+  const sync = async ({ offline = true, force = false, onProgress } = {}) => {
     if (!force && initialized && Date.now() - lastSync < 1000) return;
     const useLocal = offline && initialized;
     // Offline (or just failed to connect): the local copy is the answer, at once.
@@ -174,7 +185,7 @@ export const openVault = async (uid, key) => {
           do {
             const pageCall = call("read_vault_changes", { p_user: uid, p_after: after, p_id: id, p_through: through });
             rows = await (useLocal ? withTimeout(pageCall, NETWORK_TIMEOUT_MS) : pageCall);
-            changes.push(...await Promise.all(rows.map(async (row) => [row, await recoverRecord(row)])));
+            await decodeRows(rows, changes, onProgress);
             if (rows.length) ({ revision: after, id } = rows.at(-1));
           } while (rows.length === PAGE_SIZE);
           const latest = await (useLocal ? withTimeout(readAccount(uid), NETWORK_TIMEOUT_MS) : readAccount(uid));
@@ -264,24 +275,34 @@ export const openVault = async (uid, key) => {
         secret.fill(0);
       }
     }),
-    initialize: (account, { fast = false } = {}) => run(async () => {
-      keyVersion = account.keys?.v;
-      if (account.active) await loadSnapshot();
-      if (fast && account.active && initialized) {
-        lastSync = Date.now();
-        refreshing = true;
-        setTimeout(() => {
-          run(async () => {
-            const previous = revision;
-            const updated = await sync({ force: true, offline: true });
-            if (updated?.active) storeVaultLocal(uid, "keys", updated).catch(() => {});
-            if (updated && updated.revision !== previous) emitLocalChange(TABLE);
-          }).catch(() => {}).finally(() => { refreshing = false; });
-        }, 80);
-        return;
-      }
-      await sync({ force: true, offline: account.active });
-    }),
+    initialize: (account, { fast = false, background = false } = {}) => {
+      let release;
+      const started = new Promise((resolve) => { release = resolve; });
+      const complete = run(async () => {
+        keyVersion = account.keys?.v;
+        if (account.active) await loadSnapshot();
+        if (fast && account.active && initialized) {
+          lastSync = Date.now();
+          refreshing = true;
+          setTimeout(() => {
+            run(async () => {
+              const previous = revision;
+              const updated = await sync({ force: true, offline: true });
+              if (updated?.active) storeVaultLocal(uid, "keys", updated).catch(() => {});
+              if (updated && updated.revision !== previous) emitLocalChange(TABLE);
+            }).catch(() => {}).finally(() => { refreshing = false; });
+          }, 80);
+          return;
+        }
+        await sync({
+          force: true, offline: account.active,
+          onProgress: background && account.active && !initialized ? release : undefined,
+        });
+      });
+      // Only release the UI. Reads and writes stay queued behind the complete
+      // sync and retry it if it failed before committing the snapshot.
+      return background ? Promise.race([complete, started]) : complete;
+    },
     migrate: () => run(async () => {
       const initial = await sync({ force: true, offline: false });
       if (initial.active) return;

@@ -273,7 +273,7 @@ describe("VaultGate", () => {
 
     expect(await screen.findByText("Unlocked content")).toBeInTheDocument();
     expect(mocks.loadVaultAccount).not.toHaveBeenCalled();
-    expect(initialize).toHaveBeenCalledWith(ACCOUNT, { fast: true });
+    expect(initialize).toHaveBeenCalledWith(ACCOUNT, { fast: true, background: true });
   });
 
   it("waits for one confirmation when migrating a legacy prompt-protected keychain entry", async () => {

@@ -161,6 +161,23 @@ describe("encrypted archive startup", () => {
     expect(server.revision).toBe(1);
   });
 
+  it("opens the interface during first sync but never serves or saves a partial archive", async () => {
+    const server = serverArchive();
+    const first = await openVault(UID, KEY);
+    await first.initialize({ ...account, revision: 0 });
+    const changes = Array.from({ length: 130 }, (_, i) => vaultRecord("transactions", String(i), { id: String(i) }));
+    await first.change(() => ({ changes }));
+    first.close();
+    device.delete(`${UID}:snapshot`);
+
+    const second = await openVault(UID, KEY);
+    await second.initialize({ ...account, revision: server.revision }, { background: true });
+    expect(device.has(`${UID}:snapshot`)).toBe(false);
+    expect(await ids(second)).toHaveLength(130);
+    expect(device.get(`${UID}:snapshot`).rows).toHaveLength(130);
+    second.close();
+  });
+
   it("without a local copy, the first read still waits for the server", async () => {
     const server = serverArchive();
     await prepareDevice(server);
