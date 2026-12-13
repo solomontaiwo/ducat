@@ -416,7 +416,16 @@
     "otherDate": "Anderes Datum",
     "saveExpenseWithAmount": "Ausgabe von {{amount}} speichern",
     "saveIncomeWithAmount": "Einnahme von {{amount}} speichern",
-    "suggested": "Vorgeschlagen"
+    "suggested": "Vorgeschlagen",
+    "voice": "Sprache",
+    "voiceListening": "Hört zu…",
+    "voicePrompt": "Nenne Betrag und Beschreibung, z. B. „12,50 Pizza gestern“.",
+    "voiceProcessing": "Wird verarbeitet…",
+    "voiceDone": "Fertig",
+    "voiceReview": "Prüfe die diktierten Angaben vor dem Speichern.",
+    "voiceIncomplete": "Einige Angaben fehlen. Prüfe die Felder vor dem Speichern.",
+    "voicePermission": "Erlaube Mikrofon und Spracherkennung zum Diktieren.",
+    "voiceError": "Spracheingabe fehlgeschlagen. Versuche es erneut oder tippe es ein."
   },
   "transactions": {
     "title": "Buchungen",

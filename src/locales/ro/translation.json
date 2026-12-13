@@ -419,7 +419,16 @@
     "otherDate": "Altă dată",
     "saveExpenseWithAmount": "Salvează cheltuiala de {{amount}}",
     "saveIncomeWithAmount": "Salvează venitul de {{amount}}",
-    "suggested": "Sugerată"
+    "suggested": "Sugerată",
+    "voice": "Voce",
+    "voiceListening": "Se ascultă…",
+    "voicePrompt": "Spune suma și descrierea, ex. „12,50 pizza ieri”.",
+    "voiceProcessing": "Se analizează…",
+    "voiceDone": "Gata",
+    "voiceReview": "Verifică detaliile dictate înainte de salvare.",
+    "voiceIncomplete": "Unele detalii lipsesc. Verifică câmpurile înainte de salvare.",
+    "voicePermission": "Permite accesul la microfon și recunoaștere vocală pentru dictare.",
+    "voiceError": "Dictarea a eșuat. Încearcă din nou sau completează manual."
   },
   "transactions": {
     "title": "Tranzacții",

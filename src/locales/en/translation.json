@@ -416,7 +416,16 @@
     "otherDate": "Other date",
     "saveExpenseWithAmount": "Save expense of {{amount}}",
     "saveIncomeWithAmount": "Save income of {{amount}}",
-    "suggested": "Suggested"
+    "suggested": "Suggested",
+    "voice": "Voice",
+    "voiceListening": "Listening…",
+    "voicePrompt": "Say the amount and description, e.g. “12.50 pizza yesterday”.",
+    "voiceProcessing": "Understanding…",
+    "voiceDone": "Done",
+    "voiceReview": "Check the dictated details before saving.",
+    "voiceIncomplete": "Some details were not caught. Check the fields before saving.",
+    "voicePermission": "Allow microphone and speech access to dictate transactions.",
+    "voiceError": "Voice input failed. Try again or enter the details manually."
   },
   "transactions": {
     "title": "Transactions",

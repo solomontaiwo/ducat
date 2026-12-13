@@ -11,7 +11,7 @@ const STOPWORDS = new Set([
   "via", "presso", "operazione", "acquisto", "ordine", "n", "nr", "num", "online", "www", "com",
 ]);
 
-const KEYWORDS = {
+export const KEYWORDS = {
   expense: {
     supermercato: ["esselunga", "coop", "conad", "carrefour", "lidl", "eurospin", "aldi", "penny", "bennet", "despar", "tigros", "iper", "supermercato", "spesa", "pam", "famila", "md"],
     alimentazione: ["bar", "caffe", "caffetteria", "ristorante", "pizzeria", "pizza", "sushi", "trattoria", "osteria", "mcdonald", "mcdonalds", "burger", "kebab", "deliveroo", "glovo", "justeat", "aperitivo", "pranzo", "cena", "colazione", "gelateria", "pasticceria", "starbucks"],

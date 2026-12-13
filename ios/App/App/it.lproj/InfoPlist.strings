@@ -5,3 +5,5 @@
 /* Richiesta di autorizzazione Face ID. */
 "NSFaceIDUsageDescription" = "Usa Face ID per proteggere saldi e movimenti e per accedere a Ducat più in fretta.";
 "NSCameraUsageDescription" = "Scansiona gli scontrini per precompilare una nuova spesa in Ducat.";
+"NSMicrophoneUsageDescription" = "Detta un movimento a voce per precompilarlo in Ducat.";
+"NSSpeechRecognitionUsageDescription" = "Trascrive ciò che detti per precompilare un nuovo movimento in Ducat.";

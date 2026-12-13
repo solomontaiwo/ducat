@@ -5,3 +5,5 @@
 /* Face ID permission prompt. */
 "NSFaceIDUsageDescription" = "Folosește Face ID pentru a-ți proteja soldurile și tranzacțiile și pentru a te conecta mai repede la Ducat.";
 "NSCameraUsageDescription" = "Scanează bonurile pentru a precompleta o cheltuială nouă în Ducat.";
+"NSMicrophoneUsageDescription" = "Dictează o tranzacție vocal pentru a o precompleta în Ducat.";
+"NSSpeechRecognitionUsageDescription" = "Transcrie ceea ce dictezi pentru a precompleta o tranzacție nouă în Ducat.";

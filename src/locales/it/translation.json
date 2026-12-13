@@ -416,7 +416,16 @@
     "otherDate": "Altra data",
     "saveExpenseWithAmount": "Salva uscita di {{amount}}",
     "saveIncomeWithAmount": "Salva entrata di {{amount}}",
-    "suggested": "Suggerita"
+    "suggested": "Suggerita",
+    "voice": "Voce",
+    "voiceListening": "In ascolto…",
+    "voicePrompt": "Di’ importo e descrizione, es. «12,50 pizza ieri».",
+    "voiceProcessing": "Analisi in corso…",
+    "voiceDone": "Fine",
+    "voiceReview": "Controlla i dati dettati prima di salvare.",
+    "voiceIncomplete": "Alcuni dati mancano. Controlla i campi prima di salvare.",
+    "voicePermission": "Consenti microfono e riconoscimento vocale per dettare un movimento.",
+    "voiceError": "Dettatura non riuscita. Riprova o inserisci i dati a mano."
   },
   "transactions": {
     "title": "Movimenti",
