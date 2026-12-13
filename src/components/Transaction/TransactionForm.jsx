@@ -16,16 +16,19 @@ import { usePlanning } from "../../context/PlanningProvider.jsx";
 import { FREQUENCIES, occurrenceDateKey, occurrenceRequestId } from "../../utils/recurrence.js";
 import { dateLocale, datePattern } from "../../utils/dateLocale.js";
 import { useMediaQuery } from "../../hooks/useMediaQuery.js";
-import { FiAlertCircle, FiCamera, FiChevronDown, FiFileText, FiImage, FiLoader, FiStar } from "react-icons/fi";
+import { FiAlertCircle, FiCamera, FiChevronDown, FiFileText, FiImage, FiLoader, FiMic, FiStar } from "react-icons/fi";
 import { usePreferenceList } from "../../hooks/usePreferenceList.js";
 import { addFavorite, removeFavorite, sameFavorite } from "../../utils/favorites.js";
+import { useCategories } from "../../utils/categories.jsx";
+import { suggestCategory } from "../../utils/categorySuggest.js";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import Switch from "../ui/switch";
-import { hapticSuccess } from "../../platform/haptics.js";
+import { hapticSuccess, hapticTap } from "../../platform/haptics.js";
 import { dismissKeyboardOnEnter } from "../../platform/native.js";
 import { isMobile } from "../../platform/index.js";
 import { getCachedReceiptSources, loadReceiptSources } from "../../platform/receiptSources.js";
+import { getCachedVoiceSupport, loadVoiceSupport } from "../../platform/voiceAvailability.js";
 import TransactionCategoryPicker from "./TransactionCategoryPicker.jsx";
 
 // A new recurring rule defaults to automatic, and can be switched to "ask me first" right away.
@@ -38,21 +41,27 @@ const yesterdayDateKey = () => format(subDays(new Date(), 1), DATE_KEY_FORMAT);
  * side panel of the transaction list. `onSubmit` receives the validated payload
  * and resolves to `true` when the write succeeded.
  */
-const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPrefix = "transaction", autoFocusAmount = false, quickEntry = false, allowReceiptScan = false, className }) => {
+const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPrefix = "transaction", autoFocusAmount = false, quickEntry = false, allowReceiptScan = false, allowVoiceInput, className }) => {
   const isEdit = !!transaction;
+  const voiceEnabled = allowVoiceInput ?? !isEdit;
   const { preferences, ready: planningReady } = usePlanning();
   const notification = useNotification();
   const compactAmount = useMediaQuery({ maxWidth: 767, maxHeight: 740 });
   const { t, i18n } = useTranslation();
   const currency = useAccountCurrency();
+  const { visibleExpenseCategories = [], visibleIncomeCategories = [] } = useCategories();
   const [submitting, setSubmitting] = useState(false);
   const [receiptSources, setReceiptSources] = useState(() => (allowReceiptScan ? getCachedReceiptSources() : null));
   const [receiptSourcesOpen, setReceiptSourcesOpen] = useState(false);
   const [scanning, setScanning] = useState(false);
+  const [voiceSupport, setVoiceSupport] = useState(() => (voiceEnabled ? getCachedVoiceSupport() : null));
+  const [voicePhase, setVoicePhase] = useState(null);
+  const [voiceTranscript, setVoiceTranscript] = useState("");
+  const voiceSessionRef = useRef(null);
   const amountInputRef = useRef(null);
   const fieldsRef = useRef(null);
   const {
-    draft: formData, setDraft: setFormData, setField, chooseCategory, categories, history,
+    draft: formData, setDraft: setFormData, setField, chooseCategory, setCategoryTouched, categories, history,
     isExpression, evaluatedAmount, parsedAmount, duplicate, buildPayload, markSaved, reset,
   } = useTransactionDraft({ transaction, initialDraft });
   const { list: favorites, save: saveFavorites } = usePreferenceList("favorites");
@@ -94,6 +103,27 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
   }, [allowReceiptScan]);
 
   useEffect(() => {
+    if (!voiceEnabled) {
+      setVoiceSupport(null);
+      return undefined;
+    }
+    const cached = getCachedVoiceSupport();
+    if (cached) {
+      setVoiceSupport(cached);
+      return undefined;
+    }
+    let active = true;
+    loadVoiceSupport()
+      .then((support) => { if (active && support) setVoiceSupport(support); });
+    return () => { active = false; };
+  }, [voiceEnabled]);
+
+  useEffect(() => () => {
+    voiceSessionRef.current?.cancel();
+    voiceSessionRef.current = null;
+  }, []);
+
+  useEffect(() => {
     const fields = fieldsRef.current;
     if (!fields) return undefined;
     let frame;
@@ -129,6 +159,10 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
   useEffect(() => {
     if (firstKeyRef.current === transactionKey) return;
     firstKeyRef.current = transactionKey;
+    voiceSessionRef.current?.cancel();
+    voiceSessionRef.current = null;
+    setVoicePhase(null);
+    setVoiceTranscript("");
     reset();
     setShowDatePicker(false);
     setRepeat(DEFAULT_REPEAT);
@@ -167,7 +201,7 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
       notification.error(error.i18nKey ? t(error.i18nKey) : t("transaction.invalidAmount"));
       return;
     }
-    if (submitting || scanning) return;
+    if (submitting || scanning || voicePhase) return;
     if (repeat.enabled && !planningReady) {
       notification.error(t("planning.loadError"));
       return;
@@ -188,7 +222,7 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
     if (!success) return;
     markSaved(payload);
     hapticSuccess();
-  }, [buildPayload, isEdit, markSaved, notification, onSubmit, planningReady, repeat, scanning, submitting, t]);
+  }, [buildPayload, isEdit, markSaved, notification, onSubmit, planningReady, repeat, scanning, submitting, t, voicePhase]);
 
   const nextRepeatLabel = useMemo(() => {
     if (!repeat.enabled) return "";
@@ -201,7 +235,7 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
   }, [repeat.enabled, repeat.frequency, formData.date, i18n.language]);
 
   const handleScanReceipt = async (source) => {
-    if (scanning) return;
+    if (scanning || voicePhase) return;
     setReceiptSourcesOpen(false);
     setScanning(true);
     try {
@@ -220,6 +254,100 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
       notification.error(t(error?.code === "cameraPermission" ? "ios:transactionModal.receiptPermission" : "ios:transactionModal.receiptError"));
     } finally {
       setScanning(false);
+    }
+  };
+
+  const handleVoiceCancel = () => {
+    voiceSessionRef.current?.cancel();
+    voiceSessionRef.current = null;
+    setVoicePhase(null);
+    setVoiceTranscript("");
+  };
+
+  const handleVoiceToggle = async () => {
+    if (voicePhase === "listening") {
+      voiceSessionRef.current?.stop();
+      return;
+    }
+    if (voicePhase || scanning || submitting) return;
+    setReceiptSourcesOpen(false);
+    hapticTap();
+    setVoiceTranscript("");
+    setVoicePhase("listening");
+    let session = null;
+    try {
+      const { startVoiceSession } = await import("../../platform/voiceInput.js");
+      session = startVoiceSession({
+        language: i18n.language,
+        today,
+        expenseCategories: visibleExpenseCategories,
+        incomeCategories: visibleIncomeCategories,
+        preferNative: Boolean(voiceSupport?.native),
+        onPartial: (text) => setVoiceTranscript(text),
+        onState: (status) => setVoicePhase(status === "processing" ? "processing" : "listening"),
+      });
+      voiceSessionRef.current = session;
+      const response = await session.result;
+      if (!response) return;
+      const patch = response.draft || {};
+      const hasFields = Boolean(patch.amount || patch.description || patch.category || patch.date || patch.type);
+      if (!response.transcript || !hasFields) {
+        notification.info(t("transactionModal.voiceIncomplete"));
+        return;
+      }
+
+      const nextType = patch.type || formData.type;
+      const targetCategories = nextType === "income" ? visibleIncomeCategories : visibleExpenseCategories;
+      const allowedValues = targetCategories.map((item) => item.value);
+      const nextDescription = patch.description ?? formData.description;
+      const personalMatch = nextDescription
+        ? suggestCategory(nextDescription, {
+            type: nextType,
+            history,
+            categories: allowedValues,
+            rules: preferences?.categoryRules,
+          })
+        : null;
+      const hasPersonalRuleOrHistory = Boolean(personalMatch && (personalMatch.source === "rule" || personalMatch.source === "history"));
+
+      let nextCategory;
+      let lockCategory = false;
+      if (patch.explicitCategory && patch.category && allowedValues.includes(patch.category)) {
+        nextCategory = patch.category;
+        lockCategory = true;
+      } else if (hasPersonalRuleOrHistory) {
+        nextCategory = personalMatch.category;
+      } else if (patch.category && allowedValues.includes(patch.category)) {
+        nextCategory = patch.category;
+        lockCategory = true;
+      } else if (personalMatch) {
+        nextCategory = personalMatch.category;
+      }
+
+      if (patch.date && (patch.date === today || patch.date === yesterday)) {
+        setShowDatePicker(false);
+      }
+      setCategoryTouched(lockCategory);
+      setFormData((previous) => ({
+        ...previous,
+        type: patch.type ?? previous.type,
+        amount: patch.amount ?? previous.amount,
+        description: patch.description ?? previous.description,
+        date: patch.date ?? previous.date,
+        ...(nextCategory ? { category: nextCategory } : {}),
+      }));
+      hapticSuccess();
+      if (!patch.amount && !formData.amount) notification.info(t("transactionModal.voiceIncomplete"));
+      else notification.success(t("transactionModal.voiceReview"));
+    } catch (error) {
+      const isPermission = error?.code === "microphonePermission" || error?.code === "speechPermission";
+      notification.error(t(isPermission ? "transactionModal.voicePermission" : "transactionModal.voiceError"));
+    } finally {
+      if (!session || voiceSessionRef.current === session) {
+        voiceSessionRef.current = null;
+        setVoicePhase(null);
+        setVoiceTranscript("");
+      }
     }
   };
 
@@ -297,7 +425,7 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
       : t(formData.type === "income" ? "transactionModal.addIncome" : "transactionModal.addExpense");
 
   const handleKeyDown = (event) => {
-    if ((event.metaKey || event.ctrlKey) && event.key === "Enter" && !submitting && formData.amount && formData.category) {
+    if ((event.metaKey || event.ctrlKey) && event.key === "Enter" && !submitting && !voicePhase && formData.amount && formData.category) {
       event.preventDefault();
       handleSubmit(event);
     }
@@ -449,10 +577,25 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
     </div>
   );
 
+  const showVoiceInput = voiceEnabled && Boolean(voiceSupport);
+  const voiceActive = Boolean(voicePhase);
+  const voicePanelId = `${idPrefix}-voice-panel`;
+  const voiceAction = showVoiceInput && (
+    <Button type="button" variant={voiceActive ? "default" : "outline"} className="min-h-11 shrink-0 gap-1.5 px-3"
+      disabled={scanning || submitting || voicePhase === "processing"}
+      aria-controls={voiceActive ? voicePanelId : undefined} aria-expanded={voiceActive} aria-pressed={voiceActive}
+      aria-busy={voicePhase === "processing"} onClick={handleVoiceToggle}>
+      {voicePhase === "processing"
+        ? <FiLoader className="shrink-0 motion-safe:animate-spin" aria-hidden="true" />
+        : <FiMic className={cn("shrink-0", voicePhase === "listening" && "motion-safe:animate-pulse")} aria-hidden="true" />}
+      {t("transactionModal.voice")}
+    </Button>
+  );
+
   const showReceiptSources = allowReceiptScan && (receiptSources?.camera || receiptSources?.photos) && formData.type === "expense";
   const receiptSourcesId = `${idPrefix}-receipt-sources`;
   const receiptAction = showReceiptSources && (
-    <Button type="button" variant="outline" className="min-h-11 shrink-0 gap-1.5 px-3" disabled={scanning || submitting}
+    <Button type="button" variant="outline" className="min-h-11 shrink-0 gap-1.5 px-3" disabled={scanning || submitting || voiceActive}
       aria-controls={receiptSourcesOpen ? receiptSourcesId : undefined} aria-expanded={receiptSourcesOpen} aria-busy={scanning}
       aria-label={t(scanning ? "ios:transactionModal.receiptScanning" : "ios:transactionModal.receipt")}
       onClick={() => setReceiptSourcesOpen((open) => !open)}>
@@ -472,13 +615,13 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
           category). */}
       <div ref={fieldsRef} onMouseDown={handleFieldsMouseDown} className={cn("flex-1 overflow-y-auto px-5 pb-6 pt-1 short:pb-4 split:grid split:grid-cols-2 split:grid-rows-[auto_1fr] split:items-start split:gap-x-8 split:gap-y-4 split:space-y-0", quickEntry ? "space-y-3" : "space-y-6 short:space-y-4")}>
         <div className={cn("split:col-start-1 split:row-start-1", quickEntry ? "space-y-3" : "space-y-6 short:space-y-4")}>
-        {!quickEntry && receiptAction && <div className="flex justify-end">{receiptAction}</div>}
+        {!quickEntry && (voiceAction || receiptAction) && <div className="flex flex-wrap justify-end gap-2">{voiceAction}{receiptAction}</div>}
         <div className={quickEntry ? "flex flex-wrap items-center gap-2" : undefined}>
         <div
           role="radiogroup"
           aria-label={t("transactionModal.type")}
           className={cn("segmented grid-cols-2", quickEntry && "min-w-0 flex-[1_1_10rem]")}
-          onKeyDown={(event) => !scanning && handleRadioKeyDown(event, ["expense", "income"], formData.type, (next) => setField("type", next))}
+          onKeyDown={(event) => !scanning && !voiceActive && handleRadioKeyDown(event, ["expense", "income"], formData.type, (next) => setField("type", next))}
         >
           {["expense", "income"].map((type) => (
             <button
@@ -486,15 +629,44 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
               type="button"
               role="radio"
               aria-checked={formData.type === type}
-              disabled={scanning}
+              disabled={scanning || voiceActive}
               onClick={() => setField("type", type)}
             >
               {type === "expense" ? t("transactionModal.expense") : t("transactionModal.income")}
             </button>
           ))}
         </div>
+        {quickEntry && voiceAction}
         {quickEntry && receiptAction}
         </div>
+        {voiceActive && (
+          <div id={voicePanelId} role="region" aria-label={t("transactionModal.voice")}
+            className="space-y-2.5 rounded-2xl border border-primary/30 bg-muted/60 p-3">
+            <div role="status" aria-live="polite" className="flex items-start gap-2.5 text-sm">
+              {voicePhase === "processing"
+                ? <FiLoader className="mt-0.5 h-4 w-4 shrink-0 text-primary motion-safe:animate-spin" aria-hidden="true" />
+                : <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-primary motion-safe:animate-pulse" aria-hidden="true" />}
+              <div className="min-w-0 flex-1 space-y-0.5">
+                <p className="font-semibold text-foreground">
+                  {t(voicePhase === "processing" ? "transactionModal.voiceProcessing" : "transactionModal.voiceListening")}
+                </p>
+                <p className="break-words text-[13px] text-muted-foreground" data-testid="voice-transcript">
+                  {voiceTranscript || t("transactionModal.voicePrompt")}
+                </p>
+              </div>
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="ghost" size="sm" onClick={handleVoiceCancel}>
+                {t("transactionModal.cancel")}
+              </Button>
+              {voicePhase === "listening" && (
+                <Button type="button" size="sm" onClick={() => voiceSessionRef.current?.stop()}>
+                  {t("transactionModal.voiceDone")}
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
         {showReceiptSources && receiptSourcesOpen && (
           <div id={receiptSourcesId} role="group" aria-label={t("ios:transactionModal.receipt")}
             className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.5rem),1fr))] gap-2 rounded-2xl bg-muted/60 p-2">
@@ -563,9 +735,9 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
         <fieldset className="space-y-3">
           <legend className={cn("text-sm font-bold", quickEntry ? "mb-1" : "mb-3 short:mb-2")}>{t("transactionModal.category")}</legend>
           {quickEntry && recentCategories.length > 0 && (
-            <div className="flex gap-1.5" role="group" aria-label={t("ios:transactionModal.recentCategories")}>
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("ios:transactionModal.recentCategories")}>
               {recentCategories.map(({ value, label }) => (
-                <button key={value} type="button" className="chip h-auto min-h-11 min-w-0 flex-[1_1_auto] px-1.5 py-1 text-center leading-tight [overflow-wrap:anywhere]"
+                <button key={value} type="button" className="chip h-auto min-h-11 max-w-full flex-[1_0_auto] break-normal px-3.5 py-2 text-center leading-tight"
                   aria-pressed={value === formData.category}
                   onClick={() => chooseCategory(value)}>
                   {label}
@@ -624,7 +796,7 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
           type="submit"
           size="lg"
           className="w-full short:w-auto short:min-w-0 short:flex-1 sm:w-auto sm:min-w-[14rem] sm:flex-none"
-          disabled={submitting || scanning || !formData.amount || !formData.category}
+          disabled={submitting || scanning || voiceActive || !formData.amount || !formData.category}
         >
           {submitting ? (isEdit ? t("transactionModal.saving") : t("transactionModal.adding")) : submitLabel}
         </Button>
@@ -642,6 +814,7 @@ TransactionForm.propTypes = {
   autoFocusAmount: PropTypes.bool,
   quickEntry: PropTypes.bool,
   allowReceiptScan: PropTypes.bool,
+  allowVoiceInput: PropTypes.bool,
   className: PropTypes.string,
 };
 

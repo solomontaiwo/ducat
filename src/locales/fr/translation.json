@@ -416,7 +416,16 @@
     "otherDate": "Autre date",
     "saveExpenseWithAmount": "Enregistrer la dépense de {{amount}}",
     "saveIncomeWithAmount": "Enregistrer le revenu de {{amount}}",
-    "suggested": "Suggérée"
+    "suggested": "Suggérée",
+    "voice": "Voix",
+    "voiceListening": "À l’écoute…",
+    "voicePrompt": "Dites le montant et la description, ex. « 12,50 pizza hier ».",
+    "voiceProcessing": "Analyse…",
+    "voiceDone": "Terminer",
+    "voiceReview": "Vérifiez les détails dictés avant d’enregistrer.",
+    "voiceIncomplete": "Certains détails manquent. Vérifiez les champs avant d’enregistrer.",
+    "voicePermission": "Autorisez le micro et la reconnaissance vocale pour dicter.",
+    "voiceError": "Échec de la dictée. Réessayez ou saisissez les détails."
   },
   "transactions": {
     "title": "Opérations",

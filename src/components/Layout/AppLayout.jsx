@@ -13,6 +13,7 @@ import { currentVault } from "../../services/vaultSession.js";
 import { useOnlineStatus } from "../../hooks/useOnlineStatus.js";
 import { isDesktop as isDesktopApp, isMobile as isMobileApp } from "../../platform/index.js";
 import { loadReceiptSources } from "../../platform/receiptSources.js";
+import { loadVoiceSupport } from "../../platform/voiceAvailability.js";
 import { prefersReducedMotion } from "../../platform/motion.js";
 import { isAppEntranceRunning } from "../../utils/appEntrance.js";
 import { whenAppActive } from "../../platform/appActivity.js";
@@ -158,10 +159,13 @@ const AppLayout = ({ children }) => {
   useEffect(() => {
     if (!showNavigation) return undefined;
     loadTransactionModal().catch(() => {});
-    if (!isMobileApp() || document.documentElement.dataset.host === "macos") return undefined;
-    // Warm VisionKit receipt-scanner availability after first paint so the
-    // first modal open does not trigger a native check or layout shift mid-animation.
-    const timer = window.setTimeout(() => { loadReceiptSources(); }, 150);
+    if (!isMobileApp()) return undefined;
+    // Warm native capabilities after first paint so the first modal open
+    // does not trigger a native check or layout shift mid-animation.
+    const timer = window.setTimeout(() => {
+      loadVoiceSupport();
+      if (document.documentElement.dataset.host !== "macos") loadReceiptSources();
+    }, 150);
     return () => window.clearTimeout(timer);
   }, [showNavigation]);
   // The local data is still opening (or failed to): nothing to write to yet.

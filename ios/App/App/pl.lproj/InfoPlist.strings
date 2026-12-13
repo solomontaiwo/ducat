@@ -5,3 +5,5 @@
 /* Face ID permission prompt. */
 "NSFaceIDUsageDescription" = "Użyj Face ID, aby chronić salda i transakcje oraz szybciej logować się do Ducat.";
 "NSCameraUsageDescription" = "Skanuj paragony, aby wstępnie wypełnić nowy wydatek w Ducat.";
+"NSMicrophoneUsageDescription" = "Podyktuj transakcję głosem, aby wstępnie wypełnić ją w Ducat.";
+"NSSpeechRecognitionUsageDescription" = "Przetwarza mowę na tekst, aby wstępnie wypełnić nową transakcję w Ducat.";

@@ -416,7 +416,16 @@
     "otherDate": "Outra data",
     "saveExpenseWithAmount": "Guardar despesa de {{amount}}",
     "saveIncomeWithAmount": "Guardar receita de {{amount}}",
-    "suggested": "Sugerida"
+    "suggested": "Sugerida",
+    "voice": "Voz",
+    "voiceListening": "A ouvir…",
+    "voicePrompt": "Diz o valor e a descrição, ex. «12,50 pizza ontem».",
+    "voiceProcessing": "A analisar…",
+    "voiceDone": "Concluir",
+    "voiceReview": "Confirma os dados ditados antes de guardar.",
+    "voiceIncomplete": "Faltam alguns dados. Confirma os campos antes de guardar.",
+    "voicePermission": "Permite o microfone e o reconhecimento de voz para ditar.",
+    "voiceError": "Falha no ditado. Tenta novamente ou introduz os dados."
   },
   "transactions": {
     "title": "Movimentos",

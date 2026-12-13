@@ -422,7 +422,16 @@
     "otherDate": "Inna data",
     "saveExpenseWithAmount": "Zapisz wydatek: {{amount}}",
     "saveIncomeWithAmount": "Zapisz przychód: {{amount}}",
-    "suggested": "Sugerowana"
+    "suggested": "Sugerowana",
+    "voice": "Głos",
+    "voiceListening": "Słucham…",
+    "voicePrompt": "Podaj kwotę i opis, np. „12,50 pizza wczoraj”.",
+    "voiceProcessing": "Przetwarzanie…",
+    "voiceDone": "Gotowe",
+    "voiceReview": "Sprawdź podyktowane dane przed zapisaniem.",
+    "voiceIncomplete": "Brakuje części danych. Sprawdź pola przed zapisaniem.",
+    "voicePermission": "Zezwól na mikrofon i rozpoznawanie mowy, aby dyktować.",
+    "voiceError": "Dyktowanie nie powiodło się. Spróbuj ponownie lub wpisz ręcznie."
   },
   "transactions": {
     "title": "Transakcje",

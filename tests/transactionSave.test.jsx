@@ -50,7 +50,11 @@ it("keeps the optional description accessible during quick entry and falls back 
   const description = screen.getByLabelText("transactionModal.description");
   expect(description.closest("details")).toBeNull();
   const choices = within(screen.getByRole("group", { name: "ios:transactionModal.recentCategories" }));
+  const group = screen.getByRole("group", { name: "ios:transactionModal.recentCategories" });
+  expect(group).toHaveClass("flex-wrap");
   const category = choices.getAllByRole("button")[1];
+  expect(category).toHaveClass("break-normal");
+  expect(category).not.toHaveClass("[overflow-wrap:anywhere]");
   fireEvent.click(category);
   fireEvent.submit(description.closest("form"));
   await waitFor(() => expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({

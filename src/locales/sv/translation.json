@@ -416,7 +416,16 @@
     "otherDate": "Annat datum",
     "saveExpenseWithAmount": "Spara utgift på {{amount}}",
     "saveIncomeWithAmount": "Spara inkomst på {{amount}}",
-    "suggested": "Föreslagen"
+    "suggested": "Föreslagen",
+    "voice": "Röst",
+    "voiceListening": "Lyssnar…",
+    "voicePrompt": "Säg belopp och beskrivning, t.ex. ”12,50 pizza igår”.",
+    "voiceProcessing": "Tolkar…",
+    "voiceDone": "Klar",
+    "voiceReview": "Kontrollera de dikterade uppgifterna innan du sparar.",
+    "voiceIncomplete": "Vissa uppgifter saknas. Kontrollera fälten innan du sparar.",
+    "voicePermission": "Tillåt mikrofon och taligenkänning för att diktera.",
+    "voiceError": "Röstinmatning misslyckades. Försök igen eller fyll i manuellt."
   },
   "transactions": {
     "title": "Transaktioner",

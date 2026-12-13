@@ -198,6 +198,7 @@ class MainViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(VaultPasskeyPlugin())
         bridge?.registerPluginInstance(SavedLoginPlugin())
         bridge?.registerPluginInstance(ReceiptScannerPlugin())
+        bridge?.registerPluginInstance(VoiceInputPlugin())
     }
 
     @available(iOS 17.0, *)

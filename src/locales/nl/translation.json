@@ -416,7 +416,16 @@
     "otherDate": "Andere datum",
     "saveExpenseWithAmount": "Uitgave van {{amount}} opslaan",
     "saveIncomeWithAmount": "Inkomsten van {{amount}} opslaan",
-    "suggested": "Voorgesteld"
+    "suggested": "Voorgesteld",
+    "voice": "Spraak",
+    "voiceListening": "Luisteren…",
+    "voicePrompt": "Zeg bedrag en omschrijving, bv. ‘12,50 pizza gisteren’.",
+    "voiceProcessing": "Verwerken…",
+    "voiceDone": "Klaar",
+    "voiceReview": "Controleer de ingesproken gegevens voor het opslaan.",
+    "voiceIncomplete": "Sommige gegevens ontbreken. Controleer de velden voor het opslaan.",
+    "voicePermission": "Geef toegang tot microfoon en spraakherkenning om in te spreken.",
+    "voiceError": "Spraakinvoer mislukt. Probeer opnieuw of vul handmatig in."
   },
   "transactions": {
     "title": "Transacties",
