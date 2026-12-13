@@ -1,20 +1,4 @@
 {
-  "wallet": {
-    "setup": "Înregistrează cheltuielile în euro în acest profil cu Scurtături.",
-    "currency": "Import suspendat. Este necesară o arhivă în euro.",
-    "guide": "Configurează automatizarea",
-    "install": "Deschide fișierul cu Scurtături și apasă Adaugă scurtătura. Dacă opțiunea lipsește, salvează-l în Fișiere și deschide-l de acolo.",
-    "import": "Importă scurtătura",
-    "choose": "Alege „Ducat Apple Pay” ca scurtătură și salvează. Doar pentru plăți în euro.",
-    "manual": "Configurare manuală",
-    "trigger": "În Scurtături, alege Automatizare → Tranzacție. Selectează cardul și Execută imediat.",
-    "action": "Creează scurtătura în această automatizare. Verifică dacă primește o tranzacție și adaugă „Înregistrează cheltuială Apple Pay” din Ducat.",
-    "amount": "Atinge Suma în euro → Selectați variabila → Intrare scurtătură. Atinge variabila albastră și alege Suma.",
-    "fields": "Repetă pentru Comerciant și alege comerciantul. În opțiuni poți scrie Revolut în Card. Salvează.",
-    "hint": "Dacă lipsește intrarea, verifică declanșatorul Tranzacție. Evită sumele fixe și opțiunea Întreabă de fiecare dată.",
-    "open": "Deschide Scurtături",
-    "unavailable": "Deschide Scurtături manual sau reinstalează aplicația."
-  },
   "transactionModal": {
     "recentCategories": "Categorii recente",
     "otherCategories": "Mai multe categorii",

@@ -44,12 +44,7 @@ const validateInput = (data) => {
   const dateKey = data.dateKey || coerceDateKey(data.date);
   if (!isDateKey(dateKey)) throw validationError("Invalid date key");
   if (data.type !== "income" && data.type !== "expense") throw validationError("Invalid type");
-  const payload = { amountMinor, currency, description, dateKey, category, type: data.type };
-  if (typeof data.paymentMethod === "string" && data.paymentMethod.length <= 100) {
-    payload.paymentMethod = data.paymentMethod;
-    if (Number.isFinite(Date.parse(data.walletCreatedAt))) payload.walletCreatedAt = data.walletCreatedAt;
-  }
-  return payload;
+  return { amountMinor, currency, description, dateKey, category, type: data.type };
 };
 
 const validateRecurring = (rule) => {
@@ -368,12 +363,11 @@ export const queuedItemToTransaction = (userId, item) => {
     amount: minorToMajor(payload.amountMinor),
     currency: payload.currency || DEFAULT_CURRENCY,
     description: payload.description,
-    ...(payload.paymentMethod && { paymentMethod: payload.paymentMethod }),
     category: payload.category,
     dateKey: payload.dateKey,
     date: dateKeyToDate(payload.dateKey),
     schemaVersion: 2,
-    createdAt: new Date(payload.walletCreatedAt || queuedAt),
+    createdAt: new Date(queuedAt),
     updatedAt: new Date(queuedAt),
     pendingSync: true,
     clientRequestId,

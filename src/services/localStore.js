@@ -1,4 +1,3 @@
-import { supportsWallet, walletInbox } from "../platform/wallet.js";
 import { localBackend } from "../utils/localArchive.js";
 import {
   createSeal, exportSealKey, isSealed, lockedError, openSeal, openSealWithKey, openSealedBackup, rewrapSeal,
@@ -322,7 +321,6 @@ const clearLocalSideValues = () => {
  * so the screens stop using it first.
  */
 export const deleteLocalData = async ({ onCleared } = {}) => {
-  if (supportsWallet()) await walletInbox(LOCAL_USER_ID, { purge: true });
   await localBackend().clear();
   setLocalModeEnabled(false);
   clearLocalSideValues();

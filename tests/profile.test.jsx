@@ -2,15 +2,6 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import WalletImport from "../src/components/Layout/WalletImport.jsx";
-import { walletInbox } from "../src/platform/wallet.js";
-
-vi.mock("../src/platform/wallet.js", () => ({
-  supportsWallet: () => mocks.wallet,
-  walletInbox: vi.fn(),
-  walletPlugin: () => ({ importWalletShortcut: mocks.importWalletShortcut, openShortcuts: mocks.openShortcuts, addListener: async () => ({ remove: () => {} }) }),
-}));
-
 const mocks = vi.hoisted(() => {
   const today = new Date();
   const tx = (id, type, category, amountMinor, monthsAgo, day = 27) => ({
@@ -39,9 +30,6 @@ const mocks = vi.hoisted(() => {
     enableBiometricLock: vi.fn(async () => true),
     disableBiometricLock: vi.fn(async () => true),
     mobile: false,
-    wallet: false,
-    importWalletShortcut: vi.fn(async () => ({ opened: true })),
-    openShortcuts: vi.fn(async () => ({ opened: true })),
     quickLogin: { available: false, configured: false },
     quickLoginStatus: vi.fn(),
     disableQuickLogin: vi.fn(async () => {}),
@@ -160,7 +148,6 @@ beforeEach(() => {
   mocks.savePreferences.mockResolvedValue(true);
   mocks.biometric = { biometricAvailable: false, biometricType: "none", biometricEnabled: false, systemAppLock: false };
   mocks.mobile = false;
-  mocks.wallet = false;
   mocks.quickLogin = { available: false, configured: false };
   mocks.quickLoginStatus.mockImplementation(async () => mocks.quickLogin);
   mocks.enableBiometricLock.mockResolvedValue(true);
@@ -562,51 +549,4 @@ it("keeps partial CSV results and retries only failed records with their origina
   await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent('"imported":3'));
   expect(mocks.addTransaction.mock.calls.slice(3).map(([item]) => item)).toEqual(initial.slice(1));
   expect(screen.queryByRole("button", { name: /csvImport.retryFailed/ })).toBeNull();
-});
-
-describe("Apple Pay import", () => {
-  it("shows setup on activation and opens Shortcuts from the guide", async () => {
-    mocks.wallet = true;
-    mocks.mobile = true;
-    walletInbox.mockResolvedValueOnce({ enabled: false }).mockResolvedValueOnce({ enabled: true });
-    render(<Profile />);
-    fireEvent.click(await screen.findByRole("switch", { name: "Apple Pay" }));
-    const guide = await screen.findByRole("dialog", { name: "ios:wallet.guide" });
-    expect(walletInbox).toHaveBeenCalledWith("u1", { enabled: true });
-    fireEvent.click(within(guide).getByRole("button", { name: "ios:wallet.import" }));
-    expect(mocks.importWalletShortcut).toHaveBeenCalledOnce();
-    expect(within(guide).getByText("ios:wallet.amount")).not.toBeVisible();
-    fireEvent.click(within(guide).getByText("ios:wallet.manual"));
-    expect(within(guide).getByText("ios:wallet.amount")).toBeVisible();
-    expect(within(guide).getByText("ios:wallet.hint")).toBeVisible();
-    fireEvent.click(within(guide).getByRole("button", { name: "ios:wallet.open" }));
-    expect(mocks.openShortcuts).toHaveBeenCalledOnce();
-  });
-
-  const payment = { id: "p1", description: "Esselunga", paymentMethod: "Apple Pay · Revolut", amountMinor: 1250, dateKey: "2026-12-10" };
-
-  it("uses the original request id and acknowledges only a successful save", async () => {
-    walletInbox.mockResolvedValue({ items: [payment] });
-    mocks.addTransaction.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
-    render(<WalletImport />);
-    await waitFor(() => expect(mocks.addTransaction).toHaveBeenCalledTimes(1));
-    expect(walletInbox).toHaveBeenCalledTimes(1);
-    window.dispatchEvent(new Event("ducat:app-active"));
-    await waitFor(() => expect(walletInbox).toHaveBeenCalledWith("u1", { ack: "p1" }));
-    expect(mocks.addTransaction).toHaveBeenNthCalledWith(2, {
-      clientRequestId: "p1", description: payment.description, paymentMethod: payment.paymentMethod, amountMinor: 1250,
-      dateKey: payment.dateKey, currency: "EUR", category: "supermercato", type: "expense",
-    }, { silent: true });
-  });
-
-  it("leaves queued euro payments untouched in a different currency", () => {
-    const previous = mocks.preferences.currency;
-    try {
-      mocks.preferences.currency = "USD";
-      render(<WalletImport />);
-      expect(walletInbox).not.toHaveBeenCalled();
-    } finally {
-      mocks.preferences.currency = previous;
-    }
-  });
 });
