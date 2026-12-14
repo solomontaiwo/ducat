@@ -136,6 +136,19 @@
   .dialog-overlay-full-sheet[data-state="closed"] {
     animation: dialog-overlay-out 140ms ease-in 40ms both;
   }
+  /* Bottom sheets are dragged by finger: a flat dim, like a native sheet.
+     A full-screen backdrop-filter would be recomputed on every frame while
+     the sheet moves and the overlay fades with it. */
+  :root .dialog-overlay.dialog-overlay-bottom-sheet {
+    background: hsl(var(--foreground) / 0.36);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  :root.dark .dialog-overlay.dialog-overlay-bottom-sheet { background: rgb(0 0 0 / 0.62); }
+  @media (prefers-reduced-transparency: reduce) {
+    :root .dialog-overlay.dialog-overlay-bottom-sheet { background: hsl(var(--foreground) / 0.45); }
+    :root.dark .dialog-overlay.dialog-overlay-bottom-sheet { background: rgb(0 0 0 / 0.7); }
+  }
   .dialog-place-sheet {
     background: hsl(var(--background));
     box-shadow: none;
@@ -143,9 +156,8 @@
     backdrop-filter: none;
     contain: layout style paint;
   }
-  /* Bottom sheets sit over an already-blurred overlay: avoiding a second
-     stacked backdrop-filter keeps slide-in and drag-to-dismiss smooth on
-     low-end GPUs. */
+  /* A solid bottom sheet: no backdrop-filter to recompute while it slides
+     in or is dragged away. */
   .dialog-place-bottom {
     background: hsl(var(--card));
     -webkit-backdrop-filter: none;
