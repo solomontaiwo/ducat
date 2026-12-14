@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, describe, expect, it, vi } from "vitest";
 import TransactionForm from "../src/components/Transaction/TransactionForm.jsx";
 import TransactionModal from "../src/components/Transaction/TransactionModal.jsx";
+import { VoiceLanguageSheet } from "../src/components/Profile/LanguageSheet.jsx";
 import { parseVoiceTransaction, sanitizeVoiceDraft } from "../src/utils/voiceTransaction.js";
 import { getVoiceSupport, resolveSpeechLocale, startVoiceSession } from "../src/platform/voiceInput.js";
 
@@ -17,6 +18,8 @@ const mocks = vi.hoisted(() => ({
   notification: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
   history: [],
   preferences: {},
+  savePreferences: vi.fn(async () => true),
+  language: "it",
   t: (key) => key,
 }));
 
@@ -29,9 +32,9 @@ vi.mock("@capacitor/core", async (importOriginal) => {
 });
 
 vi.mock("../src/utils/notificationUtils.jsx", () => ({ useNotification: () => mocks.notification }));
-vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: mocks.t, i18n: { language: "it" } }) }));
+vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: mocks.t, i18n: { language: mocks.language } }) }));
 vi.mock("../src/context/PlanningProvider.jsx", () => ({
-  usePlanning: () => ({ preferences: mocks.preferences, ready: true }),
+  usePlanning: () => ({ preferences: mocks.preferences, ready: true, savePreferences: mocks.savePreferences }),
 }));
 vi.mock("../src/context/UnifiedTransactionProvider.jsx", () => ({
   useUnifiedTransactions: () => ({ transactions: mocks.history }),
@@ -65,6 +68,7 @@ afterEach(() => {
   cleanup();
   mocks.history = [];
   mocks.preferences = {};
+  mocks.language = "it";
   vi.clearAllMocks();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -362,5 +366,60 @@ describe("TransactionForm voice dictation UI", () => {
     nativePlugin.listen.mockRejectedValueOnce(Object.assign(new Error("Denied"), { code: "microphonePermission" }));
     fireEvent.click(screen.getByRole("button", { name: "transactionModal.voice" }));
     await waitFor(() => expect(mocks.notification.error).toHaveBeenCalledWith("transactionModal.voicePermission"));
+  });
+
+  it("uses the configured voiceLanguage override and lets the user switch dictation language mid-session", async () => {
+    mocks.language = "en";
+    mocks.preferences = { voiceLanguage: "it" };
+    const startedInstances = [];
+    class FakeSpeechRecognition {
+      constructor() {
+        startedInstances.push(this);
+      }
+      start() {
+        this.onstart?.();
+      }
+      stop() {
+        this.onend?.();
+      }
+      abort() {
+        this.onerror?.({ error: "aborted" });
+      }
+    }
+    vi.stubGlobal("SpeechRecognition", FakeSpeechRecognition);
+
+    render(<TransactionForm onSubmit={vi.fn(async () => true)} />);
+    fireEvent.click(screen.getByRole("button", { name: "transactionModal.voice" }));
+
+    await waitFor(() => expect(startedInstances).toHaveLength(1));
+    expect(startedInstances[0].lang).toMatch(/^it-/i);
+
+    const picker = screen.getByTestId("voice-language-select");
+    expect(picker).toHaveValue("it");
+
+    // Switch dictation language to Spanish mid-session: restarts recognition & saves preference
+    fireEvent.change(picker, { target: { value: "es" } });
+    await waitFor(() => expect(startedInstances).toHaveLength(2));
+    expect(startedInstances[1].lang).toMatch(/^es-/i);
+    expect(mocks.savePreferences).toHaveBeenCalledWith({ voiceLanguage: "es" }, { silent: true });
+
+    act(() => {
+      startedInstances[1].onresult({ results: [[{ transcript: "20 euros taxi" }]] });
+    });
+    fireEvent.click(screen.getByRole("button", { name: "transactionModal.voiceDone" }));
+    await waitFor(() => expect(screen.getByLabelText("transactionModal.amount")).toHaveValue("20"));
+  });
+
+  it("allows selecting a dedicated voice language or falling back to the app language in VoiceLanguageSheet", async () => {
+    mocks.language = "en";
+    mocks.preferences = { voiceLanguage: null };
+    const onClose = vi.fn();
+
+    render(<VoiceLanguageSheet open onClose={onClose} />);
+    expect(screen.getByTestId("voice-language-auto")).toHaveAttribute("aria-checked", "true");
+
+    fireEvent.click(screen.getByTestId("voice-language-it"));
+    await waitFor(() => expect(mocks.savePreferences).toHaveBeenCalledWith({ voiceLanguage: "it" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

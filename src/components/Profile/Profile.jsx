@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { differenceInCalendarDays, format } from "date-fns";
 import { dateLocale, datePattern } from "../../utils/dateLocale.js";
 import {
-  FiBell, FiCalendar, FiDatabase, FiDownload, FiEdit2, FiEyeOff, FiFileText, FiGlobe, FiGrid, FiKey, FiLock, FiLogIn, FiMail, FiMessageSquare, FiMoon, FiPlusCircle,
+  FiBell, FiCalendar, FiDatabase, FiDownload, FiEdit2, FiEyeOff, FiFileText, FiGlobe, FiGrid, FiKey, FiLock, FiLogIn, FiMail, FiMessageSquare, FiMic, FiMoon, FiPlusCircle,
   FiFlag, FiRepeat, FiShield, FiSmartphone, FiStar, FiTarget, FiTrash2, FiUpload, FiUserPlus, FiZap,
 } from "react-icons/fi";
 import { CategoryRulesSheet, FavoritesSheet } from "./ListSheets.jsx";
@@ -39,7 +39,7 @@ import "../../utils/recoveryTranslations.js";
 import { LOCAL_USER } from "../../utils/localMode.js";
 import { switchLanguage } from "../../utils/loadLanguage.js";
 import { LANGUAGES, normalizeLanguage } from "../../utils/language.js";
-import { LanguageSheet } from "./LanguageSheet.jsx";
+import { LanguageSheet, VoiceLanguageSheet } from "./LanguageSheet.jsx";
 import { useAppDownloads } from "../../utils/appDownloads.js";
 import { useInstallPrompt } from "../../utils/installPrompt.js";
 import { useCategories } from "../../utils/categories.jsx";
@@ -631,6 +631,17 @@ const Profile = () => {
               testId="row-language"
             />
             <SettingsRow
+              icon={FiMic}
+              title={t("profile.voiceLanguage")}
+              subtitle={
+                preferences.voiceLanguage
+                  ? LANGUAGES.find(({ code }) => code === preferences.voiceLanguage)?.name
+                  : t("profile.voiceLanguageSameAsApp")
+              }
+              onClick={() => setSheet("voiceLanguage")}
+              testId="row-voice-language"
+            />
+            <SettingsRow
               icon={CurrencyGlyph}
               tone="green"
               title={t("profilePage.currency.title")}
@@ -877,6 +888,7 @@ const Profile = () => {
       <MonthStartSheet open={sheet === "monthStart"} onClose={close} />
       <CurrencySheet open={sheet === "currency"} onClose={close} />
       <LanguageSheet open={sheet === "language"} onClose={close} onSelect={changeLanguage} />
+      <VoiceLanguageSheet open={sheet === "voiceLanguage"} onClose={close} />
       <QuickAddSheet open={sheet === "quickAdd"} onClose={close} />
       <FavoritesSheet open={sheet === "favorites"} onClose={close} />
       <CategoryRulesSheet open={sheet === "categoryRules"} onClose={close} />

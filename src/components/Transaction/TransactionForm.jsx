@@ -21,6 +21,7 @@ import { usePreferenceList } from "../../hooks/usePreferenceList.js";
 import { addFavorite, removeFavorite, sameFavorite } from "../../utils/favorites.js";
 import { useCategories } from "../../utils/categories.jsx";
 import { suggestCategory } from "../../utils/categorySuggest.js";
+import { LANGUAGES, normalizeLanguage } from "../../utils/language.js";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import Switch from "../ui/switch";
@@ -44,7 +45,7 @@ const yesterdayDateKey = () => format(subDays(new Date(), 1), DATE_KEY_FORMAT);
 const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPrefix = "transaction", autoFocusAmount = false, quickEntry = false, allowReceiptScan = false, allowVoiceInput, className }) => {
   const isEdit = !!transaction;
   const voiceEnabled = allowVoiceInput ?? !isEdit;
-  const { preferences, ready: planningReady } = usePlanning();
+  const { preferences, ready: planningReady, savePreferences } = usePlanning();
   const notification = useNotification();
   const compactAmount = useMediaQuery({ maxWidth: 767, maxHeight: 740 });
   const { t, i18n } = useTranslation();
@@ -57,7 +58,10 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
   const [voiceSupport, setVoiceSupport] = useState(() => (voiceEnabled ? getCachedVoiceSupport() : null));
   const [voicePhase, setVoicePhase] = useState(null);
   const [voiceTranscript, setVoiceTranscript] = useState("");
+  const [voiceLanguageOverride, setVoiceLanguageOverride] = useState(null);
   const voiceSessionRef = useRef(null);
+  const voiceRunIdRef = useRef(0);
+  const voiceLanguage = voiceLanguageOverride || preferences?.voiceLanguage || normalizeLanguage(i18n.language);
   const amountInputRef = useRef(null);
   const fieldsRef = useRef(null);
   const {
@@ -119,6 +123,7 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
   }, [voiceEnabled]);
 
   useEffect(() => () => {
+    voiceRunIdRef.current += 1;
     voiceSessionRef.current?.cancel();
     voiceSessionRef.current = null;
   }, []);
@@ -159,6 +164,7 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
   useEffect(() => {
     if (firstKeyRef.current === transactionKey) return;
     firstKeyRef.current = transactionKey;
+    voiceRunIdRef.current += 1;
     voiceSessionRef.current?.cancel();
     voiceSessionRef.current = null;
     setVoicePhase(null);
@@ -258,37 +264,39 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
   };
 
   const handleVoiceCancel = () => {
+    voiceRunIdRef.current += 1;
     voiceSessionRef.current?.cancel();
     voiceSessionRef.current = null;
     setVoicePhase(null);
     setVoiceTranscript("");
   };
 
-  const handleVoiceToggle = async () => {
-    if (voicePhase === "listening") {
-      voiceSessionRef.current?.stop();
-      return;
-    }
-    if (voicePhase || scanning || submitting) return;
+  const beginVoiceSession = async (languageCode) => {
+    const runId = voiceRunIdRef.current + 1;
+    voiceRunIdRef.current = runId;
     setReceiptSourcesOpen(false);
-    hapticTap();
     setVoiceTranscript("");
     setVoicePhase("listening");
     let session = null;
     try {
       const { startVoiceSession } = await import("../../platform/voiceInput.js");
+      if (voiceRunIdRef.current !== runId) return;
       session = startVoiceSession({
-        language: i18n.language,
+        language: languageCode,
         today,
         expenseCategories: visibleExpenseCategories,
         incomeCategories: visibleIncomeCategories,
         preferNative: Boolean(voiceSupport?.native),
-        onPartial: (text) => setVoiceTranscript(text),
-        onState: (status) => setVoicePhase(status === "processing" ? "processing" : "listening"),
+        onPartial: (text) => {
+          if (voiceRunIdRef.current === runId) setVoiceTranscript(text);
+        },
+        onState: (status) => {
+          if (voiceRunIdRef.current === runId) setVoicePhase(status === "processing" ? "processing" : "listening");
+        },
       });
       voiceSessionRef.current = session;
       const response = await session.result;
-      if (!response) return;
+      if (!response || voiceRunIdRef.current !== runId) return;
       const patch = response.draft || {};
       const hasFields = Boolean(patch.amount || patch.description || patch.category || patch.date || patch.type);
       if (!response.transcript || !hasFields) {
@@ -340,14 +348,39 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
       if (!patch.amount && !formData.amount) notification.info(t("transactionModal.voiceIncomplete"));
       else notification.success(t("transactionModal.voiceReview"));
     } catch (error) {
+      if (voiceRunIdRef.current !== runId) return;
       const isPermission = error?.code === "microphonePermission" || error?.code === "speechPermission";
       notification.error(t(isPermission ? "transactionModal.voicePermission" : "transactionModal.voiceError"));
     } finally {
-      if (!session || voiceSessionRef.current === session) {
+      if (voiceRunIdRef.current === runId) {
         voiceSessionRef.current = null;
         setVoicePhase(null);
         setVoiceTranscript("");
       }
+    }
+  };
+
+  const handleVoiceToggle = () => {
+    if (voicePhase === "listening") {
+      voiceSessionRef.current?.stop();
+      return;
+    }
+    if (voicePhase || scanning || submitting) return;
+    hapticTap();
+    beginVoiceSession(voiceLanguage);
+  };
+
+  const handleVoiceLanguageChange = async (event) => {
+    const nextLanguage = normalizeLanguage(event.target.value);
+    if (nextLanguage === voiceLanguage) return;
+    setVoiceLanguageOverride(nextLanguage);
+    savePreferences?.({ voiceLanguage: nextLanguage }, { silent: true })?.catch?.(() => {});
+    if (voicePhase === "listening") {
+      const previous = voiceSessionRef.current;
+      voiceSessionRef.current = null;
+      voiceRunIdRef.current += 1;
+      await previous?.cancel?.();
+      beginVoiceSession(nextLanguage);
     }
   };
 
@@ -655,15 +688,29 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
                 </p>
               </div>
             </div>
-            <div className="flex justify-end gap-2">
-              <Button type="button" variant="ghost" size="sm" onClick={handleVoiceCancel}>
-                {t("transactionModal.cancel")}
-              </Button>
-              {voicePhase === "listening" && (
-                <Button type="button" size="sm" onClick={() => voiceSessionRef.current?.stop()}>
-                  {t("transactionModal.voiceDone")}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <select
+                aria-label={t("profile.voiceLanguage")}
+                data-testid="voice-language-select"
+                value={voiceLanguage}
+                disabled={voicePhase === "processing"}
+                onChange={handleVoiceLanguageChange}
+                className="min-h-9 max-w-[10.5rem] rounded-xl border border-input bg-card px-2.5 text-xs font-semibold text-foreground outline-none transition hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+              >
+                {LANGUAGES.map(({ code, name }) => (
+                  <option key={code} value={code} lang={code}>{name}</option>
+                ))}
+              </select>
+              <div className="flex items-center gap-2">
+                <Button type="button" variant="ghost" size="sm" onClick={handleVoiceCancel}>
+                  {t("transactionModal.cancel")}
                 </Button>
-              )}
+                {voicePhase === "listening" && (
+                  <Button type="button" size="sm" onClick={() => voiceSessionRef.current?.stop()}>
+                    {t("transactionModal.voiceDone")}
+                  </Button>
+                )}
+              </div>
             </div>
           </div>
         )}

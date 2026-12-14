@@ -1,4 +1,5 @@
 import { DEFAULT_CURRENCY, isSupportedCurrency } from "./currency.js";
+import { SUPPORTED_LANGUAGES } from "./language.js";
 import { MAX_AMOUNT_MINOR } from "./money.js";
 
 /** Saved movements reused with one tap ("coffee 1.30", "fuel 50"). */
@@ -23,6 +24,8 @@ export const DEFAULT_PREFERENCES = Object.freeze({
   lastBackupAt: null,
   // Accounts created before the currency setting keep their data in euro.
   currency: DEFAULT_CURRENCY,
+  // null follows the interface language; a supported code overrides dictation language.
+  voiceLanguage: null,
   favorites: [],
   categoryRules: [],
   goals: [],
@@ -87,6 +90,9 @@ export const normalizePreferences = (raw = {}) => {
   const currency = typeof source.currency === "string" && isSupportedCurrency(source.currency)
     ? source.currency
     : DEFAULT_PREFERENCES.currency;
+  const voiceLanguage = typeof source.voiceLanguage === "string" && SUPPORTED_LANGUAGES.includes(source.voiceLanguage)
+    ? source.voiceLanguage
+    : DEFAULT_PREFERENCES.voiceLanguage;
 
   return {
     monthStartDay,
@@ -97,6 +103,7 @@ export const normalizePreferences = (raw = {}) => {
     categoryOrder,
     lastBackupAt,
     currency,
+    voiceLanguage,
     favorites: validList(source.favorites, isValidFavorite, MAX_FAVORITES),
     categoryRules: validList(source.categoryRules, isValidCategoryRule, MAX_CATEGORY_RULES),
     goals: validList(source.goals, isValidGoal, MAX_GOALS),
