@@ -3,7 +3,7 @@ import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { subscribeNativeNavigation, updateNativeNavigation } from "../../platform/nativeNavigation.js";
 import { isNativeTabPath } from "../../router/tabs.js";
-import { closeTopDialog, useAnyDialogOpen } from "../ui/dialogStack.js";
+import { closeTopDialog, getTopDialogAction, useAnyDialogOpen, useTopDialogAction } from "../ui/dialogStack.js";
 
 /**
  * Keeps the native iOS tab bar (bottom bar on iPhone, vertical bar on the
@@ -16,6 +16,7 @@ const NativeNavigationBridge = ({ onAvailabilityChange, visible, layout, path, a
   // Keeping this subscription here avoids re-rendering AppLayout on dialog transitions.
   const anyDialogOpen = useAnyDialogOpen();
   const effectiveVisible = Boolean(visible && !anyDialogOpen);
+  const dialogAction = useTopDialogAction();
   // Listeners are registered once and read the latest callbacks through refs.
   const callbacks = useRef({ onAvailabilityChange, onNavigate, onAdd, onQuickActions, path, profilePath });
   callbacks.current = { onAvailabilityChange, onNavigate, onAdd, onQuickActions, path, profilePath };
@@ -41,6 +42,7 @@ const NativeNavigationBridge = ({ onAvailabilityChange, visible, layout, path, a
       }
     },
     onModalClose: () => { closeTopDialog(); },
+    onReceipt: (source) => getTopDialogAction()?.onSelect(source),
   }), []);
 
   // The last state sent, to hide the bar when this bridge unmounts (signing
@@ -49,7 +51,7 @@ const NativeNavigationBridge = ({ onAvailabilityChange, visible, layout, path, a
   const lastStateRef = useRef(null);
   useEffect(() => () => {
     if (lastStateRef.current?.visible || lastStateRef.current?.modalOpen) {
-      updateNativeNavigation({ ...lastStateRef.current, visible: false, modalOpen: false });
+      updateNativeNavigation({ ...lastStateRef.current, visible: false, modalOpen: false, receipt: undefined });
     }
   }, []);
 
@@ -72,11 +74,19 @@ const NativeNavigationBridge = ({ onAvailabilityChange, visible, layout, path, a
         add: t("navbar.add"),
         hideKeyboard: t("navbar.hideKeyboard"),
         close: t("common.close"),
+        ...(dialogAction && {
+          receipt: t(dialogAction.busy ? "ios:transactionModal.receiptScanning" : "ios:transactionModal.receipt"),
+          scanReceipt: t("ios:transactionModal.scanReceipt"),
+          chooseReceiptPhoto: t("ios:transactionModal.chooseReceiptPhoto"),
+        }),
       },
+      ...(dialogAction && {
+        receipt: { camera: dialogAction.camera, photos: dialogAction.photos, busy: dialogAction.busy, enabled: dialogAction.enabled },
+      }),
     };
     lastStateRef.current = state;
     updateNativeNavigation(state);
-  }, [effectiveVisible, anyDialogOpen, layout, path, addEnabled, profilePath, t]);
+  }, [effectiveVisible, anyDialogOpen, dialogAction, layout, path, addEnabled, profilePath, t]);
 
   return null;
 };

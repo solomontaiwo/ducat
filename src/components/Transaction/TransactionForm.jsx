@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { format, subDays } from "date-fns";
@@ -25,6 +25,7 @@ import { LANGUAGES, normalizeLanguage } from "../../utils/language.js";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import Switch from "../ui/switch";
+import { DialogEntryContext, setDialogAction, useNativeDialogControls } from "../ui/dialogStack.js";
 import { hapticSuccess, hapticTap } from "../../platform/haptics.js";
 import { dismissKeyboardOnEnter } from "../../platform/native.js";
 import { isMobile } from "../../platform/index.js";
@@ -55,6 +56,9 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
   const [receiptSources, setReceiptSources] = useState(() => (allowReceiptScan ? getCachedReceiptSources() : null));
   const [receiptSourcesOpen, setReceiptSourcesOpen] = useState(false);
   const [scanning, setScanning] = useState(false);
+  const dialogEntry = useContext(DialogEntryContext);
+  const nativeDialogControls = useNativeDialogControls();
+  const scanReceiptRef = useRef(null);
   const [voiceSupport, setVoiceSupport] = useState(() => (voiceEnabled ? getCachedVoiceSupport() : null));
   const [voicePhase, setVoicePhase] = useState(null);
   const [voiceTranscript, setVoiceTranscript] = useState("");
@@ -262,6 +266,23 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
       setScanning(false);
     }
   };
+
+  scanReceiptRef.current = handleScanReceipt;
+  const offersReceipt = Boolean(nativeDialogControls && dialogEntry && allowReceiptScan && formData.type === "expense");
+  const hasCamera = Boolean(receiptSources?.camera);
+  const hasPhotos = Boolean(receiptSources?.photos);
+  const receiptBlocked = submitting || Boolean(voicePhase);
+  useEffect(() => {
+    if (!offersReceipt || (!hasCamera && !hasPhotos)) return undefined;
+    setDialogAction(dialogEntry, {
+      camera: hasCamera,
+      photos: hasPhotos,
+      busy: scanning,
+      enabled: !scanning && !receiptBlocked,
+      onSelect: (source) => scanReceiptRef.current?.(source),
+    });
+    return () => setDialogAction(dialogEntry, null);
+  }, [offersReceipt, dialogEntry, hasCamera, hasPhotos, scanning, receiptBlocked]);
 
   const handleVoiceCancel = () => {
     voiceRunIdRef.current += 1;
@@ -627,7 +648,10 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
 
   const showReceiptSources = allowReceiptScan && (receiptSources?.camera || receiptSources?.photos) && formData.type === "expense";
   const receiptSourcesId = `${idPrefix}-receipt-sources`;
-  const receiptAction = showReceiptSources && (
+  // With the iPhone Duo vertical bar the receipt button sits there, next to the
+  // close button, instead of taking a row of the form.
+  const receiptInVerticalBar = Boolean(showReceiptSources && nativeDialogControls && dialogEntry);
+  const receiptAction = showReceiptSources && !receiptInVerticalBar && (
     <Button type="button" variant="outline" className="min-h-11 shrink-0 gap-1.5 px-3" disabled={scanning || submitting || voiceActive}
       aria-controls={receiptSourcesOpen ? receiptSourcesId : undefined} aria-expanded={receiptSourcesOpen} aria-busy={scanning}
       aria-label={t(scanning ? "ios:transactionModal.receiptScanning" : "ios:transactionModal.receipt")}
@@ -714,7 +738,7 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
             </div>
           </div>
         )}
-        {showReceiptSources && receiptSourcesOpen && (
+        {showReceiptSources && !receiptInVerticalBar && receiptSourcesOpen && (
           <div id={receiptSourcesId} role="group" aria-label={t("ios:transactionModal.receipt")}
             className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.5rem),1fr))] gap-2 rounded-2xl bg-muted/60 p-2">
             {receiptSources.camera && (

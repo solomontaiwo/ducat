@@ -82,6 +82,9 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
     private var profileIsDestination = true
     /// True while a dialog or sheet is open in the web app.
     private var modalOpen = false
+    /// The receipt scan offered by the topmost dialog (the new-transaction
+    /// form), or nil when that dialog has none.
+    private var receipt: ReceiptAction?
     /// Localized titles sent by the web app, keyed by tab identifier.
     private var tabTitles: [String: String] = [:]
     /// Last profile SF Symbol name applied, to avoid redundant icon rebuilds.
@@ -144,6 +147,31 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         button.alpha = 0
         return button
     }()
+
+    /// Scans a receipt from the vertical bar (iPhone Duo), above the close
+    /// button, so the transaction form does not give up a row for it.
+    private lazy var receiptButton: UIButton = {
+        let button = UIButton(configuration: Self.receiptConfiguration(), primaryAction: nil)
+        button.showsLargeContentViewer = true
+        button.isHidden = true
+        button.alpha = 0
+        return button
+    }()
+
+    private static func receiptConfiguration() -> UIButton.Configuration {
+        var configuration = UIButton.Configuration.glass()
+        configuration.image = UIImage(
+            systemName: "doc.viewfinder",
+            withConfiguration: UIImage.SymbolConfiguration(pointSize: 17, weight: .semibold)
+        )
+        configuration.cornerStyle = .capsule
+        return configuration
+    }
+
+    /// The column's floating buttons, which are not part of the tab bar chrome.
+    private func isFloatingButton(_ view: UIView) -> Bool {
+        view === keyboardDismissButton || view === modalCloseButton || view === receiptButton
+    }
 
     private static let verticalBarButtonSize: CGFloat = 44
     private static let modalCloseButtonSize: CGFloat = 50
@@ -216,6 +244,7 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         view.addGestureRecognizer(addLongPress)
         view.addSubview(keyboardDismissButton)
         view.addSubview(modalCloseButton)
+        view.addSubview(receiptButton)
         observeKeyboard()
         if #available(iOS 27.1, *) {
             registerForTraitChanges(UITraitCollection.systemTraitsAffectingVerticalBarEdge) { (controller: NativeTabBarController, _) in
@@ -295,7 +324,7 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
     /// Applies the state sent by the web app: whether its navigation is showing
     /// (signed in or in local mode, no modal open), whether a modal is open, the current
     /// page, whether a movement can be added, and the translated labels.
-    func apply(visible: Bool, modalOpen: Bool, path: String?, addEnabled: Bool, sidebar: Bool, profileMode: String, labels: [String: String]) {
+    func apply(visible: Bool, modalOpen: Bool, path: String?, addEnabled: Bool, sidebar: Bool, profileMode: String, receipt: ReceiptAction?, labels: [String: String]) {
         var titlesChanged = false
         for identifier in Self.allDestinations.map(\.identifier) + [Self.profileIdentifier, Self.addIdentifier] {
             if let label = labels[identifier], !label.isEmpty, tabTitles[identifier] != label {
@@ -324,9 +353,45 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         if let path { currentPath = path }
         profileIsDestination = profileMode == "account"
         self.modalOpen = modalOpen
+        self.receipt = receipt
+        updateReceiptButton(labels: labels)
         webWantsBar = visible
         webUsesSidebar = sidebar
         refreshVisibility(forceTabRebuild: symbolChanged || titlesChanged)
+    }
+
+    /// Tapping the button opens a menu when the receipt can come from both the
+    /// camera and the photo library, and acts right away when there is one.
+    private func updateReceiptButton(labels: [String: String]) {
+        guard let receipt else { return }
+        var sources: [(source: String, title: String, symbol: String)] = []
+        if receipt.camera { sources.append(("camera", labels["scanReceipt"] ?? "Scan receipt", "camera")) }
+        if receipt.photos { sources.append(("photos", labels["chooseReceiptPhoto"] ?? "Choose photo", "photo")) }
+        let actions = sources.map { item in
+            UIAction(title: item.title, image: UIImage(systemName: item.symbol)) { _ in
+                NativeNavigationPlugin.emit("receiptRequested", ["source": item.source])
+            }
+        }
+        receiptButton.removeTarget(self, action: #selector(requestReceipt), for: .touchUpInside)
+        if actions.count > 1 {
+            receiptButton.menu = UIMenu(children: actions)
+            receiptButton.showsMenuAsPrimaryAction = true
+        } else {
+            receiptButton.menu = nil
+            receiptButton.showsMenuAsPrimaryAction = false
+            receiptButton.addTarget(self, action: #selector(requestReceipt), for: .touchUpInside)
+        }
+        var configuration = Self.receiptConfiguration()
+        configuration.showsActivityIndicator = receipt.busy
+        receiptButton.configuration = configuration
+        receiptButton.isEnabled = receipt.enabled
+        receiptButton.accessibilityLabel = labels["receipt"] ?? "Receipt"
+        receiptButton.largeContentTitle = receiptButton.accessibilityLabel
+    }
+
+    @objc private func requestReceipt() {
+        guard let receipt else { return }
+        NativeNavigationPlugin.emit("receiptRequested", ["source": receipt.camera ? "camera" : "photos"])
     }
 
     private func refreshVisibility(forceTabRebuild: Bool = false) {
@@ -410,7 +475,7 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
     private func barChromeViews() -> [UIView] {
         let contentView = content.viewIfLoaded
         return view.subviews.filter { subview in
-            guard subview !== keyboardDismissButton, subview !== modalCloseButton else { return false }
+            guard !isFloatingButton(subview) else { return false }
             if let contentView, contentView === subview || contentView.isDescendant(of: subview) { return false }
             return true
         }
@@ -498,7 +563,7 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         guard chrome.allSatisfy({ $0.transform.isIdentity && $0.alpha > 0.99 }) else { return }
         var best: CGRect?
         func visit(_ subview: UIView) {
-            guard subview !== content.view, subview !== keyboardDismissButton, subview !== modalCloseButton,
+            guard subview !== content.view, !isFloatingButton(subview),
                   !subview.isHidden, subview.alpha > 0.01 else { return }
             let frame = view.convert(subview.bounds, from: subview)
             let isButtonSized = frame.width >= 44 && frame.width <= 60 && frame.height >= 44 && frame.height <= 60
@@ -661,7 +726,7 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
     private func topOfBarControls(in column: CGRect) -> CGFloat? {
         var top: CGFloat?
         func visit(_ subview: UIView) {
-            guard subview !== content.view, subview !== keyboardDismissButton, subview !== modalCloseButton,
+            guard subview !== content.view, !isFloatingButton(subview),
                   !subview.isHidden, subview.alpha > 0.01 else { return }
             let frame = view.convert(subview.bounds, from: subview)
             if frame.width > 0, frame.height > 0, frame.height < column.height * 0.8, frame.intersects(column) {
@@ -752,6 +817,10 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         let closeFrame = column.flatMap { modalCloseButtonFrame(in: $0, keyboardButtonFrame: keyboardFrame) }
         applyFloatingButton(keyboardDismissButton, frame: keyboardFrame, animated: animated, rotateMorph: false)
         applyFloatingButton(modalCloseButton, frame: closeFrame, animated: animated, rotateMorph: true)
+        let receiptFrame = column.flatMap { column in
+            closeFrame.flatMap { receiptButtonFrame(in: column, above: $0, typing: keyboardFrame != nil) }
+        }
+        applyFloatingButton(receiptButton, frame: receiptFrame, animated: animated)
     }
 
     private func isVerticalBarOnRight() -> Bool {
@@ -829,6 +898,16 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         return CGRect(x: centerX - size / 2, y: top, width: size, height: size)
     }
 
+    /// Directly above the close button, or nil when the dialog has no receipt
+    /// scan or the column has no room left below the status bar.
+    private func receiptButtonFrame(in column: CGRect, above close: CGRect, typing: Bool) -> CGRect? {
+        guard modalOpen, receipt != nil else { return nil }
+        let spacing: CGFloat = typing ? 8 : Self.verticalBarButtonSpacing
+        let top = close.minY - spacing - close.height
+        guard top >= statusBarBottom(inColumn: column) + spacing else { return nil }
+        return CGRect(x: close.minX, y: top, width: close.width, height: close.height)
+    }
+
     // MARK: - Quick actions (long press on "+")
 
     /// Holding "+" opens the quick actions (repeat the last movement,
@@ -846,7 +925,7 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         var match: CGRect?
         func visit(_ subview: UIView) {
             guard match == nil, !subview.isHidden, subview.alpha > 0.01,
-                  subview !== keyboardDismissButton, subview !== modalCloseButton else { return }
+                  !isFloatingButton(subview) else { return }
             if subview.accessibilityLabel == label, subview.bounds.width >= 30, subview.bounds.width <= 120 {
                 match = view.convert(subview.bounds, from: subview)
                 return
@@ -925,12 +1004,20 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
     }
 }
 
+/// Where the receipt scan of the open form can read from, and its state.
+struct ReceiptAction {
+    let camera: Bool
+    let photos: Bool
+    let busy: Bool
+    let enabled: Bool
+}
+
 /// Bridge between the native tab bar and the web app.
 ///
 /// JavaScript calls `getState` and `update`; the plugin sends `stateChanged`
 /// (`{ available, profileNavigation }`), `tabSelected` (`{ path }`),
 /// `profileRequested`, `addRequested`, `quickActionsRequested` (long press on
-/// "+") and `modalCloseRequested`.
+/// "+"), `modalCloseRequested` and `receiptRequested` (`{ source }`).
 @objc(NativeNavigationPlugin)
 public class NativeNavigationPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "NativeNavigationPlugin"
@@ -992,9 +1079,17 @@ public class NativeNavigationPlugin: CAPPlugin, CAPBridgedPlugin {
         let sidebar = call.getString("layout") == "sidebar"
         let profileMode = call.getString("profileMode") ?? "account"
         let labels = (call.getObject("labels") ?? [:]).compactMapValues { $0 as? String }
+        let receipt = call.getObject("receipt").map {
+            ReceiptAction(
+                camera: $0["camera"] as? Bool ?? false,
+                photos: $0["photos"] as? Bool ?? false,
+                busy: $0["busy"] as? Bool ?? false,
+                enabled: $0["enabled"] as? Bool ?? true
+            )
+        }
         DispatchQueue.main.async {
             if #available(iOS 27.0, *), let controller = Self.controller as? NativeTabBarController {
-                controller.apply(visible: visible, modalOpen: modalOpen, path: path, addEnabled: addEnabled, sidebar: sidebar, profileMode: profileMode, labels: labels)
+                controller.apply(visible: visible, modalOpen: modalOpen, path: path, addEnabled: addEnabled, sidebar: sidebar, profileMode: profileMode, receipt: receipt, labels: labels)
             }
             call.resolve()
         }

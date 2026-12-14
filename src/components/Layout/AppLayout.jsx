@@ -13,6 +13,7 @@ import { currentVault } from "../../services/vaultSession.js";
 import { useOnlineStatus } from "../../hooks/useOnlineStatus.js";
 import { isDesktop as isDesktopApp, isMobile as isMobileApp } from "../../platform/index.js";
 import { loadReceiptSources } from "../../platform/receiptSources.js";
+import { setNativeDialogControls } from "../ui/dialogStack.js";
 import { loadVoiceSupport } from "../../platform/voiceAvailability.js";
 import { prefersReducedMotion } from "../../platform/motion.js";
 import { isAppEntranceRunning } from "../../utils/appEntrance.js";
@@ -94,7 +95,11 @@ const AppLayout = ({ children }) => {
     const root = document.documentElement;
     if (nativeModalClose) root.dataset.nativeModalClose = "true";
     else delete root.dataset.nativeModalClose;
-    return () => { delete root.dataset.nativeModalClose; };
+    setNativeDialogControls(nativeModalClose);
+    return () => {
+      delete root.dataset.nativeModalClose;
+      setNativeDialogControls(false);
+    };
   }, [nativeModalClose]);
   useEffect(() => {
     const root = document.documentElement;
