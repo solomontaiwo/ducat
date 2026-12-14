@@ -65,6 +65,8 @@
     "themeDark": "Dunkel",
     "themeSystem": "System",
     "language": "Sprache",
+    "voiceLanguage": "Spracheingabe",
+    "voiceLanguageSameAsApp": "Wie die App",
     "username": "Benutzername",
     "user": "Benutzer",
     "updating": "Wird aktualisiert...",

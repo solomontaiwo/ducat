@@ -65,6 +65,8 @@
     "themeDark": "Mörkt",
     "themeSystem": "System",
     "language": "Språk",
+    "voiceLanguage": "Röstspråk",
+    "voiceLanguageSameAsApp": "Samma som appen",
     "username": "Användarnamn",
     "user": "Användare",
     "updating": "Uppdaterar...",

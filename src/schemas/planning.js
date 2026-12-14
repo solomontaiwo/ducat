@@ -2,6 +2,7 @@ import { z } from "zod";
 import { MAX_AMOUNT_MINOR } from "../utils/money";
 import { currencyCodeSchema } from "./transaction.jsx";
 import { isDateKey } from "../utils/dateUtils";
+import { SUPPORTED_LANGUAGES } from "../utils/language.js";
 import {
   DEFAULT_PREFERENCES,
   DEFAULT_QUICK_AMOUNTS,
@@ -97,6 +98,8 @@ export const preferencesSchema = z.object({
   lastBackupAt: z.number().int().nonnegative().nullable(),
   /** Account currency: every amount is in this unit, never converted. */
   currency: currencyCodeSchema,
+  /** Dictation language override (`null` follows the interface language). */
+  voiceLanguage: z.string().refine((code) => SUPPORTED_LANGUAGES.includes(code), "Unsupported language").nullable(),
   favorites: z.array(favoriteSchema).max(MAX_FAVORITES),
   categoryRules: z.array(categoryRuleSchema).max(MAX_CATEGORY_RULES),
   goals: z.array(goalSchema).max(MAX_GOALS),

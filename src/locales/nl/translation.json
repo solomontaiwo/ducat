@@ -65,6 +65,8 @@
     "themeDark": "Donker",
     "themeSystem": "Systeem",
     "language": "Taal",
+    "voiceLanguage": "Spraaktaal",
+    "voiceLanguageSameAsApp": "Zelfde als app",
     "username": "Gebruikersnaam",
     "user": "Gebruiker",
     "updating": "Bijwerken...",

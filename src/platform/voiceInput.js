@@ -122,7 +122,7 @@ function startNativeVoiceSession({
     },
     cancel: () => {
       cancelled = true;
-      plugin.cancel().catch(() => {});
+      return plugin.cancel().catch(() => {});
     },
   };
 }
@@ -288,7 +288,7 @@ function startWebVoiceSession({
       }
     },
     cancel: () => {
-      if (settled) return;
+      if (settled) return Promise.resolve();
       cancelled = true;
       clearTimers();
       try {
@@ -300,6 +300,7 @@ function startWebVoiceSession({
         settled = true;
         resolvePromise(null);
       }
+      return Promise.resolve();
     },
   };
 }

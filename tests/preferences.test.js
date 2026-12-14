@@ -5,11 +5,12 @@ import { orderCategories } from "../src/utils/categories.jsx";
 describe("preferences", () => {
   it("fills in defaults and keeps valid fields when others are broken", () => {
     expect(normalizePreferences(undefined)).toEqual(DEFAULT_PREFERENCES);
-    const result = normalizePreferences({ monthStartDay: 27, quickAmounts: "nope", hiddenCategories: ["viaggi"] });
+    const result = normalizePreferences({ monthStartDay: 27, quickAmounts: "nope", hiddenCategories: ["viaggi"], voiceLanguage: "it" });
     expect(result.monthStartDay).toBe(27);
     expect(result.hiddenCategories).toEqual(["viaggi"]);
+    expect(result.voiceLanguage).toBe("it");
     expect(result.quickAmounts).toEqual(DEFAULT_PREFERENCES.quickAmounts);
-    expect(normalizePreferences({ monthStartDay: 99 }).monthStartDay).toBe(1);
+    expect(normalizePreferences({ monthStartDay: 99, voiceLanguage: "xx" })).toMatchObject({ monthStartDay: 1, voiceLanguage: null });
   });
 
   it("orders categories by preference and keeps 'altro' last", () => {

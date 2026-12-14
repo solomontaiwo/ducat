@@ -65,6 +65,8 @@
     "themeDark": "Întunecat",
     "themeSystem": "Sistem",
     "language": "Limbă",
+    "voiceLanguage": "Limbă vocală",
+    "voiceLanguageSameAsApp": "Ca aplicația",
     "username": "Nume de utilizator",
     "user": "Utilizator",
     "updating": "Se actualizează...",
