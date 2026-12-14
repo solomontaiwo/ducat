@@ -71,7 +71,7 @@ describe("native navigation bridge", () => {
   it("reports availability, forwards tab and add events, and stops listening", async () => {
     vi.stubEnv("MODE", "mobile");
     const { subscribeNativeNavigation, updateNativeNavigation } = await loadModule();
-    const handlers = { onAvailability: vi.fn(), onSelect: vi.fn(), onAdd: vi.fn(), onQuickActions: vi.fn(), onProfile: vi.fn(), onModalClose: vi.fn() };
+    const handlers = { onAvailability: vi.fn(), onSelect: vi.fn(), onAdd: vi.fn(), onQuickActions: vi.fn(), onProfile: vi.fn(), onModalClose: vi.fn(), onReceipt: vi.fn() };
     const unsubscribe = subscribeNativeNavigation(handlers);
     await waitFor(() => expect(handlers.onAvailability).toHaveBeenCalledWith(true, true, true, false));
     expect(mocks.registerPlugin).toHaveBeenCalledWith("NativeNavigation");
@@ -81,19 +81,21 @@ describe("native navigation bridge", () => {
     mocks.plugin.listeners.quickActionsRequested({});
     mocks.plugin.listeners.profileRequested({});
     mocks.plugin.listeners.modalCloseRequested({});
+    mocks.plugin.listeners.receiptRequested({ source: "camera" });
     mocks.plugin.listeners.stateChanged({ available: false });
     expect(handlers.onSelect).toHaveBeenCalledWith("/analytics");
     expect(handlers.onAdd).toHaveBeenCalledTimes(1);
     expect(handlers.onQuickActions).toHaveBeenCalledTimes(1);
     expect(handlers.onProfile).toHaveBeenCalledTimes(1);
     expect(handlers.onModalClose).toHaveBeenCalledTimes(1);
+    expect(handlers.onReceipt).toHaveBeenCalledWith("camera");
     expect(handlers.onAvailability).toHaveBeenLastCalledWith(false, false, false, false);
 
     await updateNativeNavigation({ visible: true, path: "/dashboard" });
     expect(mocks.plugin.update).toHaveBeenCalledWith({ visible: true, path: "/dashboard" });
 
     unsubscribe();
-    expect(mocks.plugin.removed.sort()).toEqual(["addRequested", "modalCloseRequested", "profileRequested", "quickActionsRequested", "stateChanged", "tabSelected"]);
+    expect(mocks.plugin.removed.sort()).toEqual(["addRequested", "modalCloseRequested", "profileRequested", "quickActionsRequested", "receiptRequested", "stateChanged", "tabSelected"]);
   });
 
   it("opens the add form on a long press when the layout has no quick actions", async () => {
@@ -254,6 +256,37 @@ describe("app layout with the native tab bar", () => {
     expect(closeFirst).toHaveBeenCalledTimes(1);
     act(() => releaseFirst());
     expect(mocks.native.update).toHaveBeenLastCalledWith(expect.objectContaining({ visible: true, modalOpen: false }));
+  });
+
+  it("offers the topmost dialog's receipt scan to the vertical bar", async () => {
+    await renderLayout();
+    const { createDialogEntry, setDialogAction, trackOpenDialog } = await import("../src/components/ui/dialogStack.js");
+    act(() => mocks.native.subscribe.onAvailability(true, true));
+    const entry = createDialogEntry();
+    const onSelect = vi.fn();
+    let release;
+    let releaseAbove;
+    act(() => {
+      release = trackOpenDialog(vi.fn(), entry);
+      setDialogAction(entry, { camera: true, photos: true, busy: false, enabled: true, onSelect });
+    });
+    expect(mocks.native.update).toHaveBeenLastCalledWith(expect.objectContaining({
+      modalOpen: true,
+      receipt: { camera: true, photos: true, busy: false, enabled: true },
+      labels: expect.objectContaining({ receipt: "ios:transactionModal.receipt", scanReceipt: "ios:transactionModal.scanReceipt" }),
+    }));
+    act(() => mocks.native.subscribe.onReceipt("photos"));
+    expect(onSelect).toHaveBeenCalledWith("photos");
+
+    // A picker opened over the form takes the button away until it closes.
+    act(() => { releaseAbove = trackOpenDialog(vi.fn()); });
+    expect(mocks.native.update.mock.lastCall[0].receipt).toBeUndefined();
+    act(() => mocks.native.subscribe.onReceipt("camera"));
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    act(() => releaseAbove());
+    expect(mocks.native.update.mock.lastCall[0].receipt).toBeDefined();
+    act(() => release());
+    expect(mocks.native.update.mock.lastCall[0].receipt).toBeUndefined();
   });
 
   it("disables adding while the local data opens, and opens the profile without an account", async () => {

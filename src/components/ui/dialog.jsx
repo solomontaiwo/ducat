@@ -5,7 +5,7 @@ import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { cn } from "../../lib/utils.js";
 import { isMobile } from "../../platform/index.js";
-import { trackOpenDialog } from "./dialogStack.js";
+import { createDialogEntry, DialogEntryContext, trackOpenDialog } from "./dialogStack.js";
 
 const NON_TEXT_INPUT_TYPES = new Set([
   "button",
@@ -61,11 +61,11 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 DialogOverlay.propTypes = { className: PropTypes.string };
 
 /** Mounted with the dialog content, also during its closing animation. */
-const OpenDialogTracker = ({ closeRef }) => {
-  React.useEffect(() => trackOpenDialog(() => closeRef.current?.click()), [closeRef]);
+const OpenDialogTracker = ({ closeRef, entry }) => {
+  React.useEffect(() => trackOpenDialog(() => closeRef.current?.click(), entry), [closeRef, entry]);
   return null;
 };
-OpenDialogTracker.propTypes = { closeRef: PropTypes.shape({ current: PropTypes.any }).isRequired };
+OpenDialogTracker.propTypes = { closeRef: PropTypes.shape({ current: PropTypes.any }).isRequired, entry: PropTypes.object.isRequired };
 
 /**
  * DialogContent supports an optional `variant` prop:
@@ -76,6 +76,7 @@ OpenDialogTracker.propTypes = { closeRef: PropTypes.shape({ current: PropTypes.a
 const DialogContent = React.forwardRef(({ className, children, variant = "default", onPointerDownOutside, ...props }, ref) => {
   const { t } = useTranslation();
   const closeRef = React.useRef(null);
+  const [dialogEntry] = React.useState(createDialogEntry);
   const contentRef = React.useRef(null);
   const dismissKeyboardOnlyRef = React.useRef(false);
 
@@ -165,8 +166,8 @@ const DialogContent = React.forwardRef(({ className, children, variant = "defaul
       )}
       {...props}
     >
-      <OpenDialogTracker closeRef={closeRef} />
-      {children}
+      <OpenDialogTracker closeRef={closeRef} entry={dialogEntry} />
+      <DialogEntryContext.Provider value={dialogEntry}>{children}</DialogEntryContext.Provider>
       <DialogPrimitive.Close
         ref={closeRef}
         className={cn(

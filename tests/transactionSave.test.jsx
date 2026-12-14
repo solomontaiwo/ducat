@@ -5,6 +5,7 @@ import TransactionModal from "../src/components/Transaction/TransactionModal.jsx
 import TransactionForm from "../src/components/Transaction/TransactionForm.jsx";
 import AppRouter from "../src/router/AppRouter.jsx";
 import { RouterProvider } from "../src/router/RouterProvider.jsx";
+import { getTopDialogAction, setNativeDialogControls } from "../src/components/ui/dialogStack.js";
 import { parseReceipt } from "../src/platform/receiptScanner.js";
 import { getCachedReceiptSources, loadReceiptSources } from "../src/platform/receiptSources.js";
 
@@ -191,4 +192,32 @@ it("keeps the real form mounted and retains values and request ID after a failed
   await waitFor(() => expect(mocks.add).toHaveBeenCalledTimes(2));
   expect(mocks.notification.success).not.toHaveBeenCalled();
   expect(mocks.add.mock.calls[1][2].requestId).toBe(mocks.add.mock.calls[0][2].requestId);
+});
+
+it("moves the receipt scan to the native vertical bar when it hosts the dialog controls", async () => {
+  vi.stubEnv("MODE", "mobile");
+  document.documentElement.dataset.iosPhone = "true";
+  mocks.scanReceipt.mockResolvedValueOnce({ amount: "18.7", date: "2026-11-30", description: "Forno Centrale" });
+  setNativeDialogControls(true);
+  try {
+    render(<TransactionModal show onClose={() => {}} onSubmit={vi.fn(async () => true)} />);
+    await waitFor(() => expect(getTopDialogAction()).toMatchObject({ camera: true, photos: true, busy: false, enabled: true }));
+    expect(screen.queryByRole("button", { name: "ios:transactionModal.receipt" })).toBeNull();
+
+    await act(() => getTopDialogAction().onSelect("camera"));
+    expect(mocks.scanReceipt).toHaveBeenLastCalledWith("camera", expect.any(Object));
+    expect(screen.getByLabelText("transactionModal.description")).toHaveValue("Forno Centrale");
+
+    // Receipts are expenses only: the action goes away with the income type.
+    fireEvent.click(screen.getByRole("radio", { name: "transactionModal.income" }));
+    expect(getTopDialogAction()).toBeNull();
+
+    // Unfolding to a layout without the vertical bar brings the form button back.
+    fireEvent.click(screen.getByRole("radio", { name: "transactionModal.expense" }));
+    act(() => setNativeDialogControls(false));
+    expect(screen.getByRole("button", { name: "ios:transactionModal.receipt" })).toBeVisible();
+    expect(getTopDialogAction()).toBeNull();
+  } finally {
+    setNativeDialogControls(false);
+  }
 });
