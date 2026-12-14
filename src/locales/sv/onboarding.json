@@ -55,10 +55,9 @@
     "cloudBackup": "Automatisk krypterad säkerhetskopia om du byter enhet",
     "localTitle": "Utan konto",
     "localSubtitle": "Bara på den här enheten",
-    "localOnly": "All data stannar lokalt på den här enheten och börjar helt tomt",
+    "localOnly": "Alla dina data stannar lokalt på den här enheten",
     "localSwitch": "Flytta allt till ett konto när som helst utan att förlora något",
     "create": "Skapa molnkonto",
-    "localNote": "Utan konto startar du med en helt tom app utan exempeldata.",
     "local": "Fortsätt utan konto"
   }
 }

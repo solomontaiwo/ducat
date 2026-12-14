@@ -55,10 +55,9 @@
     "cloudBackup": "Cópia de segurança cifrada automática se mudares de dispositivo",
     "localTitle": "Sem conta",
     "localSubtitle": "Apenas neste dispositivo",
-    "localOnly": "Os teus dados ficam apenas aqui, a começar completamente de raiz",
+    "localOnly": "Todos os teus dados ficam neste dispositivo",
     "localSwitch": "Podes transferir tudo para uma conta em qualquer altura",
     "create": "Criar conta cloud",
-    "localNote": "Sem conta, a app abre completamente limpa, sem dados de exemplo.",
     "local": "Continuar sem conta"
   }
 }

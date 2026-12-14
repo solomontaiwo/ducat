@@ -55,10 +55,9 @@
     "cloudBackup": "Backup criptat automat, gata dacă schimbi dispozitivul",
     "localTitle": "Fără cont",
     "localSubtitle": "Doar pe acest dispozitiv",
-    "localOnly": "Toate datele rămân local pe acest dispozitiv, pornind complet curat",
+    "localOnly": "Toate datele rămân local pe acest dispozitiv",
     "localSwitch": "Poți muta totul într-un cont oricând, fără să pierzi nimic",
     "create": "Creează un cont cloud",
-    "localNote": "Fără cont, aplicația pornește complet curată, fără date de exemplu.",
     "local": "Continuă fără cont"
   }
 }

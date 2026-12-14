@@ -55,10 +55,9 @@
     "cloudBackup": "Automatic encrypted backup, ready if you change device",
     "localTitle": "Without an account",
     "localSubtitle": "Only on this device",
-    "localOnly": "All your data stays locally on this device, starting completely empty",
+    "localOnly": "All your data stays locally on this device",
     "localSwitch": "Move everything into an account at any time without losing anything",
     "create": "Create cloud account",
-    "localNote": "Starting without an account opens a clean app with no sample data.",
     "local": "Continue without an account"
   }
 }

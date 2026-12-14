@@ -55,10 +55,9 @@
     "cloudBackup": "Automatyczna zaszyfrowana kopia zapasowa przy zmianie urządzenia",
     "localTitle": "Bez konta",
     "localSubtitle": "Tylko na tym urządzeniu",
-    "localOnly": "Wszystkie dane zostają lokalnie, zaczynając od całkowicie pustej aplikacji",
+    "localOnly": "Wszystkie dane pozostają lokalnie na tym urządzeniu",
     "localSwitch": "W każdej chwili przeniesiesz wszystko na konto bez utraty danych",
     "create": "Załóż konto w chmurze",
-    "localNote": "Bez konta zaczynasz z czystą aplikacją, bez przykładowych danych.",
     "local": "Kontynuuj bez konta"
   }
 }

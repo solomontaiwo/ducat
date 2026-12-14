@@ -333,7 +333,6 @@ export const ReadyStep = ({ ctx }) => {
         <>
           <StepHeading ctx={ctx}>{t("ready.title")}</StepHeading>
           <p>{t("ready.body")}</p>
-          <p className="ob-fine">{t("ready.localNote")}</p>
         </>
       )}
     />

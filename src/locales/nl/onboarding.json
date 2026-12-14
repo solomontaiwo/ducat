@@ -55,10 +55,9 @@
     "cloudBackup": "Automatische versleutelde back-up als je van apparaat wisselt",
     "localTitle": "Zonder account",
     "localSubtitle": "Alleen op dit apparaat",
-    "localOnly": "Al je gegevens blijven lokaal op dit apparaat, helemaal leeg bij de start",
+    "localOnly": "Al je gegevens blijven lokaal op dit apparaat",
     "localSwitch": "Zet alles op elk moment over naar een account zonder iets kwijt te raken",
     "create": "Cloudaccount aanmaken",
-    "localNote": "Zonder account start je met een schone app zonder voorbeeldgegevens.",
     "local": "Doorgaan zonder account"
   }
 }
