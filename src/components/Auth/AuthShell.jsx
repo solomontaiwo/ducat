@@ -34,7 +34,7 @@ const HIGHLIGHTS = [
  * iPhone Duo: edge to edge on the outer screen, in two panels on the inner
  * screen in landscape, and with a brand band on top in portrait.
  */
-const AuthShell = ({ title, subtitle, error, children, submit, onSubmit, footer, backLabel, backTo = "/" }) => {
+const AuthShell = ({ title, subtitle, error, children, submit, onSubmit, footer, backLabel, backTo = "/", mode = "form" }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const split = useSyncExternalStore(subscribeSplit, isSplit, () => false);
@@ -77,7 +77,8 @@ const AuthShell = ({ title, subtitle, error, children, submit, onSubmit, footer,
   );
 
   return (
-    <div ref={pageRef} className="auth-page">
+    <div ref={pageRef} className="auth-page" data-auth-mode={mode}>
+      <div className="auth-aurora" aria-hidden="true"><i /><i /></div>
       <div className="auth-layout auth-card-in">
         <aside className="auth-brand">
           <div className="auth-brand-head">
@@ -137,6 +138,7 @@ AuthShell.propTypes = {
   footer: PropTypes.node,
   backLabel: PropTypes.string,
   backTo: PropTypes.string,
+  mode: PropTypes.oneOf(["form", "quick"]),
 };
 
 export default AuthShell;

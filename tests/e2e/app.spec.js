@@ -1288,17 +1288,29 @@ const pageOverflow = (page) => page.evaluate(async () => {
 
 test("iPhone Duo outer screen: every onboarding step fits without scrolling", async ({ browser }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium", "Sets its own viewport: one project is enough");
-  const context = await browser.newContext({ viewport: { width: 466, height: 678 }, isMobile: true, hasTouch: true, locale: "it-IT", reducedMotion: "reduce" });
-  const page = await context.newPage();
-  await page.goto("welcome");
-  await page.addStyleTag({ content: DUO_OUTER_STATUS_BAR });
-  const progress = page.getByRole("progressbar");
-  for (let step = 1; step <= 3; step += 1) {
-    await expect(progress).toHaveAttribute("aria-valuenow", String(step));
-    expect(await pageOverflow(page), `step ${step}`).toEqual({ x: 0, y: 0 });
-    if (step < 3) await page.getByRole("button", { name: step === 1 ? "Iniziamo" : "Continua" }).click();
+  for (const [locale, viewport, labels] of [
+    ["it-IT", { width: 466, height: 678 }, ["Iniziamo", "Continua"]],
+    ["en-US", { width: 453, height: 667 }, ["Let’s start", "Continue"]],
+  ]) {
+    const context = await browser.newContext({ viewport, isMobile: true, hasTouch: true, locale, reducedMotion: "reduce" });
+    const page = await context.newPage();
+    await page.goto("welcome");
+    // Match iOS default Dynamic Type (17px root) and the Duo outer screen's right status bar.
+    await page.addStyleTag({ content: `${DUO_OUTER_STATUS_BAR} html { font-size: 17px; }` });
+    const progress = page.getByRole("progressbar");
+    for (let step = 1; step <= 3; step += 1) {
+      await expect(progress).toHaveAttribute("aria-valuenow", String(step));
+      expect(await pageOverflow(page), `${locale} step ${step} page`).toEqual({ x: 0, y: 0 });
+      const stageOverflow = await page.evaluate(async () => {
+        await document.fonts.ready;
+        const stage = document.querySelector(".ob-stage");
+        return stage ? stage.scrollHeight - stage.clientHeight : 0;
+      });
+      expect(stageOverflow, `${locale} step ${step} stage`).toBeLessThanOrEqual(1);
+      if (step < 3) await page.getByRole("button", { name: labels[step - 1] }).click();
+    }
+    await context.close();
   }
-  await context.close();
 });
 
 test("iPhone Duo inner screen: the onboarding splits in even columns and the archive unlocks on a tap", async ({ browser }, testInfo) => {

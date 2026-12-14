@@ -208,18 +208,62 @@ const Login = () => {
   };
   handleQuickLoginRef.current = handleQuickLogin;
 
+  const quickActions = quick?.configured && (
+    <div className={biometricFirst ? "auth-quick-actions" : "space-y-2"}>
+      {biometricFirst && quick.email && (
+        <p className="auth-saved-account">
+          <FiUser className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+          <span className="truncate">{t("login.quick.account", { email: quick.email })}</span>
+        </p>
+      )}
+      <Button
+        type="button"
+        variant={biometricFirst ? "default" : "outline"}
+        className={biometricFirst ? "auth-quick-primary w-full gap-2" : "w-full gap-2"}
+        size="lg"
+        disabled={loading}
+        onClick={handleQuickLogin}
+      >
+        {quickSigningIn ? (
+          <span className="auth-spinner" aria-hidden="true" />
+        ) : (
+          <FiShield className={biometricFirst ? "h-[1.125rem] w-[1.125rem]" : "h-4 w-4"} aria-hidden="true" />
+        )}
+        <span key={quickSigningIn ? "signing" : "idle"} className="auth-label-swap">
+          {quickSigningIn ? t("login.quick.signingIn") : t("login.quick.button", { method })}
+        </span>
+      </Button>
+      {!biometricFirst && quick.email && (
+        <p className="text-center text-xs text-muted-foreground">{t("login.quick.account", { email: quick.email })}</p>
+      )}
+      {biometricFirst && (
+        <Button
+          type="button"
+          variant="outline"
+          className="auth-quick-secondary w-full"
+          size="lg"
+          disabled={loading}
+          onClick={() => setShowPassword(true)}
+        >
+          {t("login.quick.usePassword")}
+        </Button>
+      )}
+    </div>
+  );
+
   return (
     <AuthShell
+      mode={biometricFirst ? "quick" : "form"}
       title={t("login.title")}
       subtitle={t("login.subtitle")}
       error={error}
       onSubmit={handleSubmit}
-      submit={formVisible ? (
+      submit={biometricFirst ? quickActions : (formVisible ? (
         <Button type="submit" className="w-full gap-2" size="lg" disabled={loading}>
           <FiLogIn className="h-4 w-4" aria-hidden="true" />
           {t("login.loginButton")}
         </Button>
-      ) : undefined}
+      ) : undefined)}
       footer={(
         <>
           {t("login.noAccount")}{" "}
@@ -229,28 +273,14 @@ const Login = () => {
         </>
       )}
     >
-      {quick?.configured && (
+      {biometricFirst && (
+        <div className="auth-quick-badge" aria-hidden="true">
+          <FiShield className="h-6 w-6" />
+        </div>
+      )}
+      {!biometricFirst && quick?.configured && (
         <>
-          <div className="space-y-2">
-            <Button type="button" variant={biometricFirst ? "default" : "outline"} className="w-full gap-2" size="lg" disabled={loading} onClick={handleQuickLogin}>
-              {quickSigningIn ? (
-                <span className="auth-spinner" aria-hidden="true" />
-              ) : (
-                <FiShield className="h-4 w-4" aria-hidden="true" />
-              )}
-              <span key={quickSigningIn ? "signing" : "idle"} className="auth-label-swap">
-                {quickSigningIn ? t("login.quick.signingIn") : t("login.quick.button", { method })}
-              </span>
-            </Button>
-            {quick.email && (
-              <p className="text-center text-xs text-muted-foreground">{t("login.quick.account", { email: quick.email })}</p>
-            )}
-            {biometricFirst && (
-              <Button type="button" variant="ghost" className="w-full" disabled={loading} onClick={() => setShowPassword(true)}>
-                {t("login.quick.usePassword")}
-              </Button>
-            )}
-          </div>
+          {quickActions}
           {formVisible && <div className="auth-separator">{t("login.quick.or")}</div>}
         </>
       )}
