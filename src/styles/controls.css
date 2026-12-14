@@ -59,7 +59,7 @@
 }
 
 @keyframes dialog-overlay-out {
-  from { opacity: 1; }
+  from { opacity: var(--overlay-drag-opacity, 1); }
   to { opacity: 0; }
 }
 
@@ -79,7 +79,7 @@
 }
 
 @keyframes dialog-sheet-out {
-  from { transform: translate3d(0, 0, 0); }
+  from { transform: translate3d(0, var(--sheet-drag-y, 0px), 0); }
   to { transform: translate3d(0, 100%, 0); }
 }
 
@@ -99,11 +99,11 @@
 .toast-timer { animation: toast-timer linear forwards; will-change: transform; }
 
 .dialog-overlay[data-state="open"] {
-  animation: dialog-overlay-in var(--motion-medium) ease-out both;
+  animation: dialog-overlay-in var(--motion-medium) ease-out backwards;
 }
 
 .dialog-overlay[data-state="closed"] {
-  animation: dialog-overlay-out var(--motion-exit) ease-in both;
+  animation: dialog-overlay-out var(--sheet-exit-duration, var(--motion-exit)) var(--overlay-exit-ease, ease-in) both;
 }
 
 .dialog-motion-center[data-state="open"] {
@@ -119,7 +119,7 @@
 }
 
 .dialog-motion-sheet[data-state="closed"] {
-  animation: dialog-sheet-out var(--motion-medium) var(--ease-exit) both;
+  animation: dialog-sheet-out var(--sheet-exit-duration, var(--motion-medium)) var(--sheet-exit-ease, var(--ease-exit)) both;
 }
 
 @media (max-width: 639.98px) {

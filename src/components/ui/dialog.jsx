@@ -73,7 +73,7 @@ OpenDialogTracker.propTypes = { closeRef: PropTypes.shape({ current: PropTypes.a
  *   - "sheet"   – full-screen sheet on mobile, centered modal on sm+
  *   - "bottom"  – bottom sheet on mobile, centered modal on sm+
  */
-const DialogContent = React.forwardRef(({ className, children, variant = "default", onPointerDownOutside, ...props }, ref) => {
+const DialogContent = React.forwardRef(({ className, children, variant = "default", onPointerDownOutside, overlayRef, ...props }, ref) => {
   const { t } = useTranslation();
   const closeRef = React.useRef(null);
   const [dialogEntry] = React.useState(createDialogEntry);
@@ -130,7 +130,7 @@ const DialogContent = React.forwardRef(({ className, children, variant = "defaul
   const ownMaxWidth = /(^|\s)(sm:)?max-w-/.test(className ?? "");
   return (
   <DialogPortal>
-    <DialogOverlay className={variant === "sheet" ? "dialog-overlay-full-sheet" : undefined} />
+    <DialogOverlay ref={overlayRef} className={variant === "sheet" ? "dialog-overlay-full-sheet" : undefined} />
     <DialogPrimitive.Content
       ref={setContentRef}
       onPointerDownOutside={handlePointerDownOutside}
@@ -189,6 +189,7 @@ DialogContent.propTypes = {
   children: PropTypes.node,
   variant: PropTypes.oneOf(["default", "sheet", "bottom"]),
   onPointerDownOutside: PropTypes.func,
+  overlayRef: PropTypes.oneOfType([PropTypes.func, PropTypes.shape({ current: PropTypes.any })]),
 };
 
 const DialogHeader = ({ className, ...props }) => (
