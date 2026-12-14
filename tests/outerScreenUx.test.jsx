@@ -123,12 +123,62 @@ describe("Sheet drag-to-dismiss", () => {
     fireEvent.touchEnd(dialog, touchEvent(150, 260));
     expect(onOpenChange).not.toHaveBeenCalled();
 
-    // Mobile downward drag past threshold dismisses the sheet.
+    // Mobile downward drag past threshold dismisses the sheet from the dragged offset (no jump back to 0).
     setViewportWidth(390);
     fireEvent.touchStart(dialog, touchEvent(150, 100));
     fireEvent.touchMove(dialog, touchEvent(150, 220));
     fireEvent.touchEnd(dialog, touchEvent(150, 220));
     expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(dialog.style.getPropertyValue("--sheet-drag-y")).toBe("112px");
+    expect(dialog.style.transform).toBe("translate3d(0, 112px, 0)");
+    expect(dialog.style.getPropertyValue("--sheet-exit-duration")).toMatch(/^\d+ms$/);
+    expect(dialog.style.getPropertyValue("--sheet-exit-ease")).toBeTruthy();
+  });
+
+  it("fades the overlay while dragging, hands off smoothly on dismiss, and cancels on upward flick", () => {
+    let now = 1000;
+    vi.spyOn(Date, "now").mockImplementation(() => now);
+    const onOpenChange = vi.fn();
+    render(
+      <Sheet open onOpenChange={onOpenChange} title="Export and backup">
+        <p>Sheet content</p>
+      </Sheet>
+    );
+    const dialog = screen.getByRole("dialog", { name: "Export and backup" });
+    const overlay = document.querySelector(".dialog-overlay");
+    Object.defineProperty(dialog, "offsetHeight", { configurable: true, value: 400 });
+
+    // Drag down past threshold then flick back upward: stays open and snaps back.
+    fireEvent.touchStart(dialog, touchEvent(150, 100));
+    now += 40;
+    fireEvent.touchMove(dialog, touchEvent(150, 260));
+    expect(Number(overlay.style.opacity)).toBeLessThan(1);
+    now += 30;
+    fireEvent.touchMove(dialog, touchEvent(150, 220));
+    now += 10;
+    fireEvent.touchEnd(dialog, touchEvent(150, 220));
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(dialog.style.transform).toBe("translate3d(0, 0, 0)");
+    expect(overlay.style.opacity).toBe("1");
+
+    // Hold briefly, then flick down quickly: dismisses from exact offset with synced overlay handoff.
+    now += 500;
+    fireEvent.touchStart(dialog, touchEvent(150, 100));
+    now += 400;
+    fireEvent.touchMove(dialog, touchEvent(150, 104));
+    now += 20;
+    const moveEvent = new Event("touchmove", { bubbles: true, cancelable: true });
+    Object.defineProperty(moveEvent, "touches", { value: [{ clientX: 150, clientY: 168 }] });
+    dialog.dispatchEvent(moveEvent);
+    expect(moveEvent.defaultPrevented).toBe(true);
+    now += 10;
+    fireEvent.touchEnd(dialog, touchEvent(150, 168));
+
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(dialog.style.getPropertyValue("--sheet-drag-y")).toBe("60px");
+    expect(dialog.style.transform).toBe("translate3d(0, 60px, 0)");
+    expect(overlay.style.getPropertyValue("--overlay-drag-opacity")).toBe("0.85");
+    expect(overlay.style.getPropertyValue("--sheet-exit-duration")).toBe(dialog.style.getPropertyValue("--sheet-exit-duration"));
   });
 
   it("dismisses an open sheet via closeTopDialog even when the in-modal close button is hidden on the outer screen", () => {
