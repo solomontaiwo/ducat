@@ -162,9 +162,11 @@ describe("Login on iOS", () => {
     mocks.saved.status.mockResolvedValue({ available: true, configured: true, email: "ada@example.com" });
     render(<Login />);
     await screen.findByText(/login\.quick\.button/);
+    expect(document.querySelector(".auth-page")).toHaveAttribute("data-auth-mode", "quick");
     expect(document.getElementById("email")).toBeNull();
     expect(document.getElementById("password")).toBeNull();
     fireEvent.click(screen.getByText("login.quick.usePassword"));
+    expect(document.querySelector(".auth-page")).toHaveAttribute("data-auth-mode", "form");
     expect(document.getElementById("email")).not.toBeNull();
     expect(document.getElementById("password")).not.toBeNull();
     expect(screen.getByText(/login\.quick\.button/)).toBeTruthy();
