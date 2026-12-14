@@ -55,10 +55,9 @@
     "cloudBackup": "Automatisches verschlüsseltes Backup bei Gerätewechsel",
     "localTitle": "Ohne Konto",
     "localSubtitle": "Nur auf diesem Gerät",
-    "localOnly": "Alle Daten bleiben lokal auf diesem Gerät – komplett leer zum Start",
+    "localOnly": "Alle deine Daten bleiben lokal auf diesem Gerät",
     "localSwitch": "Jederzeit ohne Datenverlust in ein Konto übertragbar",
     "create": "Cloud-Konto erstellen",
-    "localNote": "Ohne Konto startet Ducat komplett leer, ohne Beispieldaten.",
     "local": "Ohne Konto weiter"
   }
 }

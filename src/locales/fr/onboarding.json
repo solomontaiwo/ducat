@@ -55,10 +55,9 @@
     "cloudBackup": "Sauvegarde chiffrée automatique si vous changez d’appareil",
     "localTitle": "Sans compte",
     "localSubtitle": "Uniquement sur cet appareil",
-    "localOnly": "Vos données restent uniquement ici, sur une base entièrement vide",
+    "localOnly": "Toutes vos données restent sur cet appareil",
     "localSwitch": "Transférez tout vers un compte à tout moment, sans rien perdre",
     "create": "Créer un compte cloud",
-    "localNote": "Sans compte, l’application démarre vierge, sans données d’exemple.",
     "local": "Continuer sans compte"
   }
 }
