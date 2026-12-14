@@ -42,6 +42,12 @@ const shouldDismissKeyboardOnly = (contentEl, pointerEvent) => {
   );
 };
 
+/** Phone-only overlay treatments, see src/styles/controls.css. */
+const OVERLAY_CLASS = {
+  sheet: "dialog-overlay-full-sheet",
+  bottom: "dialog-overlay-bottom-sheet",
+};
+
 const Dialog = DialogPrimitive.Root;
 const DialogPortal = DialogPrimitive.Portal;
 
@@ -130,7 +136,7 @@ const DialogContent = React.forwardRef(({ className, children, variant = "defaul
   const ownMaxWidth = /(^|\s)(sm:)?max-w-/.test(className ?? "");
   return (
   <DialogPortal>
-    <DialogOverlay ref={overlayRef} className={variant === "sheet" ? "dialog-overlay-full-sheet" : undefined} />
+    <DialogOverlay ref={overlayRef} className={OVERLAY_CLASS[variant]} />
     <DialogPrimitive.Content
       ref={setContentRef}
       onPointerDownOutside={handlePointerDownOutside}
