@@ -284,13 +284,32 @@ nella stessa sessione. WebKit non esegue i plugin nativi.
 
 ### Simulatori Apple in CI
 
-In Actions avviare **iOS build** con **upload disattivato**. Il controllo si
-esegue anche sulle PR selezionate dal filtro iOS. Richiede un runner macOS
-con Xcode 27.1 o successivo e un runtime iOS 27 compatibile con Duo.
-Il job crea cinque simulatori temporanei, installa la build Release per
-simulatore, controlla che il processo resti attivo e raccoglie schermate
-chiare e scure nell'artefatto `ios-simulator-<run_id>` per sette giorni.
-Se manca un modello richiesto il job segnala l'errore. Verificare visivamente
-le schermate, perché il processo può restare attivo anche con una WebView
-vuota. Il passaggio fra gli schermi Duo è coperto solo in WebKit. Gli
-upload TestFlight seguono il percorso di firma esistente.
+Le PR con modifiche native compilano la Release per simulatore sulla sola
+architettura del runner, con firma ad hoc. Il controllo richiesto da GitHub
+mantiene il nome precedente. Le PR non avviano dispositivi. Per provare
+l’avvio selezionare **iOS build** in Actions con **upload disattivato**.
+
+| devices | Verifica |
+|---|---|
+| compile | Sola compilazione |
+| iphone, ipad, iphone-duo | Un modello a scelta |
+| standard | iPhone, iPad e iPhone Duo |
+| full | Aggiunge Pro Max e iPad Pro 13″ |
+
+Il job crea dispositivi temporanei in sequenza e controlla che il processo
+rimanga attivo. Un timeout interrompe la serie. Abilitare **screenshots**
+per salvare le immagini in tema chiaro e scuro per sette giorni e controllare
+manualmente che la WebView mostri contenuto. Solo WebKit verifica il cambio
+di dimensioni del Duo nella stessa sessione. Con **upload attivo** il workflow
+esegue il percorso di distribuzione TestFlight e ignora le opzioni del simulatore.
+
+### CI e deploy di sviluppo
+
+I controlli TypeScript di core ed Expo sono inclusi nella CI comune.
+Il workflow Expo resta disponibile manualmente. Su dev, la CI confronta
+il commit con l’ultimo deployment riuscito se è quello più recente.
+Salta il deploy Cloudflare solo se tutte le differenze riguardano i percorsi
+esplicitamente esclusi in `quality.yml` (test, documentazione, iOS e relativi
+file di configurazione). Se il confronto è incerto, esegue il deploy.
+Per applicare modifiche alle variabili d’ambiente senza modificare il codice
+avviare **CI** manualmente su dev.
