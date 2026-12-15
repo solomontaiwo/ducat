@@ -259,3 +259,59 @@ Il branch `dev` non passa da questa integrazione: lo pubblica GitHub Actions
 sul Worker `ducat-dev` (vedi [DEV_ENVIRONMENT.md](DEV_ENVIRONMENT.md)). In
 **Settings → Build** del Worker `ducat` conviene disattivare le build dei branch
 non di produzione.
+
+## 9. Collaudo iOS prima della release
+
+### WebKit su Linux
+
+Con Node 24 e dopo `npm ci`, su un host nuovo eseguire una volta
+`npx playwright install --with-deps webkit`. Sul VPS già predisposto le
+librerie sono nella cache utente. Nella stessa shell usare
+
+```bash
+source "$HOME/.cache/ducat-webkit/env"
+npm run test:ios
+```
+
+Per il solo Duo aggiungere `-- --project=iphone-duo`. Il report HTML in
+`playwright-report/ios/index.html` contiene le schermate e le tracce degli
+errori. La configurazione compila il bundle mobile in `build/ios-webkit`
+con credenziali dimostrative e usa la porta locale 4174. I test coprono
+onboarding e dashboard locale in italiano, in tema chiaro e scuro, con
+controllo dello scorrimento orizzontale e del ricaricamento. I profili
+riproducono le dimensioni in punti. Per Duo la dashboard cambia dimensioni
+nella stessa sessione. WebKit non esegue i plugin nativi.
+
+### Simulatori Apple in CI
+
+Le PR con modifiche native compilano la Release per simulatore sulla sola
+architettura del runner, con firma ad hoc. Il controllo richiesto da GitHub
+mantiene il nome precedente. Le PR non avviano dispositivi. Per provare
+l’avvio selezionare **iOS build** in Actions con **upload disattivato**.
+
+| devices | Verifica |
+|---|---|
+| compile | Sola compilazione |
+| iphone, ipad, iphone-duo | Un modello a scelta, iPhone predefinito |
+| standard | iPhone, iPad e iPhone Duo |
+| full | Aggiunge Pro Max e iPad Pro 13″ |
+
+La compilazione avviene una volta. Il pacchetto per simulatore resta negli
+artefatti per un giorno. Ogni modello usa un runner temporaneo indipendente
+che verifica la permanenza del processo dopo l’avvio. Le prove possono
+procedere in parallelo se ci sono runner disponibili. Abilitare **screenshots**
+per salvare le immagini in tema chiaro e scuro per sette giorni e controllare
+manualmente che la WebView mostri contenuto. Solo WebKit verifica il cambio
+di dimensioni del Duo nella stessa sessione. Con **upload attivo** il workflow
+esegue il percorso di distribuzione TestFlight e ignora le opzioni del simulatore.
+
+### CI e deploy di sviluppo
+
+I controlli TypeScript di core ed Expo sono inclusi nella CI comune.
+Il workflow Expo resta disponibile manualmente. Su dev, la CI confronta
+il commit con l’ultimo deployment riuscito se è quello più recente.
+Salta il deploy Cloudflare solo se tutte le differenze riguardano i percorsi
+esplicitamente esclusi in `quality.yml` (test, documentazione, iOS e relativi
+file di configurazione). Se il confronto è incerto, esegue il deploy.
+Per applicare modifiche alle variabili d’ambiente senza modificare il codice
+avviare **CI** manualmente su dev.

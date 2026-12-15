@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: read
+  deployments: read
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -47,7 +48,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           set -euo pipefail
-          pattern='^(ios/|capacitor\.config\.|package(-lock)?\.json$|vite\.config\.js$|scripts/sync-ios-version\.mjs$|\.github/workflows/(ci|ios)\.yml$)'
+          pattern='^(ios/|capacitor\.config\.|package(-lock)?\.json$|vite\.config\.js$|scripts/ios-simulator-smoke\.py$|scripts/sync-ios-version\.mjs$|\.github/workflows/(ci|ios)\.yml$)'
           changed=$(git diff --name-only "$BASE_SHA"...HEAD)
           if grep -qE "$pattern" <<< "$changed"; then
             echo "ios=true" >> "$GITHUB_OUTPUT"
@@ -68,7 +69,10 @@ jobs:
 
   deploy-dev:
     name: Deploy dev to Cloudflare
-    if: github.ref == 'refs/heads/dev' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    if: >-
+      github.ref == 'refs/heads/dev' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'push' && needs.quality.outputs.skip_dev_deploy != 'true'))
     needs: [quality]
     runs-on: ubuntu-latest
     timeout-minutes: 15

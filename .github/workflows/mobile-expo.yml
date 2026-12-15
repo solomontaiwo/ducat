@@ -1,11 +1,7 @@
 name: Mobile (Expo)
 
 on:
-  pull_request:
-    paths:
-      - "packages/core/**"
-      - "apps/mobile/**"
-      - ".github/workflows/mobile-expo.yml"
+  # PRs already typecheck core and mobile in quality.yml.
   workflow_dispatch:
     inputs:
       platform:
