@@ -47,7 +47,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           set -euo pipefail
-          pattern='^(ios/|capacitor\.config\.|package(-lock)?\.json$|vite\.config\.js$|scripts/sync-ios-version\.mjs$|\.github/workflows/(ci|ios)\.yml$)'
+          pattern='^(ios/|capacitor\.config\.|package(-lock)?\.json$|vite\.config\.js$|scripts/ios-simulator-smoke\.py$|scripts/sync-ios-version\.mjs$|\.github/workflows/(ci|ios)\.yml$)'
           changed=$(git diff --name-only "$BASE_SHA"...HEAD)
           if grep -qE "$pattern" <<< "$changed"; then
             echo "ios=true" >> "$GITHUB_OUTPUT"

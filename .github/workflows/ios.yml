@@ -131,6 +131,18 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             build
 
+      - name: Launch Release on iPhone, iPad and iPhone Duo
+        if: ${{ env.UPLOAD_TO_TESTFLIGHT != 'true' }}
+        run: python3 scripts/ios-simulator-smoke.py
+
+      - name: Save simulator screenshots
+        if: ${{ always() && env.UPLOAD_TO_TESTFLIGHT != 'true' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ios-simulator-${{ github.run_id }}
+          path: build/ios-smoke/*.png
+          retention-days: 7
+
       - name: Import signing certificate
         if: ${{ env.UPLOAD_TO_TESTFLIGHT == 'true' }}
         env:

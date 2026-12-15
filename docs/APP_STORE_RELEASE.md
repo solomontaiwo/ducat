@@ -259,3 +259,38 @@ Il branch `dev` non passa da questa integrazione: lo pubblica GitHub Actions
 sul Worker `ducat-dev` (vedi [DEV_ENVIRONMENT.md](DEV_ENVIRONMENT.md)). In
 **Settings → Build** del Worker `ducat` conviene disattivare le build dei branch
 non di produzione.
+
+## 9. Collaudo iOS prima della release
+
+### WebKit su Linux
+
+Con Node 24 e dopo `npm ci`, su un host nuovo eseguire una volta
+`npx playwright install --with-deps webkit`. Sul VPS già predisposto le
+librerie sono nella cache utente. Nella stessa shell usare
+
+```bash
+source "$HOME/.cache/ducat-webkit/env"
+npm run test:ios
+```
+
+Per il solo Duo aggiungere `-- --project=iphone-duo`. Il report HTML in
+`playwright-report/ios/index.html` contiene le schermate e le tracce degli
+errori. La configurazione compila il bundle mobile in `build/ios-webkit`
+con credenziali dimostrative e usa la porta locale 4174. I test coprono
+onboarding e dashboard locale in italiano, in tema chiaro e scuro, con
+controllo dello scorrimento orizzontale e del ricaricamento. I profili
+riproducono le dimensioni in punti. Per Duo la dashboard cambia dimensioni
+nella stessa sessione. WebKit non esegue i plugin nativi.
+
+### Simulatori Apple in CI
+
+In Actions avviare **iOS build** con **upload disattivato**. Il controllo si
+esegue anche sulle PR selezionate dal filtro iOS. Richiede un runner macOS
+con Xcode 27.1 o successivo e un runtime iOS 27 compatibile con Duo.
+Il job crea cinque simulatori temporanei, installa la build Release per
+simulatore, controlla che il processo resti attivo e raccoglie schermate
+chiare e scure nell'artefatto `ios-simulator-<run_id>` per sette giorni.
+Se manca un modello richiesto il job segnala l'errore. Verificare visivamente
+le schermate, perché il processo può restare attivo anche con una WebView
+vuota. Il passaggio fra gli schermi Duo è coperto solo in WebKit. Gli
+upload TestFlight seguono il percorso di firma esistente.
