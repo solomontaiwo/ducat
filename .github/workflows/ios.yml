@@ -19,6 +19,15 @@ on:
         default: false
   workflow_dispatch:
     inputs:
+      devices:
+        description: "Simulator coverage (ignored for TestFlight)"
+        type: choice
+        options: [standard, full, iphone, iphone-duo, ipad, compile]
+        default: standard
+      screenshots:
+        description: "Capture light and dark screenshots"
+        type: boolean
+        default: false
       upload:
         description: "Upload the build to TestFlight"
         type: boolean
@@ -44,6 +53,7 @@ jobs:
       VITE_DESKTOP_WEB_URL: ${{ vars.VITE_DESKTOP_WEB_URL || 'https://ducatapp.com/' }}
       VITE_ENABLE_ACCOUNT_DELETION: ${{ vars.VITE_ENABLE_ACCOUNT_DELETION || 'true' }}
       VITE_APP_VERSION: ${{ inputs.ref || github.sha }}
+      RUN_SIMULATORS: ${{ github.event_name == 'workflow_dispatch' && !inputs.upload && inputs.devices != 'compile' }}
       UPLOAD_TO_TESTFLIGHT: ${{ inputs.upload }}
     steps:
       - name: Checkout
@@ -58,6 +68,9 @@ jobs:
         run: |
           set -euo pipefail
           xcode=$(ls -d /Applications/Xcode_[0-9]*.app /Applications/Xcode.app 2>/dev/null | grep -vi beta | sort -V | tail -n 1 || true)
+          if [[ "$RUN_SIMULATORS" == true && -d /Applications/Xcode_27.1.app ]]; then
+            xcode=/Applications/Xcode_27.1.app
+          fi
           if [ -z "$xcode" ]; then
             echo "No stable Xcode installation found under /Applications" >&2
             exit 1
@@ -118,7 +131,7 @@ jobs:
 
       # On TestFlight uploads, `Archive and export` compiles the full Release
       # target for real iOS devices—skip the redundant simulator compile to save ~2 min.
-      - name: Build for the simulator (no signing)
+      - name: Build for the simulator (ad hoc)
         if: ${{ env.UPLOAD_TO_TESTFLIGHT != 'true' }}
         run: |
           xcodebuild \
@@ -128,15 +141,18 @@ jobs:
             -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO \
+            ARCHS="$(uname -m)" CODE_SIGN_IDENTITY="-" \
             build
 
-      - name: Launch Release on iPhone, iPad and iPhone Duo
-        if: ${{ env.UPLOAD_TO_TESTFLIGHT != 'true' }}
-        run: python3 scripts/ios-simulator-smoke.py
+      - name: Launch Release on selected simulators
+        if: env.RUN_SIMULATORS == 'true'
+        env:
+          DEVICES: ${{ inputs.devices || 'standard' }}
+          SCREENSHOTS: ${{ inputs.screenshots }}
+        run: python3 -u scripts/ios-simulator-smoke.py
 
       - name: Save simulator screenshots
-        if: ${{ always() && env.UPLOAD_TO_TESTFLIGHT != 'true' }}
+        if: ${{ always() && env.RUN_SIMULATORS == 'true' && inputs.screenshots }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ios-simulator-${{ github.run_id }}
