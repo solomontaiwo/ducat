@@ -33,7 +33,7 @@ jobs:
     # `skip` is unset on a manual run, so only an explicit true skips.
     if: ${{ inputs.skip != true }}
     runs-on: xcode-27
-    timeout-minutes: 30
+    timeout-minutes: ${{ inputs.upload && 30 || 45 }}
     concurrency:
       group: ${{ inputs.upload && 'ios-testflight-upload' || format('ios-simulator-{0}', github.run_id) }}
       queue: max
