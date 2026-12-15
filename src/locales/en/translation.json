@@ -1373,6 +1373,19 @@
     "stale": "Open Ducat to update",
     "overspent": "No room left",
     "daysLeft_one": "last day of the month",
-    "daysLeft_other": "a day for {{count}} days"
+    "daysLeft_other": "a day for {{count}} days",
+    "incomeTotal": "Income",
+    "daily": "Spending day by day",
+    "upcoming": "Coming up",
+    "noUpcoming": "Nothing due in the coming weeks",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "toConfirm": "To confirm",
+    "budgets": "Budgets",
+    "noBudgets": "No budgets set",
+    "goals": "Goals",
+    "noGoals": "No savings goals",
+    "budgetLeft": "{{amount}} left",
+    "goalReached": "Reached"
   }
 }

@@ -1373,6 +1373,19 @@
     "stale": "Abre Ducat para actualizar",
     "overspent": "Sin margen",
     "daysLeft_one": "último día del mes",
-    "daysLeft_other": "al día durante {{count}} días"
+    "daysLeft_other": "al día durante {{count}} días",
+    "incomeTotal": "Ingresos",
+    "daily": "Gastos día a día",
+    "upcoming": "Próximos",
+    "noUpcoming": "Nada pendiente en las próximas semanas",
+    "today": "Hoy",
+    "tomorrow": "Mañana",
+    "toConfirm": "Por confirmar",
+    "budgets": "Presupuestos",
+    "noBudgets": "Ningún presupuesto definido",
+    "goals": "Objetivos",
+    "noGoals": "Ningún objetivo de ahorro",
+    "budgetLeft": "Quedan {{amount}}",
+    "goalReached": "Conseguido"
   }
 }

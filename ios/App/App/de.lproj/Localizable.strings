@@ -25,3 +25,10 @@
 "Nuova entrata" = "Neue Einnahme";
 "Spesa di oggi" = "Heutige Ausgaben";
 "Apri sezione" = "Bereich öffnen";
+
+/* Widgets and Control Center buttons. */
+"Obiettivo" = "Ziel";
+"Scegli il budget da mostrare nei formati piccoli e nella schermata di blocco." = "Wähle das Budget für die kleinen Größen und den Sperrbildschirm.";
+"Scegli l’obiettivo di risparmio da mostrare." = "Wähle das Sparziel, das angezeigt wird.";
+"Apre Ducat sul modulo di una nuova uscita." = "Öffnet Ducat mit dem Formular für eine neue Ausgabe.";
+"Apre Ducat sul modulo di una nuova entrata." = "Öffnet Ducat mit dem Formular für eine neue Einnahme.";

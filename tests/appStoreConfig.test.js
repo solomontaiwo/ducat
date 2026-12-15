@@ -219,6 +219,14 @@ describe("iOS submission requirements", () => {
     for (const api of ["NSPrivacyAccessedAPICategoryUserDefaults", "NSPrivacyAccessedAPICategoryFileTimestamp"]) {
       expect(privacy).toContain(api);
     }
+    for (const dataType of [
+      "NSPrivacyCollectedDataTypeEmailAddress",
+      "NSPrivacyCollectedDataTypeName",
+      "NSPrivacyCollectedDataTypeUserID",
+      "NSPrivacyCollectedDataTypeOtherFinancialInfo",
+    ]) {
+      expect(privacy).toContain(dataType);
+    }
     expect(privacy).toMatch(/<key>NSPrivacyTracking<\/key>\s*<false\/>/);
   });
 
@@ -289,19 +297,51 @@ describe("iOS submission requirements", () => {
     expect(read("ios/App/App/BiometricAuthPlugin.swift")).toContain('"systemAppLock"');
   });
 
-  it("translates the Home Screen quick actions into every app language", () => {
+  it("translates the Home Screen quick actions and Siri App Shortcuts into every app language", () => {
     const titles = [...infoPlist.matchAll(/<key>UIApplicationShortcutItemTitle<\/key>\s*<string>([^<]+)<\/string>/g)].map((match) => match[1]);
     expect(titles).toEqual(["New Expense", "New Income"]);
     expect(pbxproj).toContain("InfoPlist.strings in Resources");
+    expect(pbxproj).toContain("AppShortcuts.strings in Resources");
     expect(pbxproj).toMatch(/knownRegions = \([^)]*\bit,/);
-    for (const language of ["en", "it"]) {
+    const allLanguages = ["it", "en", "es", "fr", "de", "pt", "nl", "pl", "sv", "ro"];
+    const shortcutKeys = [
+      "Aggiungi una spesa in ${applicationName}",
+      "Nuova spesa in ${applicationName}",
+      "Aggiungi un’entrata in ${applicationName}",
+      "Nuova entrata in ${applicationName}",
+      "Quanto posso spendere oggi con ${applicationName}",
+      "Quanto mi resta in ${applicationName}",
+      "Apri ${section} in ${applicationName}",
+      "Mostra ${section} in ${applicationName}",
+    ];
+    for (const language of allLanguages) {
       expect(pbxproj).toContain(`path = ${language}.lproj/InfoPlist.strings;`);
+      expect(pbxproj).toContain(`path = ${language}.lproj/AppShortcuts.strings;`);
       const strings = read(`ios/App/App/${language}.lproj/InfoPlist.strings`);
       // The English title is the lookup key; every language must define it.
       for (const title of titles) expect(strings).toMatch(new RegExp(`^"${title}" = "[^"]+";$`, "m"));
       expect(strings).toMatch(/^"NSFaceIDUsageDescription" = "[^"]+";$/m);
+      expect(strings).toMatch(/^"NSSpeechRecognitionUsageDescription" = "[^"]+";$/m);
+
+      const shortcuts = read(`ios/App/App/${language}.lproj/AppShortcuts.strings`);
+      for (const key of shortcutKeys) {
+        const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const match = shortcuts.match(new RegExp(`^"${escaped}" = "([^"]+)";$`, "m"));
+        expect(match, `${language} AppShortcuts key: ${key}`).toBeTruthy();
+        expect(match[1]).toContain("${applicationName}");
+        if (key.includes("${section}")) expect(match[1]).toContain("${section}");
+      }
     }
     expect(read("ios/App/App/it.lproj/InfoPlist.strings")).toContain('"New Expense" = "Nuova uscita";');
+    expect(plistValue("NSSpeechRecognitionUsageDescription")).toContain("when available");
+  });
+
+  it("localizes widget gallery preview copy across all 10 app languages", () => {
+    const widget = read("ios/App/DucatWidget/DucatWidget.swift");
+    for (const language of ["it", "en", "es", "fr", "de", "pt", "nl", "pl", "sv", "ro"]) {
+      expect(widget).toContain(`"${language}":`);
+    }
+    expect(widget).toContain("static var previewLabels");
   });
 
   it("points Capacitor at the shared Xcode scheme and names the product Ducat", () => {
@@ -320,13 +360,20 @@ describe("iOS submission requirements", () => {
     expect(pbxproj).toContain("CODE_SIGN_ENTITLEMENTS = App/App.entitlements;");
   });
 
-  it("ships an opaque 1024px icon", () => {
-    const icon = readFileSync(join(root, "ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png"));
-    // PNG IHDR: width at byte 16, height at 20, colour type at 25.
-    expect(icon.readUInt32BE(16)).toBe(1024);
-    expect(icon.readUInt32BE(20)).toBe(1024);
-    // Colour type 6 carries alpha; the App Store rejects icons with alpha.
-    expect(icon[25]).not.toBe(6);
+  it("ships opaque 1024px Light, Dark and Tinted icons", () => {
+    const contents = readJson("ios/App/App/Assets.xcassets/AppIcon.appiconset/Contents.json");
+    const files = ["AppIcon-512@2x.png", "AppIcon-dark-512@2x.png", "AppIcon-tinted-512@2x.png"];
+    expect(contents.images.map((img) => img.filename)).toEqual(files);
+    expect(contents.images[1].appearances).toEqual([{ appearance: "luminosity", value: "dark" }]);
+    expect(contents.images[2].appearances).toEqual([{ appearance: "luminosity", value: "tinted" }]);
+    for (const file of files) {
+      const icon = readFileSync(join(root, "ios/App/App/Assets.xcassets/AppIcon.appiconset", file));
+      // PNG IHDR: width at byte 16, height at 20, colour type at 25.
+      expect(icon.readUInt32BE(16)).toBe(1024);
+      expect(icon.readUInt32BE(20)).toBe(1024);
+      // Colour type 6 carries alpha; the App Store rejects icons with alpha.
+      expect(icon[25]).not.toBe(6);
+    }
   });
 });
 
@@ -356,7 +403,14 @@ describe("Mac App Store build", () => {
     expect(entitlements).not.toContain("com.apple.security.cs.disable-library-validation");
   });
 
-  it("does not leave the updater endpoint active", () => {
+  it("does not leave the updater endpoint, capability or crate active in MAS builds", () => {
     expect(mas.plugins.updater.endpoints).toEqual([]);
+    expect(mas.app.security.capabilities).toEqual(["default", "desktop-capability"]);
+    expect(read("src-tauri/capabilities/desktop.json")).not.toContain("updater:default");
+    expect(read("src-tauri/capabilities/updater.json")).toContain("updater:default");
+    expect(read("src-tauri/Cargo.toml")).toContain('default = ["updater"]');
+    expect(read("src-tauri/Cargo.toml")).toContain('updater = ["dep:tauri-plugin-updater"]');
+    expect(read("src-tauri/src/lib.rs")).toContain('feature = "updater"');
+    expect(read("scripts/build-macos-appstore.mjs")).toContain("--no-default-features");
   });
 });

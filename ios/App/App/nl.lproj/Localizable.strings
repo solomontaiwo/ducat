@@ -25,3 +25,10 @@
 "Nuova entrata" = "Nieuwe inkomst";
 "Spesa di oggi" = "Uitgaven vandaag";
 "Apri sezione" = "Onderdeel openen";
+
+/* Widgets and Control Center buttons. */
+"Obiettivo" = "Doel";
+"Scegli il budget da mostrare nei formati piccoli e nella schermata di blocco." = "Kies het budget dat in de kleine formaten en op het toegangsscherm staat.";
+"Scegli l’obiettivo di risparmio da mostrare." = "Kies het spaardoel dat je wilt zien.";
+"Apre Ducat sul modulo di una nuova uscita." = "Opent Ducat met het formulier voor een nieuwe uitgave.";
+"Apre Ducat sul modulo di una nuova entrata." = "Opent Ducat met het formulier voor een nieuwe inkomst.";

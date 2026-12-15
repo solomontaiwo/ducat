@@ -65,7 +65,7 @@ const Dashboard = () => {
   const { profileName, profileNameLoading } = useAuth();
   const { loading: transactionsLoading, deleteTransaction } = useTransactionActions();
   const { openAddTransaction, canAdd } = useAddTransaction();
-  const { recurring } = usePlanning();
+  const { recurring, budgets, preferences } = usePlanning();
   const { hideAmounts, toggleHideAmounts } = usePrivacy();
   const { t, i18n } = useTranslation();
   // The same month as in analytics: moving to March here shows March there.
@@ -166,12 +166,17 @@ const Dashboard = () => {
     const due = upcomingOccurrences(recurring, todayKey, daysLeft - 1);
     return computeDailyAllowance({ balance, projection, due, startDate, endDate });
   }, [isCurrentMonth, showPlan, stats, recurring, todayKey, balance, projection, startDate, endDate]);
-  // The iOS widget shows the same figures as this card.
+  // The iOS widgets show the same figures as this card, the budgets, the goals
+  // and what is due soon.
   useWidgetSync({
     enabled: isCurrentMonth && !isLoading && !monthPartial,
     stats,
     projection,
     recurring,
+    budgets,
+    goals: preferences?.goals,
+    transactions: monthTransactions,
+    comparison: expenseComparison,
     todayKey,
     startDate,
     endDate,

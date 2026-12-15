@@ -1433,6 +1433,19 @@
     "daysLeft_one": "ostatni dzień miesiąca",
     "daysLeft_few": "dziennie przez {{count}} dni",
     "daysLeft_many": "dziennie przez {{count}} dni",
-    "daysLeft_other": "dziennie przez {{count}} dnia"
+    "daysLeft_other": "dziennie przez {{count}} dnia",
+    "incomeTotal": "Wpływy",
+    "daily": "Wydatki dzień po dniu",
+    "upcoming": "Wkrótce",
+    "noUpcoming": "Nic nie przypada w najbliższych tygodniach",
+    "today": "Dziś",
+    "tomorrow": "Jutro",
+    "toConfirm": "Do potwierdzenia",
+    "budgets": "Budżety",
+    "noBudgets": "Brak ustawionych budżetów",
+    "goals": "Cele",
+    "noGoals": "Brak celów oszczędnościowych",
+    "budgetLeft": "Zostało {{amount}}",
+    "goalReached": "Osiągnięty"
   }
 }
