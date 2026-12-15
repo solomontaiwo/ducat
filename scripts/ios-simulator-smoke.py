@@ -16,9 +16,9 @@ MODELS = {
 }
 
 
-def sim(*args):
+def sim(*args, timeout=150):
     print("simctl", *args)
-    return subprocess.check_output(["xcrun", "simctl", *args], text=True, timeout=150).strip()
+    return subprocess.check_output(["xcrun", "simctl", *args], text=True, timeout=timeout).strip()
 
 
 def smoke(label, model, app, bundle, inventory):
@@ -33,7 +33,7 @@ def smoke(label, model, app, bundle, inventory):
         print(status[-500:])
         if "Migration Failed" in status:
             raise RuntimeError("Simulator data migration failed")
-        sim("install", device, str(app))
+        sim("install", device, str(app), timeout=420)
         pid = sim("launch", device, bundle).split(":")[-1].strip()
         if not pid.isdigit():
             raise RuntimeError("Missing simulator app PID")
@@ -57,30 +57,16 @@ def smoke(label, model, app, bundle, inventory):
 
 def main():
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    app, = Path("build/Build/Products/Release-iphonesimulator").glob("*.app")
+    app = Path("Ducat.app").resolve(strict=True)
     bundle = json.loads(Path("capacitor.config.json").read_text())["appId"]
     inventory = json.loads(sim("list", "--json"))
-    selection = os.getenv("DEVICES", "standard")
-    labels = {"standard": ["iphone", "ipad", "iphone-duo"], "full": list(MODELS)}
-    failed = []
-    for label in labels.get(selection, [selection]):
-        pattern = MODELS[label]
-        matches = [m for m in inventory["devicetypes"] if re.fullmatch(pattern, m["name"])]
-        if not matches:
-            print(f"::error::Missing simulator type for {label}")
-            failed.append(label)
-            continue
-        model = max(matches, key=lambda m: m["name"])
-        print(model["name"], flush=True)
-        try:
-            smoke(label, model, app, bundle, inventory)
-        except (RuntimeError, subprocess.SubprocessError) as error:
-            print(f"::error::{label} failed: {error}")
-            failed.append(label)
-            if isinstance(error, subprocess.TimeoutExpired):
-                break
-    if failed:
-        raise SystemExit("Failed simulator checks: " + ", ".join(failed))
+    label = os.environ["DEVICE"]
+    matches = [m for m in inventory["devicetypes"] if re.fullmatch(MODELS[label], m["name"])]
+    if not matches:
+        raise SystemExit(f"Missing simulator type for {label}")
+    model = max(matches, key=lambda m: m["name"])
+    print(model["name"], flush=True)
+    smoke(label, model, app, bundle, inventory)
 
 
 if __name__ == "__main__":

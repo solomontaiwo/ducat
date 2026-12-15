@@ -22,8 +22,8 @@ on:
       devices:
         description: "Simulator coverage (ignored for TestFlight)"
         type: choice
-        options: [standard, full, iphone, iphone-duo, ipad, compile]
-        default: standard
+        options: [iphone, ipad, iphone-duo, standard, full, compile]
+        default: iphone
       screenshots:
         description: "Capture light and dark screenshots"
         type: boolean
@@ -42,7 +42,7 @@ jobs:
     # `skip` is unset on a manual run, so only an explicit true skips.
     if: ${{ inputs.skip != true }}
     runs-on: xcode-27
-    timeout-minutes: ${{ inputs.upload && 30 || 45 }}
+    timeout-minutes: 30
     concurrency:
       group: ${{ inputs.upload && 'ios-testflight-upload' || format('ios-simulator-{0}', github.run_id) }}
       queue: max
@@ -144,20 +144,19 @@ jobs:
             ARCHS="$(uname -m)" CODE_SIGN_IDENTITY="-" \
             build
 
-      - name: Launch Release on selected simulators
+      - name: Package shared simulator build
         if: env.RUN_SIMULATORS == 'true'
-        env:
-          DEVICES: ${{ inputs.devices || 'standard' }}
-          SCREENSHOTS: ${{ inputs.screenshots }}
-        run: python3 -u scripts/ios-simulator-smoke.py
+        run: tar -czf simulator.tar.gz -C build/Build/Products/Release-iphonesimulator Ducat.app
 
-      - name: Save simulator screenshots
-        if: ${{ always() && env.RUN_SIMULATORS == 'true' && inputs.screenshots }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - name: Share app with disposable runners
+        if: env.RUN_SIMULATORS == 'true'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: ios-simulator-${{ github.run_id }}
-          path: build/ios-smoke/*.png
-          retention-days: 7
+          name: simulator-app-${{ github.run_id }}
+          path: simulator.tar.gz
+          retention-days: 1
+          overwrite: true
+          compression-level: 0
 
       - name: Import signing certificate
         if: ${{ env.UPLOAD_TO_TESTFLIGHT == 'true' }}
@@ -278,3 +277,43 @@ jobs:
         run: |
           security delete-keychain build.keychain 2>/dev/null || true
           rm -rf "$HOME/private_keys" certificate.p12 2>/dev/null || true
+
+  smoke:
+    name: Simulator (${{ matrix.device }})
+    needs: ios
+    if: github.event_name == 'workflow_dispatch' && !inputs.upload && inputs.devices != 'compile'
+    runs-on: xcode-27
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        device: ${{ fromJSON(inputs.devices == 'full' && '["iphone","iphone-max","ipad","ipad-pro","iphone-duo"]' || inputs.devices == 'standard' && '["iphone","ipad","iphone-duo"]' || format('["{0}"]', inputs.devices || 'iphone')) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts
+          persist-credentials: false
+
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: simulator-app-${{ github.run_id }}
+
+      - name: Run simulator smoke test
+        env:
+          DEVICE: ${{ matrix.device }}
+          SCREENSHOTS: ${{ inputs.screenshots }}
+        run: |
+          if [[ -d /Applications/Xcode_27.1.app ]]; then
+            export DEVELOPER_DIR=/Applications/Xcode_27.1.app/Contents/Developer
+          fi
+          tar -xzf simulator.tar.gz
+          python3 -u scripts/ios-simulator-smoke.py
+
+      - name: Save simulator screenshots
+        if: always() && inputs.screenshots
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: ios-simulator-${{ matrix.device }}-${{ github.run_id }}
+          path: build/ios-smoke/*.png
+          retention-days: 7
+          overwrite: true

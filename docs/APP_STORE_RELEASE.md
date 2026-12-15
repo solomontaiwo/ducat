@@ -292,12 +292,14 @@ l’avvio selezionare **iOS build** in Actions con **upload disattivato**.
 | devices | Verifica |
 |---|---|
 | compile | Sola compilazione |
-| iphone, ipad, iphone-duo | Un modello a scelta |
+| iphone, ipad, iphone-duo | Un modello a scelta, iPhone predefinito |
 | standard | iPhone, iPad e iPhone Duo |
 | full | Aggiunge Pro Max e iPad Pro 13″ |
 
-Il job crea dispositivi temporanei in sequenza e controlla che il processo
-rimanga attivo. Un timeout interrompe la serie. Abilitare **screenshots**
+La compilazione avviene una volta. Il pacchetto per simulatore resta negli
+artefatti per un giorno. Ogni modello usa un runner temporaneo indipendente
+che verifica la permanenza del processo dopo l’avvio. Le prove possono
+procedere in parallelo se ci sono runner disponibili. Abilitare **screenshots**
 per salvare le immagini in tema chiaro e scuro per sette giorni e controllare
 manualmente che la WebView mostri contenuto. Solo WebKit verifica il cambio
 di dimensioni del Duo nella stessa sessione. Con **upload attivo** il workflow
