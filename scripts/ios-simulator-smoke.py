@@ -43,7 +43,14 @@ def smoke(label, model, app, bundle, inventory):
                 sim("ui", device, "appearance", appearance)
             time.sleep(6)
             if capture:
-                sim("io", device, "screenshot", str(OUTPUT / f"{label}-{appearance}.png"))
+                # The iOS 27.1 Duo runtime exposes two displays. The inactive
+                # display can be black, so preserve both for visual inspection.
+                if label == "iphone-duo":
+                    for display, side in ((3, "inner"), (1, "outer")):
+                        sim("io", device, "screenshot", f"--display={display}",
+                            str(OUTPUT / f"{label}-{side}-{appearance}.png"))
+                else:
+                    sim("io", device, "screenshot", str(OUTPUT / f"{label}-{appearance}.png"))
             processes = sim("spawn", device, "launchctl", "list")
             if not re.search(rf"^{pid}\s+.*{re.escape(bundle)}", processes, re.M):
                 raise RuntimeError("App stopped after launch")
