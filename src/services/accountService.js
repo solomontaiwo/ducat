@@ -8,6 +8,7 @@ import { setBiometricLockEnabled } from "../platform/biometricLock.js";
 import { clearRecurringReminders, setDeviceApprovalNotificationsEnabled, setRecurringReminderDetails } from "../platform/reminders.js";
 import { resetReviewState } from "../platform/appReview.js";
 import { disableQuickLogin } from "../platform/savedLogin.js";
+import { clearWidgetSnapshot } from "../platform/widget.js";
 
 const currentEmail = async () => {
   const { data, error } = await supabase.auth.getSession();
@@ -48,6 +49,7 @@ export const deleteCurrentAccount = async (password) => {
   await Promise.allSettled([
     disableQuickLogin(),
     clearRecurringReminders(),
+    clearWidgetSnapshot(),
     setRecurringReminderDetails(false),
     setDeviceApprovalNotificationsEnabled(user?.uid, false),
   ]);

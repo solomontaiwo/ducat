@@ -6,6 +6,9 @@ vi.mock("../src/utils/supabaseClient.js", async (importOriginal) => {
   return { ...await importOriginal(), supabase: createFakeSupabase() };
 });
 
+const clearWidgetSnapshot = vi.hoisted(() => vi.fn(async () => {}));
+vi.mock("../src/platform/widget.js", () => ({ clearWidgetSnapshot }));
+
 import { supabase } from "../src/utils/supabaseClient.js";
 import {
   deleteCurrentAccount,
@@ -74,6 +77,7 @@ describe("accountService", () => {
     await deleteCurrentAccount("pw");
     expect(supabase.auth.signInWithPassword).toHaveBeenCalled();
     expect(supabase.rpc).toHaveBeenCalledWith("delete_my_account");
+    expect(clearWidgetSnapshot).toHaveBeenCalledTimes(1);
     expect(supabase.auth.signOut).toHaveBeenCalledWith({ scope: "local" });
   });
 

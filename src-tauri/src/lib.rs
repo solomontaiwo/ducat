@@ -208,9 +208,9 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init());
 
-    // The updater is a desktop-only feature: Cargo.toml does not even build the
-    // plugin for iOS or Android, so the registration has to match.
-    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    // The updater is excluded from Mac App Store builds (`--no-default-features`)
+    // so the store binary never links self-update code (Guideline 2.4.5).
+    #[cfg(all(feature = "updater", not(any(target_os = "android", target_os = "ios"))))]
     let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
 
     #[cfg(target_os = "macos")]

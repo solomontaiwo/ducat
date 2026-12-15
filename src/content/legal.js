@@ -13,7 +13,7 @@
  * The controller data is the only part that changes from person to person:
  * check it before submitting the app, together with the Supabase region.
  */
-export const PRIVACY_UPDATED_ISO = "2026-12-02";
+export const PRIVACY_UPDATED_ISO = "2026-12-15";
 export const TERMS_UPDATED_ISO = "2026-11-27";
 
 export const LEGAL_ENTITY = {
@@ -37,6 +37,7 @@ export const PRIVACY_SECTIONS = {
         "{{app}} tratta solo i dati necessari a far funzionare l’app: indirizzo email, nome visualizzato (facoltativo) e i movimenti che inserisci (tipo, importo, valuta, categoria, descrizione e data), insieme ai budget e alle spese ricorrenti che imposti.",
         "Tema, lingua, preferenze di inserimento rapido, modalità privacy ed eventuali movimenti salvati offline in attesa di sincronizzazione restano sul dispositivo (e vengono eliminati quando cancelli l’account). Se usi {{app}} senza account, tutti i tuoi dati (movimenti, ricorrenze, budget e preferenze) restano solo sul dispositivo e non ci vengono mai inviati: li elimini dal profilo, oppure li sposti in un account quando decidi di crearne uno. Su iOS lo sblocco con Face ID o Touch ID è gestito interamente dal sistema operativo: {{app}} non legge né trasmette dati biometrici. L’app non legge la tua rubrica, la posizione o i contatti, non accede ai conti bancari e non raccoglie dati pubblicitari.",
         "Se usi la scansione degli scontrini su iOS, l’app analizza sul dispositivo la foto che selezioni o acquisisci per proporti importo, descrizione e data. L’app non salva né invia l’immagine. I dati che confermi vengono trattati come quelli di qualsiasi altro movimento.",
+        "Se usi la dettatura vocale su iOS, l’audio viene trascritto tramite il riconoscimento vocale di Apple (sul dispositivo quando disponibile, altrimenti tramite i servizi Apple) e il testo viene interpretato sul dispositivo per proporti importo, descrizione, data e categoria. {{app}} non salva né invia le registrazioni audio. I dati che confermi vengono trattati come quelli di qualsiasi altro movimento.",
       ],
     },
     {
@@ -105,6 +106,7 @@ export const PRIVACY_SECTIONS = {
         "{{app}} processes only what the app needs to work: your email address, an optional display name and the transactions you enter (type, amount, currency, category, description and date), together with the budgets and recurring expenses you set.",
         "Theme, language, quick-add preferences, privacy mode and any movements queued offline while waiting to sync stay on the device (and are cleared when you delete your account). If you use {{app}} without an account, all your data (movements, recurring rules, budgets and preferences) stays on the device only and is never sent to us: you delete it from the profile, or move it into an account if you decide to create one. On iOS, Face ID and Touch ID unlock are handled entirely by the operating system: {{app}} never reads or transmits biometric data. The app does not read your contacts, location or address book, does not connect to bank accounts and does not collect advertising data.",
         "If you use receipt scanning on iOS, the app processes the photo you select or capture locally on your device to suggest an amount, description and date. The app does not save or transmit the image. Any details you confirm are handled like any other transaction data.",
+        "If you use voice dictation on iOS, audio is transcribed through Apple’s speech recognition (on your device when available, otherwise through Apple’s speech service) and the transcript is parsed on your device to suggest an amount, description, date and category. {{app}} does not save or transmit audio recordings. Any details you confirm are handled like any other transaction data.",
       ],
     },
     {

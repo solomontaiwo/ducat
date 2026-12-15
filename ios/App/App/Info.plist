@@ -48,7 +48,12 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
-	<!-- The app only talks HTTPS to Supabase: no non-exempt encryption. -->
+	<!--
+	  Uses standard OS/WebCrypto encryption (HTTPS/TLS + client-side AES-GCM /
+	  PBKDF2 / HKDF / ECDH for the optional encrypted archive and passkeys).
+	  Open-source MIT codebase: verify BIS/NSA EAR § 742.15(b) notification
+	  (and French declaration if distributed in France) before public release.
+	-->
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSFaceIDUsageDescription</key>
@@ -58,7 +63,7 @@
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Dictate a transaction by voice to prefill it in Ducat.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Transcribe what you dictate on your device to prefill a new transaction in Ducat.</string>
+	<string>Transcribe what you dictate (on your device when available) to prefill a new transaction in Ducat.</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.finance</string>
 	<key>LSRequiresIPhoneOS</key>

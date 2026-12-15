@@ -25,3 +25,10 @@
 "Nuova entrata" = "Ny inkomst";
 "Spesa di oggi" = "Dagens utgifter";
 "Apri sezione" = "Öppna avsnitt";
+
+/* Widgets and Control Center buttons. */
+"Obiettivo" = "Mål";
+"Scegli il budget da mostrare nei formati piccoli e nella schermata di blocco." = "Välj budgeten som visas i de små storlekarna och på låsskärmen.";
+"Scegli l’obiettivo di risparmio da mostrare." = "Välj sparmålet som ska visas.";
+"Apre Ducat sul modulo di una nuova uscita." = "Öppnar Ducat med formuläret för en ny utgift.";
+"Apre Ducat sul modulo di una nuova entrata." = "Öppnar Ducat med formuläret för en ny inkomst.";

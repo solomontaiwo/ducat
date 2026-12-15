@@ -3,71 +3,10 @@ import Foundation
 
 // Actions offered to Siri, Spotlight and the Shortcuts app. Adding a movement
 // opens the app with the form filled in, so the user checks it and saves it
-// there: nothing is recorded behind their back. "How much can I spend today"
-// answers from the widget's summary without opening the app.
-
-/// The in-app route that opens the "new movement" form, prefilled.
-enum QuickAddRoute {
-    static func path(type: String, amount: Double?, description: String?) -> String {
-        var items = [URLQueryItem(name: "quickAdd", value: "1"), URLQueryItem(name: "type", value: type)]
-        if let amount, amount.isFinite, amount > 0, amount < 1_000_000_000_000 {
-            let cents = (amount * 100).rounded()
-            let value = cents.truncatingRemainder(dividingBy: 100) == 0
-                ? String(format: "%.0f", cents / 100)
-                : String(format: "%.2f", cents / 100)
-            items.append(URLQueryItem(name: "amount", value: value))
-        }
-        if let text = description?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty {
-            items.append(URLQueryItem(name: "description", value: String(text.prefix(200))))
-        }
-        var components = URLComponents()
-        components.path = "/dashboard"
-        components.queryItems = items
-        return components.string ?? "/dashboard?quickAdd=1&type=\(type)"
-    }
-}
-
-struct AddExpenseIntent: AppIntent {
-    static var title: LocalizedStringResource = "Aggiungi una spesa"
-    static var description = IntentDescription("Apre Ducat con il modulo di una nuova uscita, già compilato con l’importo e la descrizione se li indichi.")
-    static var openAppWhenRun = true
-
-    @Parameter(title: "Importo") var amount: Double?
-    @Parameter(title: "Descrizione") var note: String?
-
-    static var parameterSummary: some ParameterSummary {
-        Summary("Aggiungi una spesa di \(\.$amount)") {
-            \.$note
-        }
-    }
-
-    @MainActor
-    func perform() async throws -> some IntentResult {
-        NativeFeaturesPlugin.enqueueRoute(QuickAddRoute.path(type: "expense", amount: amount, description: note))
-        return .result()
-    }
-}
-
-struct AddIncomeIntent: AppIntent {
-    static var title: LocalizedStringResource = "Aggiungi un’entrata"
-    static var description = IntentDescription("Apre Ducat con il modulo di una nuova entrata, già compilato con l’importo e la descrizione se li indichi.")
-    static var openAppWhenRun = true
-
-    @Parameter(title: "Importo") var amount: Double?
-    @Parameter(title: "Descrizione") var note: String?
-
-    static var parameterSummary: some ParameterSummary {
-        Summary("Aggiungi un’entrata di \(\.$amount)") {
-            \.$note
-        }
-    }
-
-    @MainActor
-    func perform() async throws -> some IntentResult {
-        NativeFeaturesPlugin.enqueueRoute(QuickAddRoute.path(type: "income", amount: amount, description: note))
-        return .result()
-    }
-}
+// there: nothing is recorded behind their back (those two intents live in
+// QuickAddIntents.swift, shared with the widget extension for the Control
+// Center buttons). "How much can I spend today" answers from the widget's
+// summary without opening the app.
 
 enum DucatSection: String, AppEnum {
     case overview, transactions, analytics, plan, budgets, goals, subscriptions
@@ -144,7 +83,6 @@ struct DucatAppShortcuts: AppShortcutsProvider {
             phrases: [
                 "Aggiungi una spesa in \(.applicationName)",
                 "Nuova spesa in \(.applicationName)",
-                "Add an expense in \(.applicationName)",
             ],
             shortTitle: "Nuova spesa",
             systemImageName: "arrow.up.right"
@@ -154,7 +92,6 @@ struct DucatAppShortcuts: AppShortcutsProvider {
             phrases: [
                 "Aggiungi un’entrata in \(.applicationName)",
                 "Nuova entrata in \(.applicationName)",
-                "Add income in \(.applicationName)",
             ],
             shortTitle: "Nuova entrata",
             systemImageName: "arrow.down.left"
@@ -164,7 +101,6 @@ struct DucatAppShortcuts: AppShortcutsProvider {
             phrases: [
                 "Quanto posso spendere oggi con \(.applicationName)",
                 "Quanto mi resta in \(.applicationName)",
-                "How much can I spend today in \(.applicationName)",
             ],
             shortTitle: "Spesa di oggi",
             systemImageName: "calendar.badge.clock"
@@ -174,7 +110,6 @@ struct DucatAppShortcuts: AppShortcutsProvider {
             phrases: [
                 "Apri \(\.$section) in \(.applicationName)",
                 "Mostra \(\.$section) in \(.applicationName)",
-                "Open \(\.$section) in \(.applicationName)",
             ],
             shortTitle: "Apri sezione",
             systemImageName: "square.grid.2x2"

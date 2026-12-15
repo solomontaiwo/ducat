@@ -1373,6 +1373,19 @@
     "stale": "Open Ducat om bij te werken",
     "overspent": "Geen ruimte meer",
     "daysLeft_one": "laatste dag van de maand",
-    "daysLeft_other": "per dag voor {{count}} dagen"
+    "daysLeft_other": "per dag voor {{count}} dagen",
+    "incomeTotal": "Inkomsten",
+    "daily": "Uitgaven per dag",
+    "upcoming": "Binnenkort",
+    "noUpcoming": "De komende weken staat er niets gepland",
+    "today": "Vandaag",
+    "tomorrow": "Morgen",
+    "toConfirm": "Te bevestigen",
+    "budgets": "Budgetten",
+    "noBudgets": "Geen budgetten ingesteld",
+    "goals": "Doelen",
+    "noGoals": "Geen spaardoelen",
+    "budgetLeft": "Nog {{amount}}",
+    "goalReached": "Bereikt"
   }
 }

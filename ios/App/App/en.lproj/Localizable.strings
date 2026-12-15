@@ -25,3 +25,10 @@
 "Nuova entrata" = "New income";
 "Spesa di oggi" = "Today’s spending";
 "Apri sezione" = "Open section";
+
+/* Widgets and Control Center buttons. */
+"Obiettivo" = "Goal";
+"Scegli il budget da mostrare nei formati piccoli e nella schermata di blocco." = "Choose the budget shown in the small sizes and on the Lock Screen.";
+"Scegli l’obiettivo di risparmio da mostrare." = "Choose the savings goal to show.";
+"Apre Ducat sul modulo di una nuova uscita." = "Opens Ducat on the new expense form.";
+"Apre Ducat sul modulo di una nuova entrata." = "Opens Ducat on the new income form.";

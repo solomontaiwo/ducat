@@ -1373,6 +1373,19 @@
     "stale": "Öppna Ducat för att uppdatera",
     "overspent": "Inget utrymme kvar",
     "daysLeft_one": "månadens sista dag",
-    "daysLeft_other": "per dag i {{count}} dagar"
+    "daysLeft_other": "per dag i {{count}} dagar",
+    "incomeTotal": "Inkomster",
+    "daily": "Utgifter dag för dag",
+    "upcoming": "Kommande",
+    "noUpcoming": "Inget förfaller de närmaste veckorna",
+    "today": "Idag",
+    "tomorrow": "I morgon",
+    "toConfirm": "Att bekräfta",
+    "budgets": "Budgetar",
+    "noBudgets": "Inga budgetar angivna",
+    "goals": "Mål",
+    "noGoals": "Inga sparmål",
+    "budgetLeft": "{{amount}} kvar",
+    "goalReached": "Uppnått"
   }
 }

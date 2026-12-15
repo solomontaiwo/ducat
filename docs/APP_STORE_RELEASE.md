@@ -70,7 +70,10 @@ o con `altool --upload-app -t macos`.
 Cosa cambia rispetto alla build GitHub:
 
 - `src-tauri/tauri.mas.conf.json` attiva il sandbox (`src-tauri/entitlements/AppStore.entitlements`),
+  limita le capability a `default` e `desktop-capability` (escludendo `desktop-updater`),
   disattiva gli artefatti dell'updater e imposta categoria e copyright;
+- `scripts/build-macos-appstore.mjs` compila con `--no-default-features` così `tauri-plugin-updater`
+  non viene nemmeno compilato o collegato nel binario dello Store;
 - build **universal** (Apple Silicon + Intel), una sola per tutto lo Store;
 - `VITE_APP_STORE=1` nasconde la pagina Aggiornamenti e ogni chiamata
   all'updater (`src/platform/index.js` → `isStoreBuild`);
@@ -126,10 +129,11 @@ app che termina con `/`), usata nei link delle email.
       supporto indicato nello store apre la lingua del browser
 - [ ] `.well-known/apple-app-site-association` raggiungibile in HTTPS e
       servito come `application/json`
-- [ ] App Privacy: email, nome e dati finanziari "collegati all'utente",
-      nessun tracking
-- [ ] `ITSAppUsesNonExemptEncryption = false` (già in `Info.plist` e in
-      `Info.mas.plist`)
+- [ ] App Privacy: email, nome, User ID e dati finanziari "collegati all'utente",
+      nessun tracking (allineato a `ios/App/App/PrivacyInfo.xcprivacy`)
+- [ ] Export compliance verificata per l'archivio cifrato E2E (notifica BIS/NSA per
+      open source EAR § 742.15(b) ed eventuale dichiarazione Francia; `ITSAppUsesNonExemptEncryption = false`
+      è impostato in `Info.plist` e `Info.mas.plist`)
 - [ ] Categoria Finanza, età 4+, stato *trader* DSA per l'UE
 - [ ] Export PDF, CSV e JSON provati **dentro il sandbox** (macOS) e sullo
       share sheet (iOS)
@@ -139,7 +143,7 @@ app che termina con `/`), usata nei link delle email.
 
 | Guideline | Rischio | Stato |
 |---|---|---|
-| 2.4.5 | updater fuori dallo Store su Mac App Store | gestito con `VITE_APP_STORE` e `createUpdaterArtifacts: false` |
+| 2.4.5 | updater fuori dallo Store su Mac App Store | gestito con `--no-default-features` (esclude `tauri-plugin-updater`), `VITE_APP_STORE` e `createUpdaterArtifacts: false` |
 | 5.1.1(v) | eliminazione account | attiva di default, funzione `delete_my_account` |
 | 4.2 | app che è "solo un sito" | cache offline, share sheet, aptica, safe area, tab bar nativa |
 | 4.8 | Sign in with Apple | non richiesto finché c'è solo email/password |
@@ -177,9 +181,25 @@ Coperte:
   contatti in `src/content/legal.js`. Le traduzioni non sono state riviste
   da un legale locale: vedi la checklist.
 
+- **Widget e App Intents / Siri**: widget Home e Lock Screen (`ios/App/DucatWidget/`)
+  con App Group condiviso (`group.com.ducatapp.ducat`): il mese (piccolo, medio,
+  grande, anello e riga sulla schermata di blocco), le scadenze ricorrenti in
+  arrivo, i budget e gli obiettivi di risparmio (questi due configurabili), più i
+  pulsanti "Nuova spesa" / "Nuova entrata" per Centro di Controllo, schermata di
+  blocco e tasto Azione (iOS 18, `QuickAddControls.swift`). Anteprima galleria in
+  tutte le 10 lingue, azioni rapide App Intents (`ios/App/App/DucatAppShortcuts.swift`
+  e `QuickAddIntents.swift`, compilato anche nell'estensione con `WIDGET_EXTENSION`)
+  e frasi Siri localizzate in `AppShortcuts.strings` per tutte le 10 lingue.
+- **Scansione scontrini e dettatura vocale**: OCR on-device via VisionKit/Vision
+  (`ReceiptScannerPlugin.swift`) e dettatura vocale via Speech + Apple FoundationModels
+  (`VoiceInputPlugin.swift`), documentate in `src/content/legal.js`.
+- **Icona iOS**: varianti Light, Dark e Tinted 1024×1024 opache senza canale alpha
+  in `ios/App/App/Assets.xcassets/AppIcon.appiconset/`.
+
 Non coperte:
 
-- **Widget / App Intents / push**: richiedono codice Swift in `ios/`.
+- **Notifiche push remote (APNs)**: sono usate solo notifiche locali per promemoria
+  ricorrenti e approvazione dispositivi.
 - **Cache delle statistiche**: le pagine Analytics ricaricano dal server; i
   movimenti recenti sì.
 - **Rinnovo automatico della sessione in background**: gestito da

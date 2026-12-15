@@ -8,7 +8,7 @@ import { buildBalanceLine } from "../src/utils/balanceLine.js";
 import { suggestCategory } from "../src/utils/categorySuggest.js";
 import { computeDailyAllowance } from "../src/utils/projection.js";
 import { MAX_FAVORITES, normalizePreferences } from "../src/utils/planningDefaults.js";
-import { buildWidgetSnapshot } from "../src/platform/widget.js";
+import { buildWidgetSnapshot, dailyExpenses, widgetOccurrences } from "../src/platform/widget.js";
 
 const expense = (date, category, amountMinor, description = "") => ({ id: `${date}-${category}-${amountMinor}`, type: "expense", date, category, amountMinor, description });
 
@@ -198,9 +198,9 @@ describe("buildWidgetSnapshot", () => {
     const snapshot = buildWidgetSnapshot({ ...base, spendable: 90 });
     expect(snapshot).toMatchObject({ v: 1, endDate: "2026-10-31", hidden: false, balance: "€300.00", spent: "€120.00", negative: false });
     expect(snapshot.days).toEqual([
-      { date: "2026-10-29", perDay: "€30.00", caption: "widget.daysLeft:3" },
-      { date: "2026-10-30", perDay: "€45.00", caption: "widget.daysLeft:2" },
-      { date: "2026-10-31", perDay: "€90.00", caption: "widget.daysLeft:1" },
+      { date: "2026-10-29", perDay: "€30.00", perDayShort: "€30.00", caption: "widget.daysLeft:3" },
+      { date: "2026-10-30", perDay: "€45.00", perDayShort: "€45.00", caption: "widget.daysLeft:2" },
+      { date: "2026-10-31", perDay: "€90.00", perDayShort: "€90.00", caption: "widget.daysLeft:1" },
     ]);
   });
 
@@ -216,5 +216,89 @@ describe("buildWidgetSnapshot", () => {
     expect(JSON.stringify(snapshot)).not.toMatch(/€/);
     expect(snapshot).not.toHaveProperty("days");
     expect(snapshot.labels.hidden).toBe("widget.hidden");
+  });
+
+  it("formats the upcoming movements, budgets and goals for the widgets", () => {
+    const snapshot = buildWidgetSnapshot({
+      ...base,
+      spendable: 90,
+      income: 400,
+      startDate: new Date(2026, 9, 1),
+      daily: [10, 0, 25.555],
+      comparison: "dashboard.compare.down",
+      upcoming: [{ dateKey: "2026-10-30", description: "  Netflix ", amountMinor: 1299, type: "expense", confirm: false }],
+      budgets: [{ category: "casa", label: "Home", spentMinor: 12000, limitMinor: 10000, ratio: 1.2, status: "over" }],
+      goals: [
+        { id: "g1", name: "Trip", emoji: "✈️", targetMinor: 100000, savedMinor: 25000, targetDateKey: "2027-06-01" },
+        { id: "g2", name: "Laptop", emoji: null, targetMinor: 50000, savedMinor: 60000, targetDateKey: null },
+      ],
+      formatDay: (dateKey) => `day ${dateKey}`,
+      formatMonth: (dateKey) => `month ${dateKey}`,
+    });
+    expect(snapshot).toMatchObject({ startDate: "2026-10-01", income: "€400.00", spentShare: 0.3, daily: [10, 0, 25.56], comparison: "dashboard.compare.down" });
+    expect(snapshot.upcomingUntil).toBe("2026-12-03");
+    expect(snapshot.upcoming).toEqual([
+      { date: "2026-10-30", day: "day 2026-10-30", title: "Netflix", amount: "−€12.99", income: false, confirm: false },
+    ]);
+    expect(snapshot.budgets).toEqual([
+      { id: "casa", name: "Home", spent: "€120.00", limit: "€100.00", ratio: 1.2, status: "over", caption: "budgets.over" },
+    ]);
+    expect(snapshot.goals[0]).toMatchObject({ id: "g1", ratio: 0.25, reached: false, caption: "goals.missing", due: "goals.by" });
+    expect(snapshot.goals[1]).toMatchObject({ id: "g2", ratio: 1, reached: true, caption: "widget.goalReached", due: null });
+    expect(snapshot.days[0].perDayShort).toBe("€30.00");
+  });
+
+  it("leaves the new sections out when amounts are hidden", () => {
+    const snapshot = buildWidgetSnapshot({
+      ...base,
+      hidden: true,
+      income: 400,
+      daily: [10],
+      upcoming: [{ dateKey: "2026-10-30", description: "Netflix", amountMinor: 1299, type: "expense" }],
+      budgets: [{ category: "casa", label: "Home", spentMinor: 1, limitMinor: 2, ratio: 0.5, status: "ok" }],
+      goals: [{ id: "g1", name: "Trip", targetMinor: 2, savedMinor: 1 }],
+    });
+    for (const key of ["income", "spentShare", "daily", "upcoming", "budgets", "goals"]) {
+      expect(snapshot).not.toHaveProperty(key);
+    }
+    expect(JSON.stringify(snapshot)).not.toMatch(/Netflix|Home|Trip/);
+  });
+});
+
+describe("widgetOccurrences", () => {
+  const rule = (patch) => ({
+    id: "r", description: "Gym", amountMinor: 3000, type: "expense", frequency: "weekly",
+    anchorDateKey: "2026-10-01", nextIndex: 0, mode: "auto", paused: false, ...patch,
+  });
+
+  it("lists every occurrence in the window, not only the next one", () => {
+    const items = widgetOccurrences([rule({ nextIndex: 4 })], "2026-10-29", "2026-11-20");
+    expect(items.map((item) => item.dateKey)).toEqual(["2026-10-29", "2026-11-05", "2026-11-12", "2026-11-19"]);
+  });
+
+  it("keeps the overdue occurrence only for rules that ask first, and skips paused ones", () => {
+    const items = widgetOccurrences([
+      rule({ id: "a", nextIndex: 3, mode: "confirm", frequency: "monthly", anchorDateKey: "2026-07-10" }),
+      rule({ id: "b", nextIndex: 3, mode: "auto", frequency: "monthly", anchorDateKey: "2026-07-10" }),
+      rule({ id: "c", paused: true }),
+    ], "2026-10-29", "2026-11-30");
+    expect(items).toEqual([
+      { dateKey: "2026-10-10", description: "Gym", amountMinor: 3000, type: "expense", confirm: true },
+      { dateKey: "2026-11-10", description: "Gym", amountMinor: 3000, type: "expense", confirm: true },
+      { dateKey: "2026-11-10", description: "Gym", amountMinor: 3000, type: "expense", confirm: false },
+    ]);
+  });
+});
+
+describe("dailyExpenses", () => {
+  it("adds up the expenses of each day of the month up to today", () => {
+    const totals = dailyExpenses([
+      { type: "expense", date: new Date(2026, 9, 1, 9), amountMinor: 1000 },
+      { type: "expense", date: new Date(2026, 9, 1, 18), amountMinor: 550 },
+      { type: "income", date: new Date(2026, 9, 2), amountMinor: 99999 },
+      { type: "expense", date: new Date(2026, 9, 3), amountMinor: 200 },
+      { type: "expense", date: new Date(2026, 9, 9), amountMinor: 700 },
+    ], new Date(2026, 9, 1), "2026-10-03");
+    expect(totals).toEqual([15.5, 0, 2]);
   });
 });

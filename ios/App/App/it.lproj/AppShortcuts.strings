@@ -1,0 +1,9 @@
+/* Siri App Shortcuts phrases. Keys are the Italian source strings. */
+"Aggiungi una spesa in ${applicationName}" = "Aggiungi una spesa in ${applicationName}";
+"Nuova spesa in ${applicationName}" = "Nuova spesa in ${applicationName}";
+"Aggiungi un’entrata in ${applicationName}" = "Aggiungi un’entrata in ${applicationName}";
+"Nuova entrata in ${applicationName}" = "Nuova entrata in ${applicationName}";
+"Quanto posso spendere oggi con ${applicationName}" = "Quanto posso spendere oggi con ${applicationName}";
+"Quanto mi resta in ${applicationName}" = "Quanto mi resta in ${applicationName}";
+"Apri ${section} in ${applicationName}" = "Apri ${section} in ${applicationName}";
+"Mostra ${section} in ${applicationName}" = "Mostra ${section} in ${applicationName}";

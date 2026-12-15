@@ -95,6 +95,7 @@ const build = () => {
     "--target", TARGET,
     "--bundles", "app",
     "--config", "src-tauri/tauri.mas.conf.json",
+    "--", "--no-default-features",
   ], { env: { ...process.env, VITE_APP_STORE: "1" } });
 };
 

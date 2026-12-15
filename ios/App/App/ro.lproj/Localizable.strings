@@ -25,3 +25,10 @@
 "Nuova entrata" = "Venit nou";
 "Spesa di oggi" = "Cheltuieli de azi";
 "Apri sezione" = "Deschide secțiunea";
+
+/* Widgets and Control Center buttons. */
+"Obiettivo" = "Obiectiv";
+"Scegli il budget da mostrare nei formati piccoli e nella schermata di blocco." = "Alege bugetul afișat în dimensiunile mici și pe ecranul de blocare.";
+"Scegli l’obiettivo di risparmio da mostrare." = "Alege obiectivul de economisire afișat.";
+"Apre Ducat sul modulo di una nuova uscita." = "Deschide Ducat pe formularul unei cheltuieli noi.";
+"Apre Ducat sul modulo di una nuova entrata." = "Deschide Ducat pe formularul unui venit nou.";

@@ -1403,6 +1403,19 @@
     "overspent": "Fără marjă",
     "daysLeft_one": "ultima zi a lunii",
     "daysLeft_few": "pe zi timp de {{count}} zile",
-    "daysLeft_other": "pe zi timp de {{count}} de zile"
+    "daysLeft_other": "pe zi timp de {{count}} de zile",
+    "incomeTotal": "Venituri",
+    "daily": "Cheltuieli zi de zi",
+    "upcoming": "Urmează",
+    "noUpcoming": "Nimic scadent în săptămânile următoare",
+    "today": "Azi",
+    "tomorrow": "Mâine",
+    "toConfirm": "De confirmat",
+    "budgets": "Bugete",
+    "noBudgets": "Niciun buget setat",
+    "goals": "Obiective",
+    "noGoals": "Niciun obiectiv de economisire",
+    "budgetLeft": "Rămân {{amount}}",
+    "goalReached": "Atins"
   }
 }

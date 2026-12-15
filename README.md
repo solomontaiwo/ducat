@@ -23,8 +23,10 @@ was the currency of Mediterranean trade. The name comes from Latin *ducatus*,
 - **Cross-platform** — web, macOS Apple Silicon, Windows x64 and ARM64, and iPhone/iPad.
 - **Themes and languages** — light/dark/system theme and ten languages: Italian, English, Spanish, French, German, Portuguese, Dutch, Polish, Swedish and Romanian. Pick one in Profile → Language; the first run follows the device language.
 - **iPhone app** — the same React app packaged with Capacitor, with share-sheet
-  exports, native haptics, native pull to refresh, Home Screen quick actions
-  and the session kept in native preferences. On the iPhone Duo outer screen
+  exports, native haptics, native pull to refresh, Home Screen quick actions,
+  Home and Lock Screen widgets (the month, what is due soon, budgets and
+  savings goals), Control Center buttons to add a movement and the session
+  kept in native preferences. On the iPhone Duo outer screen
   the tab bar moves into the system vertical bar.
 
 ## Technologies
