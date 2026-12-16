@@ -97,7 +97,8 @@ const QuickAddForm = ({ visible = false }) => {
         <Input type="date" value={date} onChange={(event) => event.target.value && setField("date", event.target.value)} className="block min-w-0 max-w-full appearance-none whitespace-nowrap" disabled={disabled} />
       </label>
       <Button type="submit" disabled={disabled || submitting || !amount}>{t("dashboard.quickAddSubmit")}</Button>
-      {duplicate && (
+      {/* Not while saving: the movement being saved would match itself. */}
+      {duplicate && !submitting && (
         <p role="status" data-testid="duplicate-hint" className="col-span-full px-1 text-xs font-medium text-warning-strong">
           {t("duplicates.hint", { description: duplicate.description })}
         </p>
