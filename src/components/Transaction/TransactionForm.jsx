@@ -72,6 +72,11 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
     draft: formData, setDraft: setFormData, setField, chooseCategory, setCategoryTouched, categories, history,
     isExpression, evaluatedAmount, parsedAmount, duplicate, buildPayload, markSaved, reset,
   } = useTransactionDraft({ transaction, initialDraft });
+  // Saving puts the movement in the history while the form is still on screen,
+  // where it would be reported as a duplicate of itself.
+  const duplicateKey = JSON.stringify([formData.type, parsedAmount, formData.date, formData.description, formData.category]);
+  const [submittedKey, setSubmittedKey] = useState(null);
+  const showDuplicate = duplicate && !submitting && duplicateKey !== submittedKey;
   const { list: favorites, save: saveFavorites } = usePreferenceList("favorites");
   const favoriteCandidate = useMemo(() => {
     const description = formData.description.trim() || categories.find((item) => item.value === formData.category)?.label || "";
@@ -174,6 +179,7 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
     setVoicePhase(null);
     setVoiceTranscript("");
     reset();
+    setSubmittedKey(null);
     setShowDatePicker(false);
     setRepeat(DEFAULT_REPEAT);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -217,6 +223,7 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
       return;
     }
     setSubmitting(true);
+    setSubmittedKey(duplicateKey);
     if (repeat.enabled && !isEdit) {
       const ruleId = payload.clientRequestId;
       payload.recurring = { id: ruleId, frequency: repeat.frequency, mode: repeat.mode };
@@ -228,11 +235,12 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
       success = await onSubmit(payload);
     } finally {
       setSubmitting(false);
+      if (!success) setSubmittedKey(null);
     }
     if (!success) return;
     markSaved(payload);
     hapticSuccess();
-  }, [buildPayload, isEdit, markSaved, notification, onSubmit, planningReady, repeat, scanning, submitting, t, voicePhase]);
+  }, [buildPayload, duplicateKey, isEdit, markSaved, notification, onSubmit, planningReady, repeat, scanning, submitting, t, voicePhase]);
 
   const nextRepeatLabel = useMemo(() => {
     if (!repeat.enabled) return "";
@@ -837,7 +845,7 @@ const TransactionForm = ({ transaction, initialDraft, onSubmit, onCancel, idPref
         ) : otherFields}
       </div>
 
-      {duplicate && (
+      {showDuplicate && (
         <p role="status" data-testid="duplicate-hint" className="mx-5 mb-2 flex items-start gap-2 rounded-xl bg-warning/10 px-3 py-2 text-[13px] font-medium text-warning-strong">
           <FiAlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{t("duplicates.hint", { description: duplicate.description })}</span>
