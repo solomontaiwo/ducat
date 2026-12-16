@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!--
+	  Merged by Tauri into every macOS bundle (GitHub release and App Store).
+	  Voice dictation uses the WebView's speech recognition: without both
+	  descriptions WebKit denies the request without ever prompting the user.
+	  Same texts as ios/App/App/Info.plist; translations come from its
+	  InfoPlist.strings (see bundle.macOS.files in tauri.conf.json).
+	-->
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Dictate a transaction by voice to prefill it in Ducat.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Transcribe what you dictate (on your device when available) to prefill a new transaction in Ducat.</string>
+</dict>
+</plist>

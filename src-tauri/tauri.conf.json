@@ -27,6 +27,21 @@
     }
   },
   "bundle": {
+    "macOS": {
+      "entitlements": "entitlements/Direct.entitlements",
+      "files": {
+        "Resources/de.lproj/InfoPlist.strings": "../ios/App/App/de.lproj/InfoPlist.strings",
+        "Resources/en.lproj/InfoPlist.strings": "../ios/App/App/en.lproj/InfoPlist.strings",
+        "Resources/es.lproj/InfoPlist.strings": "../ios/App/App/es.lproj/InfoPlist.strings",
+        "Resources/fr.lproj/InfoPlist.strings": "../ios/App/App/fr.lproj/InfoPlist.strings",
+        "Resources/it.lproj/InfoPlist.strings": "../ios/App/App/it.lproj/InfoPlist.strings",
+        "Resources/nl.lproj/InfoPlist.strings": "../ios/App/App/nl.lproj/InfoPlist.strings",
+        "Resources/pl.lproj/InfoPlist.strings": "../ios/App/App/pl.lproj/InfoPlist.strings",
+        "Resources/pt.lproj/InfoPlist.strings": "../ios/App/App/pt.lproj/InfoPlist.strings",
+        "Resources/ro.lproj/InfoPlist.strings": "../ios/App/App/ro.lproj/InfoPlist.strings",
+        "Resources/sv.lproj/InfoPlist.strings": "../ios/App/App/sv.lproj/InfoPlist.strings"
+      }
+    },
     "active": true,
     "createUpdaterArtifacts": true,
     "targets": [
