@@ -128,6 +128,7 @@ const verifyEntitlements = () => {
     "com.apple.security.app-sandbox",
     "com.apple.security.network.client",
     "com.apple.security.files.user-selected.read-write",
+    "com.apple.security.device.audio-input",
   ];
   const missing = required.filter((key) => !entitlements.includes(key));
   if (missing.length > 0) {

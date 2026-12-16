@@ -390,6 +390,20 @@ describe("Mac App Store build", () => {
     expect(existsSync(join(root, "src-tauri", mas.bundle.macOS.infoPlist))).toBe(true);
   });
 
+  it("lets both macOS builds use voice dictation", () => {
+    const config = readJson("src-tauri/tauri.conf.json");
+    const infoPlist = read("src-tauri/Info.plist");
+    for (const key of ["NSMicrophoneUsageDescription", "NSSpeechRecognitionUsageDescription"]) {
+      expect(infoPlist).toMatch(new RegExp(`<key>${key}</key>\\s*<string>[^<]+</string>`));
+    }
+    for (const entitlements of [config.bundle.macOS.entitlements, mas.bundle.macOS.entitlements]) {
+      expect(read(`src-tauri/${entitlements}`)).toContain("com.apple.security.device.audio-input");
+    }
+    for (const source of Object.values(config.bundle.macOS.files)) {
+      expect(existsSync(join(root, "src-tauri", source))).toBe(true);
+    }
+  });
+
   it("enables the App Sandbox with only the permissions the app needs", () => {
     const entitlements = read("src-tauri/entitlements/AppStore.entitlements");
     for (const key of [
