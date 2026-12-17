@@ -259,12 +259,3 @@ export const openApprovedVaultPairing = async (uid, request, { sender_public: se
     throw error;
   }
 };
-
-export const createPairedVaultSession = async (uid, authSession, recovery, secret) => {
-  const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
-  const sealed = await encrypt(key, secret, context(uid, "paired-session", authSession, recovery));
-  return { key, sealed, authSession };
-};
-
-export const openPairedVaultSession = async (uid, authSession, recovery, { key, sealed }) =>
-  new Uint8Array(await decrypt(key, sealed, context(uid, "paired-session", authSession, recovery)));

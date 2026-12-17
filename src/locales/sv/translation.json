@@ -37,7 +37,7 @@
     "usePin": "Använd enhetens pinkod",
     "invalidPin": "Ange exakt 6 siffror.",
     "pinMismatch": "Pinkoderna måste vara lika.",
-    "incorrectPin": "Enhetens pinkod är felaktig.",
+    "incorrectPin": "Enhetens pinkod är felaktig. Återstående försök: {{remaining}}.",
     "pinLocked": "Du har inga försök kvar. Använd din återställningskod för att ställa in en ny pinkod.",
     "saveRecoveryError": "Spara återställningskoden för att fortsätta.",
     "pinSaveError": "Det gick inte att spara din pinkod. Använd din återställningskod nästa gång du låser upp.",

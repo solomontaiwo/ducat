@@ -37,7 +37,7 @@
     "usePin": "Utiliser le code PIN de l’appareil",
     "invalidPin": "Saisissez exactement 6 chiffres.",
     "pinMismatch": "Les codes PIN doivent correspondre.",
-    "incorrectPin": "Le code PIN de l’appareil est incorrect.",
+    "incorrectPin": "Le code PIN de l’appareil est incorrect. Tentatives restantes : {{remaining}}.",
     "pinLocked": "Vous avez épuisé vos tentatives. Utilisez votre code de récupération pour définir un nouveau code PIN.",
     "saveRecoveryError": "Enregistrez le code de récupération pour continuer.",
     "pinSaveError": "Impossible d’enregistrer votre code PIN. Utilisez votre code de récupération au prochain déverrouillage.",

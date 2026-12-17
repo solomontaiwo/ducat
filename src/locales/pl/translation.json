@@ -37,7 +37,7 @@
     "usePin": "Użyj kodu PIN urządzenia",
     "invalidPin": "Wpisz dokładnie 6 cyfr.",
     "pinMismatch": "Kody PIN muszą być takie same.",
-    "incorrectPin": "Kod PIN urządzenia jest nieprawidłowy.",
+    "incorrectPin": "Kod PIN urządzenia jest nieprawidłowy. Pozostałe próby: {{remaining}}.",
     "pinLocked": "Wykorzystano wszystkie próby. Użyj kodu odzyskiwania, aby ustawić nowy kod PIN.",
     "saveRecoveryError": "Zapisz kod odzyskiwania, aby kontynuować.",
     "pinSaveError": "Nie udało się zapisać kodu PIN. Przy następnym odblokowaniu użyj kodu odzyskiwania.",

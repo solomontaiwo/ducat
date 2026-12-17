@@ -37,7 +37,7 @@
     "usePin": "Use your device PIN",
     "invalidPin": "Enter exactly 6 digits.",
     "pinMismatch": "The PINs must match.",
-    "incorrectPin": "The device PIN is incorrect.",
+    "incorrectPin": "The device PIN is incorrect. Attempts left: {{remaining}}.",
     "pinLocked": "You’ve run out of attempts. Use your recovery code to set a new PIN.",
     "saveRecoveryError": "Save the recovery code to continue.",
     "pinSaveError": "Could not save your PIN. Use your recovery code the next time you unlock.",

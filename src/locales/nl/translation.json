@@ -37,7 +37,7 @@
     "usePin": "De pincode van het apparaat gebruiken",
     "invalidPin": "Voer precies 6 cijfers in.",
     "pinMismatch": "De pincodes moeten overeenkomen.",
-    "incorrectPin": "De pincode van het apparaat is onjuist.",
+    "incorrectPin": "De pincode van het apparaat is onjuist. Resterende pogingen: {{remaining}}.",
     "pinLocked": "Je pogingen zijn op. Gebruik je herstelcode om een nieuwe pincode in te stellen.",
     "saveRecoveryError": "Bewaar de herstelcode om door te gaan.",
     "pinSaveError": "Je pincode kon niet worden opgeslagen. Gebruik bij het volgende ontgrendelen je herstelcode.",

@@ -37,7 +37,7 @@
     "usePin": "Geräte-PIN verwenden",
     "invalidPin": "Gib genau 6 Ziffern ein.",
     "pinMismatch": "Die PINs müssen übereinstimmen.",
-    "incorrectPin": "Die Geräte-PIN ist falsch.",
+    "incorrectPin": "Die Geräte-PIN ist falsch. Verbleibende Versuche: {{remaining}}.",
     "pinLocked": "Du hast keine Versuche mehr. Nutze deinen Wiederherstellungscode, um eine neue PIN festzulegen.",
     "saveRecoveryError": "Speichere den Wiederherstellungscode, um fortzufahren.",
     "pinSaveError": "Deine PIN konnte nicht gespeichert werden. Nutze beim nächsten Entsperren deinen Wiederherstellungscode.",

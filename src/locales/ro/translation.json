@@ -37,7 +37,7 @@
     "usePin": "Folosește PIN-ul dispozitivului",
     "invalidPin": "Introdu exact 6 cifre.",
     "pinMismatch": "PIN-urile trebuie să coincidă.",
-    "incorrectPin": "PIN-ul dispozitivului este incorect.",
+    "incorrectPin": "PIN-ul dispozitivului este incorect. Încercări rămase: {{remaining}}.",
     "pinLocked": "Ai epuizat încercările. Folosește codul de recuperare pentru a seta un PIN nou.",
     "saveRecoveryError": "Salvează codul de recuperare pentru a continua.",
     "pinSaveError": "PIN-ul nu a putut fi salvat. La următoarea deblocare, folosește codul de recuperare.",
