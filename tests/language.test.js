@@ -156,7 +156,7 @@ describe("support page language", () => {
       expect(section.dataset.language).toBe(code);
       expect(section.getAttribute("lang")).toBe(code);
       expect(count(anchor), code).toBe(count("english"));
-      expect(section.textContent).toContain("taiwo.o.solomon@gmail.com");
+      expect(section.textContent).toContain("support@ducatapp.com");
       // The navigation links to it, and the app deep-links with the same anchor.
       expect(window.document.querySelector(`nav a[href="#${anchor}"]`), code).not.toBeNull();
       expect(supportAnchor(code)).toBe(anchor);

@@ -133,7 +133,7 @@ app che termina con `/`), usata nei link delle email.
       supporto indicato nello store apre la lingua del browser
 - [ ] `.well-known/apple-app-site-association` raggiungibile in HTTPS e
       servito come `application/json`
-- [ ] App Privacy: email, nome, User ID e dati finanziari "collegati all'utente",
+- [ ] App Privacy: email, nome, User ID, dati finanziari e altri contenuti utente "collegati all'utente",
       nessun tracking (allineato a `ios/App/App/PrivacyInfo.xcprivacy`)
 - [ ] Export compliance verificata per l'archivio cifrato E2E (notifica BIS/NSA per
       open source EAR § 742.15(b) ed eventuale dichiarazione Francia; `ITSAppUsesNonExemptEncryption = false`

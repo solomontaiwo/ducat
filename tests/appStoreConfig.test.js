@@ -224,6 +224,7 @@ describe("iOS submission requirements", () => {
       "NSPrivacyCollectedDataTypeName",
       "NSPrivacyCollectedDataTypeUserID",
       "NSPrivacyCollectedDataTypeOtherFinancialInfo",
+      "NSPrivacyCollectedDataTypeOtherUserContent",
     ]) {
       expect(privacy).toContain(dataType);
     }

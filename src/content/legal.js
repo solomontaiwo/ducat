@@ -13,13 +13,13 @@
  * The controller data is the only part that changes from person to person:
  * check it before submitting the app, together with the Supabase region.
  */
-export const PRIVACY_UPDATED_ISO = "2026-12-16";
-export const TERMS_UPDATED_ISO = "2026-11-27";
+export const PRIVACY_UPDATED_ISO = "2026-12-17";
+export const TERMS_UPDATED_ISO = "2026-12-17";
 
 export const LEGAL_ENTITY = {
   name: "Solomon Taiwo",
   address: "Torino, Italia",
-  email: "taiwo.o.solomon@gmail.com",
+  email: "support@ducatapp.com",
   jurisdiction: "Torino, Italia",
 };
 
