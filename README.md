@@ -194,4 +194,4 @@ Released under the [MIT License](LICENSE).
 
 ## Contact
 
-For questions or suggestions: [taiwo.o.solomon@gmail.com](mailto:taiwo.o.solomon@gmail.com).
+For questions or suggestions: [support@ducatapp.com](mailto:support@ducatapp.com).
