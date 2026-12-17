@@ -18,7 +18,7 @@ import { readLocalValue } from "../utils/storage.js";
 import { wasLegacyDemoEnabled } from "../utils/legacyDemo.js";
 import { currentVault, setCurrentVault } from "../services/vaultSession.js";
 import {
-  LOCAL_MODE_KEY, LOCAL_USER_ID, LOGOUT_EVENT, claimLocalOwner, isLocalModeEnabled, setLocalModeEnabled,
+  LOCAL_MODE_KEY, LOCAL_USER_ID, LOGOUT_EVENT, isLocalModeEnabled, markLocalImportSignup, setLocalModeEnabled,
 } from "../utils/localMode.js";
 import { isNetworkFailure } from "../utils/networkFailure.js";
 
@@ -931,16 +931,14 @@ export const UnifiedTransactionProvider = ({ children }) => {
   const localActive = isReady && localEnabled && (!currentUser || Boolean(currentUser.pending));
   const local = useLocalStore(localActive);
 
-  // The data entered here belongs to whoever is confirming a sign-up from the
-  // local mode, or signs in from it: the offer to move it is addressed to them.
+  // Only a sign-up waiting for confirmation from local mode claims the device
+  // data; signing into an already-registered account must not propose moving it.
   const claimEmail = currentUser?.email;
   const claimPending = Boolean(currentUser?.pending);
-  const claimVerified = Boolean(currentUser?.emailVerified);
   useEffect(() => {
-    if (!localEnabled || !claimEmail) return;
-    if (claimPending) claimLocalOwner(claimEmail, { replace: true });
-    else if (claimVerified) claimLocalOwner(claimEmail);
-  }, [localEnabled, claimEmail, claimPending, claimVerified]);
+    if (!localEnabled || !claimEmail || !claimPending) return;
+    markLocalImportSignup(claimEmail);
+  }, [localEnabled, claimEmail, claimPending]);
 
   const hasUser = Boolean(currentUser);
   const inertValue = useMemo(() => {

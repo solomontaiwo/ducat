@@ -1156,7 +1156,7 @@
       "confirmSummary": "Confirma {{email}} e inicia sesión para trasladar estos datos a tu cuenta.",
       "createSummary": "Sincroniza en todos tus dispositivos. Los datos de este dispositivo pasan a la cuenta.",
       "signIn": "Iniciar sesión",
-      "signInSummary": "¿Ya tienes una cuenta? Después de iniciar sesión podrás trasladar estos datos.",
+      "signInSummary": "¿Ya tienes una cuenta? Inicia sesión para usar tus datos en la nube.",
       "deleteTitle": "Eliminar los datos del dispositivo",
       "deleteSummary": "Movimientos, recurrentes, presupuestos y preferencias guardados aquí",
       "deleteHelp": "Se eliminarán todos los datos guardados en este dispositivo. No hay ninguna copia en la nube: no se podrán recuperar.",

@@ -1156,7 +1156,7 @@
       "confirmSummary": "Bekräfta {{email}} och logga in för att flytta dessa data till ditt konto.",
       "createSummary": "Synka på alla dina enheter. Data från den här enheten flyttas till kontot.",
       "signIn": "Logga in",
-      "signInSummary": "Har du redan ett konto? När du har loggat in kan du flytta dessa data dit.",
+      "signInSummary": "Har du redan ett konto? Logga in för att använda dina molndata.",
       "deleteTitle": "Radera data från enheten",
       "deleteSummary": "Transaktioner, återkommande poster, budgetar och inställningar som sparats här",
       "deleteHelp": "Alla data som sparats på den här enheten raderas. Det finns ingen kopia i molnet: de kan inte återställas.",

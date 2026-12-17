@@ -80,9 +80,25 @@ const FILE_DIR = "ducat";
 const FILE_PATH = `${FILE_DIR}/local-data.json`;
 const TEMP_PATH = `${FILE_DIR}/local-data.tmp.json`;
 
-const isMissingFile = (error) => /OS-PLUG-FILE-0008|not exist|no such file|not found/i.test(`${error?.code || ""} ${error?.message || ""}`);
+const isMissingFile = (error) => /OS-PLUG-FILE-0008|OS-PLUG-FILE-0011|not exist|no such file|not found|missing parent/i.test(`${error?.code || ""} ${error?.message || ""}`);
 
 const loadFilesystem = () => import("@capacitor/filesystem");
+
+const deleteIfPresent = async (Filesystem, Directory, path) => {
+  try {
+    await Filesystem.deleteFile({ path, directory: Directory.Library });
+  } catch (error) {
+    if (isMissingFile(error)) return;
+    // Some native error paths report a missing file under a generic code or
+    // localized OS message: only fail if the file is actually still on disk.
+    try {
+      await Filesystem.stat({ path, directory: Directory.Library });
+    } catch {
+      return;
+    }
+    throw error;
+  }
+};
 
 const readJsonFile = async (path) => {
   const { Filesystem, Directory, Encoding } = await loadFilesystem();
@@ -122,8 +138,7 @@ export const fileBackend = {
   },
   clear: async () => {
     const { Filesystem, Directory } = await loadFilesystem();
-    await Promise.all([FILE_PATH, TEMP_PATH].map((path) => Filesystem.deleteFile({ path, directory: Directory.Library })
-      .catch((error) => { if (!isMissingFile(error)) throw error; })));
+    await Promise.all([FILE_PATH, TEMP_PATH].map((path) => deleteIfPresent(Filesystem, Directory, path)));
   },
   requestPersistence: async () => true,
 };

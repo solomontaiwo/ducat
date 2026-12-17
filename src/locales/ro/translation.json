@@ -1181,7 +1181,7 @@
       "confirmSummary": "Confirmă {{email}} și autentifică-te ca să muți aceste date în contul tău.",
       "createSummary": "Sincronizează pe toate dispozitivele. Datele de pe acest dispozitiv se mută în cont.",
       "signIn": "Autentifică-te",
-      "signInSummary": "Ai deja un cont? După autentificare poți muta aceste date acolo.",
+      "signInSummary": "Ai deja un cont? Autentifică-te pentru a-ți folosi datele din cloud.",
       "deleteTitle": "Șterge datele de pe dispozitiv",
       "deleteSummary": "Tranzacții, tranzacții recurente, bugete și preferințe salvate aici",
       "deleteHelp": "Toate datele salvate pe acest dispozitiv vor fi șterse. Nu există nicio copie în cloud: nu vor putea fi recuperate.",

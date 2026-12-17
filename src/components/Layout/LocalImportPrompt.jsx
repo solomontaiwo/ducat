@@ -5,11 +5,12 @@ import { useAuth } from "../../context/AuthProvider";
 import { useTransactionActions } from "../../context/UnifiedTransactionProvider";
 import { useNotification } from "../../utils/notificationUtils";
 import { readLegacyDemo } from "../../utils/legacyDemo.js";
-import { IMPORT_DECLINED_PREFIX, IMPORT_SNOOZE_PREFIX, isLocalOwner } from "../../utils/localMode.js";
+import { IMPORT_DECLINED_PREFIX, IMPORT_SNOOZE_PREFIX, canImportLocalFor, isLocalOwner } from "../../utils/localMode.js";
 import { clearUnlockFailures, recordUnlockFailure, unlockWaitMs } from "../../utils/localUnlockThrottle.js";
 import { readLocalValue, writeLocalValue } from "../../utils/storage.js";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
+import Sheet from "../ui/sheet";
 
 /** "Later" hides the offer for this long, per account. */
 export const IMPORT_SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -57,10 +58,12 @@ const LocalImportPrompt = () => {
   const notification = useNotification();
   const { t } = useTranslation();
   const uid = currentUser?.uid;
+  const eligible = canImportLocalFor(currentUser?.email);
   const owner = isLocalOwner(currentUser?.email);
   const [local, setLocal] = useState(null);
   const [hidden, setHidden] = useState(() => isHiddenFor(uid));
   const [busy, setBusy] = useState(false);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [progress, setProgress] = useState(0);
   const [passcode, setPasscode] = useState("");
   const [unlockError, setUnlockError] = useState("");
@@ -80,10 +83,11 @@ const LocalImportPrompt = () => {
     }), []);
 
   useEffect(() => {
-    const hide = isHiddenFor(uid);
+    const hide = !eligible || isHiddenFor(uid);
     setHidden(hide);
     if (uid && !hide) refresh();
-  }, [uid, refresh]);
+    else setLocal(null);
+  }, [uid, eligible, refresh]);
 
   const forget = useCallback(async () => {
     const { deleteLocalData } = await import("../../services/localStore.js");
@@ -125,10 +129,20 @@ const LocalImportPrompt = () => {
     setBusy(true);
     setProgress(0);
     try {
-      const { importLocalData } = await import("../../services/localData.js");
-      const result = await importLocalData({ uid, store: local.store, onProgress: setProgress });
+      const [{ importLocalData }, { getLocalStore }] = await Promise.all([
+        import("../../services/localData.js"),
+        import("../../services/localStore.js"),
+      ]);
+      const store = local.store.isOpen?.() === false ? await getLocalStore() : local.store;
+      const result = await importLocalData({ uid, store, onProgress: setProgress });
       if (result.failed === 0) {
-        await forget();
+        try {
+          await forget();
+        } catch (cleanupError) {
+          console.error("Unable to delete the local data after moving", cleanupError);
+          notification.error(t("local.deleteError"));
+          return;
+        }
         notification.success(t("local.import.done", { count: result.imported + result.duplicates }));
       } else {
         notification.error(t("local.import.partial", { count: result.failed }));
@@ -141,13 +155,21 @@ const LocalImportPrompt = () => {
     }
   };
 
-  const discard = async () => {
-    if (busy || !window.confirm(t("local.import.discardConfirm"))) return;
+  const requestDiscard = () => {
+    if (!busy) setConfirmDiscard(true);
+  };
+
+  const confirmDelete = async () => {
+    if (busy) return;
+    setBusy(true);
     try {
       await forget();
+      setConfirmDiscard(false);
     } catch (error) {
       console.error("Unable to delete the local data", error);
       notification.error(t("local.deleteError"));
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -166,16 +188,36 @@ const LocalImportPrompt = () => {
   const dismissButtons = owner ? (
     <>
       <Button variant="ghost" onClick={postpone} disabled={busy}>{t("local.import.later")}</Button>
-      <Button variant="outline" onClick={discard} disabled={busy}>{t("local.import.discard")}</Button>
+      <Button variant="outline" onClick={requestDiscard} disabled={busy}>{t("local.import.discard")}</Button>
     </>
   ) : (
     <Button variant="ghost" onClick={decline} disabled={busy} data-testid="local-import-decline">{t("local.import.notMine")}</Button>
   );
 
-  if (!uid || hidden || !local) return null;
+  const discardSheet = (
+    <Sheet
+      open={confirmDiscard}
+      onOpenChange={(next) => { if (!next && !busy) setConfirmDiscard(false); }}
+      title={t("local.profile.deleteTitle")}
+      description={t("local.import.discardConfirm")}
+      footer={(
+        <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+          <Button variant="ghost" onClick={() => setConfirmDiscard(false)} disabled={busy}>
+            {t("cancel")}
+          </Button>
+          <Button variant="destructive" onClick={confirmDelete} disabled={busy} data-testid="confirm-discard-local">
+            {busy ? t("profile.deleting") : t("local.profile.deleteButton")}
+          </Button>
+        </div>
+      )}
+    />
+  );
+
+  if (!uid || !eligible || hidden || !local) return null;
 
   if (local.locked) {
     return (
+      <>
       <section
         aria-labelledby="local-import-title"
         data-testid="local-import-prompt"
@@ -211,6 +253,8 @@ const LocalImportPrompt = () => {
           </p>
         )}
       </section>
+      {discardSheet}
+      </>
     );
   }
 
@@ -222,6 +266,7 @@ const LocalImportPrompt = () => {
   ].filter(Boolean);
 
   return (
+    <>
     <section
       aria-labelledby="local-import-title"
       data-testid="local-import-prompt"
@@ -244,6 +289,8 @@ const LocalImportPrompt = () => {
         </Button>
       </div>
     </section>
+    {discardSheet}
+    </>
   );
 };
 
