@@ -171,6 +171,7 @@ describe("Register", () => {
     await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith("/verify-email", { replace: true }));
     expect(mocks.signUp).toHaveBeenCalledWith({ email: "ada@example.com", password: "long-enough-1", displayName: "Ada Lovelace" });
     expect(mocks.markPendingVerification).toHaveBeenCalledWith("ada@example.com", "long-enough-1");
+    expect(localStorage.getItem("ducat-local-import-signup")).toBe("ada@example.com");
     expect(mocks.notification.success).not.toHaveBeenCalled();
   });
 
@@ -179,6 +180,7 @@ describe("Register", () => {
     render(<Register />);
     fillAll();
     await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith("/dashboard", { replace: true }));
+    expect(localStorage.getItem("ducat-local-import-signup")).toBe("ada@example.com");
     expect(mocks.markPendingVerification).not.toHaveBeenCalled();
   });
 

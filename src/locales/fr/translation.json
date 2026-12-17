@@ -1167,7 +1167,7 @@
       "confirmSummary": "Confirmez {{email}} et connectez-vous pour transférer ces données vers votre compte.",
       "createSummary": "Synchronisez sur tous vos appareils. Les données de cet appareil sont transférées vers le compte.",
       "signIn": "Se connecter",
-      "signInSummary": "Vous avez déjà un compte ? Après la connexion, vous pourrez y transférer ces données.",
+      "signInSummary": "Vous avez déjà un compte ? Connectez-vous pour retrouver vos données dans le cloud.",
       "deleteTitle": "Supprimer les données de l’appareil",
       "deleteSummary": "Opérations, opérations récurrentes, budgets et préférences enregistrés ici",
       "deleteHelp": "Toutes les données enregistrées sur cet appareil seront supprimées. Il n’existe aucune copie dans le cloud : elles ne pourront pas être récupérées.",

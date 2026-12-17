@@ -1,11 +1,23 @@
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+const fsMocks = vi.hoisted(() => ({
+  deleteFile: vi.fn(),
+  stat: vi.fn(),
+}));
+vi.mock("@capacitor/filesystem", () => ({
+  Directory: { Library: "LIBRARY" },
+  Encoding: { UTF8: "utf8" },
+  Filesystem: {
+    deleteFile: (...args) => fsMocks.deleteFile(...args),
+    stat: (...args) => fsMocks.stat(...args),
+  },
+}));
 vi.mock("../src/context/AuthProvider.jsx", () => ({ useAuth: () => ({ currentUser: null, loading: false }) }));
 vi.mock("../src/utils/notificationUtils.jsx", () => ({ useNotification: () => ({ success: vi.fn(), error: vi.fn() }) }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key, i18n: { language: "it" } }) }));
 
-import { createMemoryBackend, setLocalBackend } from "../src/utils/localArchive.js";
+import { createMemoryBackend, fileBackend, setLocalBackend } from "../src/utils/localArchive.js";
 import { createLocalStore, deleteLocalData, getLocalStore, releaseLocalStore } from "../src/services/localStore.js";
 import { copyAccountToLocal, importBackupIntoAccount, undoLocalCopy } from "../src/services/localData.js";
 import { setCurrentVault, vaultRecord } from "../src/services/vaultSession.js";
@@ -18,7 +30,8 @@ import {
   passcodeProblem, sealBackup, sealSnapshot,
 } from "../src/utils/localSeal.js";
 import {
-  IMPORT_DECLINED_PREFIX, IMPORT_SNOOZE_PREFIX, LOCAL_MODE_KEY, LOCAL_OWNER_KEY, LOCAL_USER, claimLocalOwner, isLocalOwner,
+  IMPORT_DECLINED_PREFIX, IMPORT_SNOOZE_PREFIX, LOCAL_IMPORT_SIGNUP_KEY, LOCAL_MODE_KEY, LOCAL_OWNER_KEY, LOCAL_USER,
+  canImportLocalFor, claimLocalOwner, isLocalOwner, markLocalImportSignup,
 } from "../src/utils/localMode.js";
 import { BACKUP_SNOOZE_KEY, BACKUP_MIN_ITEMS, VOLATILE_STALE_DAYS, needsBackupReminder } from "../src/utils/backupReminder.js";
 import { UNLOCK_FAILURES_KEY } from "../src/utils/localUnlockThrottle.js";
@@ -244,7 +257,7 @@ describe("deleting the local data", () => {
   it("forgets what only made sense with it, once the data is gone", async () => {
     const store = await getLocalStore();
     await store.change(() => ({ changes: [vaultRecord("transactions", "local_a", row("local_a"))] }));
-    for (const key of [BACKUP_SNOOZE_KEY, UNLOCK_FAILURES_KEY, LOCAL_OWNER_KEY, `${IMPORT_SNOOZE_PREFIX}u1`, `${IMPORT_DECLINED_PREFIX}u2`, LOCAL_MODE_KEY]) {
+    for (const key of [BACKUP_SNOOZE_KEY, UNLOCK_FAILURES_KEY, LOCAL_OWNER_KEY, LOCAL_IMPORT_SIGNUP_KEY, `${IMPORT_SNOOZE_PREFIX}u1`, `${IMPORT_DECLINED_PREFIX}u2`, LOCAL_MODE_KEY]) {
       localStorage.setItem(key, "1");
     }
     localStorage.setItem("ducat-unrelated", "kept");
@@ -277,6 +290,40 @@ describe("who the local data belongs to", () => {
     expect(isLocalOwner("bob@example.com")).toBe(false);
     claimLocalOwner("bob@example.com", { replace: true });
     expect(isLocalOwner("bob@example.com")).toBe(true);
+  });
+
+  it("allows local import only for an account newly registered on this device", () => {
+    expect(canImportLocalFor("ada@example.com")).toBe(false);
+    claimLocalOwner("ada@example.com");
+    expect(canImportLocalFor("ada@example.com")).toBe(false);
+    markLocalImportSignup(" Ada@Example.com ");
+    expect(canImportLocalFor("ada@example.com")).toBe(true);
+    expect(canImportLocalFor("bob@example.com")).toBe(false);
+  });
+});
+
+describe("mobile local archive deletion", () => {
+  beforeEach(() => {
+    fsMocks.deleteFile.mockReset();
+    fsMocks.stat.mockReset();
+  });
+
+  it("ignores a missing temp file even when native deleteFile returns a generic localized error", async () => {
+    fsMocks.deleteFile.mockImplementation(async ({ path }) => {
+      if (path.endsWith(".tmp.json")) {
+        throw Object.assign(new Error("'deleteFile' failed with: Non è stato possibile rimuovere il file."), { code: "OS-PLUG-FILE-0013" });
+      }
+    });
+    fsMocks.stat.mockRejectedValue(Object.assign(new Error("missing"), { code: "OS-PLUG-FILE-0008" }));
+    await expect(fileBackend.clear()).resolves.toBeUndefined();
+    expect(fsMocks.deleteFile).toHaveBeenCalledTimes(2);
+    expect(fsMocks.stat).toHaveBeenCalledTimes(1);
+  });
+
+  it("still fails clear when the file remains on disk", async () => {
+    fsMocks.deleteFile.mockRejectedValue(Object.assign(new Error("permission denied"), { code: "OS-PLUG-FILE-0013" }));
+    fsMocks.stat.mockResolvedValue({ type: "file", size: 10 });
+    await expect(fileBackend.clear()).rejects.toThrow("permission denied");
   });
 });
 

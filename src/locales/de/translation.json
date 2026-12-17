@@ -1156,7 +1156,7 @@
       "confirmSummary": "Bestätige {{email}} und melde dich an, um diese Daten in dein Konto zu übertragen.",
       "createSummary": "Synchronisiere auf allen deinen Geräten. Die Daten dieses Geräts werden ins Konto übertragen.",
       "signIn": "Anmelden",
-      "signInSummary": "Du hast schon ein Konto? Nach der Anmeldung kannst du diese Daten dorthin übertragen.",
+      "signInSummary": "Du hast schon ein Konto? Melde dich an, um deine Cloud-Daten zu nutzen.",
       "deleteTitle": "Daten vom Gerät löschen",
       "deleteSummary": "Hier gespeicherte Buchungen, wiederkehrende Buchungen, Budgets und Einstellungen",
       "deleteHelp": "Alle auf diesem Gerät gespeicherten Daten werden gelöscht. Es gibt keine Kopie in der Cloud: Sie können nicht wiederhergestellt werden.",

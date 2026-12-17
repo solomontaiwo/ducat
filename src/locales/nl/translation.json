@@ -1156,7 +1156,7 @@
       "confirmSummary": "Bevestig {{email}} en log in om deze gegevens naar je account over te zetten.",
       "createSummary": "Synchroniseer op al je apparaten. De gegevens van dit apparaat gaan mee naar het account.",
       "signIn": "Inloggen",
-      "signInSummary": "Heb je al een account? Na het inloggen kun je deze gegevens daarheen overzetten.",
+      "signInSummary": "Heb je al een account? Log in om je cloudgegevens te gebruiken.",
       "deleteTitle": "Gegevens van dit apparaat verwijderen",
       "deleteSummary": "Transacties, terugkerende posten, budgetten en voorkeuren die hier zijn opgeslagen",
       "deleteHelp": "Alle gegevens op dit apparaat worden verwijderd. Er is geen kopie in de cloud: ze kunnen niet worden hersteld.",

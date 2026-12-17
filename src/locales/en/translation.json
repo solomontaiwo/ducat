@@ -1156,7 +1156,7 @@
       "confirmSummary": "Confirm {{email}} and sign in to move this data into your account.",
       "createSummary": "Sync across all your devices. The data on this device moves into the account.",
       "signIn": "Sign in",
-      "signInSummary": "Already have an account? After signing in you can move this data there.",
+      "signInSummary": "Already have an account? Sign in to use your cloud data.",
       "deleteTitle": "Delete data from this device",
       "deleteSummary": "Transactions, recurring items, budgets and preferences saved here",
       "deleteHelp": "All the data saved on this device will be deleted. There is no copy in the cloud: it cannot be recovered.",

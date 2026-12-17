@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -34,6 +34,11 @@ vi.mock("../src/context/UnifiedTransactionProvider", async (importOriginal) => {
 });
 
 import { createMemoryBackend, setLocalBackend } from "../src/utils/localArchive.js";
+import {
+  LOCAL_IMPORT_SIGNUP_KEY,
+  LOCAL_OWNER_KEY,
+  markLocalImportSignup,
+} from "../src/utils/localMode.js";
 import {
   LOCAL_MODE_KEY,
   createLocalStore,
@@ -374,14 +379,34 @@ describe("moving the local data into the account", () => {
     }));
     return store;
   };
-  // Each test uses its own account, as "Later" and "Not mine" are remembered per account.
+  // Each test uses its own account, as "Later" is remembered per account.
   let account = 0;
-  const renderPrompt = () => {
+  const renderPrompt = ({ registered = true, email = verifiedUser.email } = {}) => {
     account += 1;
-    mocks.user = { ...verifiedUser, uid: `owner-${account}` };
+    mocks.user = { ...verifiedUser, uid: `owner-${account}`, email };
     mocks.stubUnified = true;
+    if (registered) markLocalImportSignup(email);
     return render(<LocalImportPrompt />);
   };
+
+  it("stays hidden for an already-registered account that signs in", async () => {
+    await storeLocal();
+    // Even a legacy owner claim left by an older app version must not trigger the prompt.
+    localStorage.setItem(LOCAL_OWNER_KEY, verifiedUser.email);
+    renderPrompt({ registered: false });
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+    expect(screen.queryByTestId("local-import-prompt")).toBeNull();
+    expect(Object.keys(backend.peek().records.transactions)).toHaveLength(3);
+  });
+
+  it("stays hidden when another email registered on this device", async () => {
+    await storeLocal();
+    markLocalImportSignup("bob@example.com");
+    renderPrompt({ registered: false, email: "ada@example.com" });
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+    expect(screen.queryByTestId("local-import-prompt")).toBeNull();
+    expect(Object.keys(backend.peek().records.transactions)).toHaveLength(3);
+  });
 
   it("stays hidden when the device has no data", async () => {
     vi.spyOn(TransactionService, "addBatch");
@@ -412,7 +437,20 @@ describe("moving the local data into the account", () => {
     expect(mocks.stopLocal).toHaveBeenCalled();
     expect(backend.peek()).toBeNull();
     expect(localStorage.getItem(LOCAL_MODE_KEY)).toBeNull();
+    expect(localStorage.getItem(LOCAL_IMPORT_SIGNUP_KEY)).toBeNull();
     expect(screen.queryByTestId("local-import-prompt")).toBeNull();
+  });
+
+  it("reopens the local store if it was closed before moving", async () => {
+    await storeLocal();
+    const addBatch = vi.spyOn(TransactionService, "addBatch").mockResolvedValue({ imported: 2, duplicates: 0, failed: [] });
+    renderPrompt();
+    const action = await screen.findByRole("button", { name: "local.import.action" });
+    await releaseLocalStore();
+    fireEvent.click(action);
+    await waitFor(() => expect(mocks.notification.success).toHaveBeenCalledWith('local.import.done:{"count":2}'));
+    expect(addBatch).toHaveBeenCalledTimes(1);
+    expect(backend.peek()).toBeNull();
   });
 
   it("keeps the data on the device when something is missing", async () => {
@@ -437,15 +475,21 @@ describe("moving the local data into the account", () => {
     expect(addBatch).not.toHaveBeenCalled();
   });
 
-  it("deletes the local data only after confirmation", async () => {
+  it("deletes the local data only after in-app confirmation", async () => {
     await storeLocal();
-    const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
+    const confirm = vi.spyOn(window, "confirm");
     renderPrompt();
     fireEvent.click(await screen.findByRole("button", { name: "local.import.discard" }));
+    const sheet = await screen.findByRole("dialog", { name: "local.profile.deleteTitle" });
+    expect(within(sheet).getByText("local.import.discardConfirm")).toBeInTheDocument();
+    fireEvent.click(within(sheet).getByRole("button", { name: "cancel" }));
     expect(backend.peek()).not.toBeNull();
+
     fireEvent.click(screen.getByRole("button", { name: "local.import.discard" }));
+    const reopened = await screen.findByRole("dialog", { name: "local.profile.deleteTitle" });
+    fireEvent.click(within(reopened).getByTestId("confirm-discard-local"));
     await waitFor(() => expect(backend.peek()).toBeNull());
-    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(confirm).not.toHaveBeenCalled();
   });
 
   it("can be postponed without touching the data", async () => {
@@ -466,32 +510,10 @@ describe("moving the local data into the account", () => {
     expect(screen.queryByTestId("local-import-prompt")).toBeNull();
     const until = Number(localStorage.getItem(`ducat-local-import-snooze:${mocks.user.uid}`));
     expect(until - Date.now()).toBeGreaterThan(6 * 24 * 60 * 60 * 1000);
-
-    // Another account on the same device is still asked.
-    mocks.user = { ...verifiedUser, uid: "someone-else" };
-    render(<LocalImportPrompt />);
-    expect(await screen.findByTestId("local-import-prompt")).toBeInTheDocument();
   });
 
-  it("lets an account turn down someone else's data for good, without deleting it", async () => {
+  it("is addressed normally to the account that registered on this device", async () => {
     await storeLocal();
-    localStorage.setItem("ducat-local-owner", "bob@example.com");
-    const { unmount } = renderPrompt();
-    expect(await screen.findByText("local.import.otherOwner")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "local.import.discard" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "local.import.later" })).toBeNull();
-    fireEvent.click(screen.getByTestId("local-import-decline"));
-    expect(screen.queryByTestId("local-import-prompt")).toBeNull();
-    unmount();
-    render(<LocalImportPrompt />);
-    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
-    expect(screen.queryByTestId("local-import-prompt")).toBeNull();
-    expect(Object.keys(backend.peek().records.transactions)).toHaveLength(3);
-  });
-
-  it("is addressed normally to the account that owns the data", async () => {
-    await storeLocal();
-    localStorage.setItem("ducat-local-owner", "ada@example.com");
     renderPrompt();
     expect(await screen.findByRole("button", { name: "local.import.discard" })).toBeInTheDocument();
     expect(screen.queryByText("local.import.otherOwner")).toBeNull();

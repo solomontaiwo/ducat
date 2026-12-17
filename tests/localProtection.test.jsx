@@ -31,6 +31,7 @@ import { createLocalStore, getLocalStore, releaseLocalStore } from "../src/servi
 import { setCurrentVault, vaultRecord } from "../src/services/vaultSession.js";
 import { UnifiedTransactionProvider, useUnifiedTransactions } from "../src/context/UnifiedTransactionProvider.jsx";
 import LocalImportPrompt from "../src/components/Layout/LocalImportPrompt.jsx";
+import { markLocalImportSignup } from "../src/utils/localMode.js";
 import { SEALED_FORMAT, isSealed } from "../src/utils/localSeal.js";
 import {
   BACKUP_MIN_ITEMS, BACKUP_SNOOZE_DAYS, BACKUP_STALE_DAYS, needsBackupReminder, snoozeUntil,
@@ -200,6 +201,7 @@ describe("local data protected by a code", () => {
     await releaseLocalStore();
     mocks.user = { uid: "owner-protected", email: "ada@example.com", emailVerified: true, metadata: {} };
     mocks.stubUnified = true;
+    markLocalImportSignup("ada@example.com");
 
     render(<LocalImportPrompt />);
     expect(await screen.findByText("local.import.lockedDescription")).toBeInTheDocument();
@@ -220,6 +222,7 @@ describe("local data protected by a code", () => {
     await releaseLocalStore();
     mocks.user = { uid: "owner-throttled", email: "ada@example.com", emailVerified: true, metadata: {} };
     mocks.stubUnified = true;
+    markLocalImportSignup("ada@example.com");
 
     render(<LocalImportPrompt />);
     await screen.findByText("local.import.lockedDescription");

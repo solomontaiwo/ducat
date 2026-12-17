@@ -4,7 +4,7 @@ import {
   sealBackup as sealBackupWith, sealSnapshot, unsealSnapshot,
 } from "../utils/localSeal.js";
 import {
-  IMPORT_DECLINED_PREFIX, IMPORT_SNOOZE_PREFIX, LOCAL_OWNER_KEY, LOCAL_USER_ID, isSampleId, setLocalModeEnabled,
+  IMPORT_DECLINED_PREFIX, IMPORT_SNOOZE_PREFIX, LOCAL_IMPORT_SIGNUP_KEY, LOCAL_OWNER_KEY, LOCAL_USER_ID, isSampleId, setLocalModeEnabled,
 } from "../utils/localMode.js";
 import { BACKUP_SNOOZE_KEY } from "../utils/backupReminder.js";
 import { UNLOCK_FAILURES_KEY } from "../utils/localUnlockThrottle.js";
@@ -296,7 +296,7 @@ export const hasStoredLocalData = async (backend = localBackend()) => {
 };
 
 /** Values that only make sense while the local data exists. */
-const SIDE_KEYS = [BACKUP_SNOOZE_KEY, UNLOCK_FAILURES_KEY, LOCAL_OWNER_KEY];
+const SIDE_KEYS = [BACKUP_SNOOZE_KEY, UNLOCK_FAILURES_KEY, LOCAL_OWNER_KEY, LOCAL_IMPORT_SIGNUP_KEY];
 const SIDE_PREFIXES = [IMPORT_SNOOZE_PREFIX, IMPORT_DECLINED_PREFIX];
 
 const clearLocalSideValues = () => {

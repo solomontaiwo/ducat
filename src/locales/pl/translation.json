@@ -1206,7 +1206,7 @@
       "confirmSummary": "Potwierdź {{email}} i zaloguj się, aby przenieść te dane na swoje konto.",
       "createSummary": "Synchronizuj na wszystkich urządzeniach. Dane z tego urządzenia trafią na konto.",
       "signIn": "Zaloguj się",
-      "signInSummary": "Masz już konto? Po zalogowaniu możesz przenieść tam te dane.",
+      "signInSummary": "Masz już konto? Zaloguj się, aby korzystać z danych w chmurze.",
       "deleteTitle": "Usuń dane z urządzenia",
       "deleteSummary": "Transakcje, płatności cykliczne, budżety i preferencje zapisane tutaj",
       "deleteHelp": "Wszystkie dane zapisane na tym urządzeniu zostaną usunięte. Nie ma kopii w chmurze: nie będzie można ich odzyskać.",

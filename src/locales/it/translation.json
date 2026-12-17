@@ -1156,7 +1156,7 @@
       "confirmSummary": "Conferma {{email}} e accedi per spostare questi dati nel tuo account.",
       "createSummary": "Sincronizza su tutti i tuoi dispositivi. I dati di questo dispositivo si spostano nell’account.",
       "signIn": "Accedi",
-      "signInSummary": "Hai già un account? Dopo l’accesso potrai spostarci questi dati.",
+      "signInSummary": "Hai già un account? Accedi per usare i tuoi dati nel cloud.",
       "deleteTitle": "Elimina i dati dal dispositivo",
       "deleteSummary": "Movimenti, ricorrenze, budget e preferenze salvati qui",
       "deleteHelp": "Tutti i dati salvati su questo dispositivo verranno eliminati. Non esiste una copia nel cloud: non potranno essere recuperati.",

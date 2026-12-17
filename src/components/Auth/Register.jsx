@@ -9,6 +9,7 @@ import { Button } from "../ui/button";
 import AuthShell from "./AuthShell.jsx";
 import PasswordField from "./PasswordField.jsx";
 import { registrationSchema } from "../../schemas/profile";
+import { markLocalImportSignup } from "../../utils/localMode.js";
 
 const Register = () => {
   const [username, setUsername] = useState("");
@@ -41,6 +42,7 @@ const Register = () => {
       const { user, hasSession } = await signUp({
         email: normalizedEmail, password, displayName: usernameTrimmed, language: i18n?.resolvedLanguage || i18n?.language,
       });
+      markLocalImportSignup(normalizedEmail);
 
       if (hasSession && user?.emailVerified) {
         navigate("/dashboard", { replace: true });
