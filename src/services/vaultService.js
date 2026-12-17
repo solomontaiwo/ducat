@@ -1,5 +1,5 @@
 import { supabase, unwrap } from "../utils/supabaseClient.js";
-import { decodeBytes, encryptVaultPairing, replaceRecoveryCode, vaultCrypto, wrapWithPasskey } from "../utils/vaultCrypto.js";
+import { encryptVaultPairing, replaceRecoveryCode, vaultCrypto, wrapWithPasskey } from "../utils/vaultCrypto.js";
 import { readVaultLocal, storeVaultLocal } from "../utils/vaultStorage.js";
 import { clearOfflineForUser } from "../utils/offlineCache.js";
 import { emitLocalChange, watchTable } from "./changeEvents.js";
@@ -44,18 +44,6 @@ export const loadVaultAccount = async (uid) => {
     const account = await readVaultLocal(uid, "keys").catch(() => null);
     if (account?.active) return account;
     throw error;
-  }
-};
-
-export const vaultAuthSession = async (uid) => {
-  const { data, error } = await supabase.auth.getSession();
-  if (error || data.session?.user?.id !== uid) return null;
-  try {
-    const payload = data.session.access_token.split(".")[1].replaceAll("-", "+").replaceAll("_", "/");
-    const { session_id: id } = JSON.parse(new TextDecoder().decode(decodeBytes(payload)));
-    return typeof id === "string" && id ? id : null;
-  } catch {
-    return null;
   }
 };
 

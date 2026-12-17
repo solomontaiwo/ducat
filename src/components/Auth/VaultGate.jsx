@@ -10,8 +10,8 @@ import { clearOfflineForUser } from "../../utils/offlineCache.js";
 import { readLocalValue, removeLocalValue, writeLocalValue } from "../../utils/storage.js";
 import { noVaultKey } from "../../utils/authStorageKey.js";
 import { createRecoveryVault, decodeBytes, encodeBytes, isVaultPin, newRecoveryCode, unwrapVaultKey, unwrapWithPasskey, vaultBinding } from "../../utils/vaultCrypto.js";
-import { clearPairedVaultSession, clearVaultDeviceSession, isVaultPinLocked, loadVaultPin, rememberPairedVaultSession, rememberVaultDeviceSession, resumePairedVaultSession, resumeVaultDeviceSession, saveVaultPin, verifyVaultPin } from "../../utils/vaultDeviceUnlock.js";
-import { loadVaultAccount, openVault, readCachedVaultAccount, startVault, vaultAuthSession, watchVaultAccount } from "../../services/vaultService.js";
+import { MAX_VAULT_PIN_ATTEMPTS, clearVaultDeviceSession, isVaultPinLocked, loadVaultPin, rememberVaultDeviceSession, resumeVaultDeviceSession, saveVaultPin, verifyVaultPin } from "../../utils/vaultDeviceUnlock.js";
+import { loadVaultAccount, openVault, readCachedVaultAccount, startVault, watchVaultAccount } from "../../services/vaultService.js";
 import { hasLegacyVaultQueue, runVaultQueue } from "../../services/vaultQueue.js";
 import { currentVault, setCurrentVault } from "../../services/vaultSession.js";
 import { confirmArchiveGone, forgetVaultOnDevice, listVaultPasskeys, syncVaultDevice } from "../../services/vaultRecoveryService.js";
@@ -121,14 +121,6 @@ const VaultAccess = ({ uid, email, logout, children }) => {
         await rememberVaultDeviceSession(uid, trustedPin, bytes).catch(() => notification.warning(t("vault.sessionSaveError")));
         if (!alive.current) await clearVaultDeviceSession(uid);
       }
-      if (options?.rememberPairing && alive.current) {
-        const authSession = await vaultAuthSession(uid).catch(() => null);
-        if (authSession && alive.current) {
-          await rememberPairedVaultSession(uid, current.keys, authSession, bytes)
-            .catch(() => notification.warning(t("vault.sessionSaveError")));
-          if (!alive.current) await clearPairedVaultSession(uid);
-        }
-      }
       if (!alive.current) return;
       setCurrentVault(archive);
       setReady(true);
@@ -165,17 +157,6 @@ const VaultAccess = ({ uid, email, logout, children }) => {
       }
     }
     if (!alive.current || currentVault(uid)) return;
-    if (!localPin) {
-      const secret = await resumePairedVaultSession(uid, current.keys, vaultAuthSession).catch(() => null);
-      if (secret) {
-        try { if (alive.current) await unlock(current, secret, false, false, options); }
-        catch (failure) {
-          if (failure?.name === "OperationError" || /Invalid archive/i.test(failure?.message || "")) {
-            await clearPairedVaultSession(uid);
-          }
-        } finally { secret.fill(0); }
-      }
-    }
     if (localPin) {
       const secret = await resumeVaultDeviceSession(uid, localPin).catch(() => null);
       if (secret) {
@@ -486,7 +467,7 @@ const VaultAccess = ({ uid, email, logout, children }) => {
         {devicePinArchive && account.active && !paired && (
           <p className="text-sm text-muted-foreground">{t("vault.unlockHelp")}</p>
         )}
-        {error && !deleting && <p role="alert" className="text-sm text-destructive">{t(errorKey(error))}</p>}
+        {error && !deleting && <p role="alert" className="text-sm text-destructive">{t(errorKey(error), { remaining: Math.max(0, MAX_VAULT_PIN_ATTEMPTS - (pinEntry?.attempts || 0)) })}</p>}
         {canUseDevice && !paired && (
           <Button className="w-full" disabled={busy} onClick={unlockWithDevice}>{t("vault.unlockWithDevice")}</Button>
         )}

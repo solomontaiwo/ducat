@@ -37,7 +37,7 @@
     "usePin": "Usa il PIN del dispositivo",
     "invalidPin": "Inserisci esattamente 6 cifre.",
     "pinMismatch": "I PIN devono coincidere.",
-    "incorrectPin": "Il PIN del dispositivo è errato.",
+    "incorrectPin": "Il PIN del dispositivo è errato. Tentativi rimasti: {{remaining}}.",
     "pinLocked": "Hai esaurito i tentativi. Usa il codice di recupero per impostare un nuovo PIN.",
     "saveRecoveryError": "Salva il codice di recupero per continuare.",
     "pinSaveError": "Impossibile salvare il PIN. Al prossimo sblocco usa il codice di recupero.",

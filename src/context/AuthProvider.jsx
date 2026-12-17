@@ -211,10 +211,7 @@ export const AuthProvider = ({ children }) => {
       await signOut();
       if (uid) {
         await import("../utils/vaultDeviceUnlock.js")
-          .then(({ clearPairedVaultSession, clearVaultDeviceSession }) => Promise.allSettled([
-            clearPairedVaultSession(uid),
-            clearVaultDeviceSession(uid),
-          ]))
+          .then(({ clearVaultDeviceSession }) => clearVaultDeviceSession(uid))
           .catch(() => {});
       }
     } catch (error) {

@@ -49,16 +49,15 @@ vi.mock("../src/services/vaultService.js", () => ({
   readCachedVaultAccount: mocks.readCachedVaultAccount,
   openVault: mocks.openVault,
   startVault: vi.fn(),
-  vaultAuthSession: vi.fn(),
   watchVaultAccount: mocks.watchVaultAccount,
 }));
 vi.mock("../src/utils/vaultDeviceUnlock.js", () => ({
   clearVaultDeviceSession: vi.fn(() => Promise.resolve()),
+  MAX_VAULT_PIN_ATTEMPTS: 5,
   isVaultPinLocked: () => false,
   loadVaultPin: mocks.loadVaultPin,
   rememberVaultDeviceSession: vi.fn(() => Promise.resolve()),
   resumeVaultDeviceSession: mocks.resumeVaultDeviceSession,
-  resumePairedVaultSession: vi.fn(() => Promise.resolve(null)),
   saveVaultPin: mocks.saveVaultPin,
   verifyVaultPin: vi.fn(),
 }));
