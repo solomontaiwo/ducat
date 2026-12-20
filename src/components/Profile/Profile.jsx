@@ -913,7 +913,8 @@ const Profile = () => {
         <Sheet open onOpenChange={(open) => !open && close()} title={t("socialAuth.linkTitle")} description={t("socialAuth.linkHelp")}>
           {!identities ? <p role="status">{t("loading")}</p> : identities.failed ? (
             <Button type="button" variant="outline" onClick={refreshIdentities}>{t("socialAuth.statusRetry")}</Button>
-          ) : <SocialAuthButtons action="link" linkedProviders={linkedProviders} />}
+          ) : <SocialAuthButtons action="link" accountId={socialAccount} linkedProviders={identities.providers}
+            onUnlinked={refreshIdentities} />}
         </Sheet>
       )}
       <QuickLoginSheet

@@ -3,7 +3,9 @@ import { vi } from "vitest";
 
 vi.mock("../src/utils/supabaseClient.js", async (importOriginal) => {
   const { createFakeSupabase } = await import("./helpers/fakeSupabase.js");
-  return { ...await importOriginal(), supabase: { ...createFakeSupabase(), functions: { invoke: vi.fn() } } };
+  const fake = createFakeSupabase();
+  fake.auth.unlinkIdentity = vi.fn(async () => ({ error: null }));
+  return { ...await importOriginal(), supabase: { ...fake, functions: { invoke: vi.fn() } } };
 });
 
 const clearWidgetSnapshot = vi.hoisted(() => vi.fn(async () => {}));
@@ -15,6 +17,7 @@ import {
   reauthenticateWithPassword,
   requestEmailChange,
   requestPasswordReset,
+  unlinkSignInMethod,
 } from "../src/services/accountService.js";
 
 const signedIn = () => {
@@ -71,6 +74,40 @@ describe("accountService", () => {
     signedIn();
     await requestPasswordReset();
     expect(supabase.auth.resetPasswordForEmail).toHaveBeenCalledWith("ada@example.com", { redirectTo: expect.stringMatching(/\/reset-password$/) });
+  });
+
+  it("only unlinks Google if a different sign-in method remains on the expected account", async () => {
+    const google = { id: "g1", provider: "google" };
+    const respond = (identities) => supabase.auth.getUser.mockResolvedValue({
+      data: { user: { id: "u1", identities } }, error: null,
+    });
+    respond([google]);
+    await expect(unlinkSignInMethod("u1", "google")).rejects.toThrow("Another sign-in method");
+    respond([google, { id: "e1", provider: "email" }]);
+    await expect(unlinkSignInMethod("u2", "google")).rejects.toThrow("current account changed");
+    expect(supabase.auth.unlinkIdentity).not.toHaveBeenCalled();
+    await unlinkSignInMethod("u1", "google");
+    expect(supabase.auth.unlinkIdentity).toHaveBeenCalledWith(google);
+    expect(supabase.auth.signOut).not.toHaveBeenCalled();
+  });
+
+  it("requires successful Apple grant revocation before unlinking Apple", async () => {
+    const apple = { id: "a1", provider: "apple" };
+    supabase.auth.getUser.mockResolvedValue({
+      data: { user: { id: "u1", identities: [apple, { provider: "email" }] } }, error: null,
+    });
+    supabase.auth.getSession.mockResolvedValue({
+      data: { session: { user: { id: "u1", email: "ada@example.com" }, access_token: "account-token" } }, error: null,
+    });
+    supabase.functions.invoke.mockResolvedValueOnce({ error: new Error("Apple unavailable") })
+      .mockResolvedValueOnce({ data: { ok: true }, error: null });
+    await expect(unlinkSignInMethod("u1", "apple", "pw")).rejects.toThrow("Apple unavailable");
+    expect(supabase.auth.unlinkIdentity).not.toHaveBeenCalled();
+    await unlinkSignInMethod("u1", "apple", "pw");
+    expect(supabase.functions.invoke).toHaveBeenLastCalledWith("apple-grant", {
+      body: { action: "revoke" }, headers: { Authorization: "Bearer account-token" },
+    });
+    expect(supabase.auth.unlinkIdentity).toHaveBeenCalledWith(apple);
   });
 
   it("deletes the account through the database after re-authentication, then signs out", async () => {

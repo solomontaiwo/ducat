@@ -19,6 +19,36 @@ const currentEmail = async () => {
   return email;
 };
 
+const revokeAppleGrant = async (accessToken) => {
+  const revocation = unwrap(await supabase.functions.invoke("apple-grant", {
+    body: { action: "revoke" },
+    ...(accessToken ? { headers: { Authorization: `Bearer ${accessToken}` } } : {}),
+  }));
+  if (revocation?.ok !== true) throw new Error("Apple grant revocation did not complete");
+};
+
+export const unlinkSignInMethod = async (uid, provider, password) => {
+  if (provider !== "google" && provider !== "apple") throw new Error("Unsupported sign-in method");
+  const { user } = unwrap(await supabase.auth.getUser());
+  if (user?.id !== uid) throw new Error("The current account changed");
+  const identities = user.identities ?? [];
+  const identity = identities.find((item) => item.provider === provider);
+  if (!identity || !identities.some((item) => item.provider !== provider)) {
+    throw new Error("Another sign-in method is required to unlink this identity");
+  }
+  if (provider === "apple") {
+    if (!password) throw new Error("A password is required to unlink Apple");
+    const confirmed = await reauthenticateWithPassword(password);
+    const { session } = unwrap(await supabase.auth.getSession());
+    if (confirmed?.uid !== uid || session?.user?.id !== uid || !session.access_token) {
+      throw new Error("The current account changed");
+    }
+    await revokeAppleGrant(session.access_token);
+  }
+  const { error } = await supabase.auth.unlinkIdentity(identity);
+  if (error) throw toAuthError(error);
+};
+
 /** Confirms the password of the signed-in account before a sensitive change. */
 export const reauthenticateWithPassword = async (password) => {
   const email = await currentEmail();
@@ -43,8 +73,7 @@ export const deleteCurrentAccount = async (password) => {
     const sessionUser = data.session?.user;
     if (sessionUser?.id !== user?.uid) throw new Error("The current account changed");
     if (sessionUser.identities?.some(({ provider }) => provider === "apple")) {
-      const revocation = unwrap(await supabase.functions.invoke("apple-grant", { body: { action: "revoke" } }));
-      if (revocation?.ok !== true) throw new Error("Apple grant revocation did not complete");
+      await revokeAppleGrant();
     }
   }
   unwrap(await supabase.rpc("delete_my_account"));

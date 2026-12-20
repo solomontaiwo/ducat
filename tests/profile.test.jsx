@@ -24,6 +24,7 @@ const mocks = vi.hoisted(() => {
     saveProfileName: vi.fn(async (_user, name) => name),
     refreshProfileName: vi.fn(async () => "Ada"),
     getLinkedIdentityProviders: vi.fn(),
+    unlinkSignInMethod: vi.fn(),
     toggleTheme: vi.fn(),
     changeLanguage: vi.fn(),
     openExternal: vi.fn(async () => {}),
@@ -109,6 +110,7 @@ vi.mock("../src/services/authService.js", async (importOriginal) => ({
 }));
 vi.mock("../src/services/accountService.js", () => ({
   deleteCurrentAccount: vi.fn(), requestEmailChange: vi.fn(async () => {}), requestPasswordReset: vi.fn(async () => {}),
+  unlinkSignInMethod: mocks.unlinkSignInMethod,
 }));
 vi.mock("../src/utils/openExternal.js", () => ({ openExternal: mocks.openExternal }));
 vi.mock("../src/context/PrivacyProvider.jsx", () => ({
@@ -183,6 +185,23 @@ describe("Profile", () => {
     fireEvent(window, new CustomEvent(SOCIAL_RESULT_EVENT, { detail: { ok: true, action: "link" } }));
     expect(await within(sheet).findByText('socialAuth.linkedProvider:{"provider":"Apple"}')).toBeInTheDocument();
     expect(screen.getByText("Google · Apple")).toBeInTheDocument();
+  });
+
+  it("confirms unlinking before refreshing the linked methods", async () => {
+    vi.stubEnv("VITE_ENABLE_SOCIAL_AUTH", "true");
+    mocks.getLinkedIdentityProviders.mockResolvedValueOnce(["email", "google"]).mockResolvedValueOnce(["email"]);
+    mocks.unlinkSignInMethod.mockResolvedValueOnce(undefined);
+    render(<Profile />);
+    await screen.findByText("Google");
+    fireEvent.click(screen.getByText("socialAuth.linkTitle"));
+    const sheet = await screen.findByRole("dialog", { name: "socialAuth.linkTitle" });
+    const unlink = /socialAuth.unlink:.*Google/;
+    fireEvent.click(within(sheet).getByRole("button", { name: unlink }));
+    expect(mocks.unlinkSignInMethod).not.toHaveBeenCalled();
+    fireEvent.click(within(sheet).getByRole("button", { name: unlink }));
+    expect(await within(sheet).findByRole("button", { name: /socialAuth.link:.*Google/ })).toBeInTheDocument();
+    expect(mocks.unlinkSignInMethod).toHaveBeenCalledWith("u1", "google", "");
+    expect(within(sheet).queryByRole("button", { name: unlink })).not.toBeInTheDocument();
   });
 
   it("shows the device data, the account offers and the local delete without an account", async () => {
