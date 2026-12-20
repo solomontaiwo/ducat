@@ -1,14 +1,11 @@
 name: Quality
 
-# Controlli di qualità riutilizzabili: li chiamano CI (dev e pull request) e
+# Controlli di qualità riutilizzabili: li chiamano CI (pull request) e
 # Release (main), così la pipeline è definita in un solo punto.
 # I controlli statici/unit/build e gli E2E girano in parallelo e convergono nel
 # job aggregatore `quality` (richiesto dalla branch protection su main).
 on:
   workflow_call:
-    outputs:
-      skip_dev_deploy:
-        value: ${{ jobs.quality.outputs.skip_dev_deploy }}
 
 permissions:
   contents: read
@@ -49,8 +46,8 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          VITE_SUPABASE_URL: ${{ github.ref != 'refs/heads/dev' && github.base_ref != 'dev' && github.head_ref != 'dev' && secrets.VITE_SUPABASE_URL || 'https://demo-ducat.supabase.co' }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ github.ref != 'refs/heads/dev' && github.base_ref != 'dev' && github.head_ref != 'dev' && secrets.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_demo' }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://demo-ducat.supabase.co' }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_demo' }}
           VITE_ENABLE_ENCRYPTED_VAULT: ${{ vars.VITE_ENABLE_ENCRYPTED_VAULT }}
           VITE_IOS_DOWNLOAD_URL: ${{ vars.VITE_IOS_DOWNLOAD_URL }}
 
@@ -102,8 +99,8 @@ jobs:
       - name: End-to-end tests
         run: npm run test:e2e -- --shard=${{ matrix.shard }}/2
         env:
-          VITE_SUPABASE_URL: ${{ github.ref != 'refs/heads/dev' && github.base_ref != 'dev' && github.head_ref != 'dev' && secrets.VITE_SUPABASE_URL || 'https://demo-ducat.supabase.co' }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ github.ref != 'refs/heads/dev' && github.base_ref != 'dev' && github.head_ref != 'dev' && secrets.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_demo' }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://demo-ducat.supabase.co' }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_demo' }}
           VITE_ENABLE_ENCRYPTED_VAULT: "true"
           VITE_IOS_DOWNLOAD_URL: ${{ vars.VITE_IOS_DOWNLOAD_URL }}
 
@@ -119,11 +116,6 @@ jobs:
   quality:
     name: quality
     needs: [checks, e2e]
-    permissions:
-      contents: read
-      deployments: read
-    outputs:
-      skip_dev_deploy: ${{ steps.web.outputs.skip }}
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -133,27 +125,4 @@ jobs:
           if [ "${{ needs.checks.result }}" != "success" ] || [ "${{ needs.e2e.result }}" != "success" ]; then
             echo "Quality checks failed (checks=${{ needs.checks.result }}, e2e=${{ needs.e2e.result }})" >&2
             exit 1
-          fi
-      # Compare against the deployed SHA, since a prior push may have been
-      # cancelled. Any uncertainty (including a truncated diff) forces deploy.
-      - name: Check whether dev already serves this web build
-        id: web
-        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/dev'
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          repo="repos/$GITHUB_REPOSITORY"
-          last=$(gh api "$repo/deployments?environment=dev&per_page=1" --jq '.[0]')
-          id=$(jq -er '.id' <<< "$last")
-          base=$(jq -er '.sha' <<< "$last")
-          state=$(gh api "$repo/deployments/$id/statuses" --jq '.[0].state')
-          [[ "$state" == success ]] || exit 0
-          if gh api "$repo/compare/$base...$GITHUB_SHA" | jq -e '
-            .status == "ahead" and (.files | length > 0 and length < 300) and
-            all(.files[] | (.filename, .previous_filename // empty);
-              test("^(docs/|ios/|tests/|scripts/ios-simulator-smoke[.]py$|[.]github/workflows/(ios|mobile-expo)[.]yml$|playwright[.]ios[.]config[.]js$|vitest[.]config[.]js$)"))
-          '; then
-            echo "skip=true" >> "$GITHUB_OUTPUT"
           fi

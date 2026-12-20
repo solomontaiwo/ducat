@@ -1,17 +1,12 @@
 name: CI
 
-# Controlli su dev e sulle pull request, più il deploy di dev. Il push su main
-# è gestito da Release, che esegue gli stessi controlli prima di rilasciare.
+# Release esegue gli stessi controlli sui push a main.
 on:
-  push:
-    branches:
-      - dev
   pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-  deployments: read
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -19,10 +14,6 @@ concurrency:
 
 jobs:
   quality:
-    # A pull request from dev carries the commit the dev push already checked:
-    # that run reports `quality / quality` on the same commit, so the pull
-    # request does not check it a second time.
-    if: github.event_name != 'pull_request' || github.head_ref != 'dev'
     uses: ./.github/workflows/quality.yml
     secrets: inherit
 
@@ -66,58 +57,3 @@ jobs:
       # Skipped inside the called workflow, so the required
       # `iOS simulator / Build iOS app` check still reports (as skipped).
       skip: ${{ needs.native-changes.outputs.ios != 'true' }}
-
-  deploy-dev:
-    name: Deploy dev to Cloudflare
-    if: >-
-      github.ref == 'refs/heads/dev' &&
-      (github.event_name == 'workflow_dispatch' ||
-       (github.event_name == 'push' && needs.quality.outputs.skip_dev_deploy != 'true'))
-    needs: [quality]
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    environment:
-      name: dev
-      url: https://dev.ducatapp.com/
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Setup Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with:
-          node-version: 24
-          cache: npm
-
-      - name: Install dependencies
-        run: node scripts/retry.mjs -- npm ci
-
-      - name: Build dev artifact
-        env:
-          VITE_SUPABASE_URL: ${{ vars.DEV_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.DEV_SUPABASE_PUBLISHABLE_KEY }}
-          VITE_ENABLE_ENCRYPTED_VAULT: ${{ vars.VITE_ENABLE_ENCRYPTED_VAULT }}
-          VITE_ENABLE_SOCIAL_AUTH: ${{ vars.VITE_ENABLE_SOCIAL_AUTH }}
-          VITE_ENABLE_APPLE_REVOCATION: ${{ vars.VITE_ENABLE_APPLE_REVOCATION }}
-          VITE_DESKTOP_WEB_URL: https://dev.ducatapp.com/
-          VITE_IOS_DOWNLOAD_URL: ${{ vars.VITE_IOS_DOWNLOAD_URL }}
-          VITE_APP_ENV: dev
-        run: |
-          set -euo pipefail
-          if [[ ! "$VITE_SUPABASE_URL" =~ ^https://[a-z0-9]+\.supabase\.co/?$ ||
-                "$VITE_SUPABASE_PUBLISHABLE_KEY" != sb_publishable_?* ]]; then
-            echo 'Set DEV_SUPABASE_URL and DEV_SUPABASE_PUBLISHABLE_KEY in the dev environment.' >&2
-            exit 1
-          fi
-          npm run build
-          printf '\n/*\n  X-Robots-Tag: noindex\n' >> dist/_headers
-
-      - name: Deploy dev Worker
-        env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.DEV_CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.DEV_CLOUDFLARE_API_TOKEN }}
-        run: |
-          set -euo pipefail
-          : "${CLOUDFLARE_ACCOUNT_ID:?Set DEV_CLOUDFLARE_ACCOUNT_ID in the dev environment}"
-          : "${CLOUDFLARE_API_TOKEN:?Set DEV_CLOUDFLARE_API_TOKEN in the dev environment}"
-          node scripts/retry.mjs -- npm exec -- wrangler deploy --config wrangler.dev.jsonc

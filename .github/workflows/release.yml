@@ -20,7 +20,6 @@ jobs:
   quality:
     permissions:
       contents: read
-      deployments: read
     uses: ./.github/workflows/quality.yml
     secrets: inherit
 

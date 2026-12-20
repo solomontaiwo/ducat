@@ -259,9 +259,7 @@ I redirect di www si gestiscono con una Redirect Rule della zona, non nel repo:
 `www.ducatapp.com` → `https://ducatapp.com` 301, con eccezione per
 `/.well-known/*` così la AASA resta raggiungibile anche su www.
 
-Il branch `dev` non passa da questa integrazione: lo pubblica GitHub Actions
-sul Worker `ducat-dev` (vedi [DEV_ENVIRONMENT.md](DEV_ENVIRONMENT.md)). In
-**Settings → Build** del Worker `ducat` conviene disattivare le build dei branch
+In **Settings → Build** del Worker `ducat` puoi disattivare le build dei branch
 non di produzione.
 
 ## 9. Collaudo iOS prima della release
