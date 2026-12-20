@@ -1378,7 +1378,7 @@ test("landing page offers platform download links on web", { tag: "@desktop-only
   );
   await expect(section.getByRole("link", { name: /scarica \.exe|download \.exe/i })).toHaveAttribute(
     "href",
-    /^https:\/\/ducatapp\.com\/download\/windows(-arm64)?$/
+    "https://ducatapp.com/download/windows"
   );
   await expect(section.getByRole("link", { name: /testflight/i })).toHaveAttribute(
     "href",

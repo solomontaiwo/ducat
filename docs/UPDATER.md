@@ -34,10 +34,11 @@ endpoint configurati, scarica l'aggiornamento firmato e si reinstalla, poi chied
 | Piattaforma | Bundle updater | Installer manuale |
 |---|---|---|
 | macOS Apple silicon | `.app.tar.gz` (target `app`) | `.dmg` |
-| Windows x64 / arm64 | NSIS `-setup.exe` (target `nsis`) | idem |
+| Windows x64 | NSIS `-setup.exe` (target `nsis`) | idem |
 
-Le release non includono più macOS Intel né Linux. Le installazioni di quelle piattaforme
-restano sulla versione che hanno e non ricevono aggiornamenti.
+Le release non includono più macOS Intel, Linux né Windows ARM64 nativo. Le installazioni
+di quelle piattaforme non ricevono nuovi aggiornamenti automatici. Su Windows 11 ARM si
+può installare manualmente la versione x64, eseguita tramite emulazione.
 
 Il client rileva il tipo di bundle con `getBundleType()`: l'updater è abilitato solo per
 `app` (macOS) e `nsis` (Windows). Qualsiasi altra installazione mostra nella pagina

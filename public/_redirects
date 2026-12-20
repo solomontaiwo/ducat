@@ -4,6 +4,7 @@
 # 302, not 301, so browsers never cache where a link leads.
 /download/macos https://github.com/solomontaiwo/ducat/releases/latest/download/Ducat-macos-arm64.dmg 302
 /download/windows https://github.com/solomontaiwo/ducat/releases/latest/download/Ducat-windows-x64-setup.exe 302
-/download/windows-arm64 https://github.com/solomontaiwo/ducat/releases/latest/download/Ducat-windows-arm64-setup.exe 302
+# Legacy link now points to the x64 installer.
+/download/windows-arm64 https://github.com/solomontaiwo/ducat/releases/latest/download/Ducat-windows-x64-setup.exe 302
 # Desktop updater manifest, the first endpoint built into the app.
 /download/latest.json https://github.com/solomontaiwo/ducat/releases/latest/download/latest.json 302

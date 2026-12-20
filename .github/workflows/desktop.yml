@@ -40,13 +40,6 @@ jobs:
             artifact: windows-x64
             files: src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe
             updater-files: src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe.sig
-          - name: Windows ARM64
-            runner: windows-11-arm
-            target: aarch64-pc-windows-msvc
-            bundles: nsis
-            artifact: windows-arm64
-            files: src-tauri/target/aarch64-pc-windows-msvc/release/bundle/nsis/*-setup.exe
-            updater-files: src-tauri/target/aarch64-pc-windows-msvc/release/bundle/nsis/*-setup.exe.sig
     env:
       VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
       VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
@@ -125,7 +118,7 @@ jobs:
             $reader.BaseStream.Position = $offset
             if ($reader.ReadUInt32() -ne 0x00004550) { throw "Invalid PE header" }
             $machine = $reader.ReadUInt16()
-            $expected = if ($env:TARGET_TRIPLE -eq 'aarch64-pc-windows-msvc') { 0xaa64 } else { 0x8664 }
+            $expected = 0x8664
             if ($machine -ne $expected) { throw "Unexpected PE machine: $machine; expected $expected" }
             Write-Host "Verified PE architecture: $env:TARGET_TRIPLE"
           } finally {
@@ -223,7 +216,6 @@ jobs:
           }
           copy_one macos-arm64 '*.dmg' macos-arm64.dmg
           copy_one windows-x64 '*-setup.exe' windows-x64-setup.exe
-          copy_one windows-arm64 '*-setup.exe' windows-arm64-setup.exe
           printf '%s\n' "$version" > "$RUNNER_TEMP/ducat-release-version"
 
       - name: Build update manifest
@@ -246,7 +238,7 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --tag "$tag" \
             --version "$version" \
-            --platforms darwin-aarch64,windows-x86_64,windows-aarch64 \
+            --platforms darwin-aarch64,windows-x86_64 \
             --notes "$notes" \
             --out release-assets
 

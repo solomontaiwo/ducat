@@ -60,13 +60,6 @@ const PLATFORMS = [
     sigGlob: "**/*-setup.exe.sig",
     assetName: (v) => `Ducat-${v}-windows-x86_64-setup.exe`,
   },
-  {
-    key: "windows-aarch64",
-    artifact: "windows-arm64",
-    bundleGlob: "**/*-setup.exe",
-    sigGlob: "**/*-setup.exe.sig",
-    assetName: (v) => `Ducat-${v}-windows-aarch64-setup.exe`,
-  },
 ];
 
 async function findOne(base, pattern, artifact) {

@@ -20,7 +20,7 @@ was the currency of Mediterranean trade. The name comes from Latin *ducatus*,
 - **Analytics and insights** — KPI tiles, monthly income/expense trend, spending by category and comparisons with the previous period.
 - **Backups and exports** — JSON backup/restore plus CSV and PDF reports.
 - **Desktop auto-updates** — the app checks for updates, shows the changelog and installs signed updates on supported release platforms.
-- **Cross-platform** — web, macOS Apple Silicon, Windows x64 and ARM64, and iPhone/iPad.
+- **Cross-platform** — web, macOS Apple Silicon, Windows x64, and iPhone/iPad.
 - **Themes and languages** — light/dark/system theme and ten languages: Italian, English, Spanish, French, German, Portuguese, Dutch, Polish, Swedish and Romanian. Pick one in Profile → Language; the first run follows the device language.
 - **iPhone app** — the same React app packaged with Capacitor, with share-sheet
   exports, native haptics, native pull to refresh, Home Screen quick actions,
@@ -60,9 +60,8 @@ Download the installer for your platform; the links always point at the [latest 
 |---|---|
 | macOS Apple Silicon | [`.dmg`](https://ducatapp.com/download/macos) |
 | Windows x64 | [`-setup.exe`](https://ducatapp.com/download/windows) |
-| Windows ARM64 | [`-setup.exe`](https://ducatapp.com/download/windows-arm64) |
 
-The `ducatapp.com/download/*` links are redirects defined in `public/_redirects` to the fixed-name installers (`Ducat-macos-arm64.dmg`, `Ducat-windows-x64-setup.exe`, `Ducat-windows-arm64-setup.exe`) that the desktop workflow attaches to every release.
+The `ducatapp.com/download/*` links are redirects defined in `public/_redirects` to the fixed-name installers (`Ducat-macos-arm64.dmg`, `Ducat-windows-x64-setup.exe`) that the desktop workflow attaches to every release. Windows 11 on ARM can run the x64 installer through emulation.
 
 Releases no longer include macOS Intel or Linux installers; older packages remain available in their original releases and do not receive updates. How updates work is described in [docs/UPDATER.md](docs/UPDATER.md).
 
@@ -144,7 +143,7 @@ Capacitor over Tauri mobile is recorded in
 
 ## Releases and auto-updates
 
-Every push to `main` runs a single **Release** workflow (`.github/workflows/release.yml`): quality checks, patch version bump, then the desktop and iOS builds from the bump commit. The desktop build (`.github/workflows/desktop.yml`) produces macOS Apple Silicon and Windows x64/ARM64 packages and publishes a GitHub Release with the installers, the signed update bundles, their `.sig` signatures and a `latest.json` manifest. The updater reads `latest.json` from the latest release, verifies the minisign signature with the public key in `src-tauri/tauri.conf.json` and only then installs the new version. Desktop builds started manually from another branch (**Actions → Desktop builds → Run workflow**) are prereleases.
+Every push to `main` runs a single **Release** workflow (`.github/workflows/release.yml`): quality checks, patch version bump, then the desktop and iOS builds from the bump commit. The desktop build (`.github/workflows/desktop.yml`) produces macOS Apple Silicon and Windows x64 packages and publishes a GitHub Release with the installers, the signed update bundles, their `.sig` signatures and a `latest.json` manifest. The updater reads `latest.json` from the latest release, verifies the minisign signature with the public key in `src-tauri/tauri.conf.json` and only then installs the new version. Desktop builds started manually from another branch (**Actions → Desktop builds → Run workflow**) are prereleases.
 
 Each Windows job verifies the executable architecture and installs the package before uploading it. Signing and macOS notarization require separately configured certificates and credentials. The app still needs Internet access for Supabase account data and synchronization.
 
