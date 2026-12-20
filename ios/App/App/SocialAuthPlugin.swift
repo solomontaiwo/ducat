@@ -6,7 +6,9 @@ import UIKit
 public class SocialAuthPlugin: CAPPlugin, CAPBridgedPlugin, ASWebAuthenticationPresentationContextProviding {
     public let identifier = "SocialAuthPlugin"
     public let jsName = "SocialAuth"
-    public let pluginMethods = [CAPPluginMethod(name: "authenticate", returnType: CAPPluginReturnPromise)]
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "authenticate", returnType: CAPPluginReturnPromise)
+    ]
 
     private var session: ASWebAuthenticationSession?
     private var anchor: ASPresentationAnchor?
