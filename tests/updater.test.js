@@ -13,6 +13,33 @@ import {
 } from "../src/services/updaterService.js";
 import { openExternal } from "../src/utils/openExternal.js";
 
+describe("desktop Rust cache", () => {
+  it("reuses the cache across app bumps but not Cargo dependency or compiler changes", () => {
+    const root = resolve(".");
+    const tmp = mkdtempSync(join(tmpdir(), "ducat-rust-cache-"));
+    try {
+      mkdirSync(join(tmp, "src-tauri"));
+      const lockPath = join(tmp, "src-tauri", "Cargo.lock");
+      const script = join(root, "scripts", "desktop-rust-cache-key.mjs");
+      const lock = readFileSync(join(root, "src-tauri", "Cargo.lock"), "utf8");
+      const keys = (contents, rustc = "rustc 1.90.0") => {
+        writeFileSync(lockPath, contents);
+        const output = execFileSync(process.execPath, [script, rustc], { cwd: tmp, encoding: "utf8" });
+        return Object.fromEntries(output.trim().split("\n").map((line) => line.split("=")));
+      };
+
+      const initial = keys(lock);
+      expect(keys(lock.replace(/(name = "ducat"\r?\nversion = ")[^"]+/, (_, prefix) => `${prefix}99.0.0`)))
+        .toEqual(initial);
+      expect(keys(lock.replace(/(name = "tauri"\r?\nversion = ")[^"]+/, (_, prefix) => `${prefix}99.0.0`)).dependencies)
+        .not.toBe(initial.dependencies);
+      expect(keys(lock, "rustc 1.91.0").toolchain).not.toBe(initial.toolchain);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("desktop release manifest", () => {
   it("publishes signed updates for macOS Apple Silicon and Windows x64", () => {
     const root = resolve(".");

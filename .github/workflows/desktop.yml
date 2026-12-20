@@ -71,6 +71,13 @@ jobs:
       - name: Install dependencies
         run: node scripts/retry.mjs -- npm ci
 
+      - name: Compute Rust cache key
+        id: rust-cache
+        shell: bash
+        run: |
+          toolchain=$(rustc -vV)
+          node scripts/desktop-rust-cache-key.mjs "$toolchain" >> "$GITHUB_OUTPUT"
+
       - name: Cache Rust dependencies
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -82,9 +89,9 @@ jobs:
             src-tauri/target/${{ matrix.target }}/release/deps/
             src-tauri/target/${{ matrix.target }}/release/build/
             src-tauri/target/${{ matrix.target }}/release/.fingerprint/
-          key: ${{ runner.os }}-${{ matrix.target }}-cargo-${{ hashFiles('src-tauri/Cargo.lock') }}
+          key: ${{ runner.os }}-${{ matrix.target }}-cargo-${{ steps.rust-cache.outputs.toolchain }}-${{ steps.rust-cache.outputs.dependencies }}
           restore-keys: |
-            ${{ runner.os }}-${{ matrix.target }}-cargo-
+            ${{ runner.os }}-${{ matrix.target }}-cargo-${{ steps.rust-cache.outputs.toolchain }}-
 
       - name: Install Rust target
         run: node scripts/retry.mjs -- rustup target add ${{ matrix.target }}

@@ -112,6 +112,7 @@ patch con una gestione manuale/tag.
 - `scripts/bump-version.mjs` — incrementa il patch di versione (package.json, lockfile, Cargo.toml).
 - `.github/workflows/release.yml` — a ogni push su `main`: controlli, bump di versione, poi build desktop e iOS.
 - `.github/workflows/desktop.yml` — build macOS e Windows firmate, manifest + bundle (richiamato da `release.yml`).
+  La cache Rust è separata per target e compilatore e non viene invalidata dal solo bump della versione di Ducat in `Cargo.lock`.
 
 ## Rigenerare le chiavi (solo se necessario)
 
