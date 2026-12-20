@@ -556,6 +556,8 @@
     "link": "Vincular {{provider}}",
     "linkTitle": "Métodos de acceso vinculados",
     "linkHelp": "Vincula Google o Apple a esta cuenta para seguir accediendo a los mismos datos.",
+    "linkedProvider": "{{provider}} vinculado",
+    "statusRetry": "No se pudieron cargar los métodos de inicio de sesión. Reintentar",
     "linked": "Método de acceso vinculado.",
     "failed": "No se completó el inicio de sesión. Vuelve a intentarlo en esta pestaña.",
     "orEmail": "o continúa con el correo electrónico",

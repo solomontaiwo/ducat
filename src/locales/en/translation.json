@@ -556,6 +556,8 @@
     "link": "Link {{provider}}",
     "linkTitle": "Linked sign-in methods",
     "linkHelp": "Connect Google or Apple to this account to keep access to the same data.",
+    "linkedProvider": "{{provider}} linked",
+    "statusRetry": "Could not load sign-in methods. Retry",
     "linked": "Sign-in method linked.",
     "failed": "Social sign-in didn’t complete. Try again from this tab.",
     "orEmail": "or continue with email",

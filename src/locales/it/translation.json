@@ -556,6 +556,8 @@
     "link": "Collega {{provider}}",
     "linkTitle": "Metodi di accesso collegati",
     "linkHelp": "Collega Google o Apple a questo account per continuare ad accedere agli stessi dati.",
+    "linkedProvider": "{{provider}} collegato",
+    "statusRetry": "Impossibile caricare i metodi di accesso. Riprova",
     "linked": "Metodo di accesso collegato.",
     "failed": "L’accesso social non è stato completato. Riprova da questa scheda.",
     "orEmail": "oppure continua con l’email",

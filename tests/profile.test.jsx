@@ -23,6 +23,7 @@ const mocks = vi.hoisted(() => {
     navigate: vi.fn(),
     saveProfileName: vi.fn(async (_user, name) => name),
     refreshProfileName: vi.fn(async () => "Ada"),
+    getLinkedIdentityProviders: vi.fn(),
     toggleTheme: vi.fn(),
     changeLanguage: vi.fn(),
     openExternal: vi.fn(async () => {}),
@@ -102,6 +103,10 @@ vi.mock("../src/router/RouterProvider", () => ({
   useOptionalLocation: () => null,
 }));
 vi.mock("../src/services/profileService.js", () => ({ saveProfileName: mocks.saveProfileName }));
+vi.mock("../src/services/authService.js", async (importOriginal) => ({
+  ...(await importOriginal()),
+  getLinkedIdentityProviders: mocks.getLinkedIdentityProviders,
+}));
 vi.mock("../src/services/accountService.js", () => ({
   deleteCurrentAccount: vi.fn(), requestEmailChange: vi.fn(async () => {}), requestPasswordReset: vi.fn(async () => {}),
 }));
@@ -137,6 +142,7 @@ import { deleteCurrentAccount } from "../src/services/accountService.js";
 import { BackupService } from "../src/services/backupService.js";
 import { createMemoryBackend, setLocalBackend } from "../src/utils/localArchive.js";
 import { getLocalStore, releaseLocalStore } from "../src/services/localStore.js";
+import { SOCIAL_RESULT_EVENT } from "../src/utils/socialAuth.js";
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -155,12 +161,30 @@ beforeEach(() => {
 });
 afterEach(async () => {
   cleanup();
+  vi.unstubAllEnvs();
   setCurrentVault(null);
   await releaseLocalStore();
   setLocalBackend(null);
 });
 
 describe("Profile", () => {
+  it("shows confirmed providers and refreshes the list after native linking", async () => {
+    vi.stubEnv("VITE_ENABLE_SOCIAL_AUTH", "true");
+    mocks.getLinkedIdentityProviders.mockResolvedValueOnce(["email", "google"])
+      .mockResolvedValueOnce(["email", "google", "apple"]);
+    render(<Profile />);
+    expect(await screen.findByText("Google")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("socialAuth.linkTitle"));
+    const sheet = await screen.findByRole("dialog", { name: "socialAuth.linkTitle" });
+    expect(within(sheet).getByText('socialAuth.linkedProvider:{"provider":"Google"}')).toBeInTheDocument();
+    expect(within(sheet).queryByRole("button", { name: /socialAuth.link:.*Google/ })).not.toBeInTheDocument();
+    expect(within(sheet).getByRole("button", { name: /socialAuth.link:.*Apple/ })).toBeInTheDocument();
+
+    fireEvent(window, new CustomEvent(SOCIAL_RESULT_EVENT, { detail: { ok: true, action: "link" } }));
+    expect(await within(sheet).findByText('socialAuth.linkedProvider:{"provider":"Apple"}')).toBeInTheDocument();
+    expect(screen.getByText("Google · Apple")).toBeInTheDocument();
+  });
+
   it("shows the device data, the account offers and the local delete without an account", async () => {
     mocks.local = true;
     render(<Profile />);

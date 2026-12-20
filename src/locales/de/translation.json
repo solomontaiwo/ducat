@@ -556,6 +556,8 @@
     "link": "{{provider}} verknüpfen",
     "linkTitle": "Verknüpfte Anmeldemethoden",
     "linkHelp": "Verknüpfe Google oder Apple mit diesem Konto, um weiterhin auf dieselben Daten zuzugreifen.",
+    "linkedProvider": "{{provider}} verknüpft",
+    "statusRetry": "Anmeldemethoden konnten nicht geladen werden. Erneut versuchen",
     "linked": "Anmeldemethode verknüpft.",
     "failed": "Die Anmeldung wurde nicht abgeschlossen. Versuche es in diesem Tab erneut.",
     "orEmail": "oder mit E-Mail fortfahren",

@@ -556,6 +556,8 @@
     "link": "{{provider}} koppelen",
     "linkTitle": "Gekoppelde aanmeldmethoden",
     "linkHelp": "Koppel Google of Apple aan dit account om toegang te houden tot dezelfde gegevens.",
+    "linkedProvider": "{{provider}} gekoppeld",
+    "statusRetry": "Aanmeldmethoden konden niet worden geladen. Opnieuw proberen",
     "linked": "Aanmeldmethode gekoppeld.",
     "failed": "Het aanmelden is niet voltooid. Probeer het opnieuw in dit tabblad.",
     "orEmail": "of ga door met e-mail",

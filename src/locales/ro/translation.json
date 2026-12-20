@@ -562,6 +562,8 @@
     "link": "Asociază {{provider}}",
     "linkTitle": "Metode de autentificare asociate",
     "linkHelp": "Asociază Google sau Apple acestui cont pentru a păstra accesul la aceleași date.",
+    "linkedProvider": "{{provider}} asociat",
+    "statusRetry": "Metodele de autentificare nu au putut fi încărcate. Încearcă din nou",
     "linked": "Metoda de autentificare a fost asociată.",
     "failed": "Autentificarea nu s-a încheiat. Încearcă din nou în această filă.",
     "orEmail": "sau continuă cu e-mailul",

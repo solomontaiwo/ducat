@@ -7,7 +7,7 @@ vi.mock("../src/utils/supabaseClient.js", async (importOriginal) => {
 
 import { supabase } from "../src/utils/supabaseClient.js";
 import {
-  appUrl, onAuthChange, reloadUser, resendVerificationEmail, signIn, signUp, toAppUser, toAuthError, updateLanguage,
+  appUrl, getLinkedIdentityProviders, onAuthChange, reloadUser, resendVerificationEmail, signIn, signUp, toAppUser, toAuthError, updateLanguage,
 } from "../src/services/authService.js";
 
 const supabaseUser = (overrides = {}) => ({
@@ -95,6 +95,13 @@ describe("authService", () => {
     supabase.auth.getSession.mockResolvedValue({ data: { session: { user: supabaseUser({ email_confirmed_at: null }) } }, error: null });
     supabase.auth.getUser.mockResolvedValue({ data: { user: supabaseUser() }, error: null });
     expect((await reloadUser()).emailVerified).toBe(true);
+  });
+
+  it("reads linked providers from the server only for the expected account", async () => {
+    const user = supabaseUser({ identities: [{ provider: "email" }, { provider: "google" }] });
+    supabase.auth.getUser.mockResolvedValue({ data: { user }, error: null });
+    await expect(getLinkedIdentityProviders("u1")).resolves.toEqual(["email", "google"]);
+    await expect(getLinkedIdentityProviders("other")).rejects.toThrow("this account");
   });
 
   it("stores the email language, English unless the app has the language", async () => {

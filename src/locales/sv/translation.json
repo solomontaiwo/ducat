@@ -556,6 +556,8 @@
     "link": "Koppla {{provider}}",
     "linkTitle": "Kopplade inloggningsmetoder",
     "linkHelp": "Koppla Google eller Apple till det här kontot för att behålla åtkomsten till samma data.",
+    "linkedProvider": "{{provider}} kopplat",
+    "statusRetry": "Det gick inte att läsa in inloggningsmetoderna. Försök igen",
     "linked": "Inloggningsmetoden har kopplats.",
     "failed": "Inloggningen slutfördes inte. Försök igen i den här fliken.",
     "orEmail": "eller fortsätt med e-post",

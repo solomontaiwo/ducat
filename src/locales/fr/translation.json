@@ -557,6 +557,8 @@
     "link": "Associer {{provider}}",
     "linkTitle": "Modes de connexion associés",
     "linkHelp": "Associez Google ou Apple à ce compte pour continuer à accéder aux mêmes données.",
+    "linkedProvider": "{{provider}} associé",
+    "statusRetry": "Impossible de charger les méthodes de connexion. Réessayer",
     "linked": "Mode de connexion associé.",
     "failed": "La connexion n’a pas abouti. Réessayez dans cet onglet.",
     "orEmail": "ou continuez par e-mail",

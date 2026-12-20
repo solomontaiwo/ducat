@@ -568,6 +568,8 @@
     "link": "Połącz z {{provider}}",
     "linkTitle": "Powiązane metody logowania",
     "linkHelp": "Połącz konto Google lub Apple z tym kontem, aby nadal mieć dostęp do tych samych danych.",
+    "linkedProvider": "{{provider}} połączono",
+    "statusRetry": "Nie udało się wczytać metod logowania. Spróbuj ponownie",
     "linked": "Metoda logowania została powiązana.",
     "failed": "Logowanie nie zostało zakończone. Spróbuj ponownie w tej karcie.",
     "orEmail": "lub kontynuuj przez e-mail",

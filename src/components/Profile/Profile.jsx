@@ -33,7 +33,7 @@ import { downloadJson } from "../../utils/accountExport.js";
 import { deleteCurrentAccount } from "../../services/accountService.js";
 import SocialAuthButtons from "../Auth/SocialAuthButtons.jsx";
 import AccountPasswordButton from "../Auth/AccountPasswordButton.jsx";
-import { socialAuthEnabled } from "../../utils/socialAuth.js";
+import { SOCIAL_PROVIDER_NAMES, SOCIAL_PROVIDERS, SOCIAL_RESULT_EVENT, socialAuthEnabled } from "../../utils/socialAuth.js";
 import { currentVault } from "../../services/vaultSession.js";
 import { useVaultRecoveryStatus } from "../../hooks/useVaultRecoveryStatus.js";
 import { useLogout } from "../../hooks/useLogout.js";
@@ -109,6 +109,31 @@ const Profile = () => {
   const summary = useAccountSummary();
   const budgetStatus = useBudgetStatus();
   const [sheet, setSheet] = useState(null);
+  const socialAccount = !isLocal && currentUser?.emailVerified && socialAuthEnabled() ? currentUser.uid : null;
+  const [identityResult, setIdentityResult] = useState(null);
+  const [identityRevision, setIdentityRevision] = useState(0);
+  const refreshIdentities = useCallback(() => setIdentityRevision((revision) => revision + 1), []);
+  useEffect(() => {
+    if (!socialAccount) return;
+    let active = true;
+    const onResult = ({ detail }) => { if (detail.action === "link") refreshIdentities(); };
+    window.addEventListener(SOCIAL_RESULT_EVENT, onResult);
+    import("../../services/authService.js")
+      .then(({ getLinkedIdentityProviders }) => getLinkedIdentityProviders(socialAccount))
+      .then((providers) => {
+        if (active) setIdentityResult({ uid: socialAccount, revision: identityRevision, providers });
+      })
+      .catch(() => {
+        if (active) setIdentityResult({ uid: socialAccount, revision: identityRevision, failed: true });
+      });
+    return () => {
+      active = false;
+      window.removeEventListener(SOCIAL_RESULT_EVENT, onResult);
+    };
+  }, [socialAccount, identityRevision, refreshIdentities]);
+  const identities = identityResult && identityResult.uid === socialAccount && identityResult.revision === identityRevision
+    ? identityResult : null;
+  const linkedProviders = SOCIAL_PROVIDERS.filter((provider) => identities?.providers?.includes(provider));
   // "?sheet=favorites" (from the quick actions) opens that sheet directly.
   const location = useOptionalLocation();
   useEffect(() => {
@@ -797,8 +822,10 @@ const Profile = () => {
             <SettingsGroup title={t("profilePage.groups.account")}>
               <SettingsRow icon={FiKey} title={t("profilePage.password.title")} subtitle={t("profilePage.password.summary")} subtitleWrap onClick={() => setSheet("password")} />
               <SettingsRow icon={FiMail} title={t("profilePage.email.title")} subtitle={currentUser?.email} onClick={() => setSheet("email")} />
-              {socialAuthEnabled() && currentUser?.emailVerified && (
-                <SettingsRow icon={FiKey} title={t("socialAuth.linkTitle")} subtitle={t("socialAuth.linkHelp")} subtitleWrap onClick={() => setSheet("social")} />
+              {socialAccount && (
+                <SettingsRow icon={FiKey} title={t("socialAuth.linkTitle")}
+                  subtitle={linkedProviders.length ? linkedProviders.map((provider) => SOCIAL_PROVIDER_NAMES[provider]).join(" · ") : t("socialAuth.linkHelp")}
+                  subtitleWrap onClick={() => setSheet("social")} />
               )}
             {!isLocal && ACCOUNT_DELETION_ENABLED && (
               <SettingsRow icon={FiTrash2} title={t("profile.deleteAccountTitle")} subtitle={t("profile.deleteAccountDescription")} subtitleWrap onClick={() => setSheet("delete")} />
@@ -882,9 +909,11 @@ const Profile = () => {
       <NameSheet open={sheet === "name"} onClose={close} currentName={displayName} onSave={saveName} />
       <EmailSheet open={sheet === "email"} onClose={close} />
       <PasswordSheet open={sheet === "password"} onClose={close} />
-      {sheet === "social" && socialAuthEnabled() && (
+      {sheet === "social" && socialAccount && (
         <Sheet open onOpenChange={(open) => !open && close()} title={t("socialAuth.linkTitle")} description={t("socialAuth.linkHelp")}>
-          <SocialAuthButtons action="link" />
+          {!identities ? <p role="status">{t("loading")}</p> : identities.failed ? (
+            <Button type="button" variant="outline" onClick={refreshIdentities}>{t("socialAuth.statusRetry")}</Button>
+          ) : <SocialAuthButtons action="link" linkedProviders={linkedProviders} />}
         </Sheet>
       )}
       <QuickLoginSheet

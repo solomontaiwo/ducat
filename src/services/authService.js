@@ -174,6 +174,12 @@ export const reloadUser = async () => {
   return toAppUser(data.user);
 };
 
+export const getLinkedIdentityProviders = async (uid) => {
+  const { user } = unwrapAuth(await supabase.auth.getUser());
+  if (user?.id !== uid) throw new Error("Unable to read linked identities for this account");
+  return user.identities?.map(({ provider }) => provider) ?? [];
+};
+
 /**
  * Signs in with the one-time token of an email link (sign-up confirmation or
  * password recovery). A recovery link emits PASSWORD_RECOVERY.
