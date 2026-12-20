@@ -50,8 +50,6 @@ npm run dev
 
 The app is served at `http://localhost:5173/`. The local mode ("Use without an account") works without any backend.
 
-For the shared web development environment, see [the dev setup guide](docs/DEV_ENVIRONMENT.md).
-
 The database schema, row level security policies and helper functions live in `supabase/migrations/`. The publishable key is meant to be public: access to data is enforced by the policies, not by the key.
 
 ## Desktop app
@@ -155,9 +153,6 @@ Each Windows job verifies the executable architecture and installs the package b
 The web app at `ducatapp.com` is built and deployed by Cloudflare Workers
 (static assets, `wrangler.jsonc`) from `main`; the build variables live in the
 Cloudflare dashboard (see [docs/APP_STORE_RELEASE.md](docs/APP_STORE_RELEASE.md) §8).
-The `dev` branch is published to `dev.ducatapp.com` by
-`.github/workflows/ci.yml` after the quality checks (see
-[docs/DEV_ENVIRONMENT.md](docs/DEV_ENVIRONMENT.md)).
 
 The iOS and desktop builds read the Supabase settings from these repository
 secrets under **Settings → Secrets and variables → Actions**:

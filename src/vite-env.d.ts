@@ -12,7 +12,6 @@ interface ImportMetaEnv {
   readonly VITE_DESKTOP_WEB_URL?: string;
   readonly VITE_IOS_DOWNLOAD_URL?: string;
   readonly VITE_APP_VERSION?: string;
-  readonly VITE_APP_ENV?: string;
   readonly VITE_APP_STORE?: string;
 }
 
