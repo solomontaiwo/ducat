@@ -1,5 +1,5 @@
-# Stable download links on ducatapp.com (served by Cloudflare; GitHub Pages
-# ignores this file). Each one points at the asset with the same fixed name in
+# Stable download links on ducatapp.com (served by Cloudflare).
+# Each one points at the asset with the same fixed name in
 # the latest GitHub release, published by .github/workflows/desktop.yml.
 # 302, not 301, so browsers never cache where a link leads.
 /download/macos https://github.com/solomontaiwo/ducat/releases/latest/download/Ducat-macos-arm64.dmg 302

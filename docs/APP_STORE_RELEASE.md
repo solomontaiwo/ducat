@@ -53,6 +53,8 @@ le impostazioni di `.env.mobile.local`, incluso il backend di sviluppo.
 
 ## 3. Build locale Mac App Store
 
+La build Mac App Store non viene eseguita da GitHub Actions.
+
 ```bash
 export APPLE_SIGNING_IDENTITY="Apple Distribution: Nome (TEAMID)"
 export APPLE_INSTALLER_IDENTITY="3rd Party Mac Developer Installer: Nome (TEAMID)"
@@ -95,12 +97,7 @@ Settings → Secrets and variables → Actions:
 |---|---|
 | `APPLE_CERTIFICATE_P12` | certificato "Apple Distribution" in base64 |
 | `APPLE_CERTIFICATE_PASSWORD` | password del `.p12` |
-| `APPLE_INSTALLER_CERTIFICATE_P12` | certificato installer in base64 |
-| `APPLE_INSTALLER_CERTIFICATE_PASSWORD` | password del `.p12` |
-| `APPLE_SIGNING_IDENTITY` | `Apple Distribution: … (TEAMID)` |
-| `APPLE_INSTALLER_IDENTITY` | `3rd Party Mac Developer Installer: … (TEAMID)` |
 | `APPLE_PROVISIONING_PROFILE` | profilo **App Store** iOS in base64, creato per il certificato di `APPLE_CERTIFICATE_P12` |
-| `APPLE_MAS_PROVISIONING_PROFILE` | profilo Mac App Store in base64 |
 | `APPLE_TEAM_ID` | Team ID |
 | `APPLE_API_KEY_ID`, `APPLE_API_ISSUER_ID`, `APPLE_API_KEY_P8` | chiave App Store Connect |
 

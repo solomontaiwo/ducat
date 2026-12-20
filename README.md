@@ -132,9 +132,7 @@ Universal Links: the app declares `applinks:<domain>` in
   iOS build → Run workflow**, you can build for the simulator or enable
   `upload` on `main` to sign, archive and upload a build manually. Use CI for
   TestFlight builds because local archives embed `.env.mobile.local` settings.
-- **Mac App Store** (`.github/workflows/macos-appstore.yml`) — builds the
-  universal sandboxed app, signs it with the Mac App Store entitlements and
-  produces the `.pkg` for App Store Connect.
+- **Mac App Store** — the sandboxed `.pkg` is built locally, not in GitHub Actions.
 
 The full runbook, the required secrets and the review checklist are in
 [docs/APP_STORE_RELEASE.md](docs/APP_STORE_RELEASE.md). The choice of
