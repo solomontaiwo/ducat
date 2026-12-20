@@ -30,7 +30,7 @@ jobs:
             script: electron:dist:mac
             artifact: macos-arm64
             files: apps/desktop/release/*.dmg
-          - name: Windows x64 & ARM64
+          - name: Windows x64
             runner: windows-latest
             script: electron:dist:win
             artifact: windows

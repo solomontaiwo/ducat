@@ -14,11 +14,11 @@ import {
 import { openExternal } from "../src/utils/openExternal.js";
 
 describe("desktop release manifest", () => {
-  it("publishes signed updates for macOS Apple Silicon and both Windows architectures", () => {
+  it("publishes signed updates for macOS Apple Silicon and Windows x64", () => {
     const root = resolve(".");
     const workflow = readFileSync(join(root, ".github/workflows/desktop.yml"), "utf8");
     const selected = workflow.match(/--platforms ([^\s\\]+)/)?.[1];
-    expect(selected?.split(",")).toEqual(["darwin-aarch64", "windows-x86_64", "windows-aarch64"]);
+    expect(selected?.split(",")).toEqual(["darwin-aarch64", "windows-x86_64"]);
     const tmp = mkdtempSync(join(tmpdir(), "ducat-desktop-release-"));
     try {
       const downloaded = join(tmp, "downloaded");
@@ -26,7 +26,6 @@ describe("desktop release manifest", () => {
       for (const [artifact, filename] of [
         ["macos-arm64", "Ducat.app.tar.gz"],
         ["windows-x64", "Ducat-setup.exe"],
-        ["windows-arm64", "Ducat-setup.exe"],
       ]) {
         const dir = join(downloaded, `ducat-${artifact}-fixture`);
         mkdirSync(dir, { recursive: true });
@@ -41,11 +40,10 @@ describe("desktop release manifest", () => {
       expect(Object.keys(manifest.platforms)).toEqual(selected.split(","));
       expect(manifest.platforms["darwin-aarch64"].signature).toBe("signature-macos-arm64");
       expect(manifest.platforms["windows-x86_64"].signature).toBe("signature-windows-x64");
-      expect(manifest.platforms["windows-aarch64"].signature).toBe("signature-windows-arm64");
       for (const item of Object.values(manifest.platforms)) {
         expect(item.url).toMatch(/^https:\/\/github\.com\/example\/ducat\/releases\/download\/v1\.0\.0\//);
       }
-      rmSync(join(downloaded, "ducat-windows-arm64-fixture", "Ducat-setup.exe.sig"));
+      rmSync(join(downloaded, "ducat-windows-x64-fixture", "Ducat-setup.exe.sig"));
       expect(() => execFileSync(process.execPath, args, { stdio: "ignore" })).toThrow();
     } finally {
       rmSync(tmp, { recursive: true, force: true });

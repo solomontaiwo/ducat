@@ -78,13 +78,13 @@ describe("appDownloads", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it("offers the ARM64 installer to Windows on ARM", async () => {
+  it("offers the x64 installer to Windows on both x64 and ARM", async () => {
     const windows = await loadHook({ userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", platform: "Win32" });
     expect(windows.primary).toEqual({ platform: "windows", href: DOWNLOAD_URLS.windowsX64, direct: true });
 
     const windowsArm = await loadHook({ userAgent: "Mozilla/5.0 (Windows NT 10.0; ARM64)", platform: "Win32" });
-    expect(windowsArm.windowsUrl).toBe(DOWNLOAD_URLS.windowsArm64);
-    expect(windowsArm.primary).toEqual({ platform: "windows", href: DOWNLOAD_URLS.windowsArm64, direct: true });
+    expect(windowsArm.windowsUrl).toBe(DOWNLOAD_URLS.windowsX64);
+    expect(windowsArm.primary).toEqual({ platform: "windows", href: DOWNLOAD_URLS.windowsX64, direct: true });
   });
 
   it("points iPhone visitors at TestFlight and hides downloads in native apps", async () => {

@@ -7,7 +7,7 @@ ducat/
 ├── packages/
 │   └── core/          # @ducat/core — shared TypeScript domain, E2E vault crypto, Supabase sync, CSV/receipts
 ├── apps/
-│   ├── desktop/       # @ducat/desktop — Electron + TypeScript desktop shell (macOS ARM64, Windows x64/ARM64)
+│   ├── desktop/       # @ducat/desktop — Electron + TypeScript desktop shell (macOS ARM64, Windows x64)
 │   └── mobile/        # @ducat/mobile — React Native + Expo + Expo Router (iOS & Android)
 └── src/               # Web app (Vite + React + TypeScript-enabled, deployed to Cloudflare)
 ```

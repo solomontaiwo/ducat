@@ -14,7 +14,6 @@ export const DEFAULT_IOS_DOWNLOAD_URL = "https://testflight.apple.com/join/C3BV5
 export const DOWNLOAD_URLS = Object.freeze({
   macos: "https://ducatapp.com/download/macos",
   windowsX64: "https://ducatapp.com/download/windows",
-  windowsArm64: "https://ducatapp.com/download/windows-arm64",
 });
 
 export const sanitizeHttpsUrl = (raw) => {
@@ -68,7 +67,7 @@ export const useAppDownloads = () => {
   const { platform, arch } = useMemo(() => detectClientPlatform(), []);
   const iosUrl = getConfiguredIosUrl();
   const macosUrl = DOWNLOAD_URLS.macos;
-  const windowsUrl = platform === "windows" && arch === "arm64" ? DOWNLOAD_URLS.windowsArm64 : DOWNLOAD_URLS.windowsX64;
+  const windowsUrl = DOWNLOAD_URLS.windowsX64;
 
   const primary = useMemo(() => {
     if (!available) return null;
