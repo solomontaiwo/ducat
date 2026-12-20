@@ -196,6 +196,7 @@ class MainViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(NativeNavigationPlugin())
         bridge?.registerPluginInstance(NativeRefreshPlugin())
         bridge?.registerPluginInstance(VaultPasskeyPlugin())
+        bridge?.registerPluginInstance(SocialAuthPlugin())
         bridge?.registerPluginInstance(SavedLoginPlugin())
         bridge?.registerPluginInstance(ReceiptScannerPlugin())
         bridge?.registerPluginInstance(VoiceInputPlugin())

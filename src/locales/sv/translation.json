@@ -551,6 +551,18 @@
     "undo": "Ångra",
     "retry": "Försök igen"
   },
+  "socialAuth": {
+    "login": "Fortsätt med {{provider}}",
+    "link": "Koppla {{provider}}",
+    "linkTitle": "Kopplade inloggningsmetoder",
+    "linkHelp": "Koppla Google eller Apple till det här kontot för att behålla åtkomsten till samma data.",
+    "linked": "Inloggningsmetoden har kopplats.",
+    "failed": "Inloggningen slutfördes inte. Försök igen i den här fliken.",
+    "orEmail": "eller fortsätt med e-post",
+    "passwordLink": "Skicka en länk för att ange eller återställa mitt lösenord",
+    "passkeyHint": "Du är inloggad. Öppna ditt krypterade arkiv med din Ducat-nyckel.",
+    "otherUnlock": "Andra sätt att öppna arkivet"
+  },
   "login": {
     "title": "Välkommen tillbaka!",
     "subtitle": "Logga in på ditt konto",

@@ -37,8 +37,10 @@ function resolveWebEntry(): { devUrl?: string; indexPath?: string } {
   return { devUrl: "http://127.0.0.1:5173" };
 }
 
+const isDucatDeepLink = (url: string): boolean => /^(ducat|ducat-electron-auth):/i.test(url);
+
 function dispatchDeepLink(url: string): void {
-  if (!url.toLowerCase().startsWith("ducat:")) return;
+  if (!isDucatDeepLink(url)) return;
   if (mainWindow && !mainWindow.isDestroyed()) {
     if (mainWindow.isMinimized()) mainWindow.restore();
     mainWindow.focus();
@@ -178,9 +180,10 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.setAsDefaultProtocolClient("ducat");
+  app.setAsDefaultProtocolClient("ducat-electron-auth");
 
   app.on("second-instance", (_event, argv) => {
-    const deepLink = argv.find((arg) => arg.toLowerCase().startsWith("ducat:"));
+    const deepLink = argv.find(isDucatDeepLink);
     if (deepLink) dispatchDeepLink(deepLink);
     else if (mainWindow) {
       if (mainWindow.isMinimized()) mainWindow.restore();

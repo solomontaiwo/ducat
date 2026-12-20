@@ -1,9 +1,9 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { vi } from "vitest";
 
 vi.mock("../src/utils/supabaseClient.js", async (importOriginal) => {
   const { createFakeSupabase } = await import("./helpers/fakeSupabase.js");
-  return { ...await importOriginal(), supabase: createFakeSupabase() };
+  return { ...await importOriginal(), supabase: { ...createFakeSupabase(), functions: { invoke: vi.fn() } } };
 });
 
 const clearWidgetSnapshot = vi.hoisted(() => vi.fn(async () => {}));
@@ -31,6 +31,7 @@ describe("accountService", () => {
     supabase.auth.getSession.mockResolvedValue({ data: { session: null }, error: null });
     signInOk();
   });
+  afterEach(() => vi.unstubAllEnvs());
 
   it("refuses sensitive operations without a signed-in user", async () => {
     await expect(reauthenticateWithPassword("pw")).rejects.toMatchObject({ code: "auth/no-current-user" });
@@ -86,5 +87,21 @@ describe("accountService", () => {
     supabase.auth.signInWithPassword.mockResolvedValue({ data: {}, error: { code: "invalid_credentials", message: "bad" } });
     await expect(deleteCurrentAccount("bad")).rejects.toMatchObject({ code: "auth/invalid-credential" });
     expect(supabase.rpc).not.toHaveBeenCalled();
+  });
+
+  it("revokes a linked Apple grant before deleting and retains the account if Apple is unavailable", async () => {
+    vi.stubEnv("VITE_ENABLE_APPLE_REVOCATION", "true");
+    supabase.auth.getSession.mockResolvedValue({
+      data: { session: { user: { id: "u1", email: "ada@example.com", identities: [{ provider: "apple" }] } } },
+      error: null,
+    });
+    supabase.functions.invoke.mockResolvedValueOnce({ error: new Error("Apple unavailable") });
+    await expect(deleteCurrentAccount("pw")).rejects.toThrow("Apple unavailable");
+    expect(supabase.rpc).not.toHaveBeenCalled();
+
+    supabase.functions.invoke.mockResolvedValueOnce({ data: { ok: true }, error: null });
+    await deleteCurrentAccount("pw");
+    expect(supabase.functions.invoke).toHaveBeenLastCalledWith("apple-grant", { body: { action: "revoke" } });
+    expect(supabase.functions.invoke.mock.invocationCallOrder[1]).toBeLessThan(supabase.rpc.mock.invocationCallOrder[0]);
   });
 });

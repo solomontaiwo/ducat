@@ -8,6 +8,8 @@ import { Label } from "../ui/label";
 import { Button } from "../ui/button";
 import AuthShell from "./AuthShell.jsx";
 import PasswordField from "./PasswordField.jsx";
+import SocialAuthButtons from "./SocialAuthButtons.jsx";
+import { socialAuthEnabled } from "../../utils/socialAuth.js";
 import { APP_NAME } from "../../utils/brand.js";
 import { blockQuickLoginAutoStart, isQuickLoginAutoStartBlocked, setPendingQuickLogin } from "../../utils/quickLoginOffer.js";
 import { armAppEntrance, disarmAppEntrance, isAppEntranceRunning } from "../../utils/appEntrance.js";
@@ -30,6 +32,7 @@ const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [socialPending, setSocialPending] = useState(false);
   const [error, setError] = useState("");
   const navigate = useNavigate();
   const { markPendingVerification, adoptSession } = useAuth();
@@ -163,6 +166,7 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (socialPending || loading) return;
     if (!email.trim() || !password) {
       setError(t("errors.missingCredentials"));
       return;
@@ -259,7 +263,7 @@ const Login = () => {
       error={error}
       onSubmit={handleSubmit}
       submit={biometricFirst ? quickActions : (formVisible ? (
-        <Button type="submit" className="w-full gap-2" size="lg" disabled={loading}>
+        <Button type="submit" className="w-full gap-2" size="lg" disabled={loading || socialPending}>
           <FiLogIn className="h-4 w-4" aria-hidden="true" />
           {t("login.loginButton")}
         </Button>
@@ -286,6 +290,12 @@ const Login = () => {
       )}
       {formVisible && (
         <>
+        {socialAuthEnabled() && (
+          <>
+            <SocialAuthButtons disabled={loading} onPending={setSocialPending} />
+            <div className="auth-separator">{t("socialAuth.orEmail")}</div>
+          </>
+        )}
         <div className="space-y-2">
           <Label htmlFor="email">{t("login.usernameOrEmail")}</Label>
           <div className="flex items-center gap-2 rounded-xl border border-input bg-card px-3.5 focus-within:ring-2 focus-within:ring-ring">

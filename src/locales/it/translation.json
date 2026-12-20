@@ -551,6 +551,18 @@
     "undo": "Annulla",
     "retry": "Riprova"
   },
+  "socialAuth": {
+    "login": "Continua con {{provider}}",
+    "link": "Collega {{provider}}",
+    "linkTitle": "Metodi di accesso collegati",
+    "linkHelp": "Collega Google o Apple a questo account per continuare ad accedere agli stessi dati.",
+    "linked": "Metodo di accesso collegato.",
+    "failed": "L’accesso social non è stato completato. Riprova da questa scheda.",
+    "orEmail": "oppure continua con l’email",
+    "passwordLink": "Inviami un link per impostare o reimpostare la password",
+    "passkeyHint": "Hai effettuato l’accesso. Usa la passkey di Ducat per aprire il tuo archivio cifrato.",
+    "otherUnlock": "Altri modi per aprire l’archivio"
+  },
   "login": {
     "title": "Bentornato!",
     "subtitle": "Accedi con il tuo account",

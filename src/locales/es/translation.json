@@ -551,6 +551,18 @@
     "undo": "Deshacer",
     "retry": "Reintentar"
   },
+  "socialAuth": {
+    "login": "Continuar con {{provider}}",
+    "link": "Vincular {{provider}}",
+    "linkTitle": "Métodos de acceso vinculados",
+    "linkHelp": "Vincula Google o Apple a esta cuenta para seguir accediendo a los mismos datos.",
+    "linked": "Método de acceso vinculado.",
+    "failed": "No se completó el inicio de sesión. Vuelve a intentarlo en esta pestaña.",
+    "orEmail": "o continúa con el correo electrónico",
+    "passwordLink": "Enviarme un enlace para establecer o restablecer la contraseña",
+    "passkeyHint": "Ya has iniciado sesión. Usa tu llave de acceso de Ducat para abrir el archivo cifrado.",
+    "otherUnlock": "Otras formas de abrir el archivo"
+  },
   "login": {
     "title": "¡Qué bueno verte de nuevo!",
     "subtitle": "Inicia sesión en tu cuenta",

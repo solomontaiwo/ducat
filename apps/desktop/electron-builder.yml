@@ -16,6 +16,7 @@ protocols:
   - name: Ducat
     schemes:
       - ducat
+      - ducat-electron-auth
 mac:
   category: public.app-category.finance
   icon: ../../src-tauri/icons/icon.icns

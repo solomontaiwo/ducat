@@ -37,6 +37,7 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>Ducat</string>
+				<string>ducat-ios-auth</string>
 			</array>
 		</dict>
 	</array>

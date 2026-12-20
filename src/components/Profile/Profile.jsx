@@ -31,6 +31,9 @@ import { currencyName } from "../../utils/currencyRegions.js";
 import UpdateChecker from "../Update/UpdateChecker";
 import { downloadJson } from "../../utils/accountExport.js";
 import { deleteCurrentAccount } from "../../services/accountService.js";
+import SocialAuthButtons from "../Auth/SocialAuthButtons.jsx";
+import AccountPasswordButton from "../Auth/AccountPasswordButton.jsx";
+import { socialAuthEnabled } from "../../utils/socialAuth.js";
 import { currentVault } from "../../services/vaultSession.js";
 import { useVaultRecoveryStatus } from "../../hooks/useVaultRecoveryStatus.js";
 import { useLogout } from "../../hooks/useLogout.js";
@@ -794,6 +797,9 @@ const Profile = () => {
             <SettingsGroup title={t("profilePage.groups.account")}>
               <SettingsRow icon={FiKey} title={t("profilePage.password.title")} subtitle={t("profilePage.password.summary")} subtitleWrap onClick={() => setSheet("password")} />
               <SettingsRow icon={FiMail} title={t("profilePage.email.title")} subtitle={currentUser?.email} onClick={() => setSheet("email")} />
+              {socialAuthEnabled() && currentUser?.emailVerified && (
+                <SettingsRow icon={FiKey} title={t("socialAuth.linkTitle")} subtitle={t("socialAuth.linkHelp")} subtitleWrap onClick={() => setSheet("social")} />
+              )}
             {!isLocal && ACCOUNT_DELETION_ENABLED && (
               <SettingsRow icon={FiTrash2} title={t("profile.deleteAccountTitle")} subtitle={t("profile.deleteAccountDescription")} subtitleWrap onClick={() => setSheet("delete")} />
             )}
@@ -876,6 +882,11 @@ const Profile = () => {
       <NameSheet open={sheet === "name"} onClose={close} currentName={displayName} onSave={saveName} />
       <EmailSheet open={sheet === "email"} onClose={close} />
       <PasswordSheet open={sheet === "password"} onClose={close} />
+      {sheet === "social" && socialAuthEnabled() && (
+        <Sheet open onOpenChange={(open) => !open && close()} title={t("socialAuth.linkTitle")} description={t("socialAuth.linkHelp")}>
+          <SocialAuthButtons action="link" />
+        </Sheet>
+      )}
       <QuickLoginSheet
         open={sheet === "quickLogin"}
         onClose={close}
@@ -982,6 +993,7 @@ const Profile = () => {
             <div className="space-y-2">
               <Label htmlFor="delete-password">{t("profile.currentPassword")}</Label>
               <Input id="delete-password" type="password" value={deletePassword} onChange={(event) => setDeletePassword(event.target.value)} autoComplete="current-password" />
+              {socialAuthEnabled() && <AccountPasswordButton disabled={deleting} />}
             </div>
             {keepCopyAvailable && (
               <label className="flex items-start gap-3 text-sm">

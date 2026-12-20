@@ -8,6 +8,8 @@ import { Label } from "../ui/label";
 import { Button } from "../ui/button";
 import AuthShell from "./AuthShell.jsx";
 import PasswordField from "./PasswordField.jsx";
+import SocialAuthButtons from "./SocialAuthButtons.jsx";
+import { socialAuthEnabled } from "../../utils/socialAuth.js";
 import { registrationSchema } from "../../schemas/profile";
 import { markLocalImportSignup } from "../../utils/localMode.js";
 
@@ -17,6 +19,7 @@ const Register = () => {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [socialPending, setSocialPending] = useState(false);
   const [error, setError] = useState("");
   const navigate = useNavigate();
   const { markPendingVerification } = useAuth();
@@ -24,6 +27,7 @@ const Register = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (socialPending || loading) return;
     setLoading(true);
     setError("");
 
@@ -85,7 +89,7 @@ const Register = () => {
       error={error}
       onSubmit={handleSubmit}
       submit={(
-        <Button type="submit" className="w-full gap-2" size="lg" disabled={loading}>
+        <Button type="submit" className="w-full gap-2" size="lg" disabled={loading || socialPending}>
           <FiUserPlus className="h-4 w-4" aria-hidden="true" />
           {t("register.registerButton")}
         </Button>
@@ -99,6 +103,12 @@ const Register = () => {
         </>
       )}
     >
+      {socialAuthEnabled() && (
+        <>
+          <SocialAuthButtons disabled={loading} onPending={setSocialPending} />
+          <div className="auth-separator">{t("socialAuth.orEmail")}</div>
+        </>
+      )}
       <div className="space-y-2">
         <Label htmlFor="username">{t("profile.username")}</Label>
         <div className="flex items-center gap-2 rounded-xl border border-input bg-card px-3.5 focus-within:ring-2 focus-within:ring-ring">

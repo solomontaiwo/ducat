@@ -114,6 +114,7 @@ afterEach(() => {
   cleanup();
   setCurrentVault(null);
   localStorage.clear();
+  vi.unstubAllEnvs();
 });
 
 describe("VaultGate for an account without an archive", () => {
@@ -376,6 +377,28 @@ describe("VaultGate", () => {
     expect(await screen.findByText("Unlocked content")).toBeInTheDocument();
     expect(mocks.saveVaultPin).toHaveBeenCalledWith(uid, ACCOUNT.keys, "123456", expect.any(Uint8Array));
     expect(opened).toEqual([...secret]);
+  });
+
+  it("prioritizes the passkey and opens directly without saving a PIN in the web rollout", async () => {
+    vi.stubEnv("VITE_ENABLE_SOCIAL_AUTH", "true");
+    mocks.status.mockResolvedValue({ available: false, configured: false });
+    const uid = mocks.currentUser.uid;
+    const secret = new Uint8Array(32).fill(7);
+    const output = new Uint8Array(32).fill(9);
+    const id = "credential-id-0001";
+    const entry = { id, rp_id: "localhost", salt: "s", wrapped: await wrapWithPasskey(uid, id, output, secret) };
+    mocks.listVaultPasskeys.mockResolvedValue([entry]);
+    mocks.evaluatePasskey.mockImplementation(async () => ({ entry, output: output.slice() }));
+
+    render(<VaultGate><div>Unlocked content</div></VaultGate>);
+    const passkey = await screen.findByRole("button", { name: "recovery:access.usePasskey" });
+    expect(screen.queryByLabelText("vault.recovery")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "socialAuth.otherUnlock" }));
+    expect(screen.getByLabelText("vault.recovery")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "pairing.request" })).toBeInTheDocument();
+    fireEvent.click(passkey);
+    expect(await screen.findByText("Unlocked content")).toBeInTheDocument();
+    expect(mocks.saveVaultPin).not.toHaveBeenCalled();
   });
 
   it("reports a cancelled or failed passkey without leaving the recovery screen", async () => {

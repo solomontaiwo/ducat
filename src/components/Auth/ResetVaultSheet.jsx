@@ -7,6 +7,8 @@ import { Button } from "../ui/button.jsx";
 import { Input } from "../ui/input.jsx";
 import { Label } from "../ui/label.jsx";
 import Sheet from "../ui/sheet.jsx";
+import AccountPasswordButton from "./AccountPasswordButton.jsx";
+import { socialAuthEnabled } from "../../utils/socialAuth.js";
 
 // Compares the typed word without case or accents, so "STERGE" matches "ȘTERGE"
 // on any keyboard.
@@ -81,6 +83,7 @@ export default function ResetVaultSheet({ uid, onClose, onReset }) {
           <Label htmlFor="reset-password">{t("recovery:reset.password")}</Label>
           <Input id="reset-password" type="password" autoComplete="current-password" required disabled={busy}
             value={password} onChange={(event) => setPassword(event.target.value)} />
+          {socialAuthEnabled() && <AccountPasswordButton disabled={busy} />}
         </div>
         {error && <p role="alert" className="text-sm text-destructive">{t(`recovery:reset.${error}`, { word: expected })}</p>}
         <Button type="submit" variant="destructive" className="w-full" disabled={busy}>

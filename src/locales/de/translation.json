@@ -551,6 +551,18 @@
     "undo": "Rückgängig",
     "retry": "Erneut versuchen"
   },
+  "socialAuth": {
+    "login": "Mit {{provider}} fortfahren",
+    "link": "{{provider}} verknüpfen",
+    "linkTitle": "Verknüpfte Anmeldemethoden",
+    "linkHelp": "Verknüpfe Google oder Apple mit diesem Konto, um weiterhin auf dieselben Daten zuzugreifen.",
+    "linked": "Anmeldemethode verknüpft.",
+    "failed": "Die Anmeldung wurde nicht abgeschlossen. Versuche es in diesem Tab erneut.",
+    "orEmail": "oder mit E-Mail fortfahren",
+    "passwordLink": "Link zum Festlegen oder Zurücksetzen des Passworts senden",
+    "passkeyHint": "Du bist angemeldet. Öffne dein verschlüsseltes Archiv mit deinem Ducat-Passkey.",
+    "otherUnlock": "Weitere Möglichkeiten, das Archiv zu öffnen"
+  },
   "login": {
     "title": "Willkommen zurück!",
     "subtitle": "Melde dich in deinem Konto an",

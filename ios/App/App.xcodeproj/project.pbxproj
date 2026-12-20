@@ -23,6 +23,7 @@
 		E1B0000000000000000000B6 /* NativeTabBarNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A0000000000000000000A7 /* NativeTabBarNavigation.swift */; };
 		E1B0000000000000000000B8 /* NativeRefreshPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A0000000000000000000AB /* NativeRefreshPlugin.swift */; };
 		E1B0000000000000000000B9 /* VaultPasskeyPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A0000000000000000000AC /* VaultPasskeyPlugin.swift */; };
+		E1B0000000000000000000E5 /* SocialAuthPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A0000000000000000000F5 /* SocialAuthPlugin.swift */; };
 		E1B0000000000000000000BA /* SavedLoginPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A0000000000000000000AD /* SavedLoginPlugin.swift */; };
 		E1B0000000000000000000BB /* ReceiptScannerPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A0000000000000000000AE /* ReceiptScannerPlugin.swift */; };
 		E1B0000000000000000000BC /* VoiceInputPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A0000000000000000000AF /* VoiceInputPlugin.swift */; };
@@ -87,6 +88,7 @@
 		E1A0000000000000000000A7 /* NativeTabBarNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeTabBarNavigation.swift; sourceTree = "<group>"; };
 		E1A0000000000000000000AB /* NativeRefreshPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeRefreshPlugin.swift; sourceTree = "<group>"; };
 		E1A0000000000000000000AC /* VaultPasskeyPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultPasskeyPlugin.swift; sourceTree = "<group>"; };
+		E1A0000000000000000000F5 /* SocialAuthPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialAuthPlugin.swift; sourceTree = "<group>"; };
 		E1A0000000000000000000AD /* SavedLoginPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedLoginPlugin.swift; sourceTree = "<group>"; };
 		E1A0000000000000000000AE /* ReceiptScannerPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptScannerPlugin.swift; sourceTree = "<group>"; };
 		E1A0000000000000000000AF /* VoiceInputPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceInputPlugin.swift; sourceTree = "<group>"; };
@@ -181,6 +183,7 @@
 				E1A0000000000000000000A7 /* NativeTabBarNavigation.swift */,
 				E1A0000000000000000000AB /* NativeRefreshPlugin.swift */,
 				E1A0000000000000000000AC /* VaultPasskeyPlugin.swift */,
+				E1A0000000000000000000F5 /* SocialAuthPlugin.swift */,
 				E1A0000000000000000000AD /* SavedLoginPlugin.swift */,
 				E1A0000000000000000000AE /* ReceiptScannerPlugin.swift */,
 				E1A0000000000000000000AF /* VoiceInputPlugin.swift */,
@@ -352,6 +355,7 @@
 				E1B0000000000000000000B6 /* NativeTabBarNavigation.swift in Sources */,
 				E1B0000000000000000000B8 /* NativeRefreshPlugin.swift in Sources */,
 				E1B0000000000000000000B9 /* VaultPasskeyPlugin.swift in Sources */,
+				E1B0000000000000000000E5 /* SocialAuthPlugin.swift in Sources */,
 				E1B0000000000000000000BA /* SavedLoginPlugin.swift in Sources */,
 				E1B0000000000000000000BB /* ReceiptScannerPlugin.swift in Sources */,
 				E1B0000000000000000000BC /* VoiceInputPlugin.swift in Sources */,

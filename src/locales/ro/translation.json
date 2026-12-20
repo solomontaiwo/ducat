@@ -557,6 +557,18 @@
     "undo": "Anulează",
     "retry": "Încearcă din nou"
   },
+  "socialAuth": {
+    "login": "Continuă cu {{provider}}",
+    "link": "Asociază {{provider}}",
+    "linkTitle": "Metode de autentificare asociate",
+    "linkHelp": "Asociază Google sau Apple acestui cont pentru a păstra accesul la aceleași date.",
+    "linked": "Metoda de autentificare a fost asociată.",
+    "failed": "Autentificarea nu s-a încheiat. Încearcă din nou în această filă.",
+    "orEmail": "sau continuă cu e-mailul",
+    "passwordLink": "Trimite-mi un link pentru a seta sau reseta parola",
+    "passkeyHint": "Te-ai autentificat. Folosește cheia de acces Ducat pentru a deschide arhiva criptată.",
+    "otherUnlock": "Alte modalități de a deschide arhiva"
+  },
   "login": {
     "title": "Bine ai revenit!",
     "subtitle": "Autentifică-te în contul tău",

@@ -9,6 +9,7 @@ import { clearRecurringReminders, setDeviceApprovalNotificationsEnabled, setRecu
 import { resetReviewState } from "../platform/appReview.js";
 import { disableQuickLogin } from "../platform/savedLogin.js";
 import { clearWidgetSnapshot } from "../platform/widget.js";
+import { appleGrantEnabled } from "../utils/socialAuth.js";
 
 const currentEmail = async () => {
   const { data, error } = await supabase.auth.getSession();
@@ -36,6 +37,16 @@ export const requestEmailChange = async (newEmail, password) => {
 /** Deletes the account; the database removes every row it owns. */
 export const deleteCurrentAccount = async (password) => {
   const user = await reauthenticateWithPassword(password);
+  if (appleGrantEnabled()) {
+    const { data, error } = await supabase.auth.getSession();
+    if (error) throw toAuthError(error);
+    const sessionUser = data.session?.user;
+    if (sessionUser?.id !== user?.uid) throw new Error("The current account changed");
+    if (sessionUser.identities?.some(({ provider }) => provider === "apple")) {
+      const revocation = unwrap(await supabase.functions.invoke("apple-grant", { body: { action: "revoke" } }));
+      if (revocation?.ok !== true) throw new Error("Apple grant revocation did not complete");
+    }
+  }
   unwrap(await supabase.rpc("delete_my_account"));
   if (user?.uid) {
     if (currentVault(user.uid)) setCurrentVault(null);

@@ -551,6 +551,18 @@
     "undo": "Undo",
     "retry": "Retry"
   },
+  "socialAuth": {
+    "login": "Continue with {{provider}}",
+    "link": "Link {{provider}}",
+    "linkTitle": "Linked sign-in methods",
+    "linkHelp": "Connect Google or Apple to this account to keep access to the same data.",
+    "linked": "Sign-in method linked.",
+    "failed": "Social sign-in didn’t complete. Try again from this tab.",
+    "orEmail": "or continue with email",
+    "passwordLink": "Email me a link to set or reset my password",
+    "passkeyHint": "You’re signed in. Use your Ducat passkey to open your encrypted archive.",
+    "otherUnlock": "Other ways to open the archive"
+  },
   "login": {
     "title": "Welcome back!",
     "subtitle": "Sign in to your account",

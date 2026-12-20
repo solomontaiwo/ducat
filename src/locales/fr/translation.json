@@ -552,6 +552,18 @@
     "undo": "Annuler",
     "retry": "Réessayer"
   },
+  "socialAuth": {
+    "login": "Continuer avec {{provider}}",
+    "link": "Associer {{provider}}",
+    "linkTitle": "Modes de connexion associés",
+    "linkHelp": "Associez Google ou Apple à ce compte pour continuer à accéder aux mêmes données.",
+    "linked": "Mode de connexion associé.",
+    "failed": "La connexion n’a pas abouti. Réessayez dans cet onglet.",
+    "orEmail": "ou continuez par e-mail",
+    "passwordLink": "M’envoyer un lien pour définir ou réinitialiser mon mot de passe",
+    "passkeyHint": "Vous êtes connecté. Utilisez votre clé d’accès Ducat pour ouvrir vos archives chiffrées.",
+    "otherUnlock": "Autres façons d’ouvrir les archives"
+  },
   "login": {
     "title": "Content de vous revoir !",
     "subtitle": "Connectez-vous à votre compte",

@@ -22,6 +22,8 @@ import { Input } from "../ui/input.jsx";
 import Sheet from "../ui/sheet.jsx";
 import { intlLocale } from "../../utils/language.js";
 import { signalPageReady } from "../../utils/appEntrance.js";
+import { socialAuthEnabled } from "../../utils/socialAuth.js";
+import AccountPasswordButton from "./AccountPasswordButton.jsx";
 
 const RequestDeviceSheet = lazyWithRetry(() => import("./RequestDeviceSheet.jsx"));
 const ResetVaultSheet = lazyWithRetry(() => import("./ResetVaultSheet.jsx"));
@@ -49,6 +51,7 @@ const VaultAccess = ({ uid, email, logout, children }) => {
   const [pinEntry, setPinEntry] = useState(null);
   const [keepSession, setKeepSession] = useState(true);
   const [showPairing, setShowPairing] = useState(false);
+  const [showOtherUnlock, setShowOtherUnlock] = useState(false);
   const [paired, setPaired] = useState(false);
   const [pairedWith, setPairedWith] = useState("device");
   const [passkeys, setPasskeys] = useState([]);
@@ -253,6 +256,11 @@ const VaultAccess = ({ uid, email, logout, children }) => {
   const usingPin = devicePinArchive && pinAvailable && !usingCode && !paired;
   const recovering = !setup && (devicePinArchive ? !usingPin : usingCode);
   const configurePin = setup || (devicePinArchive && recovering);
+  const canUseDevice = account?.active && deviceKey?.configured;
+  const recoveryPasskeys = passkeys.filter((entry) => entry.rp_id === passkeyRpId());
+  const offerRecovery = devicePinArchive && account.active && recovering && !paired;
+  const canUsePasskey = offerRecovery && passkeyMode === "available" && recoveryPasskeys.length > 0;
+  const passkeyFirst = socialAuthEnabled() && canUsePasskey && !pinAvailable && !canUseDevice;
 
   const submit = async (event) => {
     event.preventDefault();
@@ -352,13 +360,17 @@ const VaultAccess = ({ uid, email, logout, children }) => {
       } finally {
         output.fill(0);
       }
+      if (passkeyFirst && alive.current) {
+        await unlock(account, secret, Boolean(deviceKey?.available && remember), false);
+      }
     } catch (failure) {
       if (alive.current) setError(failure?.code === "cancelled" ? "passkeyCancelled" : "passkeyFailed");
     } finally {
+      if (passkeyFirst) secret?.fill(0);
       processing.current = false;
       if (alive.current) setBusy(false);
     }
-    if (secret) onDeviceApproved(secret, "passkey");
+    if (secret && !passkeyFirst) onDeviceApproved(secret, "passkey");
   };
 
   const downloadKit = async () => {
@@ -453,28 +465,35 @@ const VaultAccess = ({ uid, email, logout, children }) => {
       </main>
     );
   }
-  const canUseDevice = account?.active && deviceKey?.configured;
   const legacyDescription = account?.active ? "unlockDescription" : "migrationDescription";
   const accessDescription = paired ? (pairedWith === "passkey" ? "passkeyDescription" : "pairedDescription") : usingPin ? "pinDescription" : "recoverDeviceDescription";
-  const recoveryPasskeys = passkeys.filter((entry) => entry.rp_id === passkeyRpId());
-  const offerRecovery = devicePinArchive && account.active && recovering && !paired;
   const description = canUseDevice && !paired ? "deviceDescription" : setup ? "setupDescription" : devicePinArchive ? accessDescription : legacyDescription;
   return (
     <main className="flex min-h-[100dvh] items-center justify-center bg-background pb-[calc(env(safe-area-inset-bottom)+var(--keyboard-inset,0px)+1rem)] pl-[max(1rem,calc(env(safe-area-inset-left)+0.5rem))] pr-[max(1rem,calc(env(safe-area-inset-right)+0.5rem))] pt-[calc(env(safe-area-inset-top)+1rem)]">
       <div className="surface w-full max-w-md space-y-4 rounded-3xl p-6 sm:p-8">
         <h1 className="text-2xl font-extrabold">{t(setup ? "vault.setup" : "vault.title")}</h1>
-        {account !== undefined && <p className="text-sm text-muted-foreground">{t(description === "passkeyDescription" ? "recovery:access.passkeyDescription" : `vault.${description}`)}</p>}
-        {devicePinArchive && account.active && !paired && (
+        {account !== undefined && <p className="text-sm text-muted-foreground">{t(passkeyFirst ? "socialAuth.passkeyHint" : description === "passkeyDescription" ? "recovery:access.passkeyDescription" : `vault.${description}`)}</p>}
+        {devicePinArchive && account.active && !paired && (!passkeyFirst || showOtherUnlock) && (
           <p className="text-sm text-muted-foreground">{t("vault.unlockHelp")}</p>
         )}
         {error && !deleting && <p role="alert" className="text-sm text-destructive">{t(errorKey(error), { remaining: Math.max(0, MAX_VAULT_PIN_ATTEMPTS - (pinEntry?.attempts || 0)) })}</p>}
         {canUseDevice && !paired && (
           <Button className="w-full" disabled={busy} onClick={unlockWithDevice}>{t("vault.unlockWithDevice")}</Button>
         )}
+        {passkeyFirst && (
+          <>
+            <Button className="w-full" disabled={busy} onClick={unlockWithPasskey}>{t("recovery:access.usePasskey")}</Button>
+            {deviceKey?.available && !showOtherUnlock && (
+              <label className="flex gap-2 text-sm"><input type="checkbox" checked={remember} disabled={busy} onChange={(event) => setRemember(event.target.checked)} />{t("vault.remember")}</label>
+            )}
+            <Button type="button" variant="ghost" className="w-full" aria-expanded={showOtherUnlock} disabled={busy}
+              onClick={() => setShowOtherUnlock((visible) => !visible)}>{t("socialAuth.otherUnlock")}</Button>
+          </>
+        )}
         {account === undefined ? (busy
           ? <p role="status">{t("common.loadingPage")}</p>
           : <Button onClick={load}>{t("common.retry")}</Button>) : (
-          <form className="space-y-4" onSubmit={submit}>
+          (!passkeyFirst || showOtherUnlock) && <form className="space-y-4" onSubmit={submit}>
             {!setup && !paired && (
               <div className="space-y-2">
                 <Label htmlFor="archive-credential">{t(usingPin ? "vault.pin" : recovering ? "vault.recovery" : "vault.passphrase")}</Label>
@@ -527,12 +546,12 @@ const VaultAccess = ({ uid, email, logout, children }) => {
             }}>{t(usingCode ? (devicePinArchive ? "vault.usePin" : "vault.usePassphrase") : "vault.useRecovery")}</Button>}
           </form>
         )}
-        {offerRecovery && (
+        {offerRecovery && (!passkeyFirst || showOtherUnlock) && (
           <Button variant="outline" className="w-full" disabled={busy} onClick={() => setShowPairing(true)}>
             {t("pairing.request")}
           </Button>
         )}
-        {offerRecovery && passkeyMode === "available" && recoveryPasskeys.length > 0 && (
+        {canUsePasskey && !passkeyFirst && (
           <Button variant="outline" className="w-full" disabled={busy} onClick={unlockWithPasskey}>
             {t("recovery:access.usePasskey")}
           </Button>
@@ -540,7 +559,7 @@ const VaultAccess = ({ uid, email, logout, children }) => {
         {offerRecovery && ["native", "outdated"].includes(passkeyMode) && passkeys.length > 0 && (
           <p className="text-sm text-muted-foreground">{t("recovery:access.passkeyWebHint")}</p>
         )}
-        {account && !setup && !paired && (
+        {account && !setup && !paired && (!passkeyFirst || showOtherUnlock) && (
           <Button variant="ghost" className="w-full text-sm text-muted-foreground" disabled={busy} onClick={() => { setError(null); setResetting(true); }}>
             {t("recovery:access.lostAccess")}
           </Button>
@@ -563,6 +582,7 @@ const VaultAccess = ({ uid, email, logout, children }) => {
             <Label htmlFor="archive-delete-password">{t("vault.loginPassword")}</Label>
             <Input id="archive-delete-password" type="password" autoComplete="current-password" required disabled={busy}
               value={password} onChange={(event) => setPassword(event.target.value)} />
+            {socialAuthEnabled() && <AccountPasswordButton disabled={busy} />}
             {error && <p role="alert" className="text-sm text-destructive">{t(`vault.${error}`)}</p>}
             <Button variant="destructive" type="submit" disabled={busy}>{t(busy ? "profile.deleting" : "profile.deleteAccountButton")}</Button>
           </form>

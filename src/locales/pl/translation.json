@@ -563,6 +563,18 @@
     "undo": "Cofnij",
     "retry": "Spróbuj ponownie"
   },
+  "socialAuth": {
+    "login": "Kontynuuj z {{provider}}",
+    "link": "Połącz z {{provider}}",
+    "linkTitle": "Powiązane metody logowania",
+    "linkHelp": "Połącz konto Google lub Apple z tym kontem, aby nadal mieć dostęp do tych samych danych.",
+    "linked": "Metoda logowania została powiązana.",
+    "failed": "Logowanie nie zostało zakończone. Spróbuj ponownie w tej karcie.",
+    "orEmail": "lub kontynuuj przez e-mail",
+    "passwordLink": "Wyślij mi link do ustawienia lub zresetowania hasła",
+    "passkeyHint": "Zalogowano. Użyj klucza dostępu Ducat, aby otworzyć zaszyfrowane archiwum.",
+    "otherUnlock": "Inne sposoby otwarcia archiwum"
+  },
   "login": {
     "title": "Witaj ponownie!",
     "subtitle": "Zaloguj się na swoje konto",

@@ -4,6 +4,10 @@ interface ImportMetaEnv {
   readonly VITE_SUPABASE_URL?: string;
   readonly VITE_SUPABASE_PUBLISHABLE_KEY?: string;
   readonly VITE_ENABLE_ENCRYPTED_VAULT?: string;
+  readonly VITE_ENABLE_SOCIAL_AUTH?: string;
+  readonly VITE_ENABLE_IOS_SOCIAL_AUTH?: string;
+  readonly VITE_ENABLE_DESKTOP_SOCIAL_AUTH?: string;
+  readonly VITE_ENABLE_APPLE_REVOCATION?: string;
   readonly VITE_ENABLE_ACCOUNT_DELETION?: string;
   readonly VITE_DESKTOP_WEB_URL?: string;
   readonly VITE_IOS_DOWNLOAD_URL?: string;

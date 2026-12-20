@@ -18,13 +18,15 @@ if (missing.length > 0) {
 import { AUTH_STORAGE_KEY } from "./authStorageKey.js";
 import { looksLikeNetworkFailure } from "./networkFailure.js";
 import { authStorage } from "../platform/authStorage.js";
+import { readSocialCallback } from "./socialAuth.js";
 
 export const supabase = createClient(supabaseUrl, supabaseKey, {
   auth: {
     persistSession: true,
     autoRefreshToken: true,
     // Confirmation and password-reset links come back with the session in the URL.
-    detectSessionInUrl: true,
+    detectSessionInUrl: (url, params) => !readSocialCallback(url)
+      && Boolean(params.access_token || params.error || params.error_description || params.error_code),
     // Sign-up and password-reset emails link to the app with a `token_hash`
     // (src/utils/authLink.js), so no session travels in their URL. The
     // implicit flow still serves the email-change link and older emails.
@@ -36,6 +38,27 @@ export const supabase = createClient(supabaseUrl, supabaseKey, {
     storage: authStorage(),
   },
 });
+
+// Keep social PKCE tab-bound without changing the existing email link flow.
+export const createSocialAuthClient = () => {
+  const storageKey = `${AUTH_STORAGE_KEY}-social`;
+  const memory = new Map();
+  const isVerifier = (key) => key.startsWith(`${storageKey}-`) && key.endsWith("-code-verifier");
+  return createClient(supabaseUrl, supabaseKey, {
+    auth: {
+      storageKey,
+      flowType: "pkce",
+      experimental: { appendPkceFlowIdToRedirects: true },
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+      storage: {
+        getItem: (key) => isVerifier(key) ? sessionStorage.getItem(key) : memory.get(key) ?? null,
+        setItem: (key, value) => isVerifier(key) ? sessionStorage.setItem(key, value) : memory.set(key, value),
+        removeItem: (key) => isVerifier(key) ? sessionStorage.removeItem(key) : memory.delete(key),
+      },
+    },
+  }).auth;
+};
 
 // PostgREST / Postgres error codes mapped onto the codes the UI already knows.
 const DATA_ERROR_CODES = {

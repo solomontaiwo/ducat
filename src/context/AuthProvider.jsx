@@ -12,6 +12,7 @@ import { LEGACY_DEMO_FLAG_KEY } from "../utils/legacyDemo.js";
 import { LOCAL_MODE_KEY, LOGOUT_EVENT } from "../utils/localMode.js";
 import { runAppEntrance } from "../utils/appEntrance.js";
 import { clearEmailLinkParams, hasPendingAuthLink, isLegacyAuthHash, readEmailLink } from "../utils/authLink.js";
+import { clearSocialCallback, readSocialCallback, SOCIAL_RESULT_EVENT } from "../utils/socialAuth.js";
 import { useNotification } from "../utils/notificationUtils.jsx";
 
 const AuthContext = createContext();
@@ -43,7 +44,7 @@ const sameUser = (left, right) => Boolean(left && right)
  */
 const readStoredLocalUser = () => {
   if (import.meta.env.MODE === "mobile") return null;
-  if (hasPendingAuthLink()) return null;
+  if (hasPendingAuthLink() || readSocialCallback()) return null;
   try {
     const raw = readLocalValue(AUTH_STORAGE_KEY);
     if (!raw) return null;
@@ -97,6 +98,15 @@ export const AuthProvider = ({ children }) => {
   // True while the signed-in user is only the one remembered by the device and
   // the auth client has not confirmed the session yet.
   const rememberedUserRef = useRef(Boolean(initialUser));
+  const socialCompletion = useRef(null);
+  useEffect(() => {
+    const onResult = ({ detail }) => {
+      if (!detail.ok) notificationRef.current?.error?.(i18n.t("socialAuth.failed"));
+      else if (detail.action === "link") notificationRef.current?.success?.(i18n.t("socialAuth.linked"));
+    };
+    window.addEventListener(SOCIAL_RESULT_EVENT, onResult);
+    return () => window.removeEventListener(SOCIAL_RESULT_EVENT, onResult);
+  }, []);
 
   const refreshProfileName = useCallback(async (user) => {
     if (!user?.uid) {
@@ -310,9 +320,21 @@ export const AuthProvider = ({ children }) => {
     // first state reported is already the signed-in one and no route sends
     // the user to the login meanwhile.
     const emailLink = readEmailLink();
+    const socialCallback = readSocialCallback();
     import("../services/authService.js")
       .then(async (service) => {
-        if (emailLink) {
+        if (socialCallback) {
+          try {
+            socialCompletion.current ??= import("../services/socialAuthService.js")
+              .then(({ completeSocialAuth }) => completeSocialAuth(socialCallback));
+            await socialCompletion.current;
+            if (!cancelled && socialCallback.action === "link") notificationRef.current?.success?.(i18n.t("socialAuth.linked"));
+          } catch {
+            if (!cancelled) notificationRef.current?.error?.(i18n.t("socialAuth.failed"));
+          } finally {
+            if (!cancelled) clearSocialCallback();
+          }
+        } else if (emailLink) {
           try {
             await service.completeEmailLink(emailLink);
           } catch (error) {

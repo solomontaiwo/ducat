@@ -552,6 +552,18 @@
     "undo": "Anular",
     "retry": "Tentar novamente"
   },
+  "socialAuth": {
+    "login": "Continuar com {{provider}}",
+    "link": "Associar {{provider}}",
+    "linkTitle": "Métodos de acesso associados",
+    "linkHelp": "Associe Google ou Apple a esta conta para continuar a aceder aos mesmos dados.",
+    "linked": "Método de acesso associado.",
+    "failed": "O início de sessão não foi concluído. Tente novamente neste separador.",
+    "orEmail": "ou continue com o e-mail",
+    "passwordLink": "Enviar-me um link para definir ou repor a palavra-passe",
+    "passkeyHint": "A sessão foi iniciada. Use a sua chave de acesso Ducat para abrir o arquivo encriptado.",
+    "otherUnlock": "Outras formas de abrir o arquivo"
+  },
   "login": {
     "title": "Bem-vindo de volta!",
     "subtitle": "Inicia sessão na tua conta",

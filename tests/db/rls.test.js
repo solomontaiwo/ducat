@@ -330,6 +330,25 @@ describe("account deletion", () => {
     await asAnon();
     await expect(db.query("select public.delete_my_account()")).rejects.toThrow(/permission denied/);
   });
+
+  it("keeps the Apple grant private and leaves the account intact until revocation", async () => {
+    await db.query(
+      "insert into public.apple_oauth_grants (user_id, apple_subject, sealed_grant) values ($1, 'subject', 'sealed')",
+      [ALICE]
+    );
+    const claims = { amr: [{ method: "password", timestamp: Math.floor(Date.now() / 1000) }] };
+    await asUser(ALICE, claims);
+    await expect(db.query("select * from public.apple_oauth_grants")).rejects.toThrow(/permission denied/);
+    await expect(db.query("delete from public.apple_oauth_grants")).rejects.toThrow(/permission denied/);
+    await expect(db.query("select public.delete_my_account()")).rejects.toThrow(/Apple authorization must be revoked/);
+    await asAdmin();
+    expect((await db.query("select id from auth.users where id = $1", [ALICE])).rows).toHaveLength(1);
+    await db.query("delete from public.apple_oauth_grants where user_id = $1", [ALICE]);
+    await asUser(ALICE, claims);
+    await db.query("select public.delete_my_account()");
+    await asAdmin();
+    expect((await db.query("select id from auth.users where id = $1", [ALICE])).rows).toHaveLength(0);
+  });
 });
 
 describe('atomic planning writes', () => {

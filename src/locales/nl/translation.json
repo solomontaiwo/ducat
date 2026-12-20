@@ -551,6 +551,18 @@
     "undo": "Ongedaan maken",
     "retry": "Opnieuw proberen"
   },
+  "socialAuth": {
+    "login": "Doorgaan met {{provider}}",
+    "link": "{{provider}} koppelen",
+    "linkTitle": "Gekoppelde aanmeldmethoden",
+    "linkHelp": "Koppel Google of Apple aan dit account om toegang te houden tot dezelfde gegevens.",
+    "linked": "Aanmeldmethode gekoppeld.",
+    "failed": "Het aanmelden is niet voltooid. Probeer het opnieuw in dit tabblad.",
+    "orEmail": "of ga door met e-mail",
+    "passwordLink": "Stuur me een link om mijn wachtwoord in te stellen of opnieuw in te stellen",
+    "passkeyHint": "Je bent aangemeld. Open je versleutelde archief met je Ducat-passkey.",
+    "otherUnlock": "Andere manieren om het archief te openen"
+  },
   "login": {
     "title": "Welkom terug!",
     "subtitle": "Log in op je account",
