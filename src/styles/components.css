@@ -59,6 +59,8 @@
   [data-native-navigation="true"]:not([data-native-profile-navigation="true"]) .header-profile-link {
     display: flex;
   }
+  /* The native bar shows Profile itself: as a tab, or as an avatar above the tabs. */
+  [data-native-navigation="true"][data-native-profile-button="true"] .header-profile-link,
   [data-native-navigation="true"][data-native-profile-navigation="true"] .header-profile-link,
   [data-native-profile-navigation="true"] .header-profile-link {
     display: none;
