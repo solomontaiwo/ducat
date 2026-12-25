@@ -13,7 +13,7 @@
  * The controller data is the only part that changes from person to person:
  * check it before submitting the app, together with the Supabase region.
  */
-export const PRIVACY_UPDATED_ISO = "2026-12-25";
+export const PRIVACY_UPDATED_ISO = "2026-12-26";
 export const TERMS_UPDATED_ISO = "2026-12-17";
 
 export const LEGAL_ENTITY = {
@@ -35,6 +35,7 @@ export const PRIVACY_SECTIONS = {
       title: "Dati trattati",
       paragraphs: [
         "{{app}} tratta solo i dati necessari a far funzionare l’app: indirizzo email, nome visualizzato (facoltativo) e i movimenti che inserisci (tipo, importo, valuta, categoria, descrizione e data), insieme ai budget e alle spese ricorrenti che imposti.",
+        "Se accedi con Google o Apple, riceviamo dal fornitore scelto un identificativo del tuo account, l’indirizzo email (con Apple può essere un indirizzo di inoltro privato) e, se il fornitore li comunica, dati di base del profilo come nome e immagine. Li usiamo solo per creare il tuo account e farti accedere. {{app}} non riceve mai la password del tuo account Google o Apple. Per Apple conserviamo anche un’autorizzazione cifrata, che serve solo a revocare l’accesso quando scolleghi Apple o elimini l’account.",
         "Tema, lingua, preferenze di inserimento rapido, modalità privacy ed eventuali movimenti salvati offline in attesa di sincronizzazione restano sul dispositivo (e vengono eliminati quando cancelli l’account). Se usi {{app}} senza account, tutti i tuoi dati (movimenti, ricorrenze, budget e preferenze) restano solo sul dispositivo e non ci vengono mai inviati: li elimini dal profilo, oppure li sposti in un account quando decidi di crearne uno. Su iOS lo sblocco con Face ID o Touch ID è gestito interamente dal sistema operativo: {{app}} non legge né trasmette dati biometrici. L’app non legge la tua rubrica, la posizione o i contatti, non accede ai conti bancari e non raccoglie dati pubblicitari.",
         "Se usi la scansione degli scontrini su iOS, l’app analizza sul dispositivo la foto che selezioni o acquisisci per proporti importo, descrizione e data. L’app non salva né invia l’immagine. I dati che confermi vengono trattati come quelli di qualsiasi altro movimento.",
         "Se usi la dettatura vocale su iOS o su Mac, l’audio viene trascritto tramite il riconoscimento vocale di Apple (sul dispositivo quando disponibile, altrimenti tramite i servizi Apple) e il testo viene interpretato sul dispositivo per proporti importo, descrizione, data e categoria. {{app}} non salva né invia le registrazioni audio. I dati che confermi vengono trattati come quelli di qualsiasi altro movimento.",
@@ -57,6 +58,7 @@ export const PRIVACY_SECTIONS = {
       title: "Destinatari",
       paragraphs: [
         "Supabase (PostgreSQL e autenticazione) è il fornitore tecnico che ospita il database. Il sito web è pubblicato tramite Cloudflare (ducatapp.com). Gli installer e gli aggiornamenti dell’app desktop sono distribuiti tramite GitHub Releases: quando scarichi l’app o controlli gli aggiornamenti, GitHub riceve l’indirizzo IP e i dati tecnici della richiesta. Non vendiamo né condividiamo dati con inserzionisti o data broker.",
+        "Se scegli di accedere con Google o Apple, il fornitore scelto gestisce l’autenticazione, sa che accedi a {{app}} e riceve i dati tecnici della richiesta, come l’indirizzo IP, che tratta secondo la propria informativa sulla privacy. Per l’accesso non gli inviamo movimenti, budget o altri dati finanziari. Usare Google o Apple è facoltativo.",
         "Se l’installazione configura un endpoint di segnalazione errori, vengono inviati solo dati tecnici sull’errore (messaggio, versione dell’app, pagina), senza il contenuto dei movimenti.",
       ],
     },
@@ -105,6 +107,7 @@ export const PRIVACY_SECTIONS = {
       title: "What we process",
       paragraphs: [
         "{{app}} processes only what the app needs to work: your email address, an optional display name and the transactions you enter (type, amount, currency, category, description and date), together with the budgets and recurring expenses you set.",
+        "If you sign in with Google or Apple, we receive from the provider you choose an identifier for your account, your email address (with Apple, this may be a private relay address) and, if the provider shares them, basic profile details such as your name and picture. We use them only to create your account and sign you in. {{app}} never receives the password of your Google or Apple account. For Apple, we also keep an encrypted authorization, used only to revoke access when you unlink Apple or delete your account.",
         "Theme, language, quick-add preferences, privacy mode and any movements queued offline while waiting to sync stay on the device (and are cleared when you delete your account). If you use {{app}} without an account, all your data (movements, recurring rules, budgets and preferences) stays on the device only and is never sent to us: you delete it from the profile, or move it into an account if you decide to create one. On iOS, Face ID and Touch ID unlock are handled entirely by the operating system: {{app}} never reads or transmits biometric data. The app does not read your contacts, location or address book, does not connect to bank accounts and does not collect advertising data.",
         "If you use receipt scanning on iOS, the app processes the photo you select or capture locally on your device to suggest an amount, description and date. The app does not save or transmit the image. Any details you confirm are handled like any other transaction data.",
         "If you use voice dictation on iOS or Mac, audio is transcribed through Apple’s speech recognition (on your device when available, otherwise through Apple’s speech service) and the transcript is parsed on your device to suggest an amount, description, date and category. {{app}} does not save or transmit audio recordings. Any details you confirm are handled like any other transaction data.",
@@ -127,6 +130,7 @@ export const PRIVACY_SECTIONS = {
       title: "Recipients",
       paragraphs: [
         "Supabase (PostgreSQL and authentication) is the technical provider hosting the database. The website is published through Cloudflare (ducatapp.com). Desktop installers and updates are distributed through GitHub Releases: when you download the app or check for updates, GitHub receives your IP address and the technical details of the request. We do not sell or share data with advertisers or data brokers.",
+        "If you choose to sign in with Google or Apple, that provider handles authentication, knows that you are signing in to {{app}} and receives the technical details of the request, such as your IP address, which it processes under its own privacy policy. We do not send it your transactions, budgets or other financial data as part of sign-in. Using Google or Apple is optional.",
         "If the installation configures an error-reporting endpoint, only technical data about the error is sent (message, app version, page), never transaction contents.",
       ],
     },
