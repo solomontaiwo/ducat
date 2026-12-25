@@ -1,5 +1,5 @@
 import PropTypes from "prop-types";
-import { FiMail, FiSmartphone } from "react-icons/fi";
+import { FiMail, FiSettings } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../../context/AuthProvider";
 import { useTransactionActions } from "../../context/UnifiedTransactionProvider";
@@ -9,7 +9,7 @@ import { cn } from "../../lib/utils.js";
 /**
  * Mobile-only shortcut to profile and settings, sitting at the right end of a
  * page header (desktop keeps it at the bottom of the sidebar). The local mode
- * has a profile too, marked with a device instead of an initial. Without
+ * has no name to take an initial from, so it shows a gear. Without
  * either, it leads to sign-up or to the confirmation page.
  */
 const HeaderProfileButton = ({ className }) => {
@@ -28,7 +28,7 @@ const HeaderProfileButton = ({ className }) => {
         data-testid="header-profile"
         className={cn(base, "bg-accent text-accent-foreground hover:brightness-95", className)}
       >
-        <FiSmartphone className="h-[18px] w-[18px]" aria-hidden="true" />
+        <FiSettings className="h-[18px] w-[18px]" aria-hidden="true" />
       </Link>
     );
   }

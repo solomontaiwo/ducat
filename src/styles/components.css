@@ -532,6 +532,16 @@
   .app-sidebar > :not(.flex-1) {
     flex-shrink: 0;
   }
+  /* When the window is too short, the sections scroll and Profile stays in view below them. */
+  .app-sidebar > nav:not(.flex-1) {
+    flex-shrink: 1;
+    min-height: 8rem;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .app-sidebar > nav > * {
+    flex-shrink: 0;
+  }
   @media (min-width: 768px) {
     .app-main {
       padding-top: max(2rem, calc(env(safe-area-inset-top) + 1rem));

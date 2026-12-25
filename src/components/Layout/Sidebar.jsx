@@ -2,7 +2,7 @@ import PropTypes from "prop-types";
 import { Link, useLocation, useNavigate } from "../../router/RouterProvider";
 import { useAuth } from "../../context/AuthProvider";
 import { useUnifiedTransactions } from "../../context/UnifiedTransactionProvider";
-import { FiBarChart2, FiCreditCard, FiFlag, FiHome, FiList, FiLogOut, FiPlus, FiRefreshCw, FiRepeat, FiSmartphone, FiStar, FiTarget, FiUserPlus } from "react-icons/fi";
+import { FiBarChart2, FiCreditCard, FiFlag, FiHome, FiList, FiLogOut, FiPlus, FiRefreshCw, FiRepeat, FiSettings, FiStar, FiTarget, FiUserPlus } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui/button";
 import { cn } from "../../lib/utils.js";
@@ -39,7 +39,7 @@ const Sidebar = ({ onAdd, onQuickActions, addDisabled = false }) => {
     if (await logout()) navigate("/");
   };
 
-  const displayName = isLocal ? t("local.profileName") : profileName || currentUser?.email || "";
+  const displayName = profileName || currentUser?.email || "";
   const accountLabel = t(currentUser?.pending ? "local.confirmEmail" : "local.createAccount");
 
   return (
@@ -162,11 +162,17 @@ const Sidebar = ({ onAdd, onQuickActions, addDisabled = false }) => {
             )}
           >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent font-display text-sm font-bold text-accent-foreground">
-              {isLocal ? <FiSmartphone className="h-4 w-4" aria-hidden="true" /> : (displayName || "?").charAt(0).toUpperCase()}
+              {isLocal ? <FiSettings className="h-4 w-4" aria-hidden="true" /> : (displayName || "?").charAt(0).toUpperCase()}
             </span>
             <span className="sidebar-label flex min-w-0 flex-col">
-              <span className="text-sm font-bold leading-tight [overflow-wrap:anywhere]">{displayName}</span>
-              <span className="text-xs font-medium leading-tight text-muted-foreground">{t("navbar.profileAndSettings")}</span>
+              {isLocal ? (
+                <span className="text-sm font-bold leading-tight">{t("navbar.profileAndSettings")}</span>
+              ) : (
+                <>
+                  <span className="text-sm font-bold leading-tight [overflow-wrap:anywhere]">{displayName}</span>
+                  <span className="text-xs font-medium leading-tight text-muted-foreground">{t("navbar.profileAndSettings")}</span>
+                </>
+              )}
             </span>
           </Link>
           {!isLocal && <button

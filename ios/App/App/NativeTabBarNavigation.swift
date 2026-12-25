@@ -201,7 +201,7 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         profileButton.accessibilityTraits = selected ? [.button, .selected] : .button
     }
 
-    /// The same circle as the web header's: initial, device (local mode) or
+    /// The same circle as the web header's: initial, gear (local mode) or
     /// envelope (email to confirm). Ringed while the profile page is open.
     private func avatarImage(selected: Bool) -> UIImage {
         let side: CGFloat = 36
@@ -231,7 +231,7 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
                 let size = initial.size(withAttributes: attributes)
                 initial.draw(at: CGPoint(x: (side - size.width) / 2, y: (side - size.height) / 2), withAttributes: attributes)
             } else {
-                let symbol = profileMode == "account" ? "iphone" : "envelope"
+                let symbol = profileMode == "account" ? "gearshape" : "envelope"
                 let glyph = UIImage(systemName: symbol, withConfiguration: UIImage.SymbolConfiguration(pointSize: 17, weight: .semibold))?
                     .withTintColor(ink, renderingMode: .alwaysOriginal)
                 if let glyph {
