@@ -56,7 +56,8 @@ export default {
     {
       title: "Säkerhet",
       paragraphs: [
-        "Trafiken krypteras med HTTPS. Databasen tillämpar åtkomstregler per rad: varje konto kan bara läsa och ändra sina egna uppgifter. Lösenord hanteras av Supabase och är aldrig synliga för appen.",
+        "Trafiken krypteras med HTTPS. Databasen tillämpar åtkomstregler per rad: varje konto kan bara läsa och ändra sina egna uppgifter.",
+        "Supabase Auth hanterar inloggning med lösenord. Om du aktiverar snabbinloggning i iOS sparar appen din e-postadress och ditt lösenord i nyckelringen enbart på den här enheten. För att logga in dig hämtar appen uppgifterna när du har bekräftat din identitet med Face ID, Touch ID eller enhetens lösenkod. Du kan också välja att spara dem i Lösenord i iOS.",
         "Om du aktiverar det krypterade arkivet krypteras transaktioner, återkommande poster, budgetar och ekonomiska inställningar på din enhet innan de synkroniseras. Supabase behåller kopplingen till ditt konto, men administratörer kan inte läsa det krypterade arkivets innehåll. Tidigare tekniska kopior från före migreringen följer leverantörens lagringstider.",
         "För arkivets återställningsalternativ sparar Supabase också listan över enheter med åtkomst, med en krypterad beskrivning och tidpunkten för den senaste upplåsningen, samt de återställningsnycklar (passkeys) du lägger till: passkeyns ID, dess domän, en krypterad beskrivning och arkivnyckeln krypterad med passkeyn. Utan passkeyn eller återställningskoden går det inte att läsa arkivet med dessa uppgifter.",
       ],

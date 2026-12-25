@@ -56,7 +56,8 @@ export default {
     {
       title: "Bezpieczeństwo",
       paragraphs: [
-        "Ruch jest szyfrowany protokołem HTTPS. Baza danych stosuje reguły dostępu na poziomie wiersza: każde konto może odczytywać i zmieniać tylko własne dane. Hasłami zarządza Supabase i nigdy nie są one widoczne dla aplikacji.",
+        "Ruch jest szyfrowany protokołem HTTPS. Baza danych stosuje reguły dostępu na poziomie wiersza: każde konto może odczytywać i zmieniać tylko własne dane.",
+        "Supabase Auth obsługuje uwierzytelnianie za pomocą hasła. Jeśli włączysz szybkie logowanie w systemie iOS, aplikacja zapisze Twój adres e-mail i hasło w pęku kluczy wyłącznie na tym urządzeniu. Aby Cię zalogować, aplikacja pobiera te dane po potwierdzeniu tożsamości za pomocą Face ID, Touch ID lub kodu urządzenia. Możesz też zapisać je w aplikacji Hasła w systemie iOS.",
         "Jeśli włączysz zaszyfrowane archiwum, transakcje, pozycje cykliczne, budżety i preferencje finansowe są szyfrowane na Twoim urządzeniu przed synchronizacją. Supabase przechowuje powiązanie z Twoim kontem, ale administratorzy nie mogą odczytać zawartości zaszyfrowanego archiwum. Wcześniejsze kopie techniczne sprzed migracji podlegają okresom przechowywania dostawcy.",
         "Na potrzeby opcji odzyskiwania archiwum Supabase przechowuje także listę urządzeń z dostępem, z zaszyfrowanym opisem i czasem ostatniego odblokowania, oraz dodane przez Ciebie klucze dostępu (passkeys) do odzyskiwania: identyfikator klucza, jego domenę, zaszyfrowany opis i klucz archiwum zaszyfrowany tym kluczem dostępu. Bez klucza dostępu lub kodu odzyskiwania tych danych nie da się wykorzystać do odczytania archiwum.",
       ],

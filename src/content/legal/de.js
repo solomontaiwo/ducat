@@ -56,7 +56,8 @@ export default {
     {
       title: "Sicherheit",
       paragraphs: [
-        "Der Datenverkehr ist per HTTPS verschlüsselt. Die Datenbank wendet Zugriffsregeln auf Zeilenebene an: Jedes Konto kann nur seine eigenen Daten lesen und ändern. Passwörter werden von Supabase verwaltet und sind für die App nie sichtbar.",
+        "Der Datenverkehr ist per HTTPS verschlüsselt. Die Datenbank wendet Zugriffsregeln auf Zeilenebene an: Jedes Konto kann nur seine eigenen Daten lesen und ändern.",
+        "Supabase Auth übernimmt die Anmeldung mit Passwort. Wenn du die Schnellanmeldung unter iOS aktivierst, speichert die App deine E-Mail-Adresse und dein Passwort nur im Schlüsselbund dieses Geräts. Zur Anmeldung ruft die App diese Daten ab, nachdem du deine Identität mit Face ID, Touch ID oder dem Gerätecode bestätigt hast. Du kannst sie zusätzlich in „Passwörter“ unter iOS speichern.",
         "Wenn du das verschlüsselte Archiv aktivierst, werden Buchungen, Daueraufträge, Budgets und finanzielle Einstellungen auf deinem Gerät verschlüsselt, bevor sie synchronisiert werden. Supabase speichert die Zuordnung zu deinem Konto, aber Administratoren können den Inhalt des verschlüsselten Archivs nicht lesen. Frühere technische Kopien aus der Zeit vor der Migration unterliegen den Aufbewahrungsfristen des Anbieters.",
         "Für die Wiederherstellungsoptionen des Archivs speichert Supabase außerdem die Liste der Geräte mit Zugriff, mit einer verschlüsselten Beschreibung und dem Zeitpunkt der letzten Entsperrung, sowie die Wiederherstellungs-Passkeys, die du hinzufügst: die Passkey-ID, ihre Domain, eine verschlüsselte Beschreibung und den mit dem Passkey verschlüsselten Archivschlüssel. Ohne den Passkey oder den Wiederherstellungscode lässt sich das Archiv mit diesen Daten nicht lesen.",
       ],

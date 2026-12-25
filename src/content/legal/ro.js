@@ -56,7 +56,8 @@ export default {
     {
       title: "Securitate",
       paragraphs: [
-        "Traficul este criptat cu HTTPS. Baza de date aplică reguli de acces la nivel de rând: fiecare cont poate citi și modifica doar propriile date. Parolele sunt gestionate de Supabase și nu sunt niciodată vizibile pentru aplicație.",
+        "Traficul este criptat cu HTTPS. Baza de date aplică reguli de acces la nivel de rând: fiecare cont poate citi și modifica doar propriile date.",
+        "Supabase Auth gestionează autentificarea prin parolă. Dacă activezi conectarea rapidă pe iOS, aplicația salvează adresa ta de e-mail și parola în portchei doar pe acest dispozitiv. Pentru a te conecta, aplicația preia aceste date după ce îți confirmi identitatea cu Face ID, Touch ID sau codul de acces al dispozitivului. Poți alege să le salvezi și în aplicația Parole din iOS.",
         "Dacă activezi arhiva criptată, tranzacțiile, elementele recurente, bugetele și preferințele financiare sunt criptate pe dispozitivul tău înainte de sincronizare. Supabase păstrează asocierea cu contul tău, dar administratorii nu pot citi conținutul arhivei criptate. Copiile tehnice anterioare migrării respectă termenele de păstrare ale furnizorului.",
         "Pentru opțiunile de recuperare a arhivei, Supabase păstrează și lista dispozitivelor cu acces, cu o descriere criptată și momentul ultimei deblocări, precum și cheile de acces (passkeys) de recuperare pe care le adaugi: identificatorul cheii de acces, domeniul, o descriere criptată și cheia arhivei criptată cu cheia de acces. Fără cheia de acces sau codul de recuperare, aceste date nu permit citirea arhivei.",
       ],
