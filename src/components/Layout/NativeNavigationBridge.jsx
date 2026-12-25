@@ -10,7 +10,7 @@ import { closeTopDialog, getTopDialogAction, useAnyDialogOpen, useTopDialogActio
  * iPhone Duo) in sync with the web app. Loaded only in the iOS build; renders
  * nothing.
  */
-const NativeNavigationBridge = ({ onAvailabilityChange, visible, layout, path, addEnabled, profilePath, onNavigate, onAdd, onQuickActions }) => {
+const NativeNavigationBridge = ({ onAvailabilityChange, visible, layout, path, addEnabled, profilePath, profileInitial, onNavigate, onAdd, onQuickActions }) => {
   const { t } = useTranslation();
   // The native tab bar steps aside while any dialog or sheet is open.
   // Keeping this subscription here avoids re-rendering AppLayout on dialog transitions.
@@ -22,8 +22,7 @@ const NativeNavigationBridge = ({ onAvailabilityChange, visible, layout, path, a
   callbacks.current = { onAvailabilityChange, onNavigate, onAdd, onQuickActions, path, profilePath };
 
   useEffect(() => subscribeNativeNavigation({
-    onAvailability: (value, profileNavigation, verticalBar, planningNavigation) =>
-      callbacks.current.onAvailabilityChange(value, profileNavigation, verticalBar, planningNavigation),
+    onAvailability: (...state) => callbacks.current.onAvailabilityChange(...state),
     onSelect: (target) => {
       if (!isNativeTabPath(target)) return;
       if (target === callbacks.current.path) {
@@ -64,6 +63,7 @@ const NativeNavigationBridge = ({ onAvailabilityChange, visible, layout, path, a
       layout,
       path,
       addEnabled,
+      ...(profileInitial && { profileInitial }),
       profileMode: profilePath === "/profile" ? "account" : profilePath === "/verify-email" ? "verifyEmail" : "register",
       labels: {
         dashboard: t("navbar.dashboard"),
@@ -86,7 +86,7 @@ const NativeNavigationBridge = ({ onAvailabilityChange, visible, layout, path, a
     };
     lastStateRef.current = state;
     updateNativeNavigation(state);
-  }, [effectiveVisible, anyDialogOpen, dialogAction, layout, path, addEnabled, profilePath, t]);
+  }, [effectiveVisible, anyDialogOpen, dialogAction, layout, path, addEnabled, profilePath, profileInitial, t]);
 
   return null;
 };
@@ -98,6 +98,7 @@ NativeNavigationBridge.propTypes = {
   path: PropTypes.string.isRequired,
   addEnabled: PropTypes.bool.isRequired,
   profilePath: PropTypes.oneOf(["/profile", "/verify-email", "/register"]).isRequired,
+  profileInitial: PropTypes.string,
   onNavigate: PropTypes.func.isRequired,
   onAdd: PropTypes.func.isRequired,
   onQuickActions: PropTypes.func,

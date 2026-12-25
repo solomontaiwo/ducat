@@ -51,7 +51,7 @@ const isEditableTarget = (el) => Boolean(el && (el.isContentEditable || ["INPUT"
 const AppLayout = ({ children }) => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { currentUser } = useAuth();
+  const { currentUser, profileName } = useAuth();
   const { isLocal, ownerId, pendingOfflineCount = 0 } = useTransactionActions();
   const { error: planningError, retry: retryPlanning } = usePlanning();
   const { locked, toggleHideAmounts } = usePrivacy();
@@ -74,7 +74,8 @@ const AppLayout = ({ children }) => {
   const [nativeProfileNavigation, setNativeProfileNavigation] = useState(false);
   const [nativeVerticalBar, setNativeVerticalBar] = useState(false);
   const [nativePlanningNavigation, setNativePlanningNavigation] = useState(false);
-  const handleNativeAvailability = useCallback((available, profileNavigation, verticalBar, planningNavigation) => {
+  const [nativeProfileButton, setNativeProfileButton] = useState(false);
+  const handleNativeAvailability = useCallback((available, profileNavigation, verticalBar, planningNavigation, profileButton) => {
     const active = Boolean(available);
     const hasProfile = active && Boolean(profileNavigation);
     const hasVertical = active && Boolean(verticalBar !== undefined ? verticalBar : profileNavigation);
@@ -83,6 +84,7 @@ const AppLayout = ({ children }) => {
     setNativeProfileNavigation(hasProfile);
     setNativeVerticalBar(hasVertical);
     setNativePlanningNavigation(hasPlanning);
+    setNativeProfileButton(active && Boolean(profileButton));
   }, []);
   const isPublicRoute = PUBLIC_ROUTES.includes(location.pathname);
   const showNavigation = !isPublicRoute && (currentUser || isLocal);
@@ -91,6 +93,7 @@ const AppLayout = ({ children }) => {
   const activeNativeProfileNavigation = showNavigation && nativeProfileNavigation;
   const activeNativeVerticalBar = showNavigation && nativeVerticalBar;
   const activeNativePlanningNavigation = showNavigation && nativePlanningNavigation;
+  const activeNativeProfileButton = showNavigation && nativeProfileButton;
   useEffect(() => {
     const root = document.documentElement;
     if (nativeModalClose) root.dataset.nativeModalClose = "true";
@@ -305,6 +308,7 @@ const AppLayout = ({ children }) => {
         data-native-profile-navigation={activeNativeProfileNavigation ? "true" : undefined}
         data-native-vertical-bar={activeNativeVerticalBar ? "true" : undefined}
         data-native-planning-navigation={activeNativePlanningNavigation ? "true" : undefined}
+        data-native-profile-button={activeNativeProfileButton ? "true" : undefined}
         style={{ "--mobile-nav-height": `${showWebBottomNav ? BOTTOM_NAV_HEIGHT_PX : 0}px` }}
       >
         {showNavigation && <div className="top-scroll-fade" aria-hidden="true" />}
@@ -390,6 +394,7 @@ const AppLayout = ({ children }) => {
               path={location.pathname}
               addEnabled={!addDisabled}
               profilePath={isLocal || verifiedAccount ? "/profile" : currentUser ? "/verify-email" : "/register"}
+              profileInitial={verifiedAccount ? (profileName || currentUser.email)?.charAt(0).toUpperCase() : undefined}
               onNavigate={navigate}
               onAdd={openAddTransaction}
               onQuickActions={openQuickActions}

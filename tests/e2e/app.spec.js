@@ -1017,6 +1017,59 @@ for (const [name, viewport] of [
   }
 }
 
+// The cycle card picks its layout from the height of the margin: that choice
+// must not change the height, or the card flips between layouts forever.
+test("iPhone Duo inner screen: the cycle card settles at every height", async ({ browser }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium", "Sets its own viewport: one project is enough");
+  const { context, page } = await openDuoDemo(browser, { width: 951, height: 600 }, [
+    { id: "duo-salary", type: "income", amountMinor: 200000, description: "Stipendio", category: "stipendio" },
+    { id: "duo-rent", type: "expense", amountMinor: 41000, description: "Mutuo", category: "casa" },
+  ]);
+  await page.goto("dashboard");
+  await expect(page.getByTestId("plan-margin")).toBeVisible();
+  const moving = [];
+  for (let height = 580; height <= 680; height += 4) {
+    await page.setViewportSize({ width: 951, height });
+    const moves = await page.evaluate(async () => {
+      const frame = () => new Promise(requestAnimationFrame);
+      const top = () => Math.round(document.querySelector("[data-testid='plan-margin']").getBoundingClientRect().top);
+      for (let index = 0; index < 10; index += 1) await frame();
+      let last = top();
+      let count = 0;
+      for (let index = 0; index < 10; index += 1) {
+        await frame();
+        if (top() !== last) count += 1;
+        last = top();
+      }
+      return count;
+    });
+    if (moves > 1) moving.push(height);
+  }
+  expect(moving).toEqual([]);
+  await context.close();
+});
+
+// The narrow sidebar keeps Profile and settings in view, however short the window.
+test("the narrow sidebar always shows profile and settings", async ({ browser }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium", "Sets its own viewport: one project is enough");
+  const { context, page } = await openDuoDemo(browser, { width: 951, height: 669 }, duoSpending);
+  await page.goto("dashboard");
+  const sidebar = page.locator(".app-sidebar");
+  const profile = sidebar.locator('a[href$="/profile"]');
+  await expect(profile).toBeVisible();
+  for (const height of [669, 560, 480]) {
+    await page.setViewportSize({ width: 951, height });
+    const [bar, link] = await Promise.all([sidebar.boundingBox(), profile.boundingBox()]);
+    expect(link.y + link.height).toBeLessThanOrEqual(bar.y + bar.height);
+  }
+  await page.setViewportSize({ width: 951, height: 669 });
+  // On the iPhone Duo inner screen no section needs scrolling either.
+  expect(await sidebar.locator("nav").evaluate((nav) => nav.scrollHeight - nav.clientHeight)).toBeLessThanOrEqual(1);
+  await profile.click();
+  await expect(page).toHaveURL(/\/profile$/);
+  await context.close();
+});
+
 // iPhone Duo inner screen: every onboarding step is one screen, with nothing
 // to scroll (the outer screen has its own test below).
 for (const [name, viewport] of [

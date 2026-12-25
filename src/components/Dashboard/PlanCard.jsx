@@ -108,7 +108,8 @@ const PlanCard = ({ balance, startDate, endDate, projection, expenseTrend = [] }
           </div>
         )}
         <div className={cn("flex flex-col", roomyMargin ? "plan-margin-roomy" : "mt-auto")}>
-        <div ref={marginRef} className={cn("flex flex-col", roomyMargin ? "gap-3 pt-3" : "gap-2 pt-2", (showChart || shown.length > 0) && "border-t border-border")}>
+        {/* Its height decides `roomyMargin`, so it must not depend on it: the card would flip between the two layouts forever. */}
+        <div ref={marginRef} className={cn("flex flex-col gap-2 pt-2", (showChart || shown.length > 0) && "border-t border-border")}>
           <div>
             <p className="text-sm font-semibold text-muted-foreground">{t("plan.margin")}</p>
             {spendable > 0 ? (

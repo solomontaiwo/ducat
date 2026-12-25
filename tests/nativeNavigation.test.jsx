@@ -73,7 +73,7 @@ describe("native navigation bridge", () => {
     const { subscribeNativeNavigation, updateNativeNavigation } = await loadModule();
     const handlers = { onAvailability: vi.fn(), onSelect: vi.fn(), onAdd: vi.fn(), onQuickActions: vi.fn(), onProfile: vi.fn(), onModalClose: vi.fn(), onReceipt: vi.fn() };
     const unsubscribe = subscribeNativeNavigation(handlers);
-    await waitFor(() => expect(handlers.onAvailability).toHaveBeenCalledWith(true, true, true, false));
+    await waitFor(() => expect(handlers.onAvailability).toHaveBeenCalledWith(true, true, true, false, false));
     expect(mocks.registerPlugin).toHaveBeenCalledWith("NativeNavigation");
 
     mocks.plugin.listeners.tabSelected({ path: "/analytics" });
@@ -89,7 +89,7 @@ describe("native navigation bridge", () => {
     expect(handlers.onProfile).toHaveBeenCalledTimes(1);
     expect(handlers.onModalClose).toHaveBeenCalledTimes(1);
     expect(handlers.onReceipt).toHaveBeenCalledWith("camera");
-    expect(handlers.onAvailability).toHaveBeenLastCalledWith(false, false, false, false);
+    expect(handlers.onAvailability).toHaveBeenLastCalledWith(false, false, false, false, false);
 
     await updateNativeNavigation({ visible: true, path: "/dashboard" });
     expect(mocks.plugin.update).toHaveBeenCalledWith({ visible: true, path: "/dashboard" });
@@ -210,6 +210,17 @@ describe("app layout with the native tab bar", () => {
     act(() => mocks.native.subscribe.onAvailability(true, false));
     expect(screen.queryByTestId("web-tab-bar")).toBeNull();
     expect(container.querySelector('[data-native-profile-navigation="true"]')).toBeNull();
+  });
+
+  it("drops the header avatar only while the native bar shows its own", async () => {
+    mocks.user = { uid: "u1", emailVerified: true, email: "ada@example.com" };
+    const { container } = await renderLayout();
+    act(() => mocks.native.subscribe.onAvailability(true, false, true, true, true));
+    expect(container.querySelector('[data-native-profile-button="true"]')).toBeInTheDocument();
+    expect(mocks.native.update).toHaveBeenLastCalledWith(expect.objectContaining({ profileInitial: "A" }));
+    // No room left above the tabs: the header takes over again.
+    act(() => mocks.native.subscribe.onAvailability(true, false, true, true, false));
+    expect(container.querySelector('[data-native-profile-button="true"]')).toBeNull();
   });
 
   it("navigates from native tabs and opens the new-transaction form", async () => {

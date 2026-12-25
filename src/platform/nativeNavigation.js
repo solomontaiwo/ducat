@@ -4,7 +4,8 @@
  * On iPhone with iOS 27+, a native Liquid Glass tab bar replaces the web
  * bottom navigation; on the iPhone Duo outer screen (iOS 27.1+) it sits in the
  * vertical bar beside the status bar, with Profile as a tab
- * (`profileNavigation`). Everywhere else — older iOS, iPad, web and desktop,
+ * (`profileNavigation`). On the Duo inner screen it is a floating avatar above
+ * the vertical bar's tabs while there is room for it (`profileButton`). Everywhere else — older iOS, iPad, web and desktop,
  * or an older app build without the plugin — `available` stays false and the
  * web navigation stays.
  */
@@ -37,12 +38,12 @@ export const subscribeNativeNavigation = ({ onAvailability, onSelect, onAdd, onQ
       if (active) handles.push(handle);
       else handle.remove();
     };
-    const emitAvailability = ({ available, profileNavigation, verticalBar, planningNavigation } = {}) => {
+    const emitAvailability = ({ available, profileNavigation, verticalBar, planningNavigation, profileButton } = {}) => {
       const isAvailable = Boolean(available);
       const hasProfile = Boolean(profileNavigation);
       const hasVerticalBar = verticalBar !== undefined ? Boolean(verticalBar) : hasProfile;
       const hasPlanning = Boolean(planningNavigation);
-      onAvailability(isAvailable, hasProfile, hasVerticalBar, hasPlanning);
+      onAvailability(isAvailable, hasProfile, hasVerticalBar, hasPlanning, Boolean(profileButton));
     };
     await Promise.all([
       listen("stateChanged", emitAvailability),

@@ -12,8 +12,10 @@ import Capacitor
 /// - iPhone Duo inner screen (669×951 portrait / 951×669 landscape): 4 app
 ///   sections (Overview, Transactions, Insights, Plan) + prominent "+" (= 5
 ///   total slots, fitting cleanly alongside 2 Live Activities with no More tab)
-///   in the vertical bar (landscape) or bottom bar (portrait), with Profile
-///   staying in the page header in both orientations.
+///   in the vertical bar (landscape) or bottom bar (portrait). Profile is not
+///   a tab: with the vertical bar it is a floating avatar above the tabs, when
+///   the column has room for it (Live Activities take some); otherwise, and
+///   with the bottom bar, it stays in the page header.
 /// Everywhere else (older iOS, iPad, Mac, the web and desktop builds) the web
 /// app keeps its own navigation.
 @available(iOS 27.0, *)
@@ -168,9 +170,111 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         return configuration
     }
 
+    /// Profile on the inner screen's vertical bar: a floating avatar above the
+    /// tabs rather than a tab, so it takes none of the bar's slots.
+    private lazy var profileButton: UIButton = {
+        let button = UIButton(configuration: .glass(), primaryAction: UIAction { _ in
+            NativeNavigationPlugin.emit("profileRequested", [:])
+        })
+        button.showsLargeContentViewer = true
+        button.isHidden = true
+        button.alpha = 0
+        return button
+    }()
+    /// The account's initial, nil in the local mode.
+    private var profileInitial: String?
+    private var profileMode = "account"
+    /// Whether the column has room for `profileButton`. It keeps its value while
+    /// the bar steps aside for a sheet or the keyboard, so the web header does
+    /// not bring its own avatar back in the meantime.
+    private var profileButtonFits = false
+
+    private func updateProfileButton() {
+        let selected = profileMode == "account" && currentPath == Self.profilePath
+        var configuration = UIButton.Configuration.glass()
+        configuration.cornerStyle = .capsule
+        configuration.contentInsets = .zero
+        configuration.image = avatarImage(selected: selected)
+        profileButton.configuration = configuration
+        profileButton.accessibilityLabel = tabTitles[Self.profileIdentifier] ?? "Profile and settings"
+        profileButton.largeContentTitle = profileButton.accessibilityLabel
+        profileButton.accessibilityTraits = selected ? [.button, .selected] : .button
+    }
+
+    /// The same circle as the web header's: initial, gear (local mode) or
+    /// envelope (email to confirm). Ringed while the profile page is open.
+    private func avatarImage(selected: Bool) -> UIImage {
+        let side: CGFloat = 36
+        let dark = traitCollection.userInterfaceStyle == .dark
+        // `--accent` and `--accent-foreground` in tokens.css.
+        let fill = dark
+            ? UIColor(red: 0.090, green: 0.147, blue: 0.270, alpha: 1)
+            : UIColor(red: 0.924, green: 0.947, blue: 0.996, alpha: 1)
+        let ink = dark
+            ? UIColor(red: 0.580, green: 0.733, blue: 0.980, alpha: 1)
+            : UIColor(red: 0.096, green: 0.258, blue: 0.704, alpha: 1)
+        let tint = Self.tint.resolvedColor(with: traitCollection)
+        return UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { _ in
+            let circle = CGRect(x: 0, y: 0, width: side, height: side)
+            fill.setFill()
+            UIBezierPath(ovalIn: circle).fill()
+            if selected {
+                tint.setStroke()
+                let ring = UIBezierPath(ovalIn: circle.insetBy(dx: 1, dy: 1))
+                ring.lineWidth = 2
+                ring.stroke()
+            }
+            if profileMode == "account", let initial = profileInitial {
+                let attributes: [NSAttributedString.Key: Any] = [
+                    .font: UIFont.systemFont(ofSize: 16, weight: .bold), .foregroundColor: ink,
+                ]
+                let size = initial.size(withAttributes: attributes)
+                initial.draw(at: CGPoint(x: (side - size.width) / 2, y: (side - size.height) / 2), withAttributes: attributes)
+            } else {
+                let symbol = profileMode == "account" ? "gearshape" : "envelope"
+                let glyph = UIImage(systemName: symbol, withConfiguration: UIImage.SymbolConfiguration(pointSize: 17, weight: .semibold))?
+                    .withTintColor(ink, renderingMode: .alwaysOriginal)
+                if let glyph {
+                    glyph.draw(at: CGPoint(x: (side - glyph.size.width) / 2, y: (side - glyph.size.height) / 2))
+                }
+            }
+        }.withRenderingMode(.alwaysOriginal)
+    }
+
+    /// Directly above the tabs, at the close button's size or a smaller one, or
+    /// nil when the status bar and Live Activities leave no room for either.
+    private func profileButtonFrame(in column: CGRect, barTop: CGFloat) -> CGRect? {
+        let spacing = Self.verticalBarButtonSpacing
+        let bottom = barTop - spacing
+        let room = bottom - statusBarBottom(inColumn: column) - spacing
+        guard let size = [Self.modalCloseButtonSize, Self.verticalBarButtonSize].first(where: { $0 <= room }) else { return nil }
+        let centerX = verticalBarCenterX(in: column)
+        return CGRect(x: centerX - size / 2, y: bottom - size, width: size, height: size)
+    }
+
+    private func layoutProfileButton(in column: CGRect?, animated: Bool) {
+        var frame: CGRect?
+        var fits = profileButtonFits
+        if let column, supportsAllSections, !webUsesSidebar {
+            // Measured only with the tabs at rest on screen.
+            if barTargetVisible, !isTabBarHidden, !modalOpen, keyboardFrameInView == nil,
+               let barTop = topOfBarControls(in: column) {
+                frame = profileButtonFrame(in: column, barTop: barTop)
+                fits = frame != nil
+            }
+        } else {
+            fits = false
+        }
+        applyFloatingButton(profileButton, frame: frame, animated: animated)
+        if fits != profileButtonFits {
+            profileButtonFits = fits
+            publishAvailability()
+        }
+    }
+
     /// The column's floating buttons, which are not part of the tab bar chrome.
     private func isFloatingButton(_ view: UIView) -> Bool {
-        view === keyboardDismissButton || view === modalCloseButton || view === receiptButton
+        view === keyboardDismissButton || view === modalCloseButton || view === receiptButton || view === profileButton
     }
 
     private static let verticalBarButtonSize: CGFloat = 44
@@ -245,6 +349,10 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         view.addSubview(keyboardDismissButton)
         view.addSubview(modalCloseButton)
         view.addSubview(receiptButton)
+        view.addSubview(profileButton)
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (controller: NativeTabBarController, _) in
+            controller.updateProfileButton()
+        }
         observeKeyboard()
         if #available(iOS 27.1, *) {
             registerForTraitChanges(UITraitCollection.systemTraitsAffectingVerticalBarEdge) { (controller: NativeTabBarController, _) in
@@ -324,7 +432,7 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
     /// Applies the state sent by the web app: whether its navigation is showing
     /// (signed in or in local mode, no modal open), whether a modal is open, the current
     /// page, whether a movement can be added, and the translated labels.
-    func apply(visible: Bool, modalOpen: Bool, path: String?, addEnabled: Bool, sidebar: Bool, profileMode: String, receipt: ReceiptAction?, labels: [String: String]) {
+    func apply(visible: Bool, modalOpen: Bool, path: String?, addEnabled: Bool, sidebar: Bool, profileMode: String, profileInitial: String?, receipt: ReceiptAction?, labels: [String: String]) {
         var titlesChanged = false
         for identifier in Self.allDestinations.map(\.identifier) + [Self.profileIdentifier, Self.addIdentifier] {
             if let label = labels[identifier], !label.isEmpty, tabTitles[identifier] != label {
@@ -354,10 +462,17 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         profileIsDestination = profileMode == "account"
         self.modalOpen = modalOpen
         self.receipt = receipt
+        self.profileMode = profileMode
+        self.profileInitial = profileInitial
         updateReceiptButton(labels: labels)
+        updateProfileButton()
         webWantsBar = visible
         webUsesSidebar = sidebar
         refreshVisibility(forceTabRebuild: symbolChanged || titlesChanged)
+        // A tab list just rebuilt lays out after this pass: measure it again.
+        DispatchQueue.main.async { [weak self] in
+            self?.layoutVerticalBarButtons(animated: true)
+        }
     }
 
     /// Tapping the button opens a menu when the receipt can come from both the
@@ -400,11 +515,16 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
         let show = replacesWebNavigation && webWantsBar && !webUsesSidebar
         setBarVisible(show, animated: viewIfLoaded?.window != nil)
         layoutVerticalBarButtons(animated: viewIfLoaded?.window != nil)
+        publishAvailability()
+    }
+
+    private func publishAvailability() {
         NativeNavigationPlugin.updateAvailability(
             replacesWebNavigation,
             profileNavigation: showsProfileTab,
             verticalBar: hasVerticalBar,
-            planningNavigation: showsPlanTab
+            planningNavigation: showsPlanTab,
+            profileButton: profileButtonFits
         )
     }
 
@@ -821,6 +941,7 @@ final class NativeTabBarController: UITabBarController, UITabBarControllerDelega
             closeFrame.flatMap { receiptButtonFrame(in: column, above: $0, typing: keyboardFrame != nil) }
         }
         applyFloatingButton(receiptButton, frame: receiptFrame, animated: animated)
+        layoutProfileButton(in: column, animated: animated)
     }
 
     private func isVerticalBarOnRight() -> Bool {
@@ -1015,7 +1136,7 @@ struct ReceiptAction {
 /// Bridge between the native tab bar and the web app.
 ///
 /// JavaScript calls `getState` and `update`; the plugin sends `stateChanged`
-/// (`{ available, profileNavigation }`), `tabSelected` (`{ path }`),
+/// (`{ available, profileNavigation, profileButton, ... }`), `tabSelected` (`{ path }`),
 /// `profileRequested`, `addRequested`, `quickActionsRequested` (long press on
 /// "+"), `modalCloseRequested` and `receiptRequested` (`{ source }`).
 @objc(NativeNavigationPlugin)
@@ -1035,6 +1156,7 @@ public class NativeNavigationPlugin: CAPPlugin, CAPBridgedPlugin {
     private static var profileNavigation = false
     private static var verticalBar = false
     private static var planningNavigation = false
+    private static var profileButton = false
 
     override public func load() {
         Self.sharedInstance = self
@@ -1046,8 +1168,9 @@ public class NativeNavigationPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
-    static func updateAvailability(_ value: Bool, profileNavigation profile: Bool, verticalBar vertical: Bool, planningNavigation planning: Bool) {
-        guard available != value || profileNavigation != profile || verticalBar != vertical || planningNavigation != planning else { return }
+    static func updateAvailability(_ value: Bool, profileNavigation profile: Bool, verticalBar vertical: Bool, planningNavigation planning: Bool, profileButton button: Bool) {
+        guard available != value || profileNavigation != profile || verticalBar != vertical || planningNavigation != planning || profileButton != button else { return }
+        profileButton = button
         available = value
         profileNavigation = profile
         verticalBar = vertical
@@ -1057,6 +1180,7 @@ public class NativeNavigationPlugin: CAPPlugin, CAPBridgedPlugin {
             "profileNavigation": profile,
             "verticalBar": vertical,
             "planningNavigation": planning,
+            "profileButton": button,
         ])
     }
 
@@ -1067,6 +1191,7 @@ public class NativeNavigationPlugin: CAPPlugin, CAPBridgedPlugin {
                 "profileNavigation": Self.profileNavigation,
                 "verticalBar": Self.verticalBar,
                 "planningNavigation": Self.planningNavigation,
+                "profileButton": Self.profileButton,
             ])
         }
     }
@@ -1078,6 +1203,7 @@ public class NativeNavigationPlugin: CAPPlugin, CAPBridgedPlugin {
         let addEnabled = call.getBool("addEnabled") ?? true
         let sidebar = call.getString("layout") == "sidebar"
         let profileMode = call.getString("profileMode") ?? "account"
+        let profileInitial = call.getString("profileInitial")
         let labels = (call.getObject("labels") ?? [:]).compactMapValues { $0 as? String }
         let receipt = call.getObject("receipt").map {
             ReceiptAction(
@@ -1089,7 +1215,7 @@ public class NativeNavigationPlugin: CAPPlugin, CAPBridgedPlugin {
         }
         DispatchQueue.main.async {
             if #available(iOS 27.0, *), let controller = Self.controller as? NativeTabBarController {
-                controller.apply(visible: visible, modalOpen: modalOpen, path: path, addEnabled: addEnabled, sidebar: sidebar, profileMode: profileMode, receipt: receipt, labels: labels)
+                controller.apply(visible: visible, modalOpen: modalOpen, path: path, addEnabled: addEnabled, sidebar: sidebar, profileMode: profileMode, profileInitial: profileInitial, receipt: receipt, labels: labels)
             }
             call.resolve()
         }
