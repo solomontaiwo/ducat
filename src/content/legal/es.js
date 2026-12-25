@@ -56,7 +56,8 @@ export default {
     {
       title: "Seguridad",
       paragraphs: [
-        "El tráfico se cifra con HTTPS. La base de datos aplica reglas de acceso por fila: cada cuenta solo puede ver y modificar sus propios datos. Las contraseñas las gestiona Supabase y la app nunca las ve.",
+        "El tráfico se cifra con HTTPS. La base de datos aplica reglas de acceso por fila: cada cuenta solo puede ver y modificar sus propios datos.",
+        "Supabase Auth gestiona la autenticación con contraseña. Si activas el inicio de sesión rápido en iOS, la app guarda tu correo electrónico y tu contraseña en el llavero de este dispositivo únicamente. Para iniciar sesión, la app recupera estos datos después de que confirmes tu identidad con Face ID, Touch ID o el código del dispositivo. También puedes optar por guardarlos en Contraseñas de iOS.",
         "Si activas el archivo cifrado, los movimientos, los elementos recurrentes, los presupuestos y las preferencias financieras se cifran en tu dispositivo antes de sincronizarse. Supabase conserva la asociación con tu cuenta, pero los administradores no pueden leer el contenido del archivo cifrado. Las copias técnicas anteriores a la migración siguen los plazos de conservación del proveedor.",
         "Para las opciones de recuperación del archivo, Supabase conserva además la lista de dispositivos con acceso, con una descripción cifrada y la fecha del último desbloqueo, y las claves de acceso (passkeys) de recuperación que añadas: el identificador de la passkey, su dominio, una descripción cifrada y la clave del archivo cifrada con la passkey. Sin la passkey o el código de recuperación, estos datos no permiten leer el archivo.",
       ],

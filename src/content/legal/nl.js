@@ -56,7 +56,8 @@ export default {
     {
       title: "Beveiliging",
       paragraphs: [
-        "Het verkeer wordt versleuteld met HTTPS. De database past toegangsregels per rij toe: elk account kan alleen zijn eigen gegevens lezen en wijzigen. Wachtwoorden worden door Supabase beheerd en zijn nooit zichtbaar voor de app.",
+        "Het verkeer wordt versleuteld met HTTPS. De database past toegangsregels per rij toe: elk account kan alleen zijn eigen gegevens lezen en wijzigen.",
+        "Supabase Auth verzorgt de aanmelding met een wachtwoord. Als je snel inloggen op iOS inschakelt, bewaart de app je e-mailadres en wachtwoord alleen in de sleutelhanger van dit apparaat. Om je in te loggen haalt de app deze gegevens op nadat je je identiteit hebt bevestigd met Face ID, Touch ID of de toegangscode van je apparaat. Je kunt ze ook opslaan in Wachtwoorden op iOS.",
         "Als je het versleutelde archief inschakelt, worden transacties, terugkerende regels, budgetten en financiële voorkeuren op je apparaat versleuteld voordat ze worden gesynchroniseerd. Supabase bewaart de koppeling met je account, maar beheerders kunnen de versleutelde inhoud van het archief niet lezen. Eerdere technische kopieën van vóór de migratie volgen de bewaartermijnen van de leverancier.",
         "Voor de herstelopties van het archief bewaart Supabase ook de lijst met apparaten met toegang, met een versleutelde omschrijving en het tijdstip van de laatste ontgrendeling, en de herstelpasskeys die je toevoegt: de passkey-ID, het domein, een versleutelde omschrijving en de met de passkey versleutelde archiefsleutel. Zonder de passkey of de herstelcode kunnen deze gegevens niet worden gebruikt om het archief te lezen.",
       ],

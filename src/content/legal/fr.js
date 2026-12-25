@@ -56,7 +56,8 @@ export default {
     {
       title: "Sécurité",
       paragraphs: [
-        "Le trafic est chiffré avec HTTPS. La base de données applique des règles d’accès par ligne : chaque compte ne peut lire et modifier que ses propres données. Les mots de passe sont gérés par Supabase et ne sont jamais visibles par l’app.",
+        "Le trafic est chiffré avec HTTPS. La base de données applique des règles d’accès par ligne : chaque compte ne peut lire et modifier que ses propres données.",
+        "Supabase Auth gère l’authentification par mot de passe. Si vous activez la connexion rapide sous iOS, l’app enregistre votre adresse e-mail et votre mot de passe dans le trousseau de cet appareil uniquement. Pour vous connecter, l’app récupère ces identifiants après confirmation de votre identité par Face ID, Touch ID ou le code de l’appareil. Vous pouvez aussi choisir de les enregistrer dans Mots de passe sous iOS.",
         "Si vous activez l’archive chiffrée, les opérations, les éléments récurrents, les budgets et les préférences financières sont chiffrés sur votre appareil avant la synchronisation. Supabase conserve l’association avec votre compte, mais les administrateurs ne peuvent pas lire le contenu de l’archive chiffrée. Les copies techniques antérieures à la migration suivent les délais de conservation du fournisseur.",
         "Pour les options de récupération de l’archive, Supabase conserve également la liste des appareils ayant accès, avec une description chiffrée et la date du dernier déverrouillage, ainsi que les clés d’accès (passkeys) de récupération que vous ajoutez : l’identifiant de la passkey, son domaine, une description chiffrée et la clé de l’archive chiffrée avec la passkey. Sans la passkey ou le code de récupération, ces données ne permettent pas de lire l’archive.",
       ],
