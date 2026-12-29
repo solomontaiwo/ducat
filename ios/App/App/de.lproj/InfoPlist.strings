@@ -5,5 +5,6 @@
 /* Face ID permission prompt. */
 "NSFaceIDUsageDescription" = "Verwende Face ID, um deine Kontostände und Buchungen zu schützen und dich schneller bei Ducat anzumelden.";
 "NSCameraUsageDescription" = "Scanne Belege, um eine neue Ausgabe in Ducat vorauszufüllen.";
+"NSPhotoLibraryAddUsageDescription" = "Speichert das Bild deines Geldflusses in deinen Fotos.";
 "NSMicrophoneUsageDescription" = "Diktiere eine Buchung per Sprache, um sie in Ducat vorauszufüllen.";
 "NSSpeechRecognitionUsageDescription" = "Transkribiert dein Diktat, um eine neue Buchung in Ducat vorauszufüllen.";

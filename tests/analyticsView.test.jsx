@@ -92,9 +92,34 @@ describe("TransactionAnalytics", () => {
     expect(range.endDate).toBeInstanceOf(Date);
     expect(screen.getAllByText("Cibo").length).toBeGreaterThan(0);
     expect(screen.getByText("desc-a")).toBeInTheDocument();
+    expect(screen.queryByText("desc-b")).toBeNull();
     fireEvent.click(screen.getByRole("radio", { name: "dashboard.income" }));
     expect(screen.getAllByText("Stipendio").length).toBeGreaterThan(0);
     expect(screen.getByText("desc-b")).toBeInTheDocument();
+  });
+
+  it("shows the cash flow, its detail on tap and the share sheet", async () => {
+    mocks.fetchAll.mockResolvedValue([
+      tx("a", "expense", "cibo", 50000, 1),
+      tx("b", "income", "stipendio", 200000, 1),
+    ]);
+    render(<TransactionAnalytics />);
+    const card = await screen.findByTestId("cash-flow");
+    const detail = within(card).getByTestId("cash-flow-detail");
+    expect(detail).toHaveTextContent("analytics.flow.leftSummary");
+    expect(within(card).getByRole("button", { name: /analytics\.flow\.left.*75%/ })).toBeInTheDocument();
+    const food = within(card).getByRole("button", { name: /^Cibo.*25%/ });
+    fireEvent.click(food);
+    expect(food).toHaveAttribute("aria-pressed", "true");
+    expect(detail).toHaveTextContent("analytics.flow.ofIncome");
+    expect(within(detail).getByRole("button", { name: "analytics.flow.view" })).toBeInTheDocument();
+    fireEvent.click(food);
+    expect(detail).toHaveTextContent("analytics.flow.leftSummary");
+
+    fireEvent.click(within(card).getByRole("button", { name: "analytics.flow.share" }));
+    const sheet = await screen.findByRole("dialog", { name: "analytics.flow.share" });
+    // Amounts are never shared by default.
+    expect(within(sheet).getByRole("switch", { name: "analytics.flow.showAmounts" })).toHaveAttribute("aria-checked", "false");
   });
 
   it("explains a permission error instead of showing stale data", async () => {

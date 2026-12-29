@@ -47,8 +47,9 @@ const budgets = [
   // against the same cap. Raised from 16 kB with the local mode's landing
   // section, its protection code and backup reminder, then from 17 kB with
   // favorites, category rules, savings goals, subscriptions, highlights and
-  // the spending calendar: the longest languages now use roughly 19.3 kB.
-  { label: "language chunk", pattern: /^translation-[^.]+\.js$/, maxGzipBytes: 20_000, all: true },
+  // the spending calendar, then from 20 kB with the cash flow and its shared
+  // image: the longest language now uses roughly 20.2 kB.
+  { label: "language chunk", pattern: /^translation-[^.]+\.js$/, maxGzipBytes: 21_000, all: true },
 ];
 
 // The language chunks must all be there: one per supported language but English.

@@ -84,6 +84,11 @@ export const formatCompactCurrency = (value, language, currency) => {
   );
 };
 
+/** Whole units only, for charts where the cents would be noise. */
+export const formatRoundedCurrency = (value, language, currency) => (
+  formatWith(value, moneyLocale(language), currencyOf(currency), 0)
+);
+
 /** "INR 1,234.50": the ISO code instead of the symbol, for output that cannot draw every symbol. */
 export const formatCurrencyCode = (value, locale, currency) => {
   const code = currencyOf(currency);
