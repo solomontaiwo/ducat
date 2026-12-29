@@ -1467,15 +1467,46 @@ test("numbers align horizontally and vertically across Overview and Insights", a
   const spendingRights = await spendingAmounts.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().right));
   expect(Math.max(...spendingRights) - Math.min(...spendingRights)).toBeLessThan(2);
 
-  // In Insights "By category", single-digit and two-digit percentages keep the
-  // euro amounts vertically right-aligned too.
-  await page.goto("analytics");
-  const categoryAmounts = page.locator(".category-card ul li button [data-amount='true']");
-  await expect(categoryAmounts).toHaveCount(5);
-  const categoryRights = await categoryAmounts.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().right));
-  expect(Math.max(...categoryRights) - Math.min(...categoryRights)).toBeLessThan(2);
   await context.close();
 });
+
+for (const viewport of [{ width: 360, height: 740 }, { width: 466, height: 678 }, { width: 951, height: 669 }]) {
+  test(`the cash flow fits at ${viewport.width}px and becomes an image to save`, async ({ browser }, testInfo) => {
+    test.skip(testInfo.project.name !== "chromium", "Sets its own viewport: one project is enough");
+    const { context, page } = await openDuoDemo(browser, viewport, duoSpending);
+    await page.goto("analytics");
+    const card = page.getByTestId("cash-flow");
+    const nodes = card.locator(".cash-flow-node");
+    await expect(nodes.first()).toBeVisible();
+    const cardBox = await card.boundingBox();
+    const boxes = await nodes.evaluateAll((els) => els.map((el) => {
+      const { left, right, top, bottom } = el.getBoundingClientRect();
+      return { left, right, top, bottom };
+    }));
+    for (const box of boxes) {
+      expect(box.left).toBeGreaterThanOrEqual(cardBox.x);
+      expect(box.right).toBeLessThanOrEqual(cardBox.x + cardBox.width);
+    }
+    // Labels of the same side never overlap.
+    for (const [index, box] of boxes.entries()) {
+      for (const other of boxes.slice(index + 1)) {
+        if (Math.abs(box.left - other.left) < 1) expect(other.top).toBeGreaterThanOrEqual(box.bottom - 1);
+      }
+    }
+    await nodes.last().click();
+    await expect(card.getByRole("button", { name: "Vedi movimenti" })).toBeVisible();
+
+    await card.getByRole("button", { name: "Condividi immagine" }).click();
+    const sheet = page.getByRole("dialog", { name: "Condividi immagine" });
+    await expect(sheet.getByRole("switch", { name: "Mostra gli importi" })).toHaveAttribute("aria-checked", "false");
+    await sheet.getByRole("radio", { name: "Storia" }).click();
+    const save = sheet.getByRole("button", { name: "Salva immagine" });
+    await expect(save).toBeEnabled();
+    const [download] = await Promise.all([page.waitForEvent("download"), save.click()]);
+    expect(download.suggestedFilename()).toMatch(/^ducat-.*\.png$/);
+    await context.close();
+  });
+}
 
 test("iPhone Duo portrait uses flat single-row headers and unified Plan tab", async ({ browser }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium", "Sets its own viewport: one project is enough");

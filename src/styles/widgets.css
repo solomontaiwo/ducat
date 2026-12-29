@@ -12,6 +12,10 @@
 .chart-bar-expense { fill: var(--trend-expense); }
 .chart-cursor { fill: var(--trend-grid); opacity: 0.5; }
 .chart-hit { fill: transparent; }
+.cash-flow-strand path { fill-opacity: 0.5; cursor: pointer; }
+.dark .cash-flow-strand path { fill-opacity: 0.62; }
+.cash-flow-strand { transition: opacity 180ms ease; }
+.cash-flow-strand[data-state="dimmed"] { opacity: 0.25; }
 .chart-tooltip {
   background: var(--trend-tooltip-bg);
   border-color: var(--trend-tooltip-border);

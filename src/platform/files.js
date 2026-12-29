@@ -61,7 +61,7 @@ const saveOnDesktop = async (blob, filename) => {
 const isShareCancelled = (error) => {
   const code = String(error?.code || "").toLowerCase();
   const message = String(error?.message || "").toLowerCase();
-  return code === "cancelled" || code === "canceled" || message.includes("cancel");
+  return error?.name === "AbortError" || code === "cancelled" || code === "canceled" || message.includes("cancel");
 };
 
 /**
@@ -88,6 +88,36 @@ const shareOnMobile = async (blob, filename, { title } = {}) => {
     throw error;
   } finally {
     Filesystem.deleteFile?.({ path: name, directory: Directory.Cache }).catch(() => {});
+  }
+};
+
+/** Whether this browser can hand a file to the system share menu. */
+const canShareInBrowser = (file) => {
+  try {
+    return Boolean(file) && typeof navigator.share === "function" && navigator.canShare?.({ files: [file] }) === true;
+  } catch {
+    return false;
+  }
+};
+
+/** Whether `shareFile` opens a share menu for this `File`, rather than saving it. */
+export const canShareFile = (file) => {
+  const current = runtime();
+  return current === MOBILE || (current !== DESKTOP && canShareInBrowser(file));
+};
+
+/**
+ * Opens the system share menu, or saves the file where there is none.
+ * Resolves to `false` when the user closes the menu without sharing.
+ */
+export const shareFile = async (file, filename, options = {}) => {
+  if (runtime() === MOBILE || !canShareFile(file)) return saveFile(file, filename, options);
+  try {
+    await navigator.share({ files: [file] });
+    return true;
+  } catch (error) {
+    if (isShareCancelled(error)) return false;
+    throw error;
   }
 };
 

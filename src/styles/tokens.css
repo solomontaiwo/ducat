@@ -33,11 +33,6 @@
   --hero-foreground: 0 0% 100%;
   --hero-muted: 221 100% 90%;
   --chart-expense: 220 13% 78%;
-  --cat-1: 221 83% 53%;
-  --cat-2: 213 94% 68%;
-  --cat-3: 226 71% 30%;
-  --cat-4: 212 96% 85%;
-  --cat-5: 220 9% 62%;
   --radius: 18px;
   --mobile-nav-height: 76px;
   /* Light on purpose: cards are separated by their border, the deeper glass
@@ -94,11 +89,6 @@
   --trend-tooltip-bg: #1a1e27;
   --trend-tooltip-border: #2a303c;
   --trend-tooltip-text: #eceff4;
-  --cat-1: 217 91% 64%;
-  --cat-2: 213 94% 82%;
-  --cat-3: 228 75% 52%;
-  --cat-4: 214 45% 38%;
-  --cat-5: 220 9% 52%;
   --shadow-card: none;
   --glass-bg: 28 33 46 / 0.72;
   --glass-thick-bg: 24 29 40 / 0.88;

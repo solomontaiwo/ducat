@@ -322,6 +322,8 @@ describe("iOS submission requirements", () => {
       // The English title is the lookup key; every language must define it.
       for (const title of titles) expect(strings).toMatch(new RegExp(`^"${title}" = "[^"]+";$`, "m"));
       expect(strings).toMatch(/^"NSFaceIDUsageDescription" = "[^"]+";$/m);
+      // "Save Image" in the share menu closes the app when this text is missing.
+      expect(strings).toMatch(/^"NSPhotoLibraryAddUsageDescription" = "[^"]+";$/m);
       expect(strings).toMatch(/^"NSSpeechRecognitionUsageDescription" = "[^"]+";$/m);
 
       const shortcuts = read(`ios/App/App/${language}.lproj/AppShortcuts.strings`);

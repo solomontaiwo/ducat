@@ -61,6 +61,8 @@
 	<string>Use Face ID to protect your balances and transactions, and to sign in to Ducat quickly.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Scan receipts to prefill a new expense in Ducat.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Save the image of your money flow to your photos.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Dictate a transaction by voice to prefill it in Ducat.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>

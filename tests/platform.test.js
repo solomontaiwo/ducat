@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DESKTOP, MOBILE, WEB, isDesktop, isMobile, isStoreBuild, isWeb, runtime } from "../src/platform/index.js";
-import { blobToBase64, safeFilename, saveFile } from "../src/platform/files.js";
+import { blobToBase64, canShareFile, safeFilename, saveFile, shareFile } from "../src/platform/files.js";
 import { isAllowedExternalUrl, openExternal } from "../src/platform/links.js";
 import { hapticSuccess, hapticTap } from "../src/platform/haptics.js";
 import { archiveKeychain, authStorage, hasStoredAuthSession, nativeAuthStorage } from "../src/platform/authStorage.js";
@@ -143,6 +143,26 @@ describe("saving files", () => {
     vi.stubEnv("MODE", "desktop");
     await expect(saveFile(pdf(), "report.pdf")).resolves.toBe(true);
     expect(writeTauriFileMock).toHaveBeenCalledWith("/tmp/report.pdf", expect.any(Uint8Array));
+  });
+
+  it("opens the browser's share menu for a file, and treats closing it as a cancel", async () => {
+    const image = new File(["x"], "flow.png", { type: "image/png" });
+    expect(canShareFile(image)).toBe(false);
+    const share = vi.fn(async () => undefined);
+    vi.stubGlobal("navigator", { share, canShare: () => true });
+    try {
+      expect(canShareFile(image)).toBe(true);
+      await expect(shareFile(image, "flow.png")).resolves.toBe(true);
+      expect(share).toHaveBeenCalledWith({ files: [image] });
+      share.mockRejectedValueOnce(Object.assign(new Error("closed"), { name: "AbortError" }));
+      await expect(shareFile(image, "flow.png")).resolves.toBe(false);
+      share.mockRejectedValueOnce(new Error("broken"));
+      await expect(shareFile(image, "flow.png")).rejects.toThrow("broken");
+      vi.stubEnv("MODE", "desktop");
+      expect(canShareFile(image)).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("encodes bytes as base64", async () => {

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  CATEGORY_CHART_COLORS,
   buildExtendedStats,
   buildMonthlyTrend,
   categoryDeltas,
@@ -9,7 +8,6 @@ import {
   getAnalyticsQueryRange,
   getComparisonRange,
   readPeriodPreference,
-  withChartColors,
 } from "../src/utils/analyticsModel.js";
 import { calculateStats } from "../src/utils/statsUtils.jsx";
 import { enUS, it as itLocale } from "date-fns/locale";
@@ -17,8 +15,6 @@ import { enUS, it as itLocale } from "date-fns/locale";
 const tx = (id, type, category, amountMinor, date) => ({
   id, type, category, amountMinor, amount: amountMinor / 100, description: id, date: new Date(date),
 });
-const t = (key, options) => options?.defaultValue ?? key;
-const categories = [{ value: "cibo", label: "🍕 Cibo" }, { value: "stipendio", label: "💼 Stipendio" }];
 
 const NOW = new Date(2026, 8, 15, 12);
 const data = [
@@ -34,17 +30,14 @@ const endDate = new Date(2026, 8, 30, 23, 59, 59);
 describe("buildExtendedStats", () => {
   const stats = calculateStats(data, startDate, endDate);
   const extended = buildExtendedStats({
-    analyticsData: data, startDate, endDate, stats, expenseCategories: categories, incomeCategories: categories, t, now: NOW,
+    analyticsData: data, startDate, endDate, stats, now: NOW,
   });
 
   it("returns an empty object without data", () => {
-    expect(buildExtendedStats({ analyticsData: [], startDate, endDate, stats, expenseCategories: [], incomeCategories: [], t })).toEqual({});
+    expect(buildExtendedStats({ analyticsData: [], startDate, endDate, stats })).toEqual({});
   });
 
-  it("ranks categories by exact total within the selected period only", () => {
-    expect(extended.topExpenseCategories.map((item) => [item.category, item.amount])).toEqual([["cibo", 30.5], ["trasporti", 5]]);
-    expect(extended.topExpenseCategories[0].label).toBe("Cibo");
-    expect(extended.topExpenseCategories[0].percentage).toBeCloseTo((30.5 / 35.5) * 100, 5);
+  it("keeps the movements of the selected period only", () => {
     expect(extended.filteredTransactions.map((item) => item.id).sort()).toEqual(["a", "b", "c", "d"]);
   });
 
@@ -53,10 +46,6 @@ describe("buildExtendedStats", () => {
     expect(extended.topIncomeTransactions.map((item) => item.id)).toEqual(["d"]);
     expect(extended.savingsRate).toBeCloseTo(((1000 - 35.5) / 1000) * 100, 5);
     expect(extended.avgTransactionAmount).toBeCloseTo((1000 + 35.5) / 4, 2);
-  });
-
-  it("falls back to the translation key for unknown categories", () => {
-    expect(extended.topExpenseCategories[1].label).toBe("trasporti");
   });
 });
 
@@ -97,15 +86,6 @@ describe("readPeriodPreference", () => {
     localStorage.setItem("analytics-period", JSON.stringify({ period: "year", customRange: { from: "2026-01-01", to: "2026-02-01" } }));
     expect(readPeriodPreference()).toEqual({ period: "year", customRange: { from: "2026-01-01", to: "2026-02-01" } });
     localStorage.clear();
-  });
-});
-
-describe("withChartColors", () => {
-  it("cycles through the palette", () => {
-    const items = Array.from({ length: CATEGORY_CHART_COLORS.length + 1 }, (_, index) => ({ category: String(index) }));
-    const coloured = withChartColors(items, CATEGORY_CHART_COLORS);
-    expect(coloured.at(-1).fill).toBe(CATEGORY_CHART_COLORS[0]);
-    expect(withChartColors(undefined, CATEGORY_CHART_COLORS)).toEqual([]);
   });
 });
 

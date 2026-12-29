@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import { endOfYear, format, startOfYear } from "date-fns";
 import { dateLocale } from "../../utils/dateLocale.js";
 import { useUnifiedTransactions } from "../../context/UnifiedTransactionProvider.jsx";
 import { useAddTransaction } from "../../context/AddTransactionContext.jsx";
 import { useAuth } from "../../context/AuthProvider.jsx";
-import formatCurrency, { formatCompactCurrency, formatSignedAmount } from "../../utils/formatCurrency.jsx";
+import formatCurrency, { formatCompactCurrency, formatRoundedCurrency, formatSignedAmount } from "../../utils/formatCurrency.jsx";
 import { useCategories } from "../../utils/categories.jsx";
 import Skeleton from "../ui/skeleton.jsx";
 import { useTranslation } from "react-i18next";
@@ -15,13 +15,16 @@ import { useMonthRange } from "../../hooks/useMonthRange.js";
 import { useTransactionRange } from "../../hooks/useTransactionRange.js";
 import TrendBarChart from "./TrendBarChart.jsx";
 import {
-  CATEGORY_CHART_COLORS, PERIOD_PREFERENCE_KEY, buildAnnualSummary, buildExtendedStats, categoryDeltas, compareValues,
-  describeComparisonRange, getAnalyticsQueryRange, getComparisonRange, getEffectiveEnd, readPeriodPreference, withChartColors,
+  PERIOD_PREFERENCE_KEY, buildAnnualSummary, buildExtendedStats, categoryDeltas, compareValues,
+  describeComparisonRange, getAnalyticsQueryRange, getComparisonRange, getEffectiveEnd, readPeriodPreference,
 } from "../../utils/analyticsModel";
 import { getPeriodRange } from "../../utils/statsUtils.jsx";
 import { computeMonthProjection } from "../../utils/projection.js";
 import { buildInsights } from "../../utils/insights.js";
+import { buildCashFlow } from "../../utils/cashFlow.js";
 import { minorToMajor } from "../../utils/money.js";
+import CashFlowCard from "./CashFlowCard.jsx";
+import ShareFlowSheet from "./ShareFlowSheet.jsx";
 import SpendingCalendar from "./SpendingCalendar.jsx";
 import MonthSwitcher from "../ui/MonthSwitcher.jsx";
 import { exportAnalyticsCsv, exportAnalyticsPdf } from "../../utils/analyticsExport";
@@ -32,7 +35,7 @@ import { writeLocalValue } from "../../utils/storage.js";
 import { cn } from "../../lib/utils.js";
 import { handleRadioKeyDown } from "../../utils/radioGroup.js";
 import TransactionRow from "../Transaction/TransactionRow.jsx";
-import { Link, useOptionalLocation, useOptionalNavigate, useRouteActive } from "../../router/RouterProvider";
+import { useOptionalLocation, useOptionalNavigate, useRouteActive } from "../../router/RouterProvider";
 import { usePlanning } from "../../context/PlanningProvider.jsx";
 import { usePrivacy } from "../../context/PrivacyProvider.jsx";
 import HeaderProfileButton from "../Layout/HeaderProfileButton.jsx";
@@ -41,7 +44,7 @@ import PullToRefresh from "../ui/PullToRefresh.jsx";
 import PartialDataNotice from "../Layout/PartialDataNotice.jsx";
 import Sheet from "../ui/sheet";
 import { useFitScreen } from "../../hooks/useFitRows.js";
-import { FiAlertTriangle, FiBarChart2, FiChevronLeft, FiChevronRight, FiDownload, FiFileText, FiGrid, FiPieChart, FiPlus, FiTrendingDown, FiTrendingUp } from "react-icons/fi";
+import { FiAlertTriangle, FiBarChart2, FiChevronLeft, FiChevronRight, FiDownload, FiFileText, FiGrid, FiImage, FiPieChart, FiPlus, FiTrendingDown, FiTrendingUp } from "react-icons/fi";
 
 const INSIGHT_STYLE = {
   good: { icon: FiTrendingDown, className: "bg-income/10 text-income" },
@@ -123,9 +126,10 @@ const TransactionAnalytics = () => {
   const currentYear = new Date().getFullYear();
   const [selectedYear, setSelectedYear] = useState(currentYear);
   const [exportSheetOpen, setExportSheetOpen] = useState(false);
+  const [shareSheetOpen, setShareSheetOpen] = useState(false);
   const { budgets, recurring, ready: planningReady, preferences } = usePlanning();
   const startDay = preferences?.monthStartDay || 1;
-  const showBudgetInvite = planningReady && categoryType === "expense" && Object.keys(budgets).length === 0;
+  const showBudgetInvite = planningReady && Object.keys(budgets).length === 0;
 
   const initialPreference = useMemo(readPeriodPreference, []);
   const [period, setPeriod] = useState(initialPreference.period);
@@ -187,13 +191,10 @@ const TransactionAnalytics = () => {
   );
 
   const extendedStats = useMemo(() => buildExtendedStats({
-    analyticsData, startDate, endDate: effectiveEnd, stats, expenseCategories, incomeCategories, t, startDay,
-  }), [analyticsData, startDate, effectiveEnd, stats, expenseCategories, incomeCategories, t, startDay]);
+    analyticsData, startDate, endDate: effectiveEnd, stats, startDay,
+  }), [analyticsData, startDate, effectiveEnd, stats, startDay]);
 
-  const categoryList = useMemo(() => withChartColors(
-    categoryType === "expense" ? extendedStats.topExpenseCategories : extendedStats.topIncomeCategories,
-    CATEGORY_CHART_COLORS
-  ), [categoryType, extendedStats.topExpenseCategories, extendedStats.topIncomeCategories]);
+  const cashFlow = useMemo(() => buildCashFlow(extendedStats.filteredTransactions), [extendedStats.filteredTransactions]);
   const topList = categoryType === "expense" ? extendedStats.topExpenseTransactions : extendedStats.topIncomeTransactions;
 
   const locale = dateLocale(i18n.language);
@@ -220,12 +221,14 @@ const TransactionAnalytics = () => {
       detail: comparisonDetail,
     };
   };
-  const deltasByCategory = useMemo(
-    () => (hasPreviousData
-      ? categoryDeltas(analyticsData, categoryType, { startDate, endDate: effectiveEnd }, comparison)
-      : {}),
-    [hasPreviousData, analyticsData, categoryType, startDate, effectiveEnd, comparison]
-  );
+  const deltasByCategory = useMemo(() => {
+    if (!hasPreviousData) return { expense: {}, income: {} };
+    const current = { startDate, endDate: effectiveEnd };
+    return {
+      expense: categoryDeltas(analyticsData, "expense", current, comparison),
+      income: categoryDeltas(analyticsData, "income", current, comparison),
+    };
+  }, [hasPreviousData, analyticsData, startDate, effectiveEnd, comparison]);
   // With a short history the six months start at the first month with data
   // (at least three columns), instead of a row of empty months.
   const trend = useMemo(() => {
@@ -260,6 +263,24 @@ const TransactionAnalytics = () => {
     () => (period === "year" ? buildAnnualSummary(analyticsData, selectedYear, { expenseCategories, t, locale }) : null),
     [period, analyticsData, selectedYear, expenseCategories, t, locale]
   );
+
+  const flowLabel = useCallback((node) => {
+    if (node.kind === "left") return t("analytics.flow.left");
+    if (node.kind === "over") return t("analytics.flow.over");
+    if (node.kind === "remaining") return t("dashboard.remainingCategories");
+    const list = node.type === "income" ? incomeCategories : expenseCategories;
+    const text = list.find((item) => item.value === node.category)?.label
+      || t(`categories.${node.category}`, { defaultValue: node.category });
+    return text.replace(/^[^\p{L}\p{N}]+/u, "").trim();
+  }, [t, incomeCategories, expenseCategories]);
+  // Whole units: in the diagram the proportions matter, not the cents.
+  const flowAmount = useCallback((minor) => formatRoundedCurrency(minorToMajor(minor), i18n.language), [i18n.language]);
+  const openCategory = ({ category, type }) => {
+    const params = new URLSearchParams({ category, type });
+    if (period === "month") params.set("month", format(endDate, "yyyy-MM"));
+    else params.set("allTime", "1");
+    navigate?.(`/transactions?${params.toString()}`);
+  };
 
   // Runs an export and offers a retry action when it fails.
   const periodLabel = period === "custom"
@@ -345,8 +366,22 @@ const TransactionAnalytics = () => {
               <FiGrid aria-hidden="true" />
               {t("analytics.exportCsv")}
             </Button>
+            {cashFlow && (
+              <Button variant="outline" className="h-12 justify-start" onClick={() => { setExportSheetOpen(false); setShareSheetOpen(true); }}>
+                <FiImage aria-hidden="true" />
+                {t("analytics.flow.share")}
+              </Button>
+            )}
           </div>
         </Sheet>
+        <ShareFlowSheet
+          open={shareSheetOpen}
+          onOpenChange={setShareSheetOpen}
+          flow={cashFlow}
+          periodLabel={period === "custom" ? describeComparisonRange({ startDate, endDate }, { startDay, locale }).long : periodLabel}
+          labelOf={flowLabel}
+          formatAmount={flowAmount}
+        />
         <div className="analytics-period-row flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <div
             role="radiogroup"
@@ -483,6 +518,23 @@ const TransactionAnalytics = () => {
         />
       </section>
 
+      <CashFlowCard
+        flow={cashFlow}
+        labelOf={flowLabel}
+        formatAmount={flowAmount}
+        hideAmounts={hideAmounts}
+        onShare={() => setShareSheetOpen(true)}
+        onOpenCategory={openCategory}
+        showBudgetInvite={showBudgetInvite}
+        renderDelta={(node) => (node.kind === "category" ? (
+          <CategoryDelta
+            value={deltasByCategory[node.type][node.category]}
+            higherIsBetter={node.type === "income"}
+            label={t("analytics.compare.categoryLabel", { ref: reference })}
+          />
+        ) : null)}
+      />
+
       {insights.length > 0 && (
         <section className="analytics-insights surface space-y-3 p-5 sm:p-6" aria-labelledby="insights-title" data-testid="analytics-insights">
           <h2 id="insights-title" className="text-lg font-bold">{t("insights.title")}</h2>
@@ -611,10 +663,10 @@ const TransactionAnalytics = () => {
 
         <section className="category-card surface flex min-w-0 flex-col gap-4 p-5 sm:p-6" aria-labelledby="category-title">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="category-title" className="text-lg font-bold">{t("analytics.byCategory")}</h2>
+            <h2 id="category-title" className="text-lg font-bold">{t("analytics.topMovements")}</h2>
             <div
               role="radiogroup"
-              aria-label={t("analytics.byCategory")}
+              aria-label={t("analytics.topMovements")}
               className="segmented grid-cols-2 p-0.5"
               onKeyDown={(event) => handleRadioKeyDown(event, ["expense", "income"], categoryType, setCategoryType)}
             >
@@ -626,65 +678,8 @@ const TransactionAnalytics = () => {
             </div>
           </div>
 
-          <div className="analytics-category-scroll flex min-h-0 flex-1 flex-col gap-4">
-          {categoryList.length ? (
-            <ul className="space-y-1.5">
-              {categoryList.map((category) => {
-                const drillParams = new URLSearchParams({ category: category.category, type: categoryType });
-                if (period === "month") {
-                  drillParams.set("month", format(endDate, "yyyy-MM"));
-                } else {
-                  drillParams.set("allTime", "1");
-                }
-                const openCategory = () => navigate?.(`/transactions?${drillParams.toString()}`);
-                return (
-                  <li key={category.category}>
-                    <button
-                      type="button"
-                      onClick={openCategory}
-                      className="block w-full space-y-1.5 rounded-xl px-2 py-2 text-left transition-colors hover:bg-muted/60"
-                    >
-                      <div className="flex items-baseline justify-between gap-3 text-sm">
-                        <span className="category-heading flex min-w-0 items-baseline gap-2">
-                          <span className="max-w-full truncate font-semibold">{category.label}</span>
-                          <CategoryDelta
-                            value={deltasByCategory[category.category]}
-                            higherIsBetter={categoryType === "income"}
-                            label={t("analytics.compare.categoryLabel", { ref: reference })}
-                          />
-                        </span>
-                        <span className="flex shrink-0 items-center gap-2 tabular-nums">
-                          <strong className="text-right font-semibold" data-amount="true">{formatCurrency(category.amount)}</strong>
-                          <span className="w-10 text-right text-muted-foreground">{Math.round(category.percentage)}%</span>
-                          <FiChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" aria-hidden="true" />
-                        </span>
-                      </div>
-                      <div className="h-2 overflow-hidden rounded-full bg-muted">
-                        <div className="h-full rounded-full" style={{ width: `${Math.max(category.percentage, 2)}%`, background: category.fill }} />
-                      </div>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <p className="py-4 text-sm text-muted-foreground">
-              {categoryType === "expense" ? t("analytics.noExpenseData") : t("analytics.noIncomeData")}
-            </p>
-          )}
-
-          {showBudgetInvite && categoryList.length > 0 && (
-            <p className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 rounded-xl bg-accent px-3 py-2.5 text-[13px] text-accent-foreground">
-              <span className="text-foreground/80">{t("budgets.invite")}</span>
-              <Link to="/budgets" className="font-bold hover:underline">{t("budgets.inviteAction")}</Link>
-            </p>
-          )}
-
-          {topList?.length > 0 && (
-            <div className="space-y-1 border-t border-border pt-4">
-              <h3 className="font-sans text-[13px] font-bold text-muted-foreground">
-                {categoryType === "expense" ? t("analytics.topExpenseTransactions") : t("analytics.topIncomeTransactions")}
-              </h3>
+          <div className="analytics-category-scroll min-h-0 flex-1">
+            {topList?.length > 0 ? (
               <ul className="divide-y divide-border">
                 {topList.map((transaction) => (
                   <li key={transaction.id || `${transaction.description}-${transaction.date}`}>
@@ -695,8 +690,11 @@ const TransactionAnalytics = () => {
                   </li>
                 ))}
               </ul>
-            </div>
-          )}
+            ) : (
+              <p className="py-4 text-sm text-muted-foreground">
+                {categoryType === "expense" ? t("analytics.noExpenseData") : t("analytics.noIncomeData")}
+              </p>
+            )}
           </div>
         </section>
       </div>

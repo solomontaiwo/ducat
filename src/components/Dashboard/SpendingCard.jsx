@@ -10,9 +10,9 @@ import formatCurrency, { formatCompactCurrency } from "../../utils/formatCurrenc
 import { minorToMajor } from "../../utils/money.js";
 import { budgetRows } from "../../utils/budgets.js";
 import { projectBudgetRow } from "../../utils/projection.js";
+import { categoryColor } from "../../utils/categoryColors.js";
 import { cn } from "../../lib/utils.js";
 
-const CATEGORY_COLORS = ["hsl(var(--cat-1))", "hsl(var(--cat-2))", "hsl(var(--cat-3))", "hsl(var(--cat-4))", "hsl(var(--cat-5))"];
 const MAX_VISIBLE_CATEGORIES = 4;
 const BAR_TONE = { ok: "bg-primary", near: "bg-warning", over: "bg-warning-strong" };
 
@@ -43,10 +43,10 @@ const SpendingCard = ({ breakdown, totalExpense, loading, isCurrentMonth, startD
       .sort((first, second) => second.amount - first.amount || (second.budget?.ratio ?? 0) - (first.budget?.ratio ?? 0));
     const remaining = others.slice(freeSlots).reduce((sum, [, amount]) => sum + amount, 0);
     if (remaining > 0) list.push({ category: "remaining", amount: remaining, budget: null });
-    return list.map((item, index) => ({
+    return list.map((item) => ({
       ...item,
       label: item.category === "remaining" ? t("dashboard.remainingCategories") : t(`categories.${item.category}`, { defaultValue: item.category }),
-      color: CATEGORY_COLORS[index % CATEGORY_COLORS.length],
+      color: item.category === "remaining" ? "hsl(var(--input))" : categoryColor(item.category),
       percentage: totalExpense ? (item.amount / totalExpense) * 100 : 0,
     }));
   }, [budgets, breakdown, totalExpense, t, maxVisible, capTotal]);

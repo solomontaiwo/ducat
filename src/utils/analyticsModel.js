@@ -3,9 +3,6 @@ import { getTransactionAmountMinor, minorToMajor } from "./money";
 import { readLocalValue, removeLocalValue } from "./storage.js";
 import { cycleMonthFor, cycleRange } from "./monthCycle.js";
 
-/** Category palette: theme-aware CSS variables, adjacent entries differ in lightness. */
-export const CATEGORY_CHART_COLORS = [1, 2, 3, 4, 5].map((index) => `hsl(var(--cat-${index}))`);
-
 export const PERIOD_PREFERENCE_KEY = "analytics-period";
 const ALLOWED_PERIODS = ["month", "year", "custom"];
 // Periods offered by older versions, now one tap away on the month switcher.
@@ -170,26 +167,6 @@ export const categoryDeltas = (transactions, type, current, previous) => {
   return result;
 };
 
-const formatTopCategories = (totals, totalAmount, categoryList, t) => {
-  const labelMap = new Map();
-  for (let i = 0; i < categoryList.length; i += 1) {
-    labelMap.set(categoryList[i].value, categoryList[i].label);
-  }
-  return Object.entries(totals)
-    .sort(([, first], [, second]) => second - first)
-    .slice(0, 5)
-    .map(([category, amountMinor]) => {
-      const amount = minorToMajor(amountMinor);
-      const rawLabel = labelMap.get(category) || t(`categories.${category}`, { defaultValue: category });
-      return {
-        category,
-        amount,
-        percentage: totalAmount > 0 ? (amount / totalAmount) * 100 : 0,
-        label: rawLabel.replace(/^[^\p{L}\p{N}]+/u, "").trim(),
-      };
-    });
-};
-
 const insertTop3 = (top, item) => {
   const itemAmount = item.amount;
   const itemTime = dateMs(item.date);
@@ -252,15 +229,13 @@ export const buildMonthlyTrend = (transactions, now = new Date(), startDay = 1) 
 
 /** Everything the analytics view shows beyond the basic period totals. */
 export const buildExtendedStats = ({
-  analyticsData, startDate, endDate, stats, expenseCategories, incomeCategories, t, now = new Date(), startDay = 1,
+  analyticsData, startDate, endDate, stats, now = new Date(), startDay = 1,
 }) => {
   if (!analyticsData.length) return {};
 
   const startMs = startDate.getTime();
   const endMs = endDate.getTime();
   const filteredTransactions = [];
-  const expenseTotals = {};
-  const incomeTotals = {};
   const topExpenseTransactions = [];
   const topIncomeTransactions = [];
   let sumAllMinor = 0;
@@ -274,17 +249,13 @@ export const buildExtendedStats = ({
     const minor = getTransactionAmountMinor(item);
     sumAllMinor += minor;
     if (item.type === "expense") {
-      expenseTotals[item.category] = (expenseTotals[item.category] || 0) + minor;
       insertTop3(topExpenseTransactions, item);
     } else if (item.type === "income") {
-      incomeTotals[item.category] = (incomeTotals[item.category] || 0) + minor;
       insertTop3(topIncomeTransactions, item);
     }
   }
 
   return {
-    topExpenseCategories: formatTopCategories(expenseTotals, stats.totalExpense, expenseCategories, t),
-    topIncomeCategories: formatTopCategories(incomeTotals, stats.totalIncome, incomeCategories, t),
     topExpenseTransactions,
     topIncomeTransactions,
     monthlyTrend: buildMonthlyTrend(analyticsData, now, startDay),
@@ -295,11 +266,6 @@ export const buildExtendedStats = ({
     filteredTransactions, // Needed for export
   };
 };
-
-export const withChartColors = (categories = [], palette) => categories.map((category, index) => ({
-  ...category,
-  fill: palette[index % palette.length],
-}));
 
 /** Annual recap highlights for one calendar year (best saving month, biggest expense month, top category). */
 export const buildAnnualSummary = (transactions = [], year, { expenseCategories = [], t, locale } = {}) => {
