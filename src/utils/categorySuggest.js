@@ -18,10 +18,12 @@ export const KEYWORDS = {
     trasporti: ["trenitalia", "italo", "atm", "atac", "gtt", "metro", "treno", "bus", "taxi", "uber", "benzina", "carburante", "eni", "q8", "esso", "tamoil", "autostrada", "autostrade", "telepass", "parcheggio", "freenow", "bolt", "flixbus", "car sharing", "enjoy", "share now"],
     casa: ["affitto", "mutuo", "condominio", "enel", "bolletta", "luce", "gas", "acqua", "hera", "iren", "a2a", "ikea", "internet", "fastweb", "vodafone", "iliad", "windtre", "tim", "leroy merlin"],
     abbonamenti: ["netflix", "spotify", "disney", "amazon prime", "prime video", "icloud", "apple music", "youtube", "dazn", "chatgpt", "openai", "claude", "abbonamento", "audible", "crunchyroll"],
-    shopping: ["amazon", "zalando", "zara", "shein", "decathlon", "mediaworld", "unieuro", "euronics", "vestiti", "scarpe", "primark", "uniqlo", "h&m", "hm"],
+    shopping: ["amazon", "zalando", "zara", "shein", "decathlon", "vestiti", "scarpe", "primark", "uniqlo", "h&m", "hm"],
+    tecnologia: ["mediaworld", "unieuro", "euronics", "apple watch", "iphone", "ipad", "macbook", "airpods", "samsung galaxy", "laptop", "computer", "monitor", "smartphone", "caricatore", "powerbank", "cavo usb", "usb c", "ugreen", "baseus", "spigen"],
     salute: ["farmacia", "medico", "dentista", "visita", "ospedale", "ticket sanitario", "analisi", "palestra", "ottico", "fisioterapia", "parafarmacia"],
     intrattenimento: ["cinema", "teatro", "concerto", "steam", "playstation", "xbox", "nintendo", "libri", "libreria", "museo", "ticketone", "feltrinelli"],
     viaggi: ["hotel", "booking", "airbnb", "ryanair", "easyjet", "volo", "aereo", "vacanza", "ita airways", "wizz", "volotea", "ostello"],
+    regali: ["regalo", "regali", "gift card", "buono regalo"],
     tasse: ["f24", "imu", "tari", "bollo", "commissione", "commissioni", "canone", "multa", "tasse", "inps", "agenzia entrate"],
   },
   income: {

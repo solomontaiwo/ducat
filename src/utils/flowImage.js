@@ -1,4 +1,4 @@
-import { formatShare, layoutCashFlow } from "./cashFlow.js";
+import { formatShare, layoutCashFlow, limitCashFlow } from "./cashFlow.js";
 import { FLOW_HUB_COLOR } from "./categoryColors.js";
 import { APP_NAME } from "./brand.js";
 
@@ -17,7 +17,7 @@ const TEXT_FONT = '"Figtree Variable", sans-serif';
 export const IMAGE_FORMATS = {
   landscape: {
     width: 1080, height: 810, scale: 2, margin: 54, titleY: 82, subtitleGap: 29, footerY: 770,
-    title: 44, subtitle: 17, brand: 19, icon: 28, name: 17, value: 15.5, barWidth: 12, oneLine: true,
+    title: 44, subtitle: 17, brand: 19, icon: 28, name: 17, value: 15.5, barWidth: 12, oneLine: true, maxCategories: 13,
     layout: {
       top: 148, height: 570, hubHeight: 285, sourceX: 208, hubX: 430, destinationX: 740,
       minSource: 46, minDestination: 26, maxSourceGap: 26, maxDestinationGap: 60,
@@ -26,7 +26,7 @@ export const IMAGE_FORMATS = {
   // The top and bottom of a story are covered by the app that shows it.
   story: {
     width: 360, height: 640, scale: 3, margin: 26, titleY: 96, subtitleGap: 21, footerY: 562,
-    title: 28, subtitle: 13, brand: 15, icon: 22, name: 14, value: 12.5, barWidth: 8, oneLine: false,
+    title: 28, subtitle: 13, brand: 15, icon: 22, name: 14, value: 12.5, barWidth: 8, oneLine: false, maxCategories: 11,
     layout: {
       top: 140, height: 392, hubHeight: 150, sourceX: 26, hubX: 128, destinationX: 216,
       minDestination: 32, labelBelow: 36, insideFrom: 48, maxSourceGap: 36, maxDestinationGap: 60,
@@ -67,9 +67,10 @@ const fitText = (ctx, text, maxWidth) => {
 
 /** Paints `flow` on `canvas`, resized to the chosen format. */
 export const drawFlowImage = (canvas, {
-  flow, format = "landscape", theme = "dark", showAmounts = false, title, subtitle, leftLabel, hubLabel, labelOf, formatAmount, icon,
+  flow: fullFlow, format = "landscape", theme = "dark", showAmounts = false, title, subtitle, leftLabel, hubLabel, labelOf, formatAmount, icon,
 }) => {
   const spec = IMAGE_FORMATS[format];
+  const flow = limitCashFlow(fullFlow, spec.maxCategories);
   const colors = IMAGE_THEMES[theme];
   const { width, height, margin, barWidth } = spec;
   const { sourceX, hubX, destinationX } = spec.layout;

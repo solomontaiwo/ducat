@@ -278,7 +278,10 @@ const TransactionAnalytics = () => {
   const openCategory = ({ category, type }) => {
     const params = new URLSearchParams({ category, type });
     if (period === "month") params.set("month", format(endDate, "yyyy-MM"));
-    else params.set("allTime", "1");
+    else {
+      params.set("from", format(startDate, "yyyy-MM-dd"));
+      params.set("to", format(endDate, "yyyy-MM-dd"));
+    }
     navigate?.(`/transactions?${params.toString()}`);
   };
 

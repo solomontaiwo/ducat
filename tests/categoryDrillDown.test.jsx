@@ -214,4 +214,17 @@ describe("Category drill-down & Dashboard privacy toggle", () => {
     fireEvent.click(screen.getByTestId("reset-filters"));
     await waitFor(() => expect(screen.getByText("Biglietto treno")).toBeInTheDocument());
   });
+
+  it("keeps the list within the days of a drill-down", async () => {
+    const originalTransactions = mocks.transactions;
+    onTestFinished(() => { mocks.transactions = originalTransactions; });
+    mocks.transactions = [
+      { ...originalTransactions[0], id: "in", description: "Di quest'anno", dateKey: "2026-11-03", date: new Date(2026, 10, 3, 12) },
+      { ...originalTransactions[0], id: "out", description: "Dell'anno scorso", dateKey: "2025-11-03", date: new Date(2025, 10, 3, 12) },
+    ];
+    window.history.replaceState({}, "", "/transactions?category=supermercato&type=expense&from=2026-01-01&to=2026-12-31");
+    render(<RouterProvider><TransactionList /></RouterProvider>);
+    expect(await screen.findByText("Di quest'anno")).toBeInTheDocument();
+    expect(screen.queryByText("Dell'anno scorso")).not.toBeInTheDocument();
+  });
 });

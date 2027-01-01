@@ -53,7 +53,8 @@ const parseInitialFilters = (search) => {
   const category = params.get("category")?.trim() || "all";
   const month = parseMonthParam(params.get("month"));
   const allTime = params.get("allTime") === "1";
-  return { type, category, month, allTime };
+  const dateParam = (name) => (isDateKey(params.get(name)) ? params.get(name) : "");
+  return { type, category, month, allTime, from: dateParam("from"), to: dateParam("to") };
 };
 
 const TransactionList = () => {
@@ -90,8 +91,6 @@ const TransactionList = () => {
   const [selectedIds, setSelectedIds] = useState(() => new Set());
   const [bulkDeleteConfirm, setBulkDeleteConfirm] = useState(false);
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
-  const [customFrom, setCustomFrom] = useState("");
-  const [customTo, setCustomTo] = useState("");
   const [bulkBusy, setBulkBusy] = useState(false);
 
   const [visibleCount, setVisibleCount] = useState(40);
@@ -103,6 +102,8 @@ const TransactionList = () => {
   const initialFilters = useMemo(() => parseInitialFilters(routeSearch), [routeSearch]);
   const monthRange = useMonthRange(initialFilters.month);
   const [allTime, setAllTime] = useState(initialFilters.allTime);
+  const [customFrom, setCustomFrom] = useState(initialFilters.from);
+  const [customTo, setCustomTo] = useState(initialFilters.to);
   const hasCustomDates = isDateKey(customFrom) || isDateKey(customTo);
   const { startDate, endDate } = useMemo(() => {
     if (hasCustomDates) {
@@ -180,6 +181,8 @@ const TransactionList = () => {
     setSelectedType(next.type);
     setSelectedCategory(next.category);
     setAllTime(next.allTime);
+    setCustomFrom(next.from);
+    setCustomTo(next.to);
     setMonth(next.month);
   }, [routeSearch, setSelectedType, setSelectedCategory, setMonth]);
 

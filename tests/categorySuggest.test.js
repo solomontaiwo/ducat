@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { descriptionTokens, normalizeDescription, suggestCategory } from "../src/utils/categorySuggest.js";
 
-const EXPENSE = ["supermercato", "alimentazione", "trasporti", "casa", "abbonamenti", "shopping", "salute", "intrattenimento", "viaggi", "tasse", "altro"];
+const EXPENSE = ["supermercato", "alimentazione", "trasporti", "casa", "abbonamenti", "shopping", "tecnologia", "salute", "intrattenimento", "viaggi", "regali", "tasse", "altro"];
 const INCOME = ["stipendio", "freelance", "bonus", "vendite", "rimborso", "investimenti", "regalo", "altro"];
 
 describe("categorySuggest", () => {
@@ -33,6 +33,15 @@ describe("categorySuggest", () => {
     expect(suggestCategory("Amazon Prime", { type: "expense", categories: EXPENSE })?.category).toBe("abbonamenti");
     expect(suggestCategory("Amazon ordine 123", { type: "expense", categories: EXPENSE })?.category).toBe("shopping");
     expect(suggestCategory("Bonifico stipendio ottobre", { type: "income", categories: INCOME })?.category).toBe("stipendio");
+  });
+
+  it("recognizes electronics and gifts", () => {
+    for (const description of ["Rata iPhone 17 Pro", "Apple Watch SE", "Caricatore 100w UGREEN", "MediaWorld Milano"]) {
+      expect(suggestCategory(description, { type: "expense", categories: EXPENSE })?.category).toBe("tecnologia");
+    }
+    expect(suggestCategory("Apple Music", { type: "expense", categories: EXPENSE })?.category).toBe("abbonamenti");
+    expect(suggestCategory("Regalo madre", { type: "expense", categories: EXPENSE })?.category).toBe("regali");
+    expect(suggestCategory("Regalo nonna", { type: "income", categories: INCOME })?.category).toBe("regalo");
   });
 
   it("returns null for short or unknown text", () => {
