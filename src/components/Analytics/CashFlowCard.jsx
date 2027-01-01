@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
-import { FiShare } from "react-icons/fi";
+import { FiShare, FiX } from "react-icons/fi";
 import CashFlowChart from "./CashFlowChart.jsx";
 import { Button } from "../ui/button";
 import { Link } from "../../router/RouterProvider";
@@ -13,6 +13,15 @@ const CashFlowCard = ({ flow, labelOf, formatAmount, hideAmounts, onShare, onOpe
   const [selected, setSelected] = useState(null);
   const node = flow && [...flow.sources, ...flow.destinations].find((item) => item.key === selected);
   const overspent = flow?.balanceMinor < 0;
+
+  useEffect(() => {
+    if (!selected) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape" && !event.defaultPrevented) setSelected(null);
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [selected]);
 
   return (
     <section className="analytics-flow surface space-y-4 p-4 sm:p-6" aria-labelledby="flow-title" data-testid="cash-flow">
@@ -55,11 +64,22 @@ const CashFlowCard = ({ flow, labelOf, formatAmount, hideAmounts, onShare, onOpe
                   </span>
                   {renderDelta(node)}
                 </span>
-                {node.kind === "category" && (
-                  <button type="button" className="-my-1 py-1 font-semibold text-primary hover:underline" onClick={() => onOpenCategory(node)}>
-                    {t("analytics.flow.view")}
+                <span className="flex items-center gap-2">
+                  {node.kind === "category" && (
+                    <button type="button" className="-my-1 py-1 font-semibold text-primary hover:underline" onClick={() => onOpenCategory(node)}>
+                      {t("analytics.flow.view")}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="-my-1.5 -mr-1.5 flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    onClick={() => setSelected(null)}
+                    aria-label={t("analytics.flow.clear")}
+                    title={t("analytics.flow.clear")}
+                  >
+                    <FiX aria-hidden="true" />
                   </button>
-                )}
+                </span>
               </>
             ) : (
               <span data-amount="true">

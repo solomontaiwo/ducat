@@ -13,6 +13,8 @@ const EXPENSE_COLORS = {
   casa: "#2f9fe8",
   abbonamenti: "#8fb52b",
   shopping: "#e4559b",
+  tecnologia: "#4a55c7",
+  regali: "#c63fc0",
   salute: "#e5525f",
   intrattenimento: "#a45be0",
   viaggi: "#12b0a0",

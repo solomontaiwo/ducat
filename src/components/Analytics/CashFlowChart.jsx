@@ -47,7 +47,8 @@ const useWidth = (ref) => {
  * Where the money of a period comes from and where it goes, as a Sankey
  * diagram in plain SVG. Every flow is a button with its name and amount: the
  * labels are HTML, so they can be read, focused, truncated and blurred like
- * the rest of the page. Pointing at a flow previews it, a tap keeps it chosen.
+ * the rest of the page. Pointing at a flow previews it, a tap keeps it chosen;
+ * a second tap, or one on the empty space, lets it go.
  */
 const CashFlowChart = ({ flow, label, labelOf, formatAmount, hideAmounts = false, selected, onSelect, renderExtra }) => {
   const containerRef = useRef(null);
@@ -76,6 +77,16 @@ const CashFlowChart = ({ flow, label, labelOf, formatAmount, hideAmounts = false
   ];
   const known = (key) => (nodes.some((node) => node.key === key) ? key : null);
   const active = known(hovered) ?? known(selected);
+  // Letting go of a flow also ends its preview: the pointer is still over it,
+  // and the flow would keep looking chosen.
+  const toggle = (key) => {
+    const release = selected === key;
+    if (release) setHovered(null);
+    onSelect(release ? null : key);
+  };
+  const handleBackgroundClick = (event) => {
+    if (selected && !event.target.closest("button, path")) onSelect(null);
+  };
 
   const labelBox = (node) => {
     if (!node.source) {
@@ -94,7 +105,7 @@ const CashFlowChart = ({ flow, label, labelOf, formatAmount, hideAmounts = false
         <button
           type="button"
           aria-pressed={selected === node.key}
-          onClick={() => onSelect(selected === node.key ? null : node.key)}
+          onClick={() => toggle(node.key)}
           onPointerEnter={(event) => { if (event.pointerType === "mouse") setHovered(node.key); }}
           onPointerLeave={() => setHovered(null)}
           className={cn(
@@ -117,7 +128,7 @@ const CashFlowChart = ({ flow, label, labelOf, formatAmount, hideAmounts = false
   };
 
   return (
-    <div ref={containerRef} className="cash-flow relative w-full" style={{ height }} role="group" aria-label={label} data-swipe-ignore="true">
+    <div ref={containerRef} className="cash-flow relative w-full" style={{ height }} role="group" aria-label={label} data-swipe-ignore="true" onClick={handleBackgroundClick}>
       <svg width={width} height={height} aria-hidden="true" className="absolute inset-0 block overflow-visible">
         <defs>
           {nodes.map((node, index) => (
@@ -142,7 +153,7 @@ const CashFlowChart = ({ flow, label, labelOf, formatAmount, hideAmounts = false
               fill={`url(#${gradientId}-${index})`}
               onPointerEnter={(event) => { if (event.pointerType === "mouse") setHovered(node.key); }}
               onPointerLeave={() => setHovered(null)}
-              onClick={() => onSelect(selected === node.key ? null : node.key)}
+              onClick={() => toggle(node.key)}
             />
             <rect
               x={node.source ? sourceX : destinationX}

@@ -1,16 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
-import { buildCashFlow, formatShare, layoutCashFlow } from "../src/utils/cashFlow.js";
+import { buildCashFlow, formatShare, layoutCashFlow, limitCashFlow } from "../src/utils/cashFlow.js";
 import { IMAGE_FORMATS, WATERMARK, drawFlowImage } from "../src/utils/flowImage.js";
 import { OTHER_COLOR, categoryColor } from "../src/utils/categoryColors.js";
 
 const tx = (type, category, amountMinor) => ({ type, category, amountMinor, amount: amountMinor / 100 });
 const total = (nodes) => nodes.reduce((sum, node) => sum + node.amountMinor, 0);
 
-const EXPENSES = ["casa", "supermercato", "viaggi", "trasporti", "alimentazione", "shopping", "intrattenimento", "abbonamenti", "salute", "tasse", "altro"];
+const EXPENSES = ["casa", "supermercato", "viaggi", "trasporti", "alimentazione", "shopping", "intrattenimento", "abbonamenti", "salute", "tasse", "tecnologia", "regali", "altro"];
 const INCOMES = ["stipendio", "freelance", "bonus", "vendite", "rimborso", "investimenti", "regalo", "altro"];
 const crowded = (income) => buildCashFlow([
   ...INCOMES.map((category, index) => tx("income", category, index ? 100 : income)),
-  ...EXPENSES.map((category, index) => tx("expense", category, 90000 - index * 8000)),
+  ...EXPENSES.map((category, index) => tx("expense", category, 90000 - index * 6000)),
 ]);
 
 describe("buildCashFlow", () => {
@@ -39,9 +39,22 @@ describe("buildCashFlow", () => {
 
   it("groups the smallest categories without losing any amount", () => {
     const flow = buildCashFlow(Array.from({ length: 15 }, (_, index) => tx("expense", `c${index}`, 1000 - index)));
-    expect(flow.destinations).toHaveLength(11);
+    expect(flow.destinations).toHaveLength(13);
     expect(flow.destinations.at(-1).kind).toBe("remaining");
     expect(total(flow.destinations)).toBe(flow.expenseMinor);
+    // A smaller picture groups further, including what was grouped already.
+    const smaller = limitCashFlow(flow, 5);
+    expect(smaller.destinations.map((node) => node.kind)).toEqual(["category", "category", "category", "category", "remaining"]);
+    expect(total(smaller.destinations)).toBe(flow.expenseMinor);
+    expect(smaller.sources).toEqual(flow.sources);
+  });
+
+  it("gives every expense category its own flow", () => {
+    const flow = crowded(900000);
+    expect(flow.destinations.map((node) => node.category)).toEqual([undefined, ...EXPENSES]);
+    const smaller = limitCashFlow(flow, 11);
+    expect(smaller.destinations[0].kind).toBe("left");
+    expect(smaller.destinations).toHaveLength(12);
   });
 
   it("files a movement without a category under other", () => {
@@ -64,9 +77,9 @@ describe("formatShare", () => {
 
 describe("layoutCashFlow", () => {
   it.each(Object.keys(IMAGE_FORMATS))("keeps every label of a crowded %s image apart and inside", (format) => {
-    const { layout, barWidth } = IMAGE_FORMATS[format];
+    const { layout, barWidth, maxCategories } = IMAGE_FORMATS[format];
     for (const income of [200, 60000, 900000]) {
-      const placed = layoutCashFlow(crowded(income), { ...layout, barWidth });
+      const placed = layoutCashFlow(limitCashFlow(crowded(income), maxCategories), { ...layout, barWidth });
       for (const side of [placed.sources, placed.destinations]) {
         side.forEach((node, index) => {
           expect(node.slotTop).toBeGreaterThanOrEqual(layout.top - 0.1);

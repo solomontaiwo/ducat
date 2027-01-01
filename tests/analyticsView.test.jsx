@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   i18n: { language: "it" },
   state: { user: { uid: "owner" } },
   search: "",
+  navigate: vi.fn(),
   planning: { recurring: [], budgets: {}, preferences: { monthStartDay: 1 }, ready: true },
   exportCsv: vi.fn(async () => {}),
   exportPdf: vi.fn(async () => {}),
@@ -40,6 +41,7 @@ vi.mock("../src/context/PlanningProvider.jsx", () => ({ usePlanning: () => mocks
 vi.mock("../src/router/RouterProvider", async (importOriginal) => ({
   ...(await importOriginal()),
   Link: ({ to, children, ...props }) => <a href={to} {...props}>{children}</a>,
+  useOptionalNavigate: () => mocks.navigate,
   useOptionalLocation: () => ({ pathname: "/analytics", search: mocks.search }),
 }));
 vi.mock("../src/utils/categories.jsx", () => ({
@@ -116,10 +118,40 @@ describe("TransactionAnalytics", () => {
     fireEvent.click(food);
     expect(detail).toHaveTextContent("analytics.flow.leftSummary");
 
+    // The pointer still over a released flow does not keep it highlighted.
+    fireEvent.pointerEnter(food, { pointerType: "mouse" });
+    fireEvent.click(food);
+    fireEvent.click(food);
+    expect(card.querySelector("[data-state='active']")).toBeNull();
+
+    // The detail's button, Escape and the empty space let it go too.
+    for (const release of [
+      () => fireEvent.click(within(detail).getByRole("button", { name: "analytics.flow.clear" })),
+      () => fireEvent.keyDown(document, { key: "Escape" }),
+      () => fireEvent.click(within(card).getByRole("group", { name: "analytics.flow.title" })),
+    ]) {
+      fireEvent.click(food);
+      expect(food).toHaveAttribute("aria-pressed", "true");
+      release();
+      expect(food).toHaveAttribute("aria-pressed", "false");
+      expect(detail).toHaveTextContent("analytics.flow.leftSummary");
+    }
+
     fireEvent.click(within(card).getByRole("button", { name: "analytics.flow.share" }));
     const sheet = await screen.findByRole("dialog", { name: "analytics.flow.share" });
     // Amounts are never shared by default.
     expect(within(sheet).getByRole("switch", { name: "analytics.flow.showAmounts" })).toHaveAttribute("aria-checked", "false");
+  });
+
+  it("opens the movements of the chosen year only", async () => {
+    mocks.fetchAll.mockResolvedValue([tx("a", "expense", "cibo", 50000, 1)]);
+    render(<TransactionAnalytics />);
+    fireEvent.click(await screen.findByRole("radio", { name: "analytics.periods.year" }));
+    const card = await screen.findByTestId("cash-flow");
+    fireEvent.click(await within(card).findByRole("button", { name: /^Cibo/ }));
+    fireEvent.click(within(card).getByRole("button", { name: "analytics.flow.view" }));
+    const year = now.getFullYear();
+    expect(mocks.navigate).toHaveBeenLastCalledWith(`/transactions?category=cibo&type=expense&from=${year}-01-01&to=${year}-12-31`);
   });
 
   it("explains a permission error instead of showing stale data", async () => {

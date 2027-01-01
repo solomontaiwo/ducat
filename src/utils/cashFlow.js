@@ -2,22 +2,36 @@ import { getTransactionAmountMinor } from "./money.js";
 import { LEFT_COLOR, OTHER_COLOR, OVERSPENT_COLOR, categoryColor } from "./categoryColors.js";
 
 /** Beyond this many categories on a side, the smallest ones are grouped. */
-const MAX_CATEGORIES = 11;
+const MAX_CATEGORIES = 13;
 const FALLBACK_CATEGORY = "altro";
 
 export const FLOW_LEFT = "left";
 export const FLOW_OVER = "over";
 export const FLOW_REMAINING = "remaining";
 
-const toNodes = (totals, type) => {
-  const ranked = Object.entries(totals).filter(([, amount]) => amount > 0).sort(([, a], [, b]) => b - a);
-  const shown = ranked.length > MAX_CATEGORIES ? ranked.slice(0, MAX_CATEGORIES - 1) : ranked;
-  const nodes = shown.map(([category, amountMinor]) => ({
+/** Keeps at most `max` nodes, largest first: the last one holds all the others. */
+const groupSmallest = (nodes, max) => {
+  if (nodes.length <= max) return nodes;
+  const { type } = nodes[0];
+  const amountMinor = nodes.slice(max - 1).reduce((total, node) => total + node.amountMinor, 0);
+  return [...nodes.slice(0, max - 1), { key: `${type}:${FLOW_REMAINING}`, kind: FLOW_REMAINING, type, amountMinor, color: OTHER_COLOR }];
+};
+
+const toNodes = (totals, type) => groupSmallest(
+  Object.entries(totals).filter(([, amount]) => amount > 0).sort(([, a], [, b]) => b - a).map(([category, amountMinor]) => ({
     key: `${type}:${category}`, kind: "category", type, category, amountMinor, color: categoryColor(category, type),
-  }));
-  const rest = ranked.slice(shown.length).reduce((sum, [, amount]) => sum + amount, 0);
-  if (rest > 0) nodes.push({ key: `${type}:${FLOW_REMAINING}`, kind: FLOW_REMAINING, type, amountMinor: rest, color: OTHER_COLOR });
-  return nodes;
+  })),
+  MAX_CATEGORIES
+);
+
+/** The same flow with fewer categories on each side, where there is less room. */
+export const limitCashFlow = (flow, max) => {
+  const limit = (nodes) => [
+    ...nodes.filter((node) => node.kind === FLOW_LEFT),
+    ...groupSmallest(nodes.filter((node) => node.type), max),
+    ...nodes.filter((node) => node.kind === FLOW_OVER),
+  ];
+  return { ...flow, sources: limit(flow.sources), destinations: limit(flow.destinations) };
 };
 
 /**
